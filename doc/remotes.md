@@ -81,9 +81,11 @@ tools/lirc2irlingo.py convert -o conf/remotes path/to/lirc-remotes/remotes      
 
 The converted remote has one feature, `key`, with a value for every button. Its encoder follows the LIRC 0.10.2 sources, so a key sends exactly what `irsend SEND_ONCE` sends, including the repeats the remote needs (`min_repeat`) and the gaps between them. `tools/lirc2irlingo.py verify PATH` compares the encoder with LIRC's own `irsimsend`, and `tools/lirc2irlingo.py simsend FILE` prints the pulses for a file as `irsimsend` would.
 
-Not everything converts:
+Not everything converts. [tools/lirc-remotes-report.txt](../tools/lirc-remotes-report.txt) lists what was skipped from the LIRC database, and why:
 - remotes made for IR receivers (e.g. irman) that store scan codes instead of timings, and the rarely used RCMM, XMP, Grundig, B&O and serial encodings
 - keys that need more than 1024 pulses and spaces, keys LIRC cannot send, and duplicate key names (the first one is used, as in LIRC)
+
+Two LIRC 0.10.2 bugs are not copied: durations of 0 in a configuration break the alternation of pulses and spaces there, and raw remotes with a repeat code send the start of the raw code instead of the repeat code.
 
 Raw recorded codes whose many different durations do not fit irlingo's symbols are rounded by at most 2%; LIRC itself accepts 30% when receiving. Remotes with a toggle bit (RC5, RC6 and others with `toggle_bit_mask`) get a [toggle](remote-format.md#toggle) section.
 
@@ -166,4 +168,4 @@ ir2irlingo derives a remote that sends the same codes as the library for 44 of t
 
 ## Writing a remote by hand
 
-A remote is a JSON file describing the symbols, a template code and what each feature value changes in it. The [Remote file format](remote-format.md) describes every setting, with a worked example. Test a new remote with `--verbose=DEBUG`, which shows the code sent, and add the codes your real remote sends as [test vectors](remote-format.md#tests).
+A remote is a JSON file describing the symbols, a template code and what each feature value changes in it. To find out what a remote sends, record it with an IR receiver, e.g. with the [IR decoder for Arduino](https://github.com/ToniA/Raw-IR-decoder-for-Arduino), as was done for [panasonic/hvac_panasonic](../conf/remotes/panasonic/hvac_panasonic.pdf). The [Remote file format](remote-format.md) describes every setting, with a worked example. Test a new remote with `--verbose=DEBUG`, which shows the code sent, and add the codes your real remote sends as [test vectors](remote-format.md#tests).

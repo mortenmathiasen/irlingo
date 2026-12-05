@@ -2,6 +2,8 @@
 
 irlingo (called PIIR before version 3.0.0) sends infrared signals like a remote control does. It reads a description of a remote from a JSON file, builds the code for the buttons or settings you ask for, and transmits it: from Home Assistant through any infrared emitter, from an ESP32 running ESPHome, or with the `irlingo` command on a Raspberry Pi.
 
+![A living room where an IR emitter on the coffee table controls the TV, stereo, streaming box, candles, light, curtains, fan and air conditioner, all from a tablet](irlingo-home.png)
+
 New to irlingo? Start with [Getting started](getting-started.md), which helps you choose the hardware and what controls it, and links to the guides for your choice.
 
 | Guide | What it covers |

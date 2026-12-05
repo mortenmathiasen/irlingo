@@ -85,6 +85,8 @@ for i in 1 2 3 4 5; do sudo irlingo -r sony/RM-ED011 -f key=KEY_VOLUMEUP; sleep 
 
 ## Setting an air conditioner
 
+![A heat pump in a summer house, set from a tablet](remote-sommerhus.png)
+
 An air conditioner remote sends all its settings in every code, so the features are its settings, and one command sets everything at once:
 ```
 $ irlingo --remote hvac_panasonic --help

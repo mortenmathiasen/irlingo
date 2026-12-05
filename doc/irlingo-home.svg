@@ -1,0 +1,333 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F7F4EF"/>
+      <stop offset="1" stop-color="#ECE6DD"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D8B68A"/>
+      <stop offset="1" stop-color="#C49C6B"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1E88E5"/>
+      <stop offset="0.55" stop-color="#3949AB"/>
+      <stop offset="1" stop-color="#263238"/>
+    </linearGradient>
+    <linearGradient id="hp" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E3E6E8"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#90CAF9"/>
+      <stop offset="1" stop-color="#E3F2FD"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#E53935" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#E53935" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lamp">
+      <stop offset="0" stop-color="#FFD54F" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFD54F" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000" flood-opacity="0.18"/>
+    </filter>
+    <filter id="blur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+
+  <!-- Room -->
+  <rect width="1200" height="480" fill="url(#wall)"/>
+  <rect y="480" width="1200" height="150" fill="url(#floor)"/>
+  <g stroke="#B88E5E" stroke-width="2" opacity="0.6">
+    <line x1="0" y1="520" x2="1200" y2="520"/>
+    <line x1="0" y1="566" x2="1200" y2="566"/>
+    <line x1="0" y1="612" x2="1200" y2="612"/>
+  </g>
+  <rect y="472" width="1200" height="10" fill="#E0D6C8"/>
+
+  <!-- Title -->
+  <g transform="translate(40 24)">
+    <g transform="scale(0.34)">
+      <path d="M38 62a85 85 0 0 1 104 0" fill="none" stroke="#EF9A9A" stroke-width="14" stroke-linecap="round"/>
+      <path d="M56 84a55 55 0 0 1 68 0" fill="none" stroke="#E57373" stroke-width="14" stroke-linecap="round"/>
+      <path d="M74 106a26 26 0 0 1 32 0" fill="none" stroke="#E53935" stroke-width="14" stroke-linecap="round"/>
+      <rect x="50" y="122" width="80" height="150" rx="22" fill="#37474F"/>
+      <circle cx="90" cy="152" r="16" fill="#E53935"/>
+      <g fill="#CFD8DC">
+        <rect x="68" y="182" width="14" height="14" rx="3"/><rect x="98" y="182" width="14" height="14" rx="3"/>
+        <rect x="68" y="208" width="14" height="14" rx="3"/><rect x="98" y="208" width="14" height="14" rx="3"/>
+        <rect x="68" y="234" width="14" height="14" rx="3"/><rect x="98" y="234" width="14" height="14" rx="3"/>
+      </g>
+    </g>
+    <text x="60" y="54" font-size="42" font-weight="700" fill="#37474F">irlingo</text>
+    <text x="62" y="80" font-size="16" fill="#607D8B">Every remote in the house</text>
+  </g>
+
+  <!-- Air conditioner (wall unit) above the window -->
+  <g filter="url(#shadow)">
+    <rect x="960" y="66" width="220" height="84" rx="18" fill="url(#hp)" stroke="#CFD8DC" stroke-width="2"/>
+  </g>
+  <rect x="974" y="124" width="192" height="12" rx="6" fill="#B0BEC5"/>
+  <line x1="984" y1="130" x2="1156" y2="130" stroke="#90A4AE" stroke-width="2"/>
+  <circle cx="1158" cy="88" r="5" fill="#43A047"/>
+  <circle cx="963" cy="122" r="4" fill="#E53935"/>
+  <text x="984" y="96" font-size="16" font-weight="600" fill="#546E7A">21°</text>
+  <g fill="none" stroke="#FF8A65" stroke-width="3" stroke-linecap="round" opacity="0.7">
+    <path d="M1020 154c-5 10 5 16 0 26"/>
+    <path d="M1070 154c-5 10 5 16 0 26"/>
+    <path d="M1120 154c-5 10 5 16 0 26"/>
+  </g>
+  <text x="1070" y="54" font-size="15" fill="#78909C" text-anchor="middle">Air conditioner</text>
+
+  <!-- Window with motorized curtains, as wide as the heat pump -->
+  <rect x="960" y="250" width="220" height="180" fill="#FFFFFF" stroke="#D7CCC8" stroke-width="2"/>
+  <rect x="968" y="258" width="204" height="164" fill="url(#sky)"/>
+  <g stroke="#FFFFFF" stroke-width="6">
+    <line x1="1070" y1="258" x2="1070" y2="422"/>
+    <line x1="968" y1="340" x2="1172" y2="340"/>
+  </g>
+  <rect x="954" y="428" width="232" height="10" rx="2" fill="#EFEBE9" stroke="#D7CCC8"/>
+  <rect x="956" y="238" width="228" height="6" rx="3" fill="#5D4037"/>
+  <path d="M 960 244 H 1002 C 994 310 1010 380 1006 454 H 960 Z" fill="#4F7A78"/>
+  <path d="M 1138 244 H 1180 V 454 H 1134 C 1142 380 1130 310 1138 244 Z" fill="#4F7A78"/>
+  <g stroke="#3B5E5C" stroke-width="2" fill="none">
+    <path d="M 972 246 V 452"/><path d="M 988 246 C 986 320 992 390 990 452"/>
+    <path d="M 1152 246 C 1150 320 1156 390 1150 452"/><path d="M 1166 246 V 452"/>
+  </g>
+  <rect x="946" y="230" width="22" height="18" rx="4" fill="#37474F"/>
+  <path d="M957 248 V410" stroke="#37474F" stroke-width="2"/>
+  <rect x="951" y="410" width="12" height="8" rx="2" fill="#37474F"/>
+  <path d="M951 418a6 6 0 0 0 12 0z" fill="#E53935"/>
+  <text x="1070" y="468" font-size="15" fill="#78909C" text-anchor="middle">Curtains</text>
+
+  <!-- Ceiling light with IR bulb -->
+  <circle cx="410" cy="122" r="70" fill="url(#lamp)"/>
+  <line x1="410" y1="0" x2="410" y2="72" stroke="#37474F" stroke-width="3"/>
+  <path d="M374 112 L390 72 H430 L446 112 Z" fill="#37474F"/>
+  <circle cx="410" cy="116" r="9" fill="#FFE082"/>
+  <text x="456" y="96" font-size="15" fill="#78909C">Light</text>
+
+  <!-- Wall speakers; speakers and TV together are as wide as the TV table -->
+  <g filter="url(#shadow)">
+    <rect x="438" y="180" width="44" height="80" rx="8" fill="#37474F"/>
+    <rect x="798" y="180" width="44" height="80" rx="8" fill="#37474F"/>
+  </g>
+  <g fill="#263238" stroke="#546E7A" stroke-width="3">
+    <circle cx="460" cy="200" r="7"/><circle cx="460" cy="236" r="14"/>
+    <circle cx="820" cy="200" r="7"/><circle cx="820" cy="236" r="14"/>
+  </g>
+  <g fill="#78909C"><circle cx="460" cy="236" r="4"/><circle cx="820" cy="236" r="4"/></g>
+
+  <!-- TV -->
+  <g filter="url(#shadow)">
+    <rect x="490" y="170" width="300" height="170" rx="9" fill="#1F2A30"/>
+  </g>
+  <rect x="500" y="180" width="280" height="150" rx="4" fill="url(#screen)"/>
+  <path d="M500 290L580 236L645 274L715 222L780 266L780 330L500 330Z" fill="#FFFFFF" opacity="0.08"/>
+  <circle cx="730" cy="214" r="16" fill="#FFFFFF" opacity="0.12"/>
+  <circle cx="640" cy="335" r="3" fill="#E53935"/>
+  <text x="640" y="150" font-size="14" fill="#78909C" text-anchor="middle">TV</text>
+
+  <!-- TV table -->
+  <g filter="url(#shadow)">
+    <rect x="438" y="420" width="404" height="54" rx="6" fill="#8D6E63"/>
+  </g>
+  <rect x="438" y="420" width="404" height="8" rx="3" fill="#A1887F"/>
+  <rect x="454" y="474" width="10" height="8" fill="#5D4037"/>
+  <rect x="816" y="474" width="10" height="8" fill="#5D4037"/>
+
+  <!-- IR candles -->
+  <circle cx="474" cy="404" r="26" fill="url(#lamp)"/>
+  <g fill="#FFF8E1" stroke="#D7CCC8">
+    <rect x="454" y="402" width="12" height="18" rx="3"/>
+    <rect x="469" y="398" width="12" height="22" rx="3"/>
+    <rect x="484" y="408" width="12" height="12" rx="3"/>
+  </g>
+  <g fill="#FFB300">
+    <path d="M460 391c3 4 3 8 0 8c-3 0 -3 -4 0 -8z"/>
+    <path d="M475 387c3 4 3 8 0 8c-3 0 -3 -4 0 -8z"/>
+    <path d="M490 397c3 4 3 8 0 8c-3 0 -3 -4 0 -8z"/>
+  </g>
+  <circle cx="490" cy="415" r="2.5" fill="#E53935"/>
+  <text x="475" y="380" font-size="13" fill="#78909C" text-anchor="middle">Candles</text>
+
+  <!-- Stereo receiver and streaming box -->
+  <rect x="540" y="390" width="90" height="30" rx="5" fill="#263238"/>
+  <rect x="548" y="398" width="44" height="14" rx="3" fill="#0D1B21"/>
+  <text x="570" y="409" font-size="9" fill="#4FC3F7" text-anchor="middle" font-family="monospace">VOL 32</text>
+  <circle cx="607" cy="405" r="8" fill="#455A64" stroke="#90A4AE" stroke-width="2"/>
+  <line x1="607" y1="405" x2="612" y2="399" stroke="#CFD8DC" stroke-width="2"/>
+  <circle cx="585" cy="416" r="3" fill="#E53935"/>
+  <rect x="650" y="390" width="90" height="30" rx="5" fill="#111A1E"/>
+  <path d="M689 398l11 7 -11 7z" fill="#ECEFF1"/>
+  <circle cx="695" cy="416" r="3" fill="#E53935"/>
+  <text x="585" y="382" font-size="13" fill="#78909C" text-anchor="middle">Stereo</text>
+  <text x="695" y="382" font-size="13" fill="#78909C" text-anchor="middle">Streaming</text>
+
+  <!-- Fan -->
+  <g transform="translate(1010 0)">
+    <ellipse cx="0" cy="606" rx="30" ry="7" fill="#37474F"/>
+    <rect x="-4" y="532" width="8" height="74" fill="#546E7A"/>
+    <circle cx="0" cy="504" r="32" fill="#ECEFF1" stroke="#546E7A" stroke-width="3"/>
+    <g fill="#90A4AE">
+      <path d="M0 504 C -6 488 4 478 10 484 C 14 490 8 498 0 504Z"/>
+      <path d="M0 504 C 16 506 20 518 12 522 C 4 524 0 514 0 504Z"/>
+      <path d="M0 504 C -10 516 -22 512 -20 504 C -18 496 -8 498 0 504Z"/>
+    </g>
+    <circle cx="0" cy="504" r="5" fill="#37474F"/>
+    <circle cx="-14" cy="604" r="3" fill="#E53935"/>
+  </g>
+  <text x="966" y="514" font-size="15" fill="#5D4037" text-anchor="end">Fan</text>
+
+  <!-- Coffee table with the IR emitter (ESP32 with IR LED) -->
+  <rect x="550" y="552" width="180" height="14" rx="4" fill="#8D6E63"/>
+  <rect x="564" y="566" width="10" height="56" fill="#6D4C41"/>
+  <rect x="706" y="566" width="10" height="56" fill="#6D4C41"/>
+  <rect x="596" y="530" width="88" height="22" rx="6" fill="#37474F"/>
+  <rect x="652" y="537" width="24" height="9" rx="2" fill="#263238"/>
+  <circle cx="640" cy="528" r="28" fill="url(#glow)"/>
+  <path d="M632 532a8 8 0 0 1 16 0z" fill="#E53935"/>
+  <text x="640" y="592" font-size="15" font-weight="600" fill="#4E342E" text-anchor="middle">IR remote</text>
+
+  <!-- IR beams, one clear path per device: vermillion dots (Okabe-Ito, readable
+       with red-green colour blindness) on a white halo -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-dasharray="0 12" stroke-linecap="round" opacity="0.9">
+    <path d="M640 522 L640 340"/>
+    <path d="M630 524 L585 420"/>
+    <path d="M650 524 L695 420"/>
+    <path d="M634 524 L493 417"/>
+    <path d="M634 524 C 420 530, 400 420, 410 128"/>
+    <path d="M646 524 C 920 510, 880 200, 958 122"/>
+    <path d="M648 528 Q 880 560 955 424"/>
+    <path d="M648 532 L994 604"/>
+  </g>
+  <g fill="none" stroke="#D55E00" stroke-width="4.5" stroke-dasharray="0 12" stroke-linecap="round">
+    <path d="M640 522 L640 340"/>
+    <path d="M630 524 L585 420"/>
+    <path d="M650 524 L695 420"/>
+    <path d="M634 524 L493 417"/>
+    <path d="M634 524 C 420 530, 400 420, 410 128"/>
+    <path d="M646 524 C 920 510, 880 200, 958 122"/>
+    <path d="M648 528 Q 880 560 955 424"/>
+    <path d="M648 532 L994 604"/>
+  </g>
+
+  <!-- Wi-Fi link from tablet to emitter -->
+  <path d="M324 548 L594 540" fill="none" stroke="#1E88E5" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/>
+  <g transform="translate(372 547)" fill="none" stroke="#1E88E5" stroke-width="3" stroke-linecap="round">
+    <circle cx="0" cy="0" r="20" fill="#FFFFFF" stroke="none"/>
+    <path d="M-11 -2a16 16 0 0 1 22 0"/>
+    <path d="M-6 4a9 9 0 0 1 12 0"/>
+    <circle cx="0" cy="9" r="2" fill="#1E88E5" stroke="none"/>
+  </g>
+
+  <!-- Tablet -->
+  <g filter="url(#shadow)">
+    <rect x="38" y="146" width="282" height="466" rx="24" fill="#1F2A30"/>
+  </g>
+  <rect x="54" y="162" width="250" height="432" rx="12" fill="#ECEFF1"/>
+  <rect x="54" y="162" width="250" height="46" rx="12" fill="#37474F"/>
+  <rect x="54" y="194" width="250" height="14" fill="#37474F"/>
+  <text x="72" y="192" font-size="18" font-weight="700" fill="#FFFFFF">irlingo</text>
+  <circle cx="282" cy="185" r="5" fill="#E53935"/>
+
+  <!-- TV -->
+  <g transform="translate(64 218)">
+    <rect width="111" height="88" rx="9" fill="#FFFFFF" stroke="#CFD8DC"/>
+    <g transform="translate(18 -4)">
+    <rect x="23" y="28" width="28" height="19" rx="3" fill="none" stroke="#37474F" stroke-width="3"/>
+    <line x1="31" y1="53" x2="43" y2="53" stroke="#37474F" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="62" cy="13" r="5" fill="#E53935"/>
+    </g>
+    <text x="55.5" y="76" font-size="12" font-weight="600" fill="#263238" text-anchor="middle">TV</text>
+  </g>
+
+  <!-- Stereo -->
+  <g transform="translate(183 218)">
+    <rect width="111" height="88" rx="9" fill="#FFFFFF" stroke="#CFD8DC"/>
+    <g transform="translate(18 -4)">
+    <path d="M22 34h6l8-6v24l-8-6h-6z" fill="#37474F"/>
+    <path d="M41 35a9 9 0 0 1 0 12M45 31a15 15 0 0 1 0 20" fill="none" stroke="#37474F" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <text x="55.5" y="76" font-size="12" font-weight="600" fill="#263238" text-anchor="middle">Stereo</text>
+  </g>
+
+  <!-- Streaming -->
+  <g transform="translate(64 312)">
+    <rect width="111" height="88" rx="9" fill="#FFFFFF" stroke="#CFD8DC"/>
+    <g transform="translate(18 -4)">
+    <rect x="21" y="29" width="32" height="22" rx="5" fill="#37474F"/>
+    <path d="M33 34l9 6-9 6z" fill="#FFFFFF"/>
+    </g>
+    <text x="55.5" y="76" font-size="12" font-weight="600" fill="#263238" text-anchor="middle">Streaming</text>
+  </g>
+
+  <!-- Light -->
+  <g transform="translate(183 312)">
+    <rect width="111" height="88" rx="9" fill="#FFFFFF" stroke="#CFD8DC"/>
+    <g transform="translate(18 -4)">
+    <circle cx="37" cy="36" r="10" fill="#FFD54F" stroke="#37474F" stroke-width="2.5"/>
+    <rect x="32" y="46" width="10" height="7" rx="2" fill="#37474F"/>
+    </g>
+    <text x="55.5" y="76" font-size="12" font-weight="600" fill="#263238" text-anchor="middle">Light</text>
+  </g>
+
+  <!-- Curtains -->
+  <g transform="translate(64 406)">
+    <rect width="111" height="88" rx="9" fill="#FFFFFF" stroke="#CFD8DC"/>
+    <g transform="translate(18 -4)">
+    <line x1="21" y1="28" x2="53" y2="28" stroke="#37474F" stroke-width="3" stroke-linecap="round"/>
+    <path d="M23 30h9c-2 8 2 14 0 22h-9z M42 30h9v22h-9c-2-8 2-14 0-22z" fill="#4F7A78"/>
+    </g>
+    <text x="55.5" y="76" font-size="12" font-weight="600" fill="#263238" text-anchor="middle">Curtains</text>
+  </g>
+
+  <!-- Fan -->
+  <g transform="translate(183 406)">
+    <rect width="111" height="88" rx="9" fill="#FFFFFF" stroke="#CFD8DC"/>
+    <g transform="translate(18 -4)">
+    <g transform="translate(37 40)">
+      <circle r="18" fill="none" stroke="#37474F" stroke-width="2.5"/>
+      <g fill="#90A4AE">
+        <path d="M0 0 C -4 -10 2 -16 6 -12 C 9 -8 5 -3 0 0Z"/>
+        <path d="M0 0 C 10 1 12 9 7 11 C 2 12 0 6 0 0Z"/>
+        <path d="M0 0 C -6 8 -14 6 -12 1 C -11 -4 -5 -3 0 0Z"/>
+      </g>
+      <circle r="3" fill="#37474F"/>
+    </g>
+    </g>
+    <text x="55.5" y="76" font-size="12" font-weight="600" fill="#263238" text-anchor="middle">Fan</text>
+  </g>
+
+  <!-- Candles -->
+  <g transform="translate(64 500)">
+    <rect width="111" height="88" rx="9" fill="#FFFFFF" stroke="#CFD8DC"/>
+    <g transform="translate(18 -4)">
+    <g fill="#FFF8E1" stroke="#37474F" stroke-width="2">
+      <rect x="27" y="36" width="9" height="20" rx="2"/>
+      <rect x="40" y="30" width="9" height="26" rx="2"/>
+    </g>
+    <g fill="#FFB300">
+      <path d="M31.5 25c3 4 3 8 0 8c-3 0-3-4 0-8z"/>
+      <path d="M44.5 19c3 4 3 8 0 8c-3 0-3-4 0-8z"/>
+    </g>
+    </g>
+    <text x="55.5" y="76" font-size="12" font-weight="600" fill="#263238" text-anchor="middle">Candles</text>
+  </g>
+
+  <!-- Air conditioner -->
+  <g transform="translate(183 500)">
+    <rect width="111" height="88" rx="9" fill="#FFFFFF" stroke="#CFD8DC"/>
+    <g transform="translate(8 -4)">
+    <text x="-2" y="44" font-size="26" font-weight="700" fill="#263238">21°</text>
+    <text x="-2" y="58" font-size="10" fill="#FF7043">HEAT</text>
+    <g fill="#ECEFF1" stroke="#90A4AE">
+      <circle cx="58" cy="36" r="11"/><circle cx="84" cy="36" r="11"/>
+    </g>
+    <path d="M53 36h10M79 36h10M84 31v10" stroke="#37474F" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <text x="55.5" y="76" font-size="12" font-weight="600" fill="#263238" text-anchor="middle">Air conditioner</text>
+  </g>
+</svg>

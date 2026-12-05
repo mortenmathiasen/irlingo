@@ -11,8 +11,8 @@ The same remotes and the same encoder run in three places:
 | | What it is | Runs on |
 |-|------------|---------|
 | **The `irlingo` command** | a command line tool, for scripts, cron, Node-RED and other software | a Raspberry Pi with an IR LED |
-| **The ESPHome component** | the remotes built into an ESP32's firmware, as climate entities, buttons and automations | an ESP32 (or ESP8266, RP2040) with an IR LED |
-| **The Home Assistant integration** | the remotes in Home Assistant, sent through an infrared emitter | Home Assistant, with an ESP32, Broadlink or other emitter |
+| **The ESPHome component** | the remotes built into an ESP32's firmware, as climate entities, buttons and automations | an ESP32 (or ESP8266, RP2040) with an IR LED, or a Tuya IR blaster |
+| **The Home Assistant integration** | the remotes in Home Assistant, sent through an infrared emitter | Home Assistant, with an ESP32, a Tuya IR blaster, a Broadlink or other emitter |
 
 All of them send the same code for the same remote and setting. Choose in two
 steps: the hardware that sends, then what controls it.
@@ -41,9 +41,9 @@ resistors, or a ready-made board.
 
 | Choose | Hardware | When |
 |--------|----------|------|
-| **Home Assistant with the integration** | an ESP32, or any emitter Home Assistant has | the quickest setup with Home Assistant: remotes are added from the user interface, all of them available, no firmware install per remote |
-| **Home Assistant with the ESPHome component** | an ESP32 | the ESP32 must also work on its own, e.g. timers on the device, or when Home Assistant or the network is down |
-| **The ESP32 on its own** | an ESP32 | no Home Assistant: a web page on the ESP32, schedules, push buttons, or MQTT |
+| **Home Assistant with the integration** | an ESP32 or Tuya IR blaster, or any emitter Home Assistant has | the quickest setup with Home Assistant: remotes are added from the user interface, all of them available, no firmware install per remote |
+| **Home Assistant with the ESPHome component** | an ESP32 or Tuya IR blaster | the ESP32 must also work on its own, e.g. timers on the device, or when Home Assistant or the network is down |
+| **The ESP32 on its own** | an ESP32 or Tuya IR blaster | no Home Assistant: a web page on the ESP32, schedules, push buttons, or MQTT |
 | **The `irlingo` command** | a Raspberry Pi | scripts, cron, Node-RED, other home automation software, or Home Assistant through `shell_command` |
 
 The integration and the ESPHome component can share one ESP32; see
@@ -56,6 +56,7 @@ for a detailed comparison.
 
 1. An ESP32 with an IR LED, see [Connecting an IR LED](hardware.md#esp32-and-other-esphome-chips),
    set up as an emitter, see [Setting up an infrared emitter](home-assistant.md#setting-up-an-infrared-emitter);
+   a Tuya IR blaster flashed with ESPHome, see [A Tuya IR blaster as emitter](tuya-ir-blaster.md);
    or an emitter you already have.
 2. Install the integration and add your remotes, see
    [Installing](home-assistant.md#installing) and
@@ -63,7 +64,8 @@ for a detailed comparison.
 
 **The ESPHome component, with or without Home Assistant**
 
-1. An ESP32 with an IR LED, see [Connecting an IR LED](hardware.md#esp32-and-other-esphome-chips).
+1. An ESP32 with an IR LED, see [Connecting an IR LED](hardware.md#esp32-and-other-esphome-chips),
+   or a Tuya IR blaster flashed with ESPHome, see [A Tuya IR blaster as emitter](tuya-ir-blaster.md).
 2. Add irlingo and your remotes to its YAML, see
    [irlingo on ESPHome](esphome.md#configuration).
 3. With Home Assistant, the device's climate entities and buttons show up
@@ -79,7 +81,7 @@ for a detailed comparison.
    Assistant and Node-RED see [Integration](integration.md).
 
 **The device is in another place**, e.g. a summer house, and Home Assistant at
-home: an ESP32 there connects home through WireGuard, see
+home: an ESP32 or Tuya IR blaster there connects home through WireGuard, see
 [An ESP32 in another place](remote-location.md).
 
 **Your remote is not included:** convert a LIRC file or record your remote,

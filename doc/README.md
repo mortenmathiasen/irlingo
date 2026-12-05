@@ -8,10 +8,10 @@ New to irlingo? Start with [Getting started](getting-started.md), which helps yo
 
 | Guide | What it covers |
 |-------|----------------|
-| [Getting started](getting-started.md) | What irlingo is, choosing between an ESP32 and a Raspberry Pi, and between Home Assistant and other approaches, then where to install |
+| [Getting started](getting-started.md) | What irlingo is, choosing between an ESP32, a Tuya IR blaster and a Raspberry Pi, and between Home Assistant and other approaches, then where to install |
 | [Installation](installation.md) | The command line tool on a Raspberry Pi: hardware, release packages, enabling the IR transmitter, building from source, cross compiling, upgrading |
 | [irlingo in Home Assistant](home-assistant.md) | The Home Assistant integration: remotes as climate, button and remote entities, sent through any infrared emitter, setting up an ESP32 as emitter, choosing between the integration and the ESPHome component |
-| [irlingo on ESPHome](esphome.md) | Sending irlingo remotes from an ESP32, ESP8266 or RP2040 with ESPHome, supported chips |
+| [irlingo on ESPHome](esphome.md) | Sending irlingo remotes from an ESP32, ESP8266, RP2040 or Tuya IR blaster with ESPHome, supported chips |
 | [A Tuya IR blaster as emitter](tuya-ir-blaster.md) | Flashing a Tuya "AI Universal remote" (BK7231N) with ESPHome over Wi-Fi, and using it with irlingo |
 | [An ESP32 in another place](remote-location.md) | Controlling an ESP32 on another network, e.g. a summer house, from Home Assistant through WireGuard |
 | [Connecting an IR LED](hardware.md) | Circuits, parts and pins for a Raspberry Pi, an ESP32 or another ESPHome chip, finding the right pins on your board, testing with a visible LED, checking that the LED sends |
@@ -25,7 +25,7 @@ New to irlingo? Start with [Getting started](getting-started.md), which helps yo
 
 ## Quick start on a Raspberry Pi
 
-For Home Assistant or an ESP32, see [Getting started](getting-started.md) instead. On a Raspberry Pi with an IR LED on GPIO 17:
+For Home Assistant, an ESP32 or a Tuya IR blaster, see [Getting started](getting-started.md) instead. On a Raspberry Pi with an IR LED on GPIO 17:
 
 ```
 # 1. Install the package for your Pi (see Installation for which one)

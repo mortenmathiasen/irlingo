@@ -8,6 +8,11 @@ through that tunnel. This works the same for the
 [ESPHome component](esphome.md) and for an emitter used by the
 [Home Assistant integration](home-assistant.md).
 
+A Tuya IR blaster flashed with ESPHome works here as well as an ESP32, see
+[A Tuya IR blaster as emitter](tuya-ir-blaster.md): its configuration with the `wireguard` and `time` parts
+below compiles (70% flash), but has not been tested over a tunnel yet. Where
+this guide says ESP32, read the blaster.
+
 Tested with Home Assistant 2026.11 on Home Assistant OS, the community
 WireGuard app 0.14 and ESPHome 2026.11.
 

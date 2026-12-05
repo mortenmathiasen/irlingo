@@ -2,7 +2,7 @@
 
 The irlingo integration sends irlingo's remotes from Home Assistant, through
 any infrared emitter Home Assistant has: an ESP32 with an IR LED running
-ESPHome, a Broadlink remote, an SMLIGHT device and others. Air conditioners
+ESPHome, a Tuya IR blaster flashed with ESPHome, a Broadlink remote, an SMLIGHT device and others. Air conditioners
 become climate entities; TVs, receivers and other remotes get a button for
 each key and a remote entity for automations.
 
@@ -36,6 +36,11 @@ component send.
 The integration builds the codes; an infrared emitter entity sends them.
 
 ### An ESP32 with ESPHome
+
+A Tuya Wi-Fi IR blaster ("AI Universal remote") flashed with ESPHome is a good
+alternative to an ESP32, with no soldering: its IR LEDs are built in, on `P7`
+instead of `GPIO4`, and `non_blocking` is left out. See
+[A Tuya IR blaster as emitter](tuya-ir-blaster.md), which has the whole configuration.
 
 1. Connect an IR LED to the ESP32, see
    [Connecting an IR LED](hardware.md#esp32-and-other-esphome-chips).
@@ -203,7 +208,7 @@ remotes live:
 | | [ESPHome component](esphome.md) | Integration |
 |-|------------------|-------------|
 | Remotes | built into the ESP32's firmware | in Home Assistant |
-| Emitter | an ESP32, ESP8266 or RP2040 running ESPHome | any infrared emitter entity: ESPHome, Broadlink and others |
+| Emitter | an ESP32, ESP8266, RP2040 or Tuya IR blaster running ESPHome | any infrared emitter entity: ESPHome, Broadlink and others |
 | Set up in | YAML, then a firmware install per change | the user interface; a new remote needs no firmware install |
 | Without Home Assistant | works: schedules, buttons, a web page, see [Without Home Assistant](esphome.md#without-home-assistant) | does not work |
 | Without a network | schedules and buttons on the ESP32 still send | does not work |
@@ -224,6 +229,6 @@ Choose:
 
 ## An emitter in another place
 
-The emitter does not have to be on Home Assistant's network: an ESP32 in a
-summer house can connect home through a WireGuard tunnel, see
+The emitter does not have to be on Home Assistant's network: an ESP32 or
+Tuya IR blaster in a summer house can connect home through a WireGuard tunnel, see
 [An ESP32 in another place](remote-location.md).

@@ -34,7 +34,9 @@ for which to choose.
 ## Requirements
 
 - An ESP32 board with an IR LED circuit, see
-  [Connecting an IR LED](hardware.md). The classic ESP32 is tested; other chips
+  [Connecting an IR LED](hardware.md), or a Tuya IR blaster with a BK7231N,
+  which has its IR LEDs built in and is flashed over Wi-Fi without soldering,
+  see [A Tuya IR blaster as emitter](tuya-ir-blaster.md). The classic ESP32 is tested; other chips
   compile, see [Supported chips](#supported-chips). To test the board first,
   see [Testing with a visible LED](hardware.md#testing-with-a-visible-led).
 - ESPHome 2026.11 or newer.

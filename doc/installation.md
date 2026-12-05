@@ -1,6 +1,6 @@
 # Installation
 
-This guide installs the `irlingo` command on a Raspberry Pi. For an ESP32 see
+This guide installs the `irlingo` command on a Raspberry Pi. For an ESP32 or Tuya IR blaster see
 [irlingo on ESPHome](esphome.md), for Home Assistant
 [irlingo in Home Assistant](home-assistant.md), and to choose between them
 [Getting started](getting-started.md).

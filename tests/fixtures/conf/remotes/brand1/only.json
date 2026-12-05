@@ -1,6 +1,5 @@
 {
-    "description": "Fixture with an unknown plugin",
-    "plugin": "no_such_plugin",
+    "description": "Fixture brand1/only",
     "frequency": 36000,
     "dutycycle": 0.33,
     "transmitter": {

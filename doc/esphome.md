@@ -252,7 +252,7 @@ rejects it.
 
 The remotes you list are built into the firmware, without their test vectors.
 On every send the device parses the remote, applies the features, overrides,
-variants, checksums and plugin, and turns the code into pulses for
+variants and checksums, and turns the code into pulses for
 `remote_transmitter`, as the `irlingo` command does on Linux. The log shows the
 code (at level `DEBUG`) and how many pulses were sent.
 

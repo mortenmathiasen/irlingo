@@ -1,3 +1,8 @@
+/// @file
+/// The irlingo command: reads the command line, loads the remote, builds the
+/// code and sends it. See
+/// [Usage](https://github.com/mortenmathiasen/irlingo/blob/master/doc/usage.md).
+/// @ingroup linux
 #include <unistd.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -10,24 +15,18 @@
 #include "log.h"
 #include "config.h"
 
-#include "plugins.h"
 #include "checksum.h"
 #include "remotes.h"
 #include "state.h"
 
+/// The values given with --feature, at the index of their feature in the remote
 featureT *requestedFeatures = 0;
 
-static char *configfilepath = 0;
-static char *globalpath = 0;
-static char *localpath = 0;
+static char *configfilepath = 0;  // The remote file
+static char *globalpath = 0;      // The installed remotes, DATADIR/conf/remotes/
+static char *localpath = 0;       // The remotes in the current directory, ./conf/remotes/
 
-static const char *PROGRAMNAME = 0;
-
-typedef struct p {
-  char *text;
-  int ircode;
-  int position;
-} parameter;
+static const char *PROGRAMNAME = 0;  // argv[0], for the usage text
 
 static struct option long_options[] = {/* These options don’t set a flag.
                                           We distinguish them by their indices. */
@@ -37,6 +36,7 @@ static struct option long_options[] = {/* These options don’t set a flag.
 
 void printAvailableConfigFiles();
 
+/// Print how to use the command and exit with an error
 void usage() {
   printf("\nusage:      %s\n", PROGRAMNAME);
   printf("            --remote, -r REMOTE\n");
@@ -54,6 +54,7 @@ void usage() {
   exit(EXIT_FAILURE);
 }
 
+/// Print the features of the loaded remote and their values
 void printAvailableFeatures() {
   assert("No features without configfile" && configfilepath);
 
@@ -67,6 +68,8 @@ void printAvailableFeatures() {
   }
 }
 
+/// Set the directories remotes are looked up in: ./conf/remotes/ first, then
+/// the installed DATADIR/conf/remotes/
 void initializeDataPaths() {
   if (globalpath)
     return;
@@ -85,6 +88,9 @@ void initializeDataPaths() {
   free(tmplocalpath);
 }
 
+/// Find and load the remote given with --remote: a path to a file, or a remote
+/// name looked up in the remote directories (see findRemote()). Exits with the
+/// usage text when it is ambiguous, not found or cannot be loaded.
 void loadConfigfile(char *configfile) {
   if (configfilepath)
     return;
@@ -133,6 +139,8 @@ void loadConfigfile(char *configfile) {
   }
 }
 
+/// Store a value given with --feature, or exit with the usage text when the
+/// remote has no such feature value
 void insertFeatureValue(const char *Name, const char *Value) {
   // Requested features are stored at their index in the configuration file,
   // so repeating a feature replaces the earlier value
@@ -150,6 +158,7 @@ void insertFeatureValue(const char *Name, const char *Value) {
 // Remotes are listed in full up to this number, otherwise --list does it
 #define MAX_REMOTES_IN_HELP 40
 
+/// Print the remotes found, or their number when there are many
 void printAvailableConfigFiles() {
   const char *dirs[] = {localpath, globalpath};
   remoteListT list;
@@ -167,6 +176,7 @@ void printAvailableConfigFiles() {
   freeRemoteList(&list);
 }
 
+/// Print every remote found, one per line, for --list, and exit
 void listAllRemotes() {
   const char *dirs[] = {localpath, globalpath};
   remoteListT list;
@@ -178,6 +188,7 @@ void listAllRemotes() {
   exit(count ? EXIT_SUCCESS : EXIT_FAILURE);
 }
 
+/// Run the command; see usage()
 int main(int argc, char *argv[]) {
   PROGRAMNAME = argv[0];
   int helprequested = false;
@@ -288,16 +299,6 @@ int main(int argc, char *argv[]) {
     exit(EXIT_FAILURE);
   }
 
-  // Remote specific plugin. Files from PIIR 1.x name none, but get the
-  // Panasonic checksum from their file name unless they define checksums.
-  const char *plugin = 0;
-  loadPlugin(&plugin);
-  if (!plugin && !loadChecksums() && !hasVariants())
-    plugin = legacyRemotePlugin(configfilepath);
-  if (applyRemotePlugin(plugin, symbolString)) {
-    printf("Unknown plugin '%s' in %s\n", plugin, configfilepath);
-    exit(EXIT_FAILURE);
-  }
   log_debug("Transmitting: %s", symbolString);
   // Load outPin number from config file
   loadOutPin(&outPin);

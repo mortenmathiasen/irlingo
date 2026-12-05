@@ -248,9 +248,6 @@ static void test_minimal_remote(void) {
   loadFeaturedCode(features, &code);
   CHECK_EQ_STR("", code);
   free(code);
-  const char *plugin = (const char *) 1;
-  loadPlugin(&plugin);
-  CHECK(plugin == NULL);
 }
 
 static void test_feature_longer_than_template(void) {

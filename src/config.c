@@ -1,3 +1,6 @@
+/// @file
+/// The irlingo command's remote, see config.h.
+/// @ingroup linux
 #include <stdlib.h>
 #include <string.h>
 #include "config.h"
@@ -89,8 +92,6 @@ void loadOutPin(unsigned int *outPin) { *outPin = REMOTE ? irRemoteOutPin(REMOTE
 void loadDescription(const char **description) { *description = REMOTE ? irRemoteDescription(REMOTE) : 0; }
 
 void loadDevice(const char **device) { *device = REMOTE ? irRemoteDevice(REMOTE) : 0; }
-
-void loadPlugin(const char **plugin) { *plugin = REMOTE ? irRemotePlugin(REMOTE) : 0; }
 
 void loadFrequency(int *frequency) { *frequency = REMOTE ? irRemoteFrequency(REMOTE) : 0; }
 

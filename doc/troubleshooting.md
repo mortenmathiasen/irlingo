@@ -64,14 +64,13 @@ These matter when you write or edit remotes; see [Remote file format](remote-for
 | `Cannot load remote 'NAME' from FILE` | the file is not valid JSON; check it with `python3 -m json.tool FILE` |
 | `JSON file FILE root not an object` | the file must hold one JSON object |
 | `JSON file FILE has no template` | `template` is missing |
-| `Symbol definitions configuraiton not found` | `symboldefinitions` is missing |
+| `Symbol definitions configuration not found` | `symboldefinitions` is missing |
 | `Undefined symbol 'X'` | the code uses a symbol not in `symboldefinitions` |
 | `Feature code '...' is longer than the template` (warning) | the extra symbols are cut off; make the template longer |
 | `Feature 'NAME'='VALUE' not found in FILE` | a [variant](remote-format.md#variants) has `features` but lacks this value |
 | `Override N in FILE needs "when" and "code"` | a malformed override, which is skipped |
 | `Variant N in FILE needs "when" and "template"` | a malformed variant, which is skipped |
 | `Invalid checksum in FILE` | a checksum is malformed or refers to units beyond the end of the code; the message logged before it names the setting |
-| `Unknown plugin 'NAME' in FILE` | the only plugin is `hvac_panasonic` |
 
 ## Getting more information
 

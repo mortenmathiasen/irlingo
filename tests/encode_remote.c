@@ -2,13 +2,12 @@
 //
 // usage: encode_remote REMOTE.json < FEATURES
 // Each line of FEATURES holds NAME=VALUE pairs separated by spaces; the code
-// for them (features, checksums and plugin applied) is printed on a line.
+// for them (features and checksums applied) is printed on a line.
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 #include "config.h"
 #include "checksum.h"
-#include "plugins.h"
 #include "log.h"
 
 int main(int argc, char *argv[]) {
@@ -20,10 +19,6 @@ int main(int argc, char *argv[]) {
   loadConfig(argv[1]);
   if (!isConfigLoaded())
     return 2;
-  const char *plugin = NULL;
-  loadPlugin(&plugin);
-  if (!plugin && !loadChecksums() && !hasVariants())
-    plugin = legacyRemotePlugin(argv[1]);
 
   size_t featureCount = getAllFeaturesCount();
   featureT *features = calloc(featureCount ? featureCount : 1, sizeof(featureT));
@@ -48,7 +43,7 @@ int main(int argc, char *argv[]) {
     }
     char *code = NULL;
     loadFeaturedCode(features, &code);
-    if (applyConfigChecksums(code) || applyRemotePlugin(plugin, code))
+    if (applyConfigChecksums(code))
       result = 1;
     printf("%s\n", code);
     free(code);

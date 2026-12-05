@@ -1,3 +1,6 @@
+/// @file
+/// Declarative checksums, see checksum.h.
+/// @ingroup core
 #include <string.h>
 #include "checksum.h"
 #include "pulses.h"
@@ -21,6 +24,8 @@ static int readNumber(const JSON_Object *spec, const char *name, int required, l
   return 0;
 }
 
+// Read an optional true or false. Returns 0 when it is valid or missing (then
+// *value is left as it is).
 static int readFlag(const JSON_Object *spec, const char *name, int *value) {
   JSON_Value *v = json_object_get_value(spec, name);
   if (!v)
@@ -43,19 +48,21 @@ static unsigned readUnit(const char *code, const size_t *bitPos, long index, int
   return value;
 }
 
+// Write value into unit number index of width bits
 static void writeUnit(char *code, const size_t *bitPos, long index, int width, int msbFirst, char zero, char one,
                       unsigned value) {
   for (int i = 0; i < width; i++)
     code[bitPos[index * width + i]] = value & (1u << (msbFirst ? width - 1 - i : i)) ? one : zero;
 }
 
-// A list of unit numbers: those of a JSON array, or count numbers from first
+/// A list of unit numbers: those of a JSON array, or count numbers from first
 typedef struct {
-  const JSON_Array *array;
-  long first;
-  size_t count;
+  const JSON_Array *array;  ///< The unit numbers, or NULL for first to first + count - 1
+  long first;               ///< The first unit number when array is NULL
+  size_t count;             ///< The number of units
 } unitList;
 
+// Unit number i of the list
 static long unitAt(const unitList *list, size_t i) {
   return list->array ? (long) json_array_get_number(list->array, i) : list->first + (long) i;
 }
@@ -120,6 +127,7 @@ static int readResultUnits(const JSON_Object *spec, unitList *list) {
   return 0;
 }
 
+// value with its lowest width bits in reverse order
 static unsigned reflect(unsigned value, int width) {
   unsigned result = 0;
   for (int i = 0; i < width; i++) {
@@ -148,6 +156,7 @@ static unsigned crcUnit(unsigned crc, unsigned u, int unitWidth, unsigned poly, 
   return crc;
 }
 
+// The number of bits set in value
 static int bitCount(unsigned value) {
   int count = 0;
   for (; value; value &= value - 1)
@@ -155,8 +164,10 @@ static int bitCount(unsigned value) {
   return count;
 }
 
+/// The "type" of a checksum
 enum checksumType { SUM, XOR, POPCOUNT, CRC };
 
+// Apply one checksum entry. Returns 1 when it is invalid (logged).
 static int applyChecksum(const JSON_Object *spec, char *code, size_t *bitPos) {
   static const char *typeNames[] = {"sum", "xor", "popcount", "crc"};
   const char *type = json_object_get_string(spec, "type");

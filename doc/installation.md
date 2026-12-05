@@ -236,11 +236,11 @@ To upgrade:
 
 ## Upgrading from PIIR 1.x
 
-The command line options and remote files of PIIR 1.x still work. What changed:
+The command line options of PIIR 1.x still work, and so do its remote files, except for Panasonic air conditioners (see Plugins below). What changed:
 
 - **Build system.** CMake instead of autotools: `./autogen.sh && ./configure && make && sudo make install` becomes `cmake -B build && cmake --build build && sudo cmake --install build`. The default prefix is still `/usr/local`.
 - **Transmitter.** PIIR 1.x always used pigpio. PIIR 2 uses the kernel IR driver, which needs the `dtoverlay=gpio-ir-tx,gpio_pin=17` line (see [above](#enabling-the-kernel-ir-transmitter)) and ignores `outpin`. Without the overlay irlingo stops with `Cannot open /dev/lirc0`. To keep pigpio and `outpin`, build with `-DIRLINGO_GPIO_BACKEND=pigpio` (release 2.1.0 or later).
 - **Exit codes and output.** After errors and `--help`, PIIR 1.x aborted (exit status 134); PIIR 2 exits with 1. The `gpioWaveTxSend OK` line is only printed by the pigpio backend.
 - **Remote locations.** Remotes are in manufacturer directories, e.g. `conf/remotes/panasonic/hvac_panasonic.json`. Your own remotes directly in `conf/remotes/` are still found, and `--remote hvac_panasonic` still works.
-- **Plugins.** A remote names its plugin (`"plugin": "hvac_panasonic"`) or defines its checksums in the file. Remote files with neither, whose path contains `hvac_panasonic`, still get the Panasonic checksum.
+- **Plugins.** irlingo has no plugins. PIIR 1.x added the Panasonic checksum to remote files whose name contained `hvac_panasonic`; irlingo computes it with a [`checksums`](remote-format.md#checksums) entry in the remote file. Use the shipped `panasonic/hvac_panasonic`, or copy its `checksums` into your own file.
 - **Codes sent.** PIIR 1.x applied only the last `--feature`; PIIR 2 applies all of them, in the order of the remote file. For `hvac_panasonic`, `mode=FAN` now sends the fixed 27 degrees, and `option=QUIET`, `option=8` and `option=10` override the fan speed and mode, as the original remote does.

@@ -1,3 +1,7 @@
+/// @file
+/// The pigpio backend, see irslinger.h. Built when IRLINGO_GPIO_BACKEND is
+/// pigpio, or auto and neither the kernel IR driver nor libgpiod is found.
+/// @ingroup linux
 #ifdef HAVE_PIGPIO_H
 
 #include <string.h>
@@ -65,7 +69,8 @@ int addSpace(uint32_t outPin, unsigned long duration, gpioPulse_t *irSignal, uns
   return addPulse(0, 1 << outPin, duration, irSignal, pulseCount);
 }
 
-// Transmit generated wave using available library
+/// Send the levels in irSignal on GPIO pin outPin as a pigpio wave, timed by
+/// DMA. Returns 0 on success.
 int transmitWave(uint32_t outPin, gpioPulse_t *irSignal, unsigned int *pulseCount) {
   // Prepare DMA channels
   gpioCfgDMAchannels(5, 4);

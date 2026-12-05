@@ -1,3 +1,6 @@
+/// @file
+/// The toggle state file, see state.h.
+/// @ingroup linux
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
@@ -11,6 +14,7 @@
 
 #define STATE_FILE "toggle-state"
 
+// a/b, allocated
 static char *join(const char *a, const char *b) {
   char *path = malloc(strlen(a) + strlen(b) + 2);
   sprintf(path, "%s/%s", a, b);

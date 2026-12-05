@@ -1,7 +1,7 @@
 """irlingo's encoder in Python: feature values to IR timings.
 
 A port of irlingo's portable C core (components/irlingo/: irremote.c,
-checksum.c, pulses.c and the hvac_panasonic plugin), so Home Assistant sends
+checksum.c and pulses.c), so Home Assistant sends
 exactly the codes the irlingo command and the ESPHome component send. The
 test suite checks it against every remote's test vectors and against the C
 encoder for every feature value.
@@ -25,7 +25,7 @@ _U32 = 0xFFFFFFFF
 
 
 class EncodeError(Exception):
-    """A code cannot be built: an invalid checksum, plugin or symbol."""
+    """A code cannot be built: an invalid checksum or symbol."""
 
 
 class Remote:
@@ -69,17 +69,6 @@ class Remote:
         return _whole(self.data.get("frequency"))
 
     @property
-    def plugin(self) -> str | None:
-        """The remote's plugin. A remote without a plugin, checksums or variants
-        whose name contains hvac_panasonic gets that plugin, as in PIIR 1.x."""
-        plugin = self.data.get("plugin")
-        if isinstance(plugin, str):
-            return plugin
-        if not self.data.get("checksums") and not self.data.get("variants") and "hvac_panasonic" in self.name:
-            return "hvac_panasonic"
-        return None
-
-    @property
     def has_toggle(self) -> bool:
         """Whether the remote has a toggle bit, sending other codes every other press."""
         toggle = self.data.get("toggle")
@@ -89,12 +78,12 @@ class Remote:
 
     def encode(self, requested: Mapping[str, str] | None, toggled: bool = False) -> str:
         """The code for these feature values: the template with the features,
-        overrides and variants applied, then checksums and the plugin."""
+        overrides and variants applied, then checksums."""
         code, definition = self._featured_code(requested, toggled)
         checksums = definition.get("checksums") if isinstance(definition, dict) else None
         if checksums:
             code = apply_checksums(checksums, code)
-        return apply_plugin(self.plugin, code)
+        return code
 
     def timings(self, code: str) -> list[int]:
         """The pulses (positive) and spaces (negative) of a code, in microseconds."""
@@ -391,45 +380,6 @@ def apply_checksums(checksums: Any, code: str) -> str:
             raise EncodeError(f"Checksum {index} is not an object")
         _apply_checksum(spec, symbols)
     return "".join(symbols)
-
-
-# Plugins (plugins.c, hvac_panasonic_plugin.c)
-
-
-def _hvac_panasonic(code: str) -> str:
-    """Panasonic's checksum: 0xF4 plus the first 26 bytes, sent lowest bit first,
-    into the byte after them. Symbols other than 0 and 1 are skipped."""
-    symbols = list(code)
-    index = 0
-
-    def skip() -> None:
-        nonlocal index
-        while index < len(symbols) and symbols[index] not in ("0", "1"):
-            index += 1
-
-    checksum = 0b11110100
-    for _ in range(26):
-        skip()
-        byte = 0
-        for i in range(8):
-            if index + i < len(symbols) and symbols[index + i] == "1":
-                byte |= 1 << i
-        index += 8
-        checksum = (checksum + byte) & 0xFF
-    skip()
-    for i in range(8):
-        if index + 7 - i < len(symbols):
-            symbols[index + 7 - i] = "1" if (checksum << i) & 0x80 else "0"
-    return "".join(symbols)
-
-
-def apply_plugin(plugin: str | None, code: str) -> str:
-    """The code after the remote's plugin, if it has one."""
-    if plugin is None:
-        return code
-    if plugin == "hvac_panasonic":
-        return _hvac_panasonic(code)
-    raise EncodeError(f"Unknown plugin {plugin}")
 
 
 # Pulses (pulses.c)

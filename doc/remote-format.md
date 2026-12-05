@@ -15,7 +15,6 @@ A remote is a JSON file. It describes the symbols a remote sends (a mark and a s
   - [variants](#variants)
   - [checksums](#checksums)
   - [toggle](#toggle)
-  - [plugin](#plugin)
   - [tests](#tests)
 - [Limits](#limits)
 
@@ -95,9 +94,8 @@ For `mode=HEAT`, `temperature=21`:
 3. **Features.** Each feature given on the command line is applied, in the order the features appear in the file (not the order on the command line). A feature's code is laid over the code: each symbol replaces the one at the same position, a space keeps it.
 4. **Overrides.** Every override whose `when` matches is applied the same way, in order.
 5. **Checksums.** The `checksums` are computed, in order, into the code.
-6. **Plugin.** If the remote names a `plugin`, it post-processes the code.
-7. **Toggle.** For a remote with a `toggle` section, on every other press the toggle codes are used instead of the feature codes.
-8. **Transmission.** Each symbol is sent as its mark and space.
+6. **Toggle.** For a remote with a `toggle` section, on every other press the toggle codes are used instead of the feature codes.
+7. **Transmission.** Each symbol is sent as its mark and space.
 
 ## Settings
 
@@ -114,7 +112,6 @@ For `mode=HEAT`, `temperature=21`:
 | `variants` | no | other templates for some feature values |
 | `checksums` | no | checksums computed into the code |
 | `toggle` | no | codes for every other press |
-| `plugin` | no | a built-in post-processing step |
 | `tests` | no | codes the real remote sends, checked by the test suite |
 
 Settings irlingo does not know, e.g. `source`, are ignored.
@@ -257,14 +254,6 @@ Checksums are applied in order, so a later one can cover the unit an earlier one
 ```
 
 Protocols such as RC5 and RC6 flip a bit on every new press. A remote with a `toggle` section, with the same structure as `features`, sends the toggle codes on every other press (a value missing there sends its normal code). irlingo keeps the state per remote in a file, see [Usage](usage.md#remotes-with-a-toggle-bit). Variants do not use the toggle section.
-
-### plugin
-
-```json
-"plugin": "hvac_panasonic"
-```
-
-A post-processing step compiled into irlingo, for what the settings above cannot express. The only plugin is `hvac_panasonic`, the checksum of Panasonic air conditioners, which `panasonic/hvac_panasonic` now computes with a `checksums` entry instead. Remote files from PIIR 1.x without `plugin`, `checksums` or `variants`, whose path contains `hvac_panasonic`, still get it.
 
 ### tests
 

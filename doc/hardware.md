@@ -3,6 +3,10 @@
 irlingo sends infrared through an IR LED on a GPIO pin. This guide shows how to
 connect one to a Raspberry Pi or an ESP32.
 
+To skip the wiring, a Tuya Wi-Fi IR blaster ("AI Universal remote") can replace
+the ESP32: it has the IR LEDs built in and is flashed with ESPHome over Wi-Fi,
+see [A Tuya IR blaster as emitter](tuya-ir-blaster.md).
+
 - [Parts](#parts)
 - [Two circuits](#two-circuits)
   - [LED directly on the GPIO pin: for testing](#led-directly-on-the-gpio-pin-for-testing)
@@ -120,7 +124,8 @@ your board and which are free.
 ## ESP32 and other ESPHome chips
 
 irlingo runs on the ESP32 as an ESPHome component, see
-[irlingo on ESPHome](esphome.md). It also compiles for the ESP32-S3, -C3 and
+[irlingo on ESPHome](esphome.md). A Tuya IR blaster needs none of this
+wiring, see [A Tuya IR blaster as emitter](tuya-ir-blaster.md). It also compiles for the ESP32-S3, -C3 and
 -C6, the ESP8266 and the RP2040, see
 [Supported chips](esphome.md#supported-chips). The wiring is the same as for
 the Raspberry Pi, and works with ESPHome's own

@@ -1,7 +1,7 @@
 # Usage
 
 This guide is about the `irlingo` command on a Raspberry Pi. In Home Assistant
-see [irlingo in Home Assistant](home-assistant.md), on an ESP32
+see [irlingo in Home Assistant](home-assistant.md), on an ESP32 or Tuya IR blaster
 [irlingo on ESPHome](esphome.md).
 
 - [Command line](#command-line)

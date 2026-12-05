@@ -111,60 +111,60 @@
 
   <!-- Wall speakers; speakers and TV together are as wide as the TV table -->
   <g filter="url(#shadow)">
-    <rect x="498" y="180" width="44" height="80" rx="8" fill="#37474F"/>
-    <rect x="858" y="180" width="44" height="80" rx="8" fill="#37474F"/>
+    <rect x="438" y="180" width="44" height="80" rx="8" fill="#37474F"/>
+    <rect x="798" y="180" width="44" height="80" rx="8" fill="#37474F"/>
   </g>
   <g fill="#263238" stroke="#546E7A" stroke-width="3">
-    <circle cx="520" cy="200" r="7"/><circle cx="520" cy="236" r="14"/>
-    <circle cx="880" cy="200" r="7"/><circle cx="880" cy="236" r="14"/>
+    <circle cx="460" cy="200" r="7"/><circle cx="460" cy="236" r="14"/>
+    <circle cx="820" cy="200" r="7"/><circle cx="820" cy="236" r="14"/>
   </g>
-  <g fill="#78909C"><circle cx="520" cy="236" r="4"/><circle cx="880" cy="236" r="4"/></g>
+  <g fill="#78909C"><circle cx="460" cy="236" r="4"/><circle cx="820" cy="236" r="4"/></g>
 
   <!-- TV -->
   <g filter="url(#shadow)">
-    <rect x="550" y="170" width="300" height="170" rx="9" fill="#1F2A30"/>
+    <rect x="490" y="170" width="300" height="170" rx="9" fill="#1F2A30"/>
   </g>
-  <rect x="560" y="180" width="280" height="150" rx="4" fill="url(#screen)"/>
-  <path d="M560 290 L640 236 L705 274 L775 222 L840 266 L840 330 L560 330 Z" fill="#FFFFFF" opacity="0.08"/>
-  <circle cx="790" cy="214" r="16" fill="#FFFFFF" opacity="0.12"/>
-  <circle cx="700" cy="335" r="3" fill="#E53935"/>
-  <text x="700" y="150" font-size="14" fill="#78909C" text-anchor="middle">TV</text>
+  <rect x="500" y="180" width="280" height="150" rx="4" fill="url(#screen)"/>
+  <path d="M500 290L580 236L645 274L715 222L780 266L780 330L500 330Z" fill="#FFFFFF" opacity="0.08"/>
+  <circle cx="730" cy="214" r="16" fill="#FFFFFF" opacity="0.12"/>
+  <circle cx="640" cy="335" r="3" fill="#E53935"/>
+  <text x="640" y="150" font-size="14" fill="#78909C" text-anchor="middle">TV</text>
 
   <!-- TV table -->
   <g filter="url(#shadow)">
-    <rect x="498" y="420" width="404" height="54" rx="6" fill="#8D6E63"/>
+    <rect x="438" y="420" width="404" height="54" rx="6" fill="#8D6E63"/>
   </g>
-  <rect x="498" y="420" width="404" height="8" rx="3" fill="#A1887F"/>
-  <rect x="514" y="474" width="10" height="8" fill="#5D4037"/>
-  <rect x="876" y="474" width="10" height="8" fill="#5D4037"/>
+  <rect x="438" y="420" width="404" height="8" rx="3" fill="#A1887F"/>
+  <rect x="454" y="474" width="10" height="8" fill="#5D4037"/>
+  <rect x="816" y="474" width="10" height="8" fill="#5D4037"/>
 
   <!-- IR candles -->
-  <circle cx="534" cy="404" r="26" fill="url(#lamp)"/>
+  <circle cx="474" cy="404" r="26" fill="url(#lamp)"/>
   <g fill="#FFF8E1" stroke="#D7CCC8">
-    <rect x="514" y="402" width="12" height="18" rx="3"/>
-    <rect x="529" y="398" width="12" height="22" rx="3"/>
-    <rect x="544" y="408" width="12" height="12" rx="3"/>
+    <rect x="454" y="402" width="12" height="18" rx="3"/>
+    <rect x="469" y="398" width="12" height="22" rx="3"/>
+    <rect x="484" y="408" width="12" height="12" rx="3"/>
   </g>
   <g fill="#FFB300">
-    <path d="M520 391c3 4 3 8 0 8c-3 0-3-4 0-8z"/>
-    <path d="M535 387c3 4 3 8 0 8c-3 0-3-4 0-8z"/>
-    <path d="M550 397c3 4 3 8 0 8c-3 0-3-4 0-8z"/>
+    <path d="M460 391c3 4 3 8 0 8c-3 0 -3 -4 0 -8z"/>
+    <path d="M475 387c3 4 3 8 0 8c-3 0 -3 -4 0 -8z"/>
+    <path d="M490 397c3 4 3 8 0 8c-3 0 -3 -4 0 -8z"/>
   </g>
-  <circle cx="550" cy="415" r="2.5" fill="#E53935"/>
-  <text x="535" y="380" font-size="13" fill="#78909C" text-anchor="middle">Candles</text>
+  <circle cx="490" cy="415" r="2.5" fill="#E53935"/>
+  <text x="475" y="380" font-size="13" fill="#78909C" text-anchor="middle">Candles</text>
 
   <!-- Stereo receiver and streaming box -->
-  <rect x="600" y="390" width="90" height="30" rx="5" fill="#263238"/>
-  <rect x="608" y="398" width="44" height="14" rx="3" fill="#0D1B21"/>
-  <text x="630" y="409" font-size="9" fill="#4FC3F7" text-anchor="middle" font-family="monospace">VOL 32</text>
-  <circle cx="667" cy="405" r="8" fill="#455A64" stroke="#90A4AE" stroke-width="2"/>
-  <line x1="667" y1="405" x2="672" y2="399" stroke="#CFD8DC" stroke-width="2"/>
-  <circle cx="645" cy="416" r="3" fill="#E53935"/>
-  <rect x="710" y="390" width="90" height="30" rx="5" fill="#111A1E"/>
-  <path d="M749 398l11 7-11 7z" fill="#ECEFF1"/>
-  <circle cx="755" cy="416" r="3" fill="#E53935"/>
-  <text x="645" y="382" font-size="13" fill="#78909C" text-anchor="middle">Stereo</text>
-  <text x="755" y="382" font-size="13" fill="#78909C" text-anchor="middle">Streaming</text>
+  <rect x="540" y="390" width="90" height="30" rx="5" fill="#263238"/>
+  <rect x="548" y="398" width="44" height="14" rx="3" fill="#0D1B21"/>
+  <text x="570" y="409" font-size="9" fill="#4FC3F7" text-anchor="middle" font-family="monospace">VOL 32</text>
+  <circle cx="607" cy="405" r="8" fill="#455A64" stroke="#90A4AE" stroke-width="2"/>
+  <line x1="607" y1="405" x2="612" y2="399" stroke="#CFD8DC" stroke-width="2"/>
+  <circle cx="585" cy="416" r="3" fill="#E53935"/>
+  <rect x="650" y="390" width="90" height="30" rx="5" fill="#111A1E"/>
+  <path d="M689 398l11 7 -11 7z" fill="#ECEFF1"/>
+  <circle cx="695" cy="416" r="3" fill="#E53935"/>
+  <text x="585" y="382" font-size="13" fill="#78909C" text-anchor="middle">Stereo</text>
+  <text x="695" y="382" font-size="13" fill="#78909C" text-anchor="middle">Streaming</text>
 
   <!-- Fan -->
   <g transform="translate(1010 0)">
@@ -182,40 +182,40 @@
   <text x="966" y="514" font-size="15" fill="#5D4037" text-anchor="end">Fan</text>
 
   <!-- Coffee table with the IR emitter (ESP32 with IR LED) -->
-  <rect x="610" y="552" width="180" height="14" rx="4" fill="#8D6E63"/>
-  <rect x="624" y="566" width="10" height="56" fill="#6D4C41"/>
-  <rect x="766" y="566" width="10" height="56" fill="#6D4C41"/>
-  <rect x="656" y="530" width="88" height="22" rx="6" fill="#37474F"/>
-  <rect x="712" y="537" width="24" height="9" rx="2" fill="#263238"/>
-  <circle cx="700" cy="528" r="28" fill="url(#glow)"/>
-  <path d="M692 532a8 8 0 0 1 16 0z" fill="#E53935"/>
-  <text x="700" y="592" font-size="15" font-weight="600" fill="#4E342E" text-anchor="middle">IR remote</text>
+  <rect x="550" y="552" width="180" height="14" rx="4" fill="#8D6E63"/>
+  <rect x="564" y="566" width="10" height="56" fill="#6D4C41"/>
+  <rect x="706" y="566" width="10" height="56" fill="#6D4C41"/>
+  <rect x="596" y="530" width="88" height="22" rx="6" fill="#37474F"/>
+  <rect x="652" y="537" width="24" height="9" rx="2" fill="#263238"/>
+  <circle cx="640" cy="528" r="28" fill="url(#glow)"/>
+  <path d="M632 532a8 8 0 0 1 16 0z" fill="#E53935"/>
+  <text x="640" y="592" font-size="15" font-weight="600" fill="#4E342E" text-anchor="middle">IR remote</text>
 
   <!-- IR beams, one clear path per device: vermillion dots (Okabe-Ito, readable
        with red-green colour blindness) on a white halo -->
   <g fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-dasharray="0 12" stroke-linecap="round" opacity="0.9">
-    <path d="M700 522 L700 340"/>
-    <path d="M690 524 L645 420"/>
-    <path d="M710 524 L755 420"/>
-    <path d="M694 524 L553 417"/>
-    <path d="M694 524 Q 390 500 410 128"/>
-    <path d="M706 524 C 950 510, 890 200, 958 122"/>
-    <path d="M708 528 Q 880 560 955 424"/>
-    <path d="M708 532 L994 604"/>
+    <path d="M640 522 L640 340"/>
+    <path d="M630 524 L585 420"/>
+    <path d="M650 524 L695 420"/>
+    <path d="M634 524 L493 417"/>
+    <path d="M634 524 C 420 530, 400 420, 410 128"/>
+    <path d="M646 524 C 920 510, 880 200, 958 122"/>
+    <path d="M648 528 Q 880 560 955 424"/>
+    <path d="M648 532 L994 604"/>
   </g>
   <g fill="none" stroke="#D55E00" stroke-width="4.5" stroke-dasharray="0 12" stroke-linecap="round">
-    <path d="M700 522 L700 340"/>
-    <path d="M690 524 L645 420"/>
-    <path d="M710 524 L755 420"/>
-    <path d="M694 524 L553 417"/>
-    <path d="M694 524 Q 390 500 410 128"/>
-    <path d="M706 524 C 950 510, 890 200, 958 122"/>
-    <path d="M708 528 Q 880 560 955 424"/>
-    <path d="M708 532 L994 604"/>
+    <path d="M640 522 L640 340"/>
+    <path d="M630 524 L585 420"/>
+    <path d="M650 524 L695 420"/>
+    <path d="M634 524 L493 417"/>
+    <path d="M634 524 C 420 530, 400 420, 410 128"/>
+    <path d="M646 524 C 920 510, 880 200, 958 122"/>
+    <path d="M648 528 Q 880 560 955 424"/>
+    <path d="M648 532 L994 604"/>
   </g>
 
   <!-- Wi-Fi link from tablet to emitter -->
-  <path d="M324 548 L654 540" fill="none" stroke="#1E88E5" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/>
+  <path d="M324 548 L594 540" fill="none" stroke="#1E88E5" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/>
   <g transform="translate(372 547)" fill="none" stroke="#1E88E5" stroke-width="3" stroke-linecap="round">
     <circle cx="0" cy="0" r="20" fill="#FFFFFF" stroke="none"/>
     <path d="M-11 -2a16 16 0 0 1 22 0"/>

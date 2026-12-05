@@ -10,7 +10,7 @@ irlingo (formerly PIIR) sends infrared signals like remote controls do, to TVs, 
 
 [Getting started](doc/getting-started.md) helps you choose between them.
 
-![alt text](https://github.com/mortenmathiasen/irlingo/blob/master/doc/remote-sommerhus.png?raw=true)
+![A living room where an IR emitter on the coffee table controls the TV, stereo, streaming box, candles, light, curtains, fan and air conditioner, all from a tablet](https://github.com/mortenmathiasen/irlingo/blob/master/doc/irlingo-home.png?raw=true)
 
 Examples with the command line tool:
 ```

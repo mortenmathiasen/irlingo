@@ -156,6 +156,8 @@ The feature names and values of a remote are listed by `irlingo --remote NAME
 
 ## Air conditioners
 
+![A heat pump in a summer house, set from a tablet](remote-sommerhus.png)
+
 Remotes with a `mode` feature become climate entities. The modes are guessed
 from the remote's values (HEAT, COOL, DRY, FAN, AUTO and OFF), and a `power`
 feature with ON and OFF gives the *off* mode. `temperature` gives the target

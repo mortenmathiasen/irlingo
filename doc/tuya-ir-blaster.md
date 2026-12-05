@@ -239,8 +239,9 @@ remote_receiver:
 **Check it:** point the blaster at the TV and press *TV power* in Home
 Assistant. On the tested unit, switching the TV on and off with the irlingo
 component worked once the transmitter was on P7. The configuration above,
-with the `infrared` emitter, compiles to 14% RAM and 67% flash; the emitter
-has not yet been tried with the integration on this hardware.
+with the `infrared` emitter, compiles to 14% RAM and 67% flash. The emitter
+works with the integration too: a heat pump's climate card in Home Assistant
+sends through it.
 
 ESPHome Builder's editor in the browser can break the indentation of pasted
 text. Editing `/config/esphome/ir-blaster.yaml` with the File editor or
@@ -253,6 +254,13 @@ Terminal app is more reliable; then install from ESPHome Builder.
   compile `remote_transmitter` for it. CI compiles irlingo for the BK7231N,
   see [Supported chips](esphome.md#supported-chips).
 - `non_blocking: true` is not supported on the BK7231N; leave it out.
+- Firmware updates over the network use port 8892 on the BK7231N, not 3232
+  as on the ESP32.
+- **WireGuard** works, as in [An ESP32 in another place](remote-location.md):
+  Home Assistant reached the blaster through the tunnel, but only with
+  `netmask: 255.255.255.0` in `wireguard:`. Without it the handshake succeeds,
+  yet the blaster sends its replies over Wi-Fi instead of through the tunnel,
+  and Home Assistant reports "Unable to connect to the ESPHome device".
 - One button press is a very short burst, easy to miss through a phone
   camera. Test against the real device, or keep the pin on as in the next
   section.

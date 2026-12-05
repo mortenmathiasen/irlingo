@@ -9,8 +9,9 @@ through that tunnel. This works the same for the
 [Home Assistant integration](home-assistant.md).
 
 A Tuya IR blaster flashed with ESPHome works here as well as an ESP32, see
-[A Tuya IR blaster as emitter](tuya-ir-blaster.md): its configuration with the `wireguard` and `time` parts
-below compiles (70% flash), but has not been tested over a tunnel yet. Where
+[A Tuya IR blaster as emitter](tuya-ir-blaster.md); this was tested with one.
+Its BK7231N chip needs two differences, both marked below: `netmask` in the
+`wireguard` part, and port 8892 instead of 3232 for firmware updates. Where
 this guide says ESP32, read the blaster.
 
 Tested with Home Assistant 2026.11 on Home Assistant OS, the community
@@ -90,6 +91,9 @@ interfaces and addresses.
    editor app. Its `PrivateKey` is the ESP32's private key; the `PublicKey`
    under `[Peer]` is the server's public key.
 
+**A Tuya IR blaster or another BK72xx device** receives firmware updates on
+port 8892, not 3232: use 8892 in the two `--dport 3232` lines.
+
 One forwarded port pair serves one ESP32. For a second one, forward other
 ports to it and set its API port (`api: port:`) and OTA port to match.
 
@@ -112,6 +116,7 @@ time:
 
 wireguard:
   address: 172.27.66.2
+  netmask: 255.255.255.0     # needed on a BK72xx, e.g. the Tuya IR blaster
   private_key: !secret wg_private_key
   peer_endpoint: myhome.duckdns.org
   peer_port: 51820
@@ -124,6 +129,12 @@ wireguard:
 Put the keys from `client.conf` and the Wi-Fi password in ESPHome Builder's
 secrets. With both networks listed, the ESP32 joins whichever is in range, so
 it can be tested at home first: the tunnel comes up from the home network too.
+
+The `netmask` is needed on a BK72xx chip, e.g. the Tuya IR blaster. Without it
+the handshake succeeds, but the device sends its replies to Home Assistant over
+Wi-Fi instead of through the tunnel, so Home Assistant cannot connect. An ESP32
+routes by `peer_allowed_ips` and works without it; the netmask does no harm
+there.
 
 The ESP32 must find a 2.4 GHz network; most ESP32 chips cannot use 5 GHz.
 
@@ -163,8 +174,12 @@ ESPHome Builder may then show the device as offline although it works.
   does not forward UDP 51820, or the dynamic DNS name points to an old address.
   If the ESP32 cannot join a network, it opens its fallback hotspot (`ap:`) after
   a minute; check the network name, the password and that it is 2.4 GHz.
+- **Handshakes, but Home Assistant reports "Unable to connect to the ESPHome
+  device":** on a BK72xx device, e.g. the Tuya IR blaster, add
+  `netmask: 255.255.255.0` to `wireguard:`, see [On the ESP32](#on-the-esp32).
 - **Firmware updates fail with "No route to host" to a home network address:**
   ESPHome Builder remembers the address it last discovered. Restart the
   *ESPHome Device Builder* app; it then uses `use_address`.
 - **A firmware update over the tunnel fails:** check that port 3232 is
-  forwarded in `post_up`; the first install can always be done over USB.
+  forwarded in `post_up`, or 8892 for a BK72xx device; the first install can
+  always be done over USB, or over the home network.

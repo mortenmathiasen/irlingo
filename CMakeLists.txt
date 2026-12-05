@@ -75,12 +75,10 @@ add_library(irlingo_log STATIC src/log.c)
 target_include_directories(irlingo_log PUBLIC components/irlingo)
 
 # The portable core in components/irlingo/: loading remotes, features,
-# overrides, variants, checksums, plugins and turning codes into pulses. The
+# overrides, variants, checksums and turning codes into pulses. The
 # ESPHome component compiles the same files, so they must not use anything
 # specific to Linux.
 add_library(irlingo_core STATIC
-  components/irlingo/hvac_panasonic_plugin.c
-  components/irlingo/plugins.c
   components/irlingo/checksum.c
   components/irlingo/pulses.c
   components/irlingo/irremote.c

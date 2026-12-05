@@ -1,3 +1,7 @@
+/// @file
+/// The gpiod backend, see transmitter.h. Built when libgpiod 2 is found and
+/// IRLINGO_GPIO_BACKEND is gpiod or auto without the kernel IR driver.
+/// @ingroup linux
 #ifdef HAVE_GPIOD_H
 
 #include <string.h>
@@ -64,15 +68,16 @@ int addSpace(unsigned long duration, gpioPulse_t *irSignal, unsigned int *pulseC
   return addPulse(0, duration, irSignal, pulseCount);
 }
 
+/// The time in microseconds, for timing the levels of the pin
 unsigned long microtime() {
   struct timeval tv;
   gettimeofday(&tv, NULL);
   return 1000000 * tv.tv_sec + tv.tv_usec;
 }
 
-// Open the GPIO chip holding Broadcom pin outPin and return the pin's line offset.
-// Raspberry Pi names the header lines "GPIO<n>" on every model, but the chip
-// holding them differs (gpiochip0 on Pi 1-4, gpiochip4 on Pi 5 with older kernels).
+/// Open the GPIO chip holding Broadcom pin outPin and return the pin's line offset.
+/// Raspberry Pi names the header lines "GPIO<n>" on every model, but the chip
+/// holding them differs (gpiochip0 on Pi 1-4, gpiochip4 on Pi 5 with older kernels).
 struct gpiod_chip *openChipForPin(uint32_t outPin, unsigned int *offset) {
   char lineName[16];
   snprintf(lineName, sizeof(lineName), "GPIO%u", outPin);
@@ -111,7 +116,8 @@ struct gpiod_chip *openChipForPin(uint32_t outPin, unsigned int *offset) {
   return gpiod_chip_open("/dev/gpiochip0");
 }
 
-// Transmit generated wave using available library libgpiod (v2 API)
+/// Send the levels in irSignal on GPIO pin outPin with libgpiod (v2 API),
+/// timed by irlingo. Returns 0 on success.
 int transmitWave(uint32_t outPin, gpioPulse_t *irSignal, unsigned int *pulseCount) {
   unsigned int offset;
   int result = EXIT_FAILURE;

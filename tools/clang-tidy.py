@@ -36,7 +36,7 @@ BUILD_COMPONENT = BUILD / "src" / "esphome" / "components" / "irlingo"
 SKIP = {"parson.c"}
 # The portable C core's headers: a C API, which ESPHome's C++ naming rules
 # do not fit (checked with --c)
-C_HEADERS = r".*/components/irlingo/(checksum|irremote|log|parson|plugins|pulses|symboldefinition|hvac_panasonic_plugin)\.h"
+C_HEADERS = r".*/components/irlingo/(checksum|irremote|log|parson|pulses|symboldefinition)\.h"
 
 # GCC flags clang does not understand (from ESPHome's script/clang-tidy)
 OMIT_FLAGS = {

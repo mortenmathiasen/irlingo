@@ -1,3 +1,6 @@
+/// @file
+/// An air conditioner remote as a climate entity, see irlingo_climate.h.
+/// @ingroup esphome
 #include "irlingo_climate.h"
 
 #include <algorithm>

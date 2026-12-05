@@ -19,7 +19,6 @@ endfunction()
 # Backend independent units
 irlingo_unit_test(test_log)
 irlingo_unit_test(test_config)
-irlingo_unit_test(test_hvac_panasonic)
 irlingo_unit_test(test_checksum)
 irlingo_unit_test(test_pulses)
 irlingo_unit_test(test_remote_lookup)
@@ -130,10 +129,6 @@ irlingo_cli_test(remote_by_full_name EXIT nonzero
   WORKDIR ${FIXTURE_DIR}
   ARGS --remote brand2/dup --help
   MATCH "Features in config file .*/fixtures/conf/remotes/brand2/dup.json")
-irlingo_cli_test(unknown_plugin EXIT nonzero
-  WORKDIR ${FIXTURE_DIR}
-  ARGS --remote only --feature power=ON
-  MATCH "Unknown plugin 'no_such_plugin'")
 irlingo_cli_test(invalid_checksum EXIT nonzero
   ARGS --remote ${FIXTURE_DIR}/bad_checksum.json --feature power=ON
   MATCH "Invalid checksum in .*/bad_checksum.json")
@@ -192,19 +187,6 @@ if(IRLINGO_BACKEND STREQUAL "lirc" AND NOT CMAKE_VERSION VERSION_LESS 3.19)
     ARGS --remote ${CMAKE_CURRENT_BINARY_DIR}/remotes/hvac_panasonic.json
          --feature temperature=30 --feature temperature=21 --feature mode=COOL
          --feature mode=AUTO --feature option=QUIET --feature fan=FAST
-         --feature fan=AUTO --feature updown=AUTO --feature leftright=AUTO
-         --verbose DEBUG
-    MATCH "Transmitting: ${outcome}")
-
-  # A remote file from PIIR 1.x without "plugin" or "checksums" settings gets the
-  # hvac_panasonic checksum from its file name
-  string(JSON legacy_json REMOVE "${hvac_json}" checksums)
-  file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/remotes/legacy/hvac_panasonic.json "${legacy_json}")
-  # Test vector No 2 (mode OFF): its checksum differs from the template's
-  string(JSON outcome GET "${hvac_json}" tests 1 outcome)
-  irlingo_cli_test(transmit_legacy_hvac_panasonic EXIT nonzero
-    ARGS --remote ${CMAKE_CURRENT_BINARY_DIR}/remotes/legacy/hvac_panasonic.json
-         --feature temperature=21 --feature mode=OFF --feature option=AUTO
          --feature fan=AUTO --feature updown=AUTO --feature leftright=AUTO
          --verbose DEBUG
     MATCH "Transmitting: ${outcome}")

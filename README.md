@@ -95,7 +95,7 @@ The [documentation](doc/README.md) has a guide for each step:
 - Send infrared commands to control aircondition etc.
 - Transmit any IR signal using any protocol.
 - Integration to home automation and other systems.
-- Customization by configuration and plugins.
+- Customization by configuration.
 
 ### IR-protocol
 
@@ -266,7 +266,7 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-They cover the configuration loader, remote lookup, checksums, the remote plugins, the transmitter backend selected at configure time, the `irlingo` command line, `irlingo-remotes`, the LIRC converter and `ir2irlingo.py`, which must derive `panasonic/hvac_panasonic` again from the codes it sends. Every key of every remote in `conf/remotes/` is checked to produce a code irlingo can send. The `tests` section of a remote lists features and the code a real remote sends for them, and every one of these vectors is checked. Vectors that do not match yet are listed in `tests/known_failures.txt`. No test transmits IR, so they are safe to run on a Pi.
+They cover the configuration loader, remote lookup, checksums, the transmitter backend selected at configure time, the `irlingo` command line, `irlingo-remotes`, the LIRC converter and `ir2irlingo.py`, which must derive `panasonic/hvac_panasonic` again from the codes it sends. Every key of every remote in `conf/remotes/` is checked to produce a code irlingo can send. The `tests` section of a remote lists features and the code a real remote sends for them, and every one of these vectors is checked. Vectors that do not match yet are listed in `tests/known_failures.txt`. No test transmits IR, so they are safe to run on a Pi.
 
 To measure coverage, configure with `-DIRLINGO_COVERAGE=ON` and run [gcovr](https://gcovr.com) after the tests; the converter is measured too when Python's `coverage` module is installed:
 ```
@@ -316,13 +316,13 @@ To upgrade:
 
 ### Upgrading from PIIR 1.x
 
-The command line options and remote files of PIIR 1.x still work. These things changed:
+The command line options of PIIR 1.x still work, and so do its remote files, except for Panasonic air conditioners (see Plugins below). These things changed:
 
 * **Build system.** irlingo is built with CMake instead of autotools: `./autogen.sh && ./configure && make && sudo make install` becomes `cmake -B build && cmake --build build && sudo cmake --install build`. The default installation prefix is still `/usr/local`.
 * **Transmitter.** PIIR 1.x always used pigpio. PIIR 2 prefers the Linux kernel IR driver, which works on every Raspberry Pi including Pi 5, but needs `dtoverlay=gpio-ir-tx,gpio_pin=17` in `/boot/firmware/config.txt` (see [Compilation](#compilation)). The overlay sets the GPIO pin, so `outpin` in a remote file is not used by this backend. Without the overlay irlingo stops with `Cannot open /dev/lirc0`. To keep using pigpio and `outpin`, build with `-DIRLINGO_GPIO_BACKEND=pigpio` (this does not compile in release 2.0.0; use 2.1.0 or later).
 * **Exit codes and output.** On errors and after `--help`, PIIR 1.x aborted (exit code 134); PIIR 2 exits with 1. The `gpioWaveTxSend OK` line is only printed by the pigpio backend.
 * **Remote locations.** The remotes shipped with irlingo are in manufacturer directories, e.g. `conf/remotes/panasonic/hvac_panasonic.json`. Your own remotes directly in `conf/remotes/` are still found, and `--remote hvac_panasonic` still works. Release packages contain all remotes.
-* **Plugins.** A remote now names its plugin, e.g. `"plugin": "hvac_panasonic"`, or defines its checksums in the remote file, see [Checksums](#checksums). Remote files with neither setting whose path contains `hvac_panasonic` still get the Panasonic checksum, as in PIIR 1.x.
+* **Plugins.** irlingo has no plugins. PIIR 1.x added the Panasonic checksum to remote files whose name contained `hvac_panasonic`; irlingo computes it with a `checksums` entry in the remote file, see [Checksums](#checksums). Use the shipped `panasonic/hvac_panasonic`, or copy its `checksums` into your own file.
 * **Codes sent.** PIIR 1.x only applied the last `--feature` given; PIIR 2 applies all of them, in the order of the remote file (see [How to use](#how-to-use)). For `hvac_panasonic`, `mode=FAN` now sends the fixed 27 degrees and `option=QUIET`, `option=8` and `option=10` override the fan speed and mode, as the original remote does. The same command can therefore send a different, correct code than PIIR 1.x.
 
 ## How to use
@@ -545,7 +545,7 @@ The file has a line per remote with its state (`0` or `1`) and the path of the r
 
 ### Checksums
 
-Many air conditioner protocols end a frame with a checksum of its bytes. A remote computes it with a `checksums` array instead of a plugin. `panasonic/hvac_panasonic` sums bytes 8 to 25 (its second frame) into byte 26:
+Many air conditioner protocols end a frame with a checksum of its bytes. A remote computes it with a `checksums` array. `panasonic/hvac_panasonic` sums bytes 8 to 25 (its second frame) into byte 26:
 ```json
 "checksums": [
     {"type": "sum", "from": 8, "to": 25, "at": 26}
@@ -594,7 +594,7 @@ A `crc` takes the parameters of the [CRC catalogue](https://reveng.sourceforge.i
 
 Some protocols end a frame with a few extra bits, which shifts all bytes of the next frame. With `"restart": "W"`, counting starts again after the gap symbol `W`, so the next frame's first bits are a new byte.
 
-Checksums are applied in order, so a later checksum can cover the byte an earlier one wrote. irlingo stops with `Invalid checksum` when a checksum is malformed or refers to bytes beyond the end of the code. The `plugin` setting still works for checksums these settings cannot express.
+Checksums are applied in order, so a later checksum can cover the byte an earlier one wrote. irlingo stops with `Invalid checksum` when a checksum is malformed or refers to bytes beyond the end of the code.
 
 ### Overrides
 

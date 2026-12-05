@@ -21,7 +21,6 @@ builds them as the libraries `irlingo_core` and `irlingo_linux`, with `src/log.c
 | `components/irlingo/irremote.c` | a remote, parsed from a file or from text, as a handle (`irRemote`): symbols, template, features, overrides, variants, toggle; encoding a code into a buffer the caller gives, without allocating |
 | `components/irlingo/checksum.c` | the declarative `checksums` |
 | `components/irlingo/pulses.c` | turning a code into pulse and space durations |
-| `components/irlingo/plugins.c`, `components/irlingo/hvac_panasonic_plugin.c` | remote plugins |
 | `components/irlingo/parson.c` | the JSON parser |
 | `components/irlingo/log.h` | log messages: `log_log()` comes from `src/log.c` on Linux and `irlingo_log.cpp` in ESPHome |
 | `src/irlingo.c` | the command line |
@@ -46,7 +45,7 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-The tests cover the configuration loader, remote lookup, checksums, the plugins, the transmitter backend selected at configure time, the `irlingo` command line, `irlingo-remotes`, the LIRC converter and `ir2irlingo.py`, which must derive `panasonic/hvac_panasonic` again from the codes it sends. Every key of every remote in `conf/remotes/` is checked to produce a code irlingo can send, and every [test vector](remote-format.md#tests) of every remote is checked. Vectors that do not match yet are listed in `tests/known_failures.txt`.
+The tests cover the configuration loader, remote lookup, checksums, the transmitter backend selected at configure time, the `irlingo` command line, `irlingo-remotes`, the LIRC converter and `ir2irlingo.py`, which must derive `panasonic/hvac_panasonic` again from the codes it sends. Every key of every remote in `conf/remotes/` is checked to produce a code irlingo can send, and every [test vector](remote-format.md#tests) of every remote is checked. Vectors that do not match yet are listed in `tests/known_failures.txt`.
 
 No test transmits IR, so they are safe to run on a Pi. The backends are tested against simulated drivers and libraries: the `ioctl` and `write` calls of the `lirc` backend, libgpiod and pigpio are replaced when linking the tests.
 

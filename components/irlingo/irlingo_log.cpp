@@ -1,5 +1,7 @@
-// The log messages of irlingo's portable C code go to ESPHome's log. On
-// Linux, log_log() is rxi's log.c (src/log.c).
+/// @file
+/// The log messages of irlingo's portable C code go to ESPHome's log. On
+/// Linux, log_log() is rxi's log.c (src/log.c).
+/// @ingroup esphome
 #include <cstdarg>
 
 #include "esphome/core/log.h"
@@ -12,6 +14,8 @@ namespace esphome::irlingo {
 
 static const char *const TAG = "irlingo";
 
+// ESPHome's level for a log.c level: irlingo's INFO messages are ESPHome
+// DEBUG, and its DEBUG and TRACE messages VERBOSE
 static int esphome_level(int level) {
   if (level >= LOG_ERROR)
     return ESPHOME_LOG_LEVEL_ERROR;
@@ -24,6 +28,8 @@ static int esphome_level(int level) {
 
 }  // namespace esphome::irlingo
 
+/// log.h's log_log() for the portable C code, writing to ESPHome's log with
+/// the tag "irlingo"
 extern "C" void log_log(int level, const char *file, int line, const char *fmt, ...) {  // NOLINT
   (void) file;
   int esp_level = esphome::irlingo::esphome_level(level);

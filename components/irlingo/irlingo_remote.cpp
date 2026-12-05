@@ -1,3 +1,6 @@
+/// @file
+/// Sending an irlingo remote through a remote_transmitter, see irlingo_remote.h.
+/// @ingroup esphome
 #include "irlingo_remote.h"
 
 #include <algorithm>
@@ -8,7 +11,6 @@
 
 extern "C" {
 #include "checksum.h"
-#include "plugins.h"
 #include "pulses.h"
 }
 
@@ -75,17 +77,12 @@ bool IrlingoRemote::send(const featureT *features, size_t count, uint32_t send_t
   }
 
   // The same steps as the irlingo command: features (with overrides and
-  // variants), checksums, plugin, then pulses
+  // variants), checksums, then pulses
   char *code = this->code_.get();
   if (irRemoteEncode(this->remote_, this->requested_.get(), this->toggled_ ? 1 : 0, code, this->code_size_))
     return false;
   if (applyChecksums(irRemoteChecksums(this->remote_), code, this->bit_pos_.get())) {
     ESP_LOGE(TAG, "Remote %s has an invalid checksum", this->name_);
-    return false;
-  }
-  const char *plugin = irRemotePlugin(this->remote_);
-  if (applyRemotePlugin(plugin, code)) {
-    ESP_LOGE(TAG, "Remote %s needs the unknown plugin %s", this->name_, plugin);
     return false;
   }
   ESP_LOGD(TAG, "%s: %s", this->name_, code);

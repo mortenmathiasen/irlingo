@@ -1,3 +1,6 @@
+/// @file
+/// Finding installed remotes, see remotes.h.
+/// @ingroup linux
 #include <dirent.h>
 #include <stdlib.h>
 #include <string.h>
@@ -7,16 +10,19 @@
 
 static const char SUFFIX[] = ".json";
 
+// Append a copy of name to the list
 static void addName(remoteListT *list, const char *name) {
   list->names = realloc(list->names, (list->count + 1) * sizeof(char *));
   list->names[list->count++] = strdup(name);
 }
 
+// Whether name ends in .json (and is more than that)
 static int hasSuffix(const char *name) {
   size_t len = strlen(name), suffixLen = strlen(SUFFIX);
   return len > suffixLen && strcmp(name + len - suffixLen, SUFFIX) == 0;
 }
 
+// a/b, allocated; no slash is added when a ends in one
 static char *joinPath(const char *a, const char *b) {
   size_t la = strlen(a);
   char *path = malloc(la + strlen(b) + 2);
@@ -57,6 +63,7 @@ static void scan(const char *dir, const char *prefix, remoteListT *list, int dep
 
 static int compareNames(const void *a, const void *b) { return strcmp(*(char *const *) a, *(char *const *) b); }
 
+// Sort the names and drop duplicates
 static void sortUnique(remoteListT *list) {
   if (!list->count)
     return;
@@ -88,6 +95,7 @@ void freeRemoteList(remoteListT *list) {
   list->count = 0;
 }
 
+// The file of remote name in dir, dir/name.json, allocated
 static char *remoteFile(const char *dir, const char *name) {
   char *base = joinPath(dir, name);
   char *path = malloc(strlen(base) + strlen(SUFFIX) + 1);

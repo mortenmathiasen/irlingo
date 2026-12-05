@@ -1,3 +1,6 @@
+/// @file
+/// Turning codes into pulses, see pulses.h.
+/// @ingroup core
 #include <string.h>
 #include <stdlib.h>
 #include "log.h"

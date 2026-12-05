@@ -251,7 +251,7 @@ static const char *PANASONIC = "H-01000000-00000100-00000111-00100000-00000000-0
                                "00000000-00000000-00100111-0";
 
 static void test_panasonic(void) {
-  // The checksum of the remote file computes what the hvac_panasonic plugin does
+  // Panasonic's checksum, as panasonic/hvac_panasonic defines it
   char *code = strdup(PANASONIC);
   char *checksum = strrchr(code, '-') - 8;
   memcpy(checksum, "11111111", 8);

@@ -1,3 +1,8 @@
+/// @file
+/// The lirc backend: the kernel IR transmitter driver, e.g.
+/// `dtoverlay=gpio-ir-tx`, which times the pulses itself. The default backend,
+/// built when linux/lirc.h is found.
+/// @ingroup linux
 #ifdef HAVE_LINUX_LIRC_H
 
 #include <string.h>

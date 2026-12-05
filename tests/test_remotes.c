@@ -15,7 +15,6 @@
 #include "unittest.h"
 #include "config.h"
 #include "irgeneric.h"
-#include "plugins.h"
 #include "checksum.h"
 #include "parson.h"
 #include "pulses.h"
@@ -109,8 +108,6 @@ static int checkCode(const char *path, const char *what, const char *code, const
 
 static void checkKeys(const char *path, const symbolDefinition *symbols, size_t symbolCount) {
   size_t featureCount = getAllFeaturesCount();
-  const char *plugin = NULL;
-  loadPlugin(&plugin);
   featureT *features = calloc(featureCount ? featureCount : 1, sizeof(featureT));
   for (size_t f = 0; f < featureCount; f++) {
     size_t valueCount = getFeatureValuesCount(f);
@@ -127,12 +124,6 @@ static void checkKeys(const char *path, const symbolDefinition *symbols, size_t 
           unittest_failures++;
           printf("FAIL %s: invalid checksum\n", path);
         }
-        int pluginOk = applyRemotePlugin(plugin, code) == 0;
-        unittest_checks++;
-        if (!pluginOk) {
-          unittest_failures++;
-          printf("FAIL %s: unknown plugin %s\n", path, plugin);
-        }
         char what[256];
         snprintf(what, sizeof(what), "%s=%s%s", features[f].name, features[f].value, toggled ? " (toggled)" : "");
         checkCode(path, what, code, symbols, symbolCount);
@@ -147,8 +138,6 @@ static void checkKeys(const char *path, const symbolDefinition *symbols, size_t 
 static void checkVectors(const char *path, JSON_Array *tests) {
   char nameBuffer[256];
   const char *remote = remoteName(path, nameBuffer, sizeof(nameBuffer));
-  const char *plugin = NULL;
-  loadPlugin(&plugin);
   size_t featureCount = getAllFeaturesCount();
   size_t testCount = json_array_get_count(tests);
   for (size_t t = 0; t < testCount; t++) {
@@ -171,7 +160,6 @@ static void checkVectors(const char *path, JSON_Array *tests) {
     if (valid) {
       loadFeaturedCode(features, &code);
       valid = applyConfigChecksums(code) == 0;
-      applyRemotePlugin(plugin, code);
     }
     int ok = valid && outcome && strcmp(outcome, code) == 0;
 

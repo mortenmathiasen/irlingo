@@ -1,16 +1,20 @@
+/// @file
+/// Parsing remotes and encoding their codes, see irremote.h.
+/// @ingroup core
 #include <stdlib.h>
 #include <string.h>
 #include "irremote.h"
 #include "parson.h"
 #include "log.h"
 
+/// A parsed remote
 struct irRemote {
-  JSON_Value *value;
-  JSON_Object *root;
-  // The definition (the remote itself or one of its "variants") the last
-  // irRemoteEncode() used
+  JSON_Value *value;  ///< The parsed JSON, freed with the remote
+  JSON_Object *root;  ///< The remote's settings, the root object of value
+  /// The definition (the remote itself or one of its "variants") the last
+  /// irRemoteEncode() used
   JSON_Object *selected;
-  char *name;
+  char *name;  ///< The name in messages, see irRemoteName()
 };
 
 // A parsed remote, or NULL when it is not a JSON object
@@ -54,6 +58,7 @@ void irRemoteFree(irRemote *remote) {
 
 const char *irRemoteName(const irRemote *remote) { return remote->name; }
 
+// The remote's "features" object; NULL (logged) when it has none
 static JSON_Object *featuresObject(const irRemote *remote) {
   JSON_Object *features = json_object_get_object(remote->root, "features");
   if (!features)
@@ -67,6 +72,7 @@ const char *irRemoteFeatureName(const irRemote *remote, size_t index) {
   return json_object_get_name(featuresObject(remote), index);
 }
 
+// The values of feature index, an object of value names and their codes
 static JSON_Object *featureObject(const irRemote *remote, size_t index) {
   JSON_Object *features = featuresObject(remote);
   return json_object_get_object(features, json_object_get_name(features, index));
@@ -110,7 +116,7 @@ size_t irRemoteSymbolCount(const irRemote *remote) {
 void irRemoteSymbols(const irRemote *remote, symbolDefinition symbols[]) {
   JSON_Object *definitions = json_object_get_object(remote->root, "symboldefinitions");
   if (!definitions) {
-    log_error("Symbol definitions configuraiton not found");
+    log_error("Symbol definitions configuration not found");
     return;
   }
   size_t count = json_object_get_count(definitions);
@@ -130,8 +136,6 @@ const char *irRemoteDescription(const irRemote *remote) { return json_object_get
 const char *irRemoteDevice(const irRemote *remote) {
   return json_object_dotget_string(remote->root, "transmitter.device");
 }
-
-const char *irRemotePlugin(const irRemote *remote) { return json_object_get_string(remote->root, "plugin"); }
 
 int irRemoteFrequency(const irRemote *remote) { return (int) json_object_get_number(remote->root, "frequency"); }
 

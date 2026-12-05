@@ -69,7 +69,19 @@ ESPHome Kickstart is a minimal ESPHome firmware that can be updated over the
 air. cloudcutter installs it through a weakness in the factory firmware, by
 pretending to be the Tuya cloud.
 
-**You need** a Linux PC with:
+**You need** a computer running Linux natively, since cloudcutter moves the
+Wi-Fi adapter into a container, which only works there:
+
+- A Raspberry Pi Zero 2 W, 3 or 4 with Raspberry Pi OS Lite works, using its
+  built-in Wi-Fi; see cloudcutter's
+  [instructions for the Raspberry Pi](https://github.com/tuya-cloudcutter/tuya-cloudcutter/blob/main/HOST_SPECIFIC_INSTRUCTIONS.md).
+- On a Windows or Mac PC, start Linux from a live USB stick, e.g. Ubuntu.
+  Docker Desktop and WSL2 cannot hand the Wi-Fi adapter over; a virtual
+  machine may work if a USB Wi-Fi adapter is passed through to it.
+- Without Linux, the only way is flashing over the module's serial port,
+  e.g. with ltchiptool, which means opening the case.
+
+The Linux computer needs:
 
 - a Wi-Fi adapter that supports access point mode; a wired network connection
   alongside it is fine,

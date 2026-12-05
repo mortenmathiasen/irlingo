@@ -10,10 +10,13 @@ irlingo (formerly PIIR) sends infrared signals like remote controls do, to TVs, 
 
 ![A living room where an IR emitter on the coffee table controls the TV, stereo, streaming box, candles, light, curtains, fan and air conditioner, all from a tablet](https://github.com/mortenmathiasen/irlingo/blob/master/doc/irlingo-home.png?raw=true)
 
-## What's new in 3.6.0
+## What's new in 3.6.1
 
-- **No more plugins**: the `plugin` setting and the `hvac_panasonic` plugin are gone. Every Panasonic air conditioner remote computes its checksum with a [`checksums`](doc/remote-format.md#checksums) entry and sends the same codes as before; for `panasonic/hvac_panasonic` that is checked against PIIR for every feature combination. Your own Panasonic remote files from PIIR 1.x need such an entry, see [Upgrading to 3.6.0](doc/installation.md#upgrading-to-360).
-- **A reorganised [API reference](https://mortenmathiasen.github.io/irlingo/)**: every file, function and structure is documented, in three topics: the portable core, with an example from a remote to pulses, the ESPHome component and the irlingo command.
+Documentation only; the code and the remotes are those of 3.6.0:
+
+- **A getting started front page**: this README now leads with installing step by step, from HACS, with ESPHome or on a Raspberry Pi. Building, testing and the remote format are in the [documentation](doc/README.md).
+
+3.6.0 removed the `plugin` setting: your own Panasonic remote files from PIIR 1.x need a [`checksums`](doc/remote-format.md#checksums) entry, see [Upgrading to 3.6.0 and 3.6.1](doc/installation.md#upgrading-to-360-and-361).
 
 Earlier releases and all changes: [releases](https://github.com/mortenmathiasen/irlingo/releases).
 
@@ -46,7 +49,7 @@ More in [irlingo in Home Assistant](doc/home-assistant.md).
 
    ```yaml
    external_components:
-     - source: github://mortenmathiasen/irlingo@v3.6.0
+     - source: github://mortenmathiasen/irlingo@v3.6.1
        components: [irlingo]
 
    remote_transmitter:
@@ -74,7 +77,7 @@ More in [irlingo on ESPHome](doc/esphome.md): buttons, automations and the suppo
 2. **Install the package** for your Pi from the [latest release](https://github.com/mortenmathiasen/irlingo/releases/latest), e.g. on a 64-bit Pi (see [Installation](doc/installation.md) for which one):
 
    ```
-   sudo apt install ./irlingo_3.6.0_aarch64.deb
+   sudo apt install ./irlingo_3.6.1_aarch64.deb
    ```
 
 3. **Enable the kernel IR transmitter** for the GPIO pin of the LED and reboot:

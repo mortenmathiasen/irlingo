@@ -239,8 +239,9 @@ remote_receiver:
 **Check it:** point the blaster at the TV and press *TV power* in Home
 Assistant. On the tested unit, switching the TV on and off with the irlingo
 component worked once the transmitter was on P7. The configuration above,
-with the `infrared` emitter, compiles to 14% RAM and 67% flash; the emitter
-has not yet been tried with the integration on this hardware.
+with the `infrared` emitter, compiles to 14% RAM and 67% flash. The emitter
+works with the integration too: a heat pump's climate card in Home Assistant
+sends through it.
 
 ESPHome Builder's editor in the browser can break the indentation of pasted
 text. Editing `/config/esphome/ir-blaster.yaml` with the File editor or

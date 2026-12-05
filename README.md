@@ -19,6 +19,11 @@ irlingo --remote sony/RM-ED011 --feature key=KEY_POWER
 irlingo --remote hvac_panasonic --feature temperature=21 --feature mode=HEAT
 ```
 
+## What's new in 3.6.0
+
+- **No more plugins**: the `plugin` setting and the `hvac_panasonic` plugin are gone. Every Panasonic air conditioner remote computes its checksum with a [`checksums`](#checksums) entry and sends the same codes as before; for `panasonic/hvac_panasonic` that is checked against PIIR for every feature combination. Your own Panasonic remote files from PIIR 1.x need such an entry, see [Upgrading to 3.6.0](doc/installation.md#upgrading-to-360).
+- **A reorganised [API reference](https://mortenmathiasen.github.io/irlingo/)**: every file, function and structure is documented, in three topics: the portable core, with an example from a remote to pulses, the ESPHome component and the irlingo command.
+
 ## What's new in 3.5.0
 
 - **Home Assistant integration**, installable with [HACS](https://hacs.xyz/): irlingo's remotes sent through any of Home Assistant's infrared emitters (ESPHome, Broadlink and others). Air conditioners become climate entities, other remotes get a button per key and a remote entity for automations. Its Python encoder sends exactly the codes of the C core, checked for every value of every remote. See [irlingo in Home Assistant](doc/home-assistant.md).
@@ -55,6 +60,7 @@ The [documentation](doc/README.md) has a guide for each step:
 
 ## Table of contents
 
+  * [What's new in 3.6.0](#whats-new-in-360)
   * [What's new in 3.5.0](#whats-new-in-350)
   * [What's new in 3.4.0](#whats-new-in-340)
   * [What's new in 3.3.0](#whats-new-in-330)
@@ -166,11 +172,11 @@ The packages contain all remotes, irlingo's own air conditioner remotes and thos
 
 Install the Debian package, e.g. for a Pi Zero W:
 ```
-sudo apt install ./irlingo_3.5.0_armv6.deb
+sudo apt install ./irlingo_3.6.0_armv6.deb
 ```
 or extract the tarball into `/`:
 ```
-sudo tar -xzf irlingo-3.5.0-armv6.tar.gz -C / --strip-components=1
+sudo tar -xzf irlingo-3.6.0-armv6.tar.gz -C / --strip-components=1
 ```
 
 Then enable the kernel IR transmitter as described below.
@@ -285,9 +291,9 @@ GitHub Actions runs the tests for all three backends, with AddressSanitizer and 
 
 To release, update `VERSION` in `CMakeLists.txt` and `version` in `custom_components/irlingo/manifest.json`, commit, and push a matching signed tag (setting up a signing key is described in [Development](doc/development.md#releases)):
 ```
-git commit -S -m "Release 3.5.0"
-git tag -s v3.5.0 -m "irlingo 3.5.0"
-git push origin master v3.5.0
+git commit -S -m "Release 3.6.0"
+git tag -s v3.6.0 -m "irlingo 3.6.0"
+git push origin master v3.6.0
 ```
 GitHub Actions then runs all tests, builds the packages for every Raspberry Pi architecture, the archive of all remotes (`irlingo-remotes-<version>.tar.gz`), the API documentation (`irlingo-api-docs-<version>.tar.gz`) and the Home Assistant integration (`irlingo-homeassistant.zip`), and publishes them with checksums as a GitHub release.
 

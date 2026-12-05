@@ -56,6 +56,7 @@ entity, a button and the `irlingo.send` action
 | ESP32-C6 | ESP32-C6-DevKitC-1 | compiles, not yet tested | 13% / 14% |
 | RP2040 | Raspberry Pi Pico W | compiles, not yet tested | 29% / 35% |
 | ESP8266 | Wemos D1 mini | compiles, not yet tested; little memory | 57% / 29% |
+| BK7231N | Tuya IR blaster (CB3S) | tested on hardware, see [A Tuya IR blaster as emitter](tuya-ir-blaster.md) | 12% / 24% |
 
 The RAM figures are static use when compiling. Each remote also takes about
 1.4 times its file size from the heap at start-up (see
@@ -83,6 +84,11 @@ esp8266:
 ```yaml
 rp2040:
   board: rpipicow
+```
+
+```yaml
+bk72xx:
+  board: generic-bk7231n-qfn32-tuya
 ```
 
 The pins differ per chip, see

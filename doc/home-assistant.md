@@ -78,6 +78,9 @@ Other integrations with infrared emitter entities work the same way, e.g.
 Set them up as their integration describes; the emitter then shows up when
 adding a remote.
 
+A Tuya Wi-Fi IR blaster ("AI Universal remote") can become an ESPHome emitter
+without soldering, see [A Tuya IR blaster as emitter](tuya-ir-blaster.md).
+
 ## Installing
 
 With [HACS](https://hacs.xyz/), which Home Assistant 2026.11 and newer have

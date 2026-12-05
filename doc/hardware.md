@@ -156,7 +156,7 @@ circuit.
 
 ### Other chips
 
-Since irlingo 3.3.0. Only the classic ESP32 has been tested on hardware; the
+Since irlingo 3.3.0. The classic ESP32 and the BK7231N of a Tuya IR blaster have been tested on hardware; the
 other chips compile in CI. Please
 [report](https://github.com/mortenmathiasen/irlingo/issues) how they work.
 
@@ -167,6 +167,9 @@ other chips compile in CI. Please
 | ESP32-C6 | `5V` | `GPIO18` | GPIO 8, 9 and 15 (boot), 4 and 5 (JTAG selection), 12 and 13 (USB), 24 to 30 (flash) |
 | ESP8266, e.g. Wemos D1 mini | `5V` | `GPIO4` (`D2`) or `GPIO5` (`D1`) | GPIO 0, 2 and 15 (boot), 6 to 11 (flash), 16 (no interrupts) |
 | RP2040, e.g. Raspberry Pi Pico W | `VBUS` (pin 40), the USB supply | `GPIO4` (pin 6) | GPIO 23 to 25 and 29 on the Pico W, which the Wi-Fi chip uses |
+
+A Tuya IR blaster with a BK7231N needs no wiring: its IR LEDs are built in,
+on `P7` on the tested unit, see [A Tuya IR blaster as emitter](tuya-ir-blaster.md).
 
 These are the usual rules; your board's pinout diagram has the final word, see
 [Finding the right pins](#finding-the-right-pins). On the ESP32 family ESPHome

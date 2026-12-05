@@ -1,0 +1,16 @@
+# irlingo on the BK7231N (LibreTiny), e.g. a Tuya "Smart IR" blaster with a
+# CB3S module, compiled by CI (tests/esphome/check.sh). Not meant to be flashed.
+esphome:
+  name: irlingo-bk7231n
+
+bk72xx:
+  board: generic-bk7231n-qfn32-tuya
+
+packages:
+  common: !include common.yaml
+
+# The BK7231N's pins are named P<n>; the Tuya blaster's IR LED is on P7
+remote_transmitter:
+  id: ir_tx
+  pin: P7
+  carrier_duty_percent: 50%

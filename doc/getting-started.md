@@ -29,6 +29,7 @@ same room.
 | Choose | When |
 |--------|------|
 | **An ESP32** | the usual choice: a board for a few euros with an IR LED, on Wi-Fi, placed anywhere with a USB supply; with or without Home Assistant |
+| **A Tuya IR blaster** | a finished Wi-Fi IR blaster in a case ("AI Universal remote"), flashed with ESPHome over Wi-Fi, no soldering, then used like an ESP32, see [A Tuya IR blaster as emitter](tuya-ir-blaster.md) |
 | **An infrared emitter you already have** | Home Assistant already has one, e.g. a Broadlink remote: only the integration is needed, no soldering |
 | **A Raspberry Pi** | you want the `irlingo` command: scripts, cron, Node-RED, or a Pi that is already near the device, e.g. with the [ANAVI Infrared pHAT](https://anavi.technology/) |
 

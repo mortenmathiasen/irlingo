@@ -110,8 +110,9 @@ The [documentation](doc/README.md) has a guide for each step:
 * [Getting started](doc/getting-started.md): choosing the hardware (ESP32 or Raspberry Pi) and what controls it (Home Assistant or not), then where to install
 * [Installation](doc/installation.md): the command line tool on a Raspberry Pi: packages, enabling the IR transmitter, building from source, cross compiling, upgrading
 * [Connecting an IR LED](doc/hardware.md): circuits, parts and pins for a Raspberry Pi, an ESP32 or another ESPHome chip
-* [irlingo on ESPHome](doc/esphome.md): sending irlingo remotes from an ESP32, ESP8266 or RP2040
+* [irlingo on ESPHome](doc/esphome.md): sending irlingo remotes from an ESP32, ESP8266, RP2040 or a Tuya IR blaster (BK7231N)
 * [irlingo in Home Assistant](doc/home-assistant.md): the Home Assistant integration, through any infrared emitter, and which to choose
+* [A Tuya IR blaster as emitter](doc/tuya-ir-blaster.md): a Tuya "AI Universal remote" flashed with ESPHome over Wi-Fi, no soldering
 * [An ESP32 in another place](doc/remote-location.md): an ESP32 on another network, e.g. a summer house, through WireGuard
 * [Usage](doc/usage.md): finding a remote, sending keys and air conditioner settings
 * [Managing remotes](doc/remotes.md): adding remotes, converting LIRC files, deriving remotes from recordings

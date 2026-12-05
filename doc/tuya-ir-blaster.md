@@ -1,0 +1,258 @@
+# A Tuya IR blaster as emitter
+
+Cheap Tuya Wi-Fi IR blasters, sold as "AI Universal remote", "Smart IR" or
+"IR remote control", have a Beken BK7231N chip that ESPHome supports. With
+ESPHome on it, the blaster runs the [irlingo ESPHome component](esphome.md)
+or serves as the infrared emitter for the
+[Home Assistant integration](home-assistant.md), like an ESP32 with an IR LED,
+but in a finished case with several IR LEDs and its own USB supply.
+
+This guide replaces the factory firmware over Wi-Fi, without opening the case
+or soldering, using [tuya-cloudcutter](https://github.com/tuya-cloudcutter/tuya-cloudcutter).
+It was tested on one unit, described below; other units may differ.
+
+> **The pin that matters:** on the tested unit the IR LEDs are driven by
+> **P7**, not P26 as the factory configuration and the cloudcutter profile
+> say. See [The IR pin: P7, not P26](#the-ir-pin-p7-not-p26).
+
+- [The tested device](#the-tested-device)
+- [1. Check that the device can be flashed](#1-check-that-the-device-can-be-flashed)
+- [2. Factory firmware to ESPHome Kickstart](#2-factory-firmware-to-esphome-kickstart)
+- [3. Kickstart to ESPHome with irlingo](#3-kickstart-to-esphome-with-irlingo)
+- [The IR pin: P7, not P26](#the-ir-pin-p7-not-p26)
+- [Configuration](#configuration)
+- [Notes on the BK7231N](#notes-on-the-bk7231n)
+- [Finding the IR pin on another unit](#finding-the-ir-pin-on-another-unit)
+
+## The tested device
+
+| | |
+|-|-|
+| Sold as | Tuya universal IR remote ("AI Universal remote", "Smart IR") |
+| Chip and module | Beken **BK7231N**, module **CB3S** |
+| Factory firmware | 2.0.0, cloudcutter profile `oem_bk7231n_irbox_mol_ty` |
+| ESPHome board | `generic-bk7231n-qfn32-tuya` |
+| IR transmit pin | **P7**, active high (tested) |
+| IR receive pin | P24 according to the factory configuration, not tested and not needed for sending |
+
+Other BK7231N IR blasters are similar, but the pins can differ from unit to
+unit: if yours does not send, find the pin as in
+[Finding the IR pin on another unit](#finding-the-ir-pin-on-another-unit).
+Blasters with a BK7231T or RTL8720CF chip need other firmware images, and
+newer factory firmware may be patched against cloudcutter.
+
+## 1. Check that the device can be flashed
+
+cloudcutter works only for factory firmware versions it has a profile for.
+To find the version before flashing:
+
+- In the [Tuya IoT Platform](https://iot.tuya.com/), with the device linked to
+  a cloud project and an active IoT Core subscription (the free trial is
+  enough; an expired one gives error `28841002`), use *Cloud → API Explorer*
+  to call:
+  - `GET /v2.0/cloud/thing/{device_id}/firmware`, *Get Update Information*
+  - `GET /v2.0/cloud/thing/{device_id}`, *Query Device Details*
+- Note the firmware version and the chip or module of each module, and look
+  them up in cloudcutter's device list. The tested unit matched
+  `oem-bk7231n-irbox-mol-ty-2.0.0`.
+
+Use only these read-only calls: a call that starts or schedules a firmware
+update can install a version cloudcutter cannot flash. Keep the project's
+access secret to yourself.
+
+Without this check, cloudcutter's profile list (step 2) also shows which
+devices it knows; picking the wrong profile simply fails.
+
+## 2. Factory firmware to ESPHome Kickstart
+
+ESPHome Kickstart is a minimal ESPHome firmware that can be updated over the
+air. cloudcutter installs it through a weakness in the factory firmware, by
+pretending to be the Tuya cloud.
+
+**You need** a Linux PC with:
+
+- a Wi-Fi adapter that supports access point mode; a wired network connection
+  alongside it is fine,
+- Docker or Podman, and `iw` (the script says what is missing),
+- [tuya-cloudcutter](https://github.com/tuya-cloudcutter/tuya-cloudcutter),
+  with the Kickstart image for the BK7231**N** in its `custom-firmware/`
+  directory, e.g. `ESPHome-kickstart-bk7231n-tuya-2026-10-06.ota.ug.bin`.
+  There are separate images for the BK7231T and the RTL8720CF.
+
+**Flash:**
+
+```bash
+cd tuya-cloudcutter
+sudo ./tuya-cloudcutter.sh -w wlo1 -r -f ESPHome-kickstart-bk7231n-tuya-2026-10-06.ota.ug.bin
+```
+
+- `-w`: the Wi-Fi adapter, as `iw dev` lists it.
+- `-r`: reset the saved Wi-Fi state first, to avoid stale state.
+- `-f`: the firmware file name in `custom-firmware/`, without a path.
+- When asked, choose the profile **`oem_bk7231n_irbox_mol_ty`**.
+
+**Pairing mode:** the script waits for the device's setup access point, which
+it opens only in pairing mode, with its LED blinking fast. The blaster has no
+obvious button; the reset button is small and recessed. Power it on and hold
+the button until the LED blinks fast. If the script keeps scanning or stops
+at "waiting for AP", the device did not enter pairing mode: reset it again.
+
+When cloudcutter reports success, the device restarts with Kickstart.
+
+## 3. Kickstart to ESPHome with irlingo
+
+Kickstart joins Wi-Fi, or opens a fallback access point to enter the Wi-Fi
+details in, and shows up in ESPHome Builder as a device to adopt.
+
+1. Create the device's configuration, see [Configuration](#configuration).
+2. Install it over the network: ESPHome Builder → the device → *Install* →
+   *Wirelessly*. If the device is not discovered, give Kickstart's IP address
+   under the install options.
+3. The device restarts with ESPHome and irlingo; its entities show up in Home
+   Assistant through the ESPHome integration.
+
+Later changes are ordinary ESPHome updates over Wi-Fi; cloudcutter is no
+longer needed.
+
+## The IR pin: P7, not P26
+
+The factory configuration and the cloudcutter profile give `infre=26` (IR
+send) and `infrr=24` (IR receive). On the tested unit the sending pin is
+wrong: P26, steady or with a 38 kHz carrier, gives no infrared at all. P7
+lights the IR LEDs, seen as a faint purple glow through a phone camera, and
+`remote_transmitter` on P7 controls real devices:
+
+```yaml
+remote_transmitter:
+  id: ir_tx
+  pin: P7                    # the IR LEDs; not P26
+  carrier_duty_percent: 50%
+```
+
+P7 is active high, so the transmitter needs no `inverted:`.
+
+## Configuration
+
+A configuration with irlingo's remotes on the blaster, a TV button and a heat
+pump as a climate entity, and the `infrared` emitter for the
+[Home Assistant integration](home-assistant.md). Keep the parts you need:
+
+```yaml
+esphome:
+  name: ir-blaster
+  friendly_name: IR blaster
+
+bk72xx:
+  board: generic-bk7231n-qfn32-tuya
+
+logger:
+api:
+  encryption:
+    key: !secret api_key
+ota:
+  - platform: esphome
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: IR blaster Fallback Hotspot
+captive_portal:
+
+external_components:
+  - source: github://mortenmathiasen/irlingo@v3.6.1
+    components: [irlingo]
+
+remote_transmitter:
+  id: ir_tx
+  pin: P7                    # the IR LEDs on the tested unit
+  carrier_duty_percent: 50%
+
+# The emitter for the Home Assistant integration
+infrared:
+  - platform: ir_rf_proxy
+    name: IR emitter
+    remote_transmitter_id: ir_tx
+
+# irlingo's remotes on the blaster itself
+irlingo:
+  - id: tv
+    remote: sony/RM-ED011
+  - id: heatpump
+    remote: panasonic/hvac_panasonic
+
+button:
+  - platform: irlingo
+    remote_id: tv
+    name: TV power
+    features: {key: KEY_POWER}
+  - platform: irlingo
+    remote_id: tv
+    name: TV volume up
+    features: {key: KEY_VOLUMEUP}
+
+climate:
+  - platform: irlingo
+    remote_id: heatpump
+    name: Heat pump
+    fixed: {option: AUTO, updown: AUTO, leftright: AUTO}
+    visual: {min_temperature: 16, max_temperature: 30}
+```
+
+To learn codes with the blaster's receiver, add a `remote_receiver`; its pin
+is not tested:
+
+```yaml
+remote_receiver:
+  pin:
+    number: P24
+    inverted: true
+    mode:
+      input: true
+      pullup: true
+  dump: all
+  tolerance: 25%
+```
+
+**Check it:** point the blaster at the TV and press *TV power* in Home
+Assistant. On the tested unit, switching the TV on and off with the irlingo
+component worked once the transmitter was on P7. The configuration above,
+with the `infrared` emitter, compiles to 14% RAM and 67% flash; the emitter
+has not yet been tried with the integration on this hardware.
+
+ESPHome Builder's editor in the browser can break the indentation of pasted
+text. Editing `/config/esphome/ir-blaster.yaml` with the File editor or
+Terminal app is more reliable; then install from ESPHome Builder.
+
+## Notes on the BK7231N
+
+- On the BK7231N, ESPHome's `remote_transmitter` makes the carrier in
+  software. Use a recent ESPHome, 2026.9 or newer; older versions may fail to
+  compile `remote_transmitter` for it. CI compiles irlingo for the BK7231N,
+  see [Supported chips](esphome.md#supported-chips).
+- `non_blocking: true` is not supported on the BK7231N; leave it out.
+- One button press is a very short burst, easy to miss through a phone
+  camera. Test against the real device, or keep the pin on as in the next
+  section.
+
+## Finding the IR pin on another unit
+
+If a blaster sends nothing with a plausible configuration, find the pin of its
+IR LEDs:
+
+1. Install a test configuration with every usable pin as a `gpio` switch:
+   P0, P1, P7, P8, P9, P10, P11, P14, P16, P17, P20, P21, P22, P23, P24, P26
+   and P28. Leave out P6 (reset) and P12 and P13 (flash).
+2. Point a phone camera at the blaster's IR window and turn the switches on
+   one at a time, for a few seconds each. The pin that makes the window glow
+   is the IR LEDs' pin; often it is faintly visible to the eye too.
+   - To automate it, an `interval` with a global counter can turn each pin on
+     for about 4 seconds and log `### STEP n : P<x>` with `ESP_LOGW`, so the
+     log tells which pin lit.
+   - If no single pin lights it, try pairs, since some units switch the LEDs
+     through a second enable pin, and a 38 kHz carrier, since an LED behind a
+     capacitor does not light from a steady level.
+3. Set `remote_transmitter: pin:` to that pin. Add `inverted: true` only if a
+   steady low, not high, lights the LEDs.
+
+With many switches, ids like `a0`, `a1`, … avoid an ESPHome quirk with ids
+whose names start alike, such as `s1` and `s16`.

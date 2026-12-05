@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" width="640" height="340" role="img" aria-labelledby="t d">
   <title id="t">A Tuya IR blaster</title>
-  <desc id="d">A round, black Tuya Wi-Fi IR blaster, about 6 cm across, powered over USB, sending infrared in all directions to a TV and a heat pump.</desc>
+  <desc id="d">A round, black Tuya Wi-Fi IR blaster, about 6 cm across, powered over USB, sending infrared in all directions to anything with an IR receiver: a TV, a stereo, a fan, a heat pump, a projector and more.</desc>
   <defs>
     <radialGradient id="top" cx="38%" cy="30%" r="75%">
       <stop offset="0" stop-color="#5a5f66"/>
@@ -44,8 +44,36 @@
     <text x="56" y="70" font-family="sans-serif" font-size="14" fill="#7f8c8d" text-anchor="middle">heat pump</text>
   </g>
 
+  <!-- stereo -->
+  <g transform="translate(18 196)">
+    <rect x="0" y="0" width="104" height="34" rx="4" fill="#34495e"/>
+    <circle cx="20" cy="17" r="9" fill="#2c3e50" stroke="#7f8c8d" stroke-width="2"/>
+    <rect x="40" y="10" width="44" height="8" rx="2" fill="#1abc9c" opacity="0.8"/>
+    <circle cx="92" cy="14" r="2.5" fill="#7f8c8d"/>
+    <text x="52" y="54" font-family="sans-serif" font-size="14" fill="#7f8c8d" text-anchor="middle">stereo</text>
+  </g>
+  <g fill="none" stroke="#c0392b" stroke-width="3" stroke-linecap="round" opacity="0.75">
+    <path d="M196 196 q-20 4 -28 22"/>
+    <path d="M444 196 q20 4 28 22"/>
+  </g>
+
+  <!-- fan -->
+  <g transform="translate(540 168)">
+    <circle cx="32" cy="30" r="27" fill="none" stroke="#95a5a6" stroke-width="3"/>
+    <g fill="#bdc3c7">
+      <ellipse cx="32" cy="17" rx="6" ry="12"/>
+      <ellipse cx="32" cy="43" rx="6" ry="12"/>
+      <ellipse cx="19" cy="30" rx="12" ry="6"/>
+      <ellipse cx="45" cy="30" rx="12" ry="6"/>
+    </g>
+    <circle cx="32" cy="30" r="4" fill="#7f8c8d"/>
+    <rect x="29" y="57" width="6" height="16" fill="#95a5a6"/>
+    <rect x="16" y="73" width="32" height="5" rx="2" fill="#95a5a6"/>
+    <text x="32" y="98" font-family="sans-serif" font-size="14" fill="#7f8c8d" text-anchor="middle">fan</text>
+  </g>
+
   <!-- USB cable -->
-  <path d="M320 210 C320 250 380 250 420 262 S520 280 600 278" fill="none" stroke="#1b1d20" stroke-width="7" stroke-linecap="round"/>
+  <path d="M320 210 C320 250 360 262 400 290 S480 312 520 316" fill="none" stroke="#1b1d20" stroke-width="7" stroke-linecap="round"/>
 
   <!-- shadow -->
   <ellipse cx="320" cy="214" rx="122" ry="22" fill="url(#shadow)"/>
@@ -59,5 +87,5 @@
   <circle cx="320" cy="174" r="3.2" fill="#3498db"/>
 
   <!-- labels -->
-  <text x="320" y="292" font-family="sans-serif" font-size="13" fill="#7f8c8d" text-anchor="middle">about 6 cm across, USB powered, IR LEDs all around</text>
+  <text x="320" y="334" font-family="sans-serif" font-size="13" fill="#7f8c8d" text-anchor="middle">sends to anything with an IR receiver · about 6 cm across, USB powered</text>
 </svg>

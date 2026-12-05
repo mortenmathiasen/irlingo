@@ -5,9 +5,12 @@ Cheap Tuya Wi-Fi IR blasters, sold as "AI Universal remote", "Smart IR" or
 ESPHome on it, the blaster runs the [irlingo ESPHome component](esphome.md)
 or serves as the infrared emitter for the
 [Home Assistant integration](home-assistant.md), like an ESP32 with an IR LED,
-but in a finished case with several IR LEDs and its own USB supply.
+but in a finished case with several IR LEDs and its own USB supply. It sends
+to anything with an IR receiver that irlingo has a remote for: TVs,
+receivers and stereos, set-top boxes, projectors, fans, air conditioners and
+heat pumps, lights, curtains and more.
 
-![A round black Tuya IR blaster, about 6 cm across and USB powered, sending infrared to a TV and a heat pump](tuya-ir-blaster.svg)
+![A round black Tuya IR blaster, about 6 cm across and USB powered, sending infrared to a TV, a stereo, a heat pump, a fan and anything else with an IR receiver](tuya-ir-blaster.svg)
 
 They cost a few euros, e.g. this
 [Tuya Wi-Fi IR remote on AliExpress](https://www.aliexpress.com/item/1005007804859733.html):
@@ -153,8 +156,8 @@ P7 is active high, so the transmitter needs no `inverted:`.
 
 ## Configuration
 
-A configuration with irlingo's remotes on the blaster, a TV button and a heat
-pump as a climate entity, and the `infrared` emitter for the
+A configuration with irlingo's remotes on the blaster, here a TV button and a
+heat pump as a climate entity as examples; any other remote works the same way, and the `infrared` emitter for the
 [Home Assistant integration](home-assistant.md). Keep the parts you need:
 
 ```yaml

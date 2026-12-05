@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" role="img" aria-labelledby="t d">
+  <title id="t">A Tuya IR blaster</title>
+  <desc id="d">A round, black Tuya Wi-Fi IR blaster, about 6 cm across, powered over USB, sending infrared in all directions to a TV and a heat pump.</desc>
+  <defs>
+    <radialGradient id="top" cx="38%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#5a5f66"/>
+      <stop offset="0.35" stop-color="#26292d"/>
+      <stop offset="1" stop-color="#0b0c0e"/>
+    </radialGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#17191c"/>
+      <stop offset="1" stop-color="#050506"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#000" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- infrared rays -->
+  <g fill="none" stroke="#c0392b" stroke-width="3" stroke-linecap="round" opacity="0.75">
+    <path d="M200 140 q-14 -22 0 -44"/>
+    <path d="M178 150 q-24 -34 0 -68"/>
+    <path d="M156 160 q-34 -46 0 -92"/>
+    <path d="M440 140 q14 -22 0 -44"/>
+    <path d="M462 150 q24 -34 0 -68"/>
+    <path d="M484 160 q34 -46 0 -92"/>
+  </g>
+
+  <!-- TV -->
+  <g transform="translate(18 52)">
+    <rect x="0" y="0" width="104" height="66" rx="4" fill="#2c3e50"/>
+    <rect x="5" y="5" width="94" height="56" rx="2" fill="#5d7a96"/>
+    <rect x="44" y="66" width="16" height="10" fill="#2c3e50"/>
+    <rect x="30" y="76" width="44" height="5" rx="2" fill="#2c3e50"/>
+    <text x="52" y="102" font-family="sans-serif" font-size="14" fill="#7f8c8d" text-anchor="middle">TV</text>
+  </g>
+
+  <!-- heat pump -->
+  <g transform="translate(512 62)">
+    <rect x="0" y="0" width="112" height="44" rx="10" fill="#ecf0f1" stroke="#95a5a6" stroke-width="2"/>
+    <rect x="12" y="30" width="88" height="5" rx="2" fill="#bdc3c7"/>
+    <circle cx="96" cy="12" r="3" fill="#27ae60"/>
+    <text x="56" y="70" font-family="sans-serif" font-size="14" fill="#7f8c8d" text-anchor="middle">heat pump</text>
+  </g>
+
+  <!-- USB cable -->
+  <path d="M320 210 C320 250 380 250 420 262 S520 280 600 278" fill="none" stroke="#1b1d20" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- shadow -->
+  <ellipse cx="320" cy="214" rx="122" ry="22" fill="url(#shadow)"/>
+
+  <!-- puck: side, then top -->
+  <path d="M215 150 v34 a105 30 0 0 0 210 0 v-34 z" fill="url(#side)"/>
+  <ellipse cx="320" cy="150" rx="105" ry="38" fill="url(#top)"/>
+  <ellipse cx="290" cy="136" rx="46" ry="12" fill="#fff" opacity="0.10"/>
+
+  <!-- status LED -->
+  <circle cx="320" cy="174" r="3.2" fill="#3498db"/>
+
+  <!-- labels -->
+  <text x="320" y="292" font-family="sans-serif" font-size="13" fill="#7f8c8d" text-anchor="middle">about 6 cm across, USB powered, IR LEDs all around</text>
+</svg>

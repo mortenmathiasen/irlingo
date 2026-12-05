@@ -7,6 +7,14 @@ or serves as the infrared emitter for the
 [Home Assistant integration](home-assistant.md), like an ESP32 with an IR LED,
 but in a finished case with several IR LEDs and its own USB supply.
 
+![A round black Tuya IR blaster, about 6 cm across and USB powered, sending infrared to a TV and a heat pump](tuya-ir-blaster.svg)
+
+They cost a few euros, e.g. this
+[Tuya Wi-Fi IR remote on AliExpress](https://www.aliexpress.com/item/1005007804859733.html):
+a round black puck, 63 × 63 × 24 mm, with Wi-Fi on 2.4 GHz. Listings rarely
+say which chip is inside, and newer batches may have another chip or newer
+firmware, see [The tested device](#the-tested-device).
+
 This guide replaces the factory firmware over Wi-Fi, without opening the case
 or soldering, using [tuya-cloudcutter](https://github.com/tuya-cloudcutter/tuya-cloudcutter).
 It was tested on one unit, described below; other units may differ.

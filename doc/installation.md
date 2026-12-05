@@ -14,7 +14,7 @@ This guide installs the `irlingo` command on a Raspberry Pi. For an ESP32 or Tuy
 - [Cross compiling](#cross-compiling)
 - [Where things are installed](#where-things-are-installed)
 - [Uninstalling](#uninstalling)
-- [Upgrading to 3.6.0 and 3.6.1](#upgrading-to-360-and-361)
+- [Upgrading to 3.6.0, 3.6.1 and 3.6.2](#upgrading-to-360-361-and-362)
 - [Upgrading to 3.4.0 and 3.5.0](#upgrading-to-340-and-350)
 - [Upgrading to 3.3.0 and 3.3.1](#upgrading-to-330-and-331)
 - [Upgrading from PIIR 2.x](#upgrading-from-piir-2x)
@@ -57,11 +57,11 @@ If you are unsure, run `dpkg --print-architecture` on the Pi: `arm64` needs the 
 
 Download the package from the release page and install it, e.g. on a 64-bit Pi:
 ```
-sudo apt install ./irlingo_3.6.1_aarch64.deb
+sudo apt install ./irlingo_3.6.2_aarch64.deb
 ```
 Or, without `apt`, extract the tarball into `/`:
 ```
-sudo tar -xzf irlingo-3.6.1-aarch64.tar.gz -C / --strip-components=1
+sudo tar -xzf irlingo-3.6.2-aarch64.tar.gz -C / --strip-components=1
 ```
 
 The packages install `irlingo`, `irlingo-remotes` and irlingo's own remotes: the 47 air conditioner remotes, e.g. `panasonic/hvac_panasonic` or `daikin/hvac_daikin`. The more than 3000 remotes converted from the LIRC database are not included; add the ones you need with `irlingo-remotes`, see [Managing remotes](remotes.md#adding-remotes-to-an-installation).
@@ -194,12 +194,12 @@ xargs sudo rm -f < build/install_manifest.txt
 ```
 removes them. Remove the overlay line from `/boot/firmware/config.txt` if you no longer need the transmitter.
 
-## Upgrading to 3.6.0 and 3.6.1
+## Upgrading to 3.6.0, 3.6.1 and 3.6.2
 
 Install the new package as above, over the old one. The `irlingo` command and
 its options are unchanged, and the remotes in the package send the same codes
-as before. 3.6.1 changes only the documentation; upgrading from 3.6.0 to it
-changes nothing on the Pi.
+as before. 3.6.1 and 3.6.2 change only the documentation; upgrading from
+3.6.0 to them changes nothing on the Pi.
 
 irlingo has no plugins any more. A remote file of your own that names
 `"plugin": "hvac_panasonic"`, or a copy of `hvac_panasonic.json` from PIIR 1.x

@@ -10,13 +10,13 @@ irlingo (formerly PIIR) sends infrared signals like remote controls do, to TVs, 
 
 ![A living room where an IR emitter on the coffee table controls the TV, stereo, streaming box, candles, light, curtains, fan and air conditioner, all from a tablet](https://github.com/mortenmathiasen/irlingo/blob/master/doc/irlingo-home.png?raw=true)
 
-## What's new in 3.6.1
+## What's new in 3.6.2
 
 Documentation only; the code and the remotes are those of 3.6.0:
 
-- **A getting started front page**: this README now leads with installing step by step, from HACS, with ESPHome or on a Raspberry Pi. Building, testing and the remote format are in the [documentation](doc/README.md).
+- **A Tuya IR blaster as the easy emitter**: a cheap Tuya Wi-Fi IR blaster ("AI Universal remote", BK7231N) in a finished case, flashed with ESPHome over Wi-Fi without soldering, works like an ESP32 for both Home Assistant and ESPHome, see [A Tuya IR blaster as emitter](doc/tuya-ir-blaster.md). CI now also builds the ESPHome component for the BK7231N.
 
-3.6.0 removed the `plugin` setting: your own Panasonic remote files from PIIR 1.x need a [`checksums`](doc/remote-format.md#checksums) entry, see [Upgrading to 3.6.0 and 3.6.1](doc/installation.md#upgrading-to-360-and-361).
+3.6.0 removed the `plugin` setting: your own Panasonic remote files from PIIR 1.x need a [`checksums`](doc/remote-format.md#checksums) entry, see [Upgrading to 3.6.0, 3.6.1 and 3.6.2](doc/installation.md#upgrading-to-360-361-and-362).
 
 Earlier releases and all changes: [releases](https://github.com/mortenmathiasen/irlingo/releases).
 
@@ -51,7 +51,7 @@ More in [irlingo in Home Assistant](doc/home-assistant.md).
 
    ```yaml
    external_components:
-     - source: github://mortenmathiasen/irlingo@v3.6.1
+     - source: github://mortenmathiasen/irlingo@v3.6.2
        components: [irlingo]
 
    remote_transmitter:
@@ -79,7 +79,7 @@ More in [irlingo on ESPHome](doc/esphome.md): buttons, automations and the suppo
 2. **Install the package** for your Pi from the [latest release](https://github.com/mortenmathiasen/irlingo/releases/latest), e.g. on a 64-bit Pi (see [Installation](doc/installation.md) for which one):
 
    ```
-   sudo apt install ./irlingo_3.6.1_aarch64.deb
+   sudo apt install ./irlingo_3.6.2_aarch64.deb
    ```
 
 3. **Enable the kernel IR transmitter** for the GPIO pin of the LED and reboot:

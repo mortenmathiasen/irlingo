@@ -10,7 +10,13 @@ irlingo (formerly PIIR) sends infrared signals like remote controls do, to TVs, 
 
 ![A living room where an IR emitter on the coffee table controls the TV, stereo, streaming box, candles, light, curtains, fan and air conditioner, all from a tablet](https://github.com/mortenmathiasen/irlingo/blob/master/doc/irlingo-home.png?raw=true)
 
-## What's new in 3.8.0
+## What's new in 3.8.1
+
+Documentation only; the code and the remotes are those of 3.8.0:
+
+- **Remotes confirmed on devices**: which remote works for a device whose model is not in a remote's name, e.g. `sony/RM-ED011` for the Sony TV KDL-55W805B and `sony/RM-AAU014` for the Sony receiver STR-DH510, see [Remotes confirmed on devices](doc/remotes.md#remotes-confirmed-on-devices).
+
+3.8.0 added recording:
 
 - **Record your own remote**: an ESP32 with two IR receivers, a VS1838B for the code and a TSMP58000 for the carrier, records a remote's buttons with `tools/ircapture.py`, including the carrier frequency and duty cycle; ir2irlingo turns the recording into a remote, see [Recording a remote](doc/recording.md).
 - **A remote for LED candles**, `generic/led_candles_4`, recorded this way: on and off for each of four candles, for all of them, and a timer.
@@ -54,7 +60,7 @@ More in [irlingo in Home Assistant](doc/home-assistant.md).
 
    ```yaml
    external_components:
-     - source: github://mortenmathiasen/irlingo@v3.8.0
+     - source: github://mortenmathiasen/irlingo@v3.8.1
        components: [irlingo]
 
    remote_transmitter:
@@ -82,7 +88,7 @@ More in [irlingo on ESPHome](doc/esphome.md): buttons, automations and the suppo
 2. **Install the package** for your Pi from the [latest release](https://github.com/mortenmathiasen/irlingo/releases/latest), e.g. on a 64-bit Pi (see [Installation](doc/installation.md) for which one):
 
    ```
-   sudo apt install ./irlingo_3.8.0_aarch64.deb
+   sudo apt install ./irlingo_3.8.1_aarch64.deb
    ```
 
 3. **Enable the kernel IR transmitter** for the GPIO pin of the LED and reboot:

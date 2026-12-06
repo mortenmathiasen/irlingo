@@ -16,8 +16,8 @@
 // that make the carrier themselves
 #define MAX_PULSES 12000
 
-/// The GPIO pin the gpiod and pigpio backends send on when no transmitter is
-/// given
+// The GPIO pin the gpiod and pigpio backends send on when no transmitter is
+// given
 #define DEFAULT_GPIO_PIN 17
 
 /// Read a Broadcom GPIO pin number, 0 to 31, from a transmitter given to the

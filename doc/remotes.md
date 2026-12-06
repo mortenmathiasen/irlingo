@@ -1,6 +1,7 @@
 # Managing remotes
 
 - [Where remotes come from](#where-remotes-come-from)
+- [Remotes confirmed on devices](#remotes-confirmed-on-devices)
 - [Adding remotes to an installation](#adding-remotes-to-an-installation)
 - [Your own remotes](#your-own-remotes)
 - [Converting a LIRC configuration](#converting-a-lirc-configuration)
@@ -25,6 +26,18 @@ If your device is not among them, make a remote:
 | the remote, an ESP32 and two IR receivers | [ircapture.py](recording.md), then [ir2irlingo.py](#deriving-a-remote-from-recorded-codes) |
 | the remote and an IR receiver, or software that generates the codes | [ir2irlingo.py](#deriving-a-remote-from-recorded-codes) |
 | a description of the protocol | [write the remote file](#writing-a-remote-by-hand) |
+
+## Remotes confirmed on devices
+
+The remotes are named after the remote control, not the device, and many devices use the remote of an earlier model: manufacturers keep their codes for years. These have been tried on the device, with every button that was tested working:
+
+| Device | Remote | Notes |
+|--------|--------|-------|
+| Sony TV KDL-55W805B | `sony/RM-ED011` | the remote of an earlier Bravia; buttons added later, such as Netflix, are not in it |
+| Sony AV receiver STR-DH510 | `sony/RM-AAU014` | the remote of a receiver of the same series |
+| LED candles with a remote for four candles | `generic/led_candles_4` | [recorded](recording.md) from the remote; NEC codes, address 0x00 |
+
+Has a remote worked for a device not listed here? Please [report it](https://github.com/mortenmathiasen/irlingo/issues), with the device's model and the buttons you tried.
 
 ## Adding remotes to an installation
 

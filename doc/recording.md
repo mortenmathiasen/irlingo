@@ -58,11 +58,11 @@ The ESP32's internal pull-ups are turned on as well. Place the two receivers nex
 
 A breadboard connects the holes of a short strip only up to its centre groove: across the groove, use a jumper. Push the ESP32 board all the way into the breadboard: pins that look inserted but do not touch the springs are the most common reason for a receiver that sees nothing.
 
-![The TSMP58000 on a breadboard with a Joy-IT SBC-NodeMCU-ESP32](recording-breadboard.jpg)
+![Both receivers on a breadboard with a Joy-IT SBC-NodeMCU-ESP32](recording-breadboard.jpg)
 
-*The TSMP58000 under the ESP32, with the 4.7 kΩ and the capacitor; the 100 Ω at the top comes from 3V3, and the black wire takes it down to the VS line. The VS1838B, added later, goes next to it, on D27.*
+*Both receivers. The TSMP58000 sits right of the ESP32's VIN to D14 pins, its OUT on D14, with the 4.7 kΩ and the capacitor next to it. The 100 Ω at the top left comes from 3V3; the black wire takes the VS line across to them. The VS1838B, in its metal shield, hangs on three jumper wires: orange to the VS line, brown to GND, blue to D27.*
 
-![The same parts, each one or two strips off](recording-breadboard-mistake.jpg)
+![An earlier attempt with only the TSMP58000, its parts one or two strips off](recording-breadboard-mistake.jpg)
 
 *A common mistake: the strips under the ESP32 are narrow, and here the TSMP58000's legs ended up in the strips of D27 and D13 instead of D14 and GND, and the 100 Ω on GND instead of 3V3. Count the pins from the USB end: the bottom row starts VIN, GND, D13, D12, D14, D27, the top row 3V3, GND, D15.*
 

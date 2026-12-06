@@ -1,0 +1,86 @@
+# An IR recorder for tools/ircapture.py: an ESP32 with two IR receivers.
+#
+# - a carrier receiver (TSMP58000) measures the carrier frequency and duty
+#   cycle
+# - a demodulating receiver (VS1838B or another 38 kHz TSOP) records the
+#   marks and spaces of the whole code
+#
+# Wiring: see doc/recording.md. Flash it over USB, then record over the
+# same cable:
+#   esphome run ircapture-esphome.yaml --device /dev/ttyUSB0
+#   tools/ircapture.py --config ircapture-esphome.yaml --device /dev/ttyUSB0 -o captures.jsonl
+#
+# To record over Wi-Fi instead, add wifi: and api: as for any ESPHome device,
+# and leave out --device (or give the device's address).
+
+esphome:
+  name: ircapture
+
+esp32:
+  board: esp32dev # a classic ESP32; its RMT has 512 symbols, shared below
+  framework:
+    type: esp-idf
+
+logger:
+
+# Each press is logged under the tag "ircapture", for tools/ircapture.py:
+#   carrier frequency=37810 duty=0.37 cycles=189
+#   code begin count=68 / code 0: 9036,-4522,578,... / code end
+remote_receiver:
+  # The carrier receiver: every carrier cycle, of the first few
+  # milliseconds of the code
+  - id: carrier
+    pin:
+      number: GPIO14
+      inverted: true            # the TSMP58000's output is active low
+      mode: {input: true, pullup: true}
+    dump: []
+    filter: 1us                 # keep the carrier pulses, about 10 us
+    idle: 20ms
+    rmt_symbols: 192            # about 190 carrier cycles
+    receive_symbols: 192
+    on_raw:
+      then:
+        - lambda: |-
+            int64_t period = 0, mark = 0;
+            int cycles = 0;
+            for (size_t i = 0; i + 1 < x.size(); i += 2) {
+              int32_t on = x[i], off = -x[i + 1];
+              if (on > 0 && off > 0 && on + off < 100) {
+                period += on + off;
+                mark += on;
+                cycles++;
+              }
+            }
+            if (cycles >= 20)
+              ESP_LOGI("ircapture", "carrier frequency=%d duty=%.2f cycles=%d",
+                       (int) (1000000LL * cycles / period), (double) mark / period, cycles);
+
+  # The demodulating receiver: the whole code
+  - id: code
+    pin:
+      number: GPIO27
+      inverted: true            # the VS1838B's output is active low
+      mode: {input: true, pullup: true}
+    dump: all                   # also the protocol, when ESPHome knows it
+    filter: 50us
+    idle: 25ms                  # longer than the gaps inside a code
+    rmt_symbols: 320            # a code of up to about 300 marks
+    receive_symbols: 320
+    on_raw:
+      then:
+        - lambda: |-
+            if (x.size() < 8)
+              return;           // e.g. an NEC repeat code
+            ESP_LOGI("ircapture", "code begin count=%u", (unsigned) x.size());
+            std::string line;
+            for (size_t i = 0; i < x.size(); i++) {
+              line += std::to_string(x[i]);
+              if ((i + 1) % 40 == 0 || i + 1 == x.size()) {
+                ESP_LOGI("ircapture", "code %u: %s", (unsigned) (i / 40 * 40), line.c_str());
+                line.clear();
+              } else {
+                line += ",";
+              }
+            }
+            ESP_LOGI("ircapture", "code end");

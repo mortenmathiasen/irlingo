@@ -1,0 +1,75 @@
+{
+    "description": "LED candles, remote with ON/OFF for each of 4 candles, all on/off and timer (recorded with tools/ircapture.py)",
+    "frequency": 38000,
+    "dutycycle": 0.35,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 589, "space": 546},
+        "1": {"mark": 589, "space": 1656},
+        "H": {"mark": 9071, "space": 4502}
+    },
+    "checksums": [
+        {"type": "xor", "from": 0, "to": 2, "at": 3}
+    ],
+    "template": "H-00000000-11111111-10100010-01011101-0",
+    "features": {
+        "key": {"ON": "                    10100 1            ", "OFF": "                    11100 1            ", "TIMER": "                    01100 1            ", "ON_1": "                    00100 1            ", "OFF_1": "                    11000 1            ", "ON_2": "                    11100 0            ", "OFF_2": "                    10010 0            ", "ON_3": "                    01101 0            ", "OFF_3": "                    10110 0            ", "ON_4": "                    00110 0            ", "OFF_4": "                    01111 1            "}
+    },
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "ON"},
+            "outcome": "H-00000000-11111111-10100010-01011101-0"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "OFF"},
+            "outcome": "H-00000000-11111111-11100010-00011101-0"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"key": "TIMER"},
+            "outcome": "H-00000000-11111111-01100010-10011101-0"
+        },
+        {
+            "description": "Capture 4",
+            "features": {"key": "ON_1"},
+            "outcome": "H-00000000-11111111-00100010-11011101-0"
+        },
+        {
+            "description": "Capture 5",
+            "features": {"key": "OFF_1"},
+            "outcome": "H-00000000-11111111-11000010-00111101-0"
+        },
+        {
+            "description": "Capture 6",
+            "features": {"key": "ON_2"},
+            "outcome": "H-00000000-11111111-11100000-00011111-0"
+        },
+        {
+            "description": "Capture 7",
+            "features": {"key": "OFF_2"},
+            "outcome": "H-00000000-11111111-10010000-01101111-0"
+        },
+        {
+            "description": "Capture 8",
+            "features": {"key": "ON_3"},
+            "outcome": "H-00000000-11111111-01101000-10010111-0"
+        },
+        {
+            "description": "Capture 9",
+            "features": {"key": "OFF_3"},
+            "outcome": "H-00000000-11111111-10110000-01001111-0"
+        },
+        {
+            "description": "Capture 10",
+            "features": {"key": "ON_4"},
+            "outcome": "H-00000000-11111111-00110000-11001111-0"
+        },
+        {
+            "description": "Capture 11",
+            "features": {"key": "OFF_4"},
+            "outcome": "H-00000000-11111111-01111010-10000101-0"
+        }
+    ]
+}

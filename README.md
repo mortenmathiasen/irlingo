@@ -101,7 +101,7 @@ More in [Usage](doc/usage.md) and [Integration](doc/integration.md) (scripts, cr
 ### And also
 
 - **The device is in another place**, e.g. a summer house: an ESP32 there connects home through WireGuard, see [An ESP32 in another place](doc/remote-location.md).
-- **Your remote is not included**: convert a LIRC file or record your remote, see [Managing remotes](doc/remotes.md).
+- **Your remote is not included**: convert a LIRC file or record your remote, see [Managing remotes](doc/remotes.md) and [Recording a remote](doc/recording.md).
 
 ## Documentation
 
@@ -116,6 +116,7 @@ The [documentation](doc/README.md) has a guide for each step:
 * [An ESP32 in another place](doc/remote-location.md): an ESP32 on another network, e.g. a summer house, through WireGuard
 * [Usage](doc/usage.md): finding a remote, sending keys and air conditioner settings
 * [Managing remotes](doc/remotes.md): adding remotes, converting LIRC files, deriving remotes from recordings
+* [Recording a remote](doc/recording.md): recording a remote's buttons, carrier frequency and duty cycle with an ESP32 and two IR receivers
 * [Remote file format](doc/remote-format.md): every setting of a remote, with a worked example
 * [Integration](doc/integration.md): scripts, cron, Home Assistant, Node-RED
 * [Troubleshooting](doc/troubleshooting.md): error messages and what to do

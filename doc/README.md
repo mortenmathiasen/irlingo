@@ -17,6 +17,7 @@ New to irlingo? Start with [Getting started](getting-started.md), which helps yo
 | [Connecting an IR LED](hardware.md) | Circuits, parts and pins for a Raspberry Pi, an ESP32 or another ESPHome chip, finding the right pins on your board, testing with a visible LED, checking that the LED sends |
 | [Usage](usage.md) | The `irlingo` command: finding a remote, sending keys and air conditioner settings, output, exit codes |
 | [Managing remotes](remotes.md) | Adding remotes to an installation, converting LIRC files, deriving a remote from recorded codes |
+| [Recording a remote](recording.md) | Recording a remote's buttons with an ESP32 and two IR receivers: the parts, wiring, ESPHome configuration and `tools/ircapture.py` |
 | [Remote file format](remote-format.md) | Every setting of a remote JSON file, with a worked example |
 | [Integration](integration.md) | Calling irlingo from scripts, cron, Home Assistant and Node-RED |
 | [Troubleshooting](troubleshooting.md) | Error messages and what to do about them, checking that the LED sends |

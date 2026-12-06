@@ -22,6 +22,7 @@ If your device is not among them, make a remote:
 | You have | Use |
 |----------|-----|
 | a `lircd.conf` file for the remote | [lirc2irlingo.py](#converting-a-lirc-configuration) |
+| the remote, an ESP32 and two IR receivers | [ircapture.py](recording.md), then [ir2irlingo.py](#deriving-a-remote-from-recorded-codes) |
 | the remote and an IR receiver, or software that generates the codes | [ir2irlingo.py](#deriving-a-remote-from-recorded-codes) |
 | a description of the protocol | [write the remote file](#writing-a-remote-by-hand) |
 
@@ -99,7 +100,7 @@ Remotes using RCA's protocol are converted to use 58 kHz, and Philips RC5 and RC
 
 ### 1. Record
 
-Record codes with an IR receiver (e.g. with `ir-ctl --receive` on a Pi with the `gpio-ir` overlay), or from software that generates them. Write one code per line in a [JSON Lines](https://jsonlines.org/) file, with the settings it was sent for:
+Record codes with an IR receiver (e.g. with `ir-ctl --receive` on a Pi with the `gpio-ir` overlay), or from software that generates them. For a remote with buttons, [tools/ircapture.py](recording.md) records them with an ESP32, including the carrier frequency, and writes this file. Write one code per line in a [JSON Lines](https://jsonlines.org/) file, with the settings it was sent for:
 
 ```
 {"features": {"mode": "HEAT", "temperature": "21", "fan": "AUTO"}, "frequency": 38000, "durations": [3500, 1750, 435, 435, 435, 1300, ...]}

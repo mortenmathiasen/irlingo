@@ -17,6 +17,7 @@ New to irlingo? Start with [Getting started](getting-started.md), which helps yo
 | [Connecting an IR LED](hardware.md) | Circuits, parts and pins for a Raspberry Pi, an ESP32 or another ESPHome chip, finding the right pins on your board, testing with a visible LED, checking that the LED sends |
 | [Usage](usage.md) | The `irlingo` command: finding a remote, sending keys and air conditioner settings, output, exit codes |
 | [Managing remotes](remotes.md) | Adding remotes to an installation, converting LIRC files, deriving a remote from recorded codes |
+| [Recording a remote](recording.md) | Recording a remote's buttons with an ESP32 and two IR receivers: the parts, wiring, ESPHome configuration and `tools/ircapture.py` |
 | [Remote file format](remote-format.md) | Every setting of a remote JSON file, with a worked example |
 | [Integration](integration.md) | Calling irlingo from scripts, cron, Home Assistant and Node-RED |
 | [Troubleshooting](troubleshooting.md) | Error messages and what to do about them, checking that the LED sends |
@@ -29,7 +30,7 @@ For Home Assistant, an ESP32 or a Tuya IR blaster, see [Getting started](getting
 
 ```
 # 1. Install the package for your Pi (see Installation for which one)
-sudo apt install ./irlingo_3.7.0_aarch64.deb
+sudo apt install ./irlingo_3.8.0_aarch64.deb
 
 # 2. Enable the kernel IR transmitter and reboot
 echo 'dtoverlay=gpio-ir-tx,gpio_pin=17' | sudo tee -a /boot/firmware/config.txt

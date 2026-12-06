@@ -2,8 +2,9 @@
 # Checks the irlingo ESPHome component with ESPHome:
 # - tests/esphome/full.yaml, which uses every part of it, must be valid
 # - variants of it with mistakes must fail with the expected message
-# - with --compile, full.yaml and doc/examples/esphome-irlingo.yaml must
-#   compile for ESP32, and platforms/*.yaml for the other chips
+# - doc/examples/ircapture-esphome.yaml, the recorder, must be valid
+# - with --compile, full.yaml, doc/examples/esphome-irlingo.yaml and the
+#   recorder must compile for ESP32, and platforms/*.yaml for the other chips
 # usage: tests/esphome/check.sh [--compile]   (ESPHome must be installed)
 set -eu
 
@@ -52,6 +53,7 @@ compile() {
 }
 
 valid "$here/full.yaml" "full configuration"
+valid "$root/doc/examples/ircapture-esphome.yaml" "doc/examples/ircapture-esphome.yaml"
 invalid "wrong value" "has no feature mode=TURBO" 's/            mode: HEAT/            mode: TURBO/'
 invalid "wrong feature" "has no feature 'speed'" 's/            temperature: "21"/            speed: "21"/'
 invalid "unknown remote" "Unknown remote 'panasonic/no_such_remote'" 's#remote: panasonic/hvac_panasonic#remote: panasonic/no_such_remote#'
@@ -77,6 +79,7 @@ if [ "${1:-}" = "--compile" ]; then
     fi
     compile "$config" "$name"
   done
+  compile "$root/doc/examples/ircapture-esphome.yaml" "doc/examples/ircapture-esphome.yaml"
   # The same component on the other chips
   for config in "$here"/platforms/*.yaml; do
     [ "$(basename "$config")" = common.yaml ] && continue

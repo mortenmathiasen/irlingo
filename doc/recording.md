@@ -62,10 +62,6 @@ A breadboard connects the holes of a short strip only up to its centre groove: a
 
 *Both receivers. The TSMP58000 sits right of the ESP32's VIN to D14 pins, its OUT on D14, with the 4.7 kΩ and the capacitor next to it. The 100 Ω at the top left comes from 3V3; the black wire takes the VS line across to them. The VS1838B, in its metal shield, hangs on three jumper wires: orange to the VS line, brown to GND, blue to D27.*
 
-![An earlier attempt with only the TSMP58000, its parts one or two strips off](recording-breadboard-mistake.jpg)
-
-*A common mistake: the strips under the ESP32 are narrow, and here the TSMP58000's legs ended up in the strips of D27 and D13 instead of D14 and GND, and the 100 Ω on GND instead of 3V3. Count the pins from the USB end: the bottom row starts VIN, GND, D13, D12, D14, D27, the top row 3V3, GND, D15.*
-
 ## The ESPHome configuration
 
 [doc/examples/ircapture-esphome.yaml](examples/ircapture-esphome.yaml) has both receivers. Every press is logged under the tag `ircapture`:

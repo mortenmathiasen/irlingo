@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/italtel/SAT.lircd.conf", "remote": "italtel", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 494, "space": 0},
 	"1": {"mark": 493, "space": 11351},

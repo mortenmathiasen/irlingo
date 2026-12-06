@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/one_for_all/URC-8200B00.lircd.conf", "remote": "URC-8200B00", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 877, "space": 2477},
 	"B": {"mark": 877, "space": 796},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/motorola/SRC-200A.lircd.conf", "remote": "SRC-200A_2", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1039, "space": 0},
 	"H": {"mark": 5030, "space": 2908},

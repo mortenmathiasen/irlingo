@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/philips/R-48F01.lircd.conf", "remote": "R-48F01", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 454, "space": 545},
 	"B": {"mark": 454, "space": 1542},

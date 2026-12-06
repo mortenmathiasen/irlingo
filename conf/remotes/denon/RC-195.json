@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/denon/RC-195.lircd.conf", "remote": "DENON_RC-195", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 561, "space": 0},
 	"1": {"mark": 561, "space": 489},

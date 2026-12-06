@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/magnavox/NA387.lircd.conf", "remote": "Magnavox_NA387", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 894, "space": 0},
 	"H": {"mark": 3514, "space": 3396},

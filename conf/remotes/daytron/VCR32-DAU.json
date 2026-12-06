@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/daytron/VCR32-DAU.lircd.conf", "remote": "daytron", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1208, "space": 0},
 	"H": {"mark": 18101, "space": 8929},

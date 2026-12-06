@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/rca/D770.lircd.conf", "remote": "dvd", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 58000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 399, "space": 0},
 	"H": {"mark": 3884, "space": 4089},

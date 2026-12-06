@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-870.lircd.conf", "remote": "RM_870", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 588, "space": 0},
 	"H": {"mark": 2383, "space": 613},

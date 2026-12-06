@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-Y168.lircd.conf", "remote": "Sony_RM-Y168_TV-raw", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 681, "space": 514},
 	"B": {"mark": 682, "space": 513},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/hauppauge/MVP.lircd.conf", "remote": "Hauppauge_MVP", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 912, "space": 857},
 	"B": {"mark": 1824, "space": 857},

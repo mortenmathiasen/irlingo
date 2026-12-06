@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-ED019.lircd.conf", "remote": "RM-ED019", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 717, "space": 0},
 	"H": {"mark": 2496, "space": 473},

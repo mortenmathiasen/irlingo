@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/jvc/RM-SEEXA1R.lircd.conf", "remote": "JVC_RM-SEEXA1R", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 532, "space": 0},
 	"H": {"mark": 8465, "space": 4165},

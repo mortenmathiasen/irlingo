@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/jvc/Dish_Network.lircd.conf", "remote": "dish10", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 56000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 450, "space": 0},
 	"H": {"mark": 525, "space": 6045},

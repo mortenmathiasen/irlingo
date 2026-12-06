@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/satelco/EasyWatch.lircd.conf", "remote": "lircd.conf", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 890, "space": 782},
 	"B": {"mark": 1780, "space": 782},

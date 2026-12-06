@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/nokia/MM9802S.lircd.conf", "remote": "Nokia", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 180, "space": 250},
 	"B": {"mark": 200, "space": 250},

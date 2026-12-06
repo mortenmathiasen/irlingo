@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/lifetec/LT4033.lircd.conf", "remote": "Lifetec_LT4033", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 661, "space": 0},
 	"H": {"mark": 2487, "space": 515},

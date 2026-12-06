@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/adb/I-CAN_3000.lircd.conf", "remote": "ADB_ICAN3000", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 681, "space": 0},
 	"B": {"mark": 9077, "space": 4423},

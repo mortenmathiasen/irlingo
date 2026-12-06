@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/apex/DV-R383.lircd.conf", "remote": "Apex_DV-R383", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 652, "space": 0},
 	"H": {"mark": 9101, "space": 4426},

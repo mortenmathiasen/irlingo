@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/msi/MegaPC_180.lircd.conf", "remote": "MSI_MegaPC_180", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 610, "space": 0},
 	"H": {"mark": 9029, "space": 4433},

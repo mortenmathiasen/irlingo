@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/scott/DVD-837.lircd.conf", "remote": "scott-dvd", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 618, "space": 0},
 	"H": {"mark": 9097, "space": 4466},

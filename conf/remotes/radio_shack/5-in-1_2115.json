@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/radio_shack/5-in-1_2115.lircd.conf", "remote": "Radioshack2115", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 944, "space": 823},
 	"B": {"mark": 1888, "space": 823},

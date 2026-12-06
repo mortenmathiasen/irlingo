@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RMT-CE95AD.lircd.conf", "remote": "Sony_RMT-CE95AD", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 651, "space": 0},
 	"H": {"mark": 2471, "space": 550},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/elenberg/RC-404E.lircd.conf", "remote": "Elenberg_RC-404E", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 544, "space": 0},
 	"H": {"mark": 9000, "space": 4500},

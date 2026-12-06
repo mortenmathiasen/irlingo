@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/toshiba/SE-R0047.lircd.conf", "remote": "Toshiba-SE-R0047", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 603, "space": 0},
 	"H": {"mark": 8970, "space": 4415},

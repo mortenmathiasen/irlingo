@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/acer/RC-802.lircd.conf", "remote": "Acer_RC-802", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 588, "space": 0},
 	"H": {"mark": 9055, "space": 4488},

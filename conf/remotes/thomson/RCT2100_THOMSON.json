@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/thomson/RCT2100.lircd.conf", "remote": "THOMSON", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 516, "space": 0},
 	"1": {"mark": 517, "space": 4548},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/tcm/TCM_218681.lircd.conf", "remote": "TCM_218681_311", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 568, "space": 0},
 	"H": {"mark": 4506, "space": 4484},

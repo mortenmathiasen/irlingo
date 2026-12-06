@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/eagle_aspen/ROTR10.lircd.conf", "remote": "Eagle_Aspen_ROTR100", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 599, "space": 0},
 	"H": {"mark": 9116, "space": 4460},

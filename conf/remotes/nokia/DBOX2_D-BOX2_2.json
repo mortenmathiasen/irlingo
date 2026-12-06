@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/nokia/DBOX2.lircd.conf", "remote": "D-BOX2", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 450, "space": 550},
 	"B": {"mark": 450, "space": 0},

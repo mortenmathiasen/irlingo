@@ -5,6 +5,7 @@ see [irlingo in Home Assistant](home-assistant.md), on an ESP32 or Tuya IR blast
 [irlingo on ESPHome](esphome.md).
 
 - [Command line](#command-line)
+- [Choosing the transmitter](#choosing-the-transmitter)
 - [Choosing a remote](#choosing-a-remote)
 - [Features: keys and settings](#features-keys-and-settings)
 - [Sending a key of a TV or other device](#sending-a-key-of-a-tv-or-other-device)
@@ -16,7 +17,7 @@ see [irlingo in Home Assistant](home-assistant.md), on an ESP32 or Tuya IR blast
 ## Command line
 
 ```
-irlingo --remote REMOTE [--feature NAME=VALUE]... [--verbose LEVEL]
+irlingo --remote REMOTE [--feature NAME=VALUE]... [--transmitter TRANSMITTER] [--verbose LEVEL]
 irlingo --remote REMOTE --help
 irlingo --list
 irlingo --help
@@ -26,11 +27,32 @@ irlingo --help
 |--------|---------|
 | `--remote`, `-r REMOTE` | the remote to use, see [Choosing a remote](#choosing-a-remote) |
 | `--feature`, `-f NAME=VALUE` | a key or setting to send; give it once per feature |
+| `--transmitter`, `-t TRANSMITTER` | where to send, see [Choosing the transmitter](#choosing-the-transmitter) |
 | `--verbose`, `-v LEVEL` | how much to log: `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`, `FATAL` (the default) or `NOTHING` |
 | `--list`, `-l` | list every remote irlingo can find |
 | `--help`, `-h` | without `--remote`: usage and the number of remotes; after `--remote`: the features of that remote |
 
 `--remote` must come before the `--feature` options. Each run sends one code; run irlingo again for the next key.
+
+## Choosing the transmitter
+
+The transmitter belongs to the installation, not to a remote: every remote is sent through the same IR LED. Which value it takes depends on the [backend](installation.md#choosing-a-transmitter-backend) irlingo was built with:
+
+| Backend | TRANSMITTER | Default |
+|---------|-------------|---------|
+| `lirc` (the release packages) | the LIRC device of the kernel IR driver; the pin is set by the `gpio-ir-tx` overlay | `/dev/lirc0` |
+| `gpiod`, `pigpio` | the Broadcom GPIO number of the LED | `17` |
+
+Give it with `--transmitter`, or set `IRLINGO_TRANSMITTER` once, e.g. in `/etc/environment` or the script calling irlingo; `--transmitter` wins over `IRLINGO_TRANSMITTER`. Most installations need neither: only when a receiver overlay is enabled too, the transmitter can be `/dev/lirc1`, see [Installation](installation.md#enabling-the-kernel-ir-transmitter).
+
+```
+irlingo --remote sony/RM-ED011 --feature key=KEY_POWER --transmitter /dev/lirc1
+IRLINGO_TRANSMITTER=/dev/lirc1 irlingo --remote sony/RM-ED011 --feature key=KEY_POWER
+```
+
+A value of the wrong kind, e.g. a pin number for the `lirc` backend, stops irlingo with a message saying what it takes.
+
+Up to irlingo 3.6 the remote files set the transmitter (`"transmitter": {"outpin": 17}` or `{"device": "/dev/lirc1"}`). irlingo 3.7 still uses it when neither `--transmitter` nor `IRLINGO_TRANSMITTER` is given, with a warning; irlingo 4.0 will ignore it. Move the value to `--transmitter` or `IRLINGO_TRANSMITTER` and delete `"transmitter"` from your own remote files.
 
 ## Choosing a remote
 

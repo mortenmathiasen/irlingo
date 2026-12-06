@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/grundig/FineArts_AMP_V1.lircd.conf", "remote": "grundig", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 934, "space": 841},
 	"B": {"mark": 1868, "space": 841},

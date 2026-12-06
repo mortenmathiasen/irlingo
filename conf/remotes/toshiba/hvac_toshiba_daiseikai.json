@@ -2,7 +2,6 @@
     "description": "Toshiba Daiseikai, e.g. RAS-10G2KVP-E / RAS-13G2KVP-E (remote WH-TA01EE), as the toshiba_daiseikai model of arduino-heatpumpir",
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
         "-": {"mark": 0, "space": 0},
         "0": {"mark": 550, "space": 485},

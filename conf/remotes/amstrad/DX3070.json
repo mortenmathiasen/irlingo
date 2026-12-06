@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/amstrad/DX3070.lircd.conf", "remote": "Amstrad_DX3070", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 631, "space": 0},
 	"H": {"mark": 9081, "space": 4427},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RMT-CZW770AD.lircd.conf", "remote": "rmt-czw770ad", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 589, "space": 0},
 	"H": {"mark": 2384, "space": 604},

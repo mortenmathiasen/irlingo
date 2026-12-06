@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/ei/TV90.lircd.conf", "remote": "Ei-TV90", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 931, "space": 836},
 	"B": {"mark": 1862, "space": 836},

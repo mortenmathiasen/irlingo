@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/polaroid/DVP-1000.lircd.conf", "remote": "DVDP-1000", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 626, "space": 0},
 	"H": {"mark": 9018, "space": 4463},

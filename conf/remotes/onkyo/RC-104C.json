@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/onkyo/RC-104C.lircd.conf", "remote": "Onkyo_RC-104C", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 616, "space": 0},
 	"H": {"mark": 9083, "space": 4421},

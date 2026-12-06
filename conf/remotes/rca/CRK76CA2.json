@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/rca/CRK76CA2.lircd.conf", "remote": "RCA_CRK76CA2", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 58000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 539, "space": 0},
 	"H": {"mark": 4044, "space": 3942},

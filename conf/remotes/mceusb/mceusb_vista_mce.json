@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/mceusb/mceusb.lircd.conf", "remote": "vista_mce", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 427, "space": 427},
 	"B": {"mark": 427, "space": 854},

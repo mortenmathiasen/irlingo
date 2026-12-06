@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/philips/RD_6830.lircd.conf", "remote": "Philips_RC_6830", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 973, "space": 806},
 	"B": {"mark": 1946, "space": 1612},

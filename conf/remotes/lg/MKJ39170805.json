@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/lg/MKJ39170805.lircd.conf", "remote": "LG_MKJ39170805_TV", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 37917,
     "dutycycle": 0.33,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 550, "space": 0},
 	"H": {"mark": 9000, "space": 4500},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/rca/RCU410WMS.lircd.conf", "remote": "RCA_RCU410WMS", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 58000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 388, "space": 0},
 	"H": {"mark": 3872, "space": 4110},

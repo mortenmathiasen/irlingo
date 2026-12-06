@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/philips/32PFL5403D-12.lircd.conf", "remote": "Philips_32PFL5403D_12", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 443, "space": 439},
 	"B": {"mark": 443, "space": 878},

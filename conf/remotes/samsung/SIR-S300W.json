@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/samsung/SIR-S300W.lircd.conf", "remote": "Samsung-SIRS300W-DTV", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 793, "space": 0},
 	"H": {"mark": 9182, "space": 4216},

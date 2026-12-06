@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/palmbutler/RC1154101_00.lircd.conf", "remote": "palmbutler", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 872, "space": 900},
 	"B": {"mark": 900, "space": 873},

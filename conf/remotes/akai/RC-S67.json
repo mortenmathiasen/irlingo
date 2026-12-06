@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/akai/RC-S67.lircd.conf", "remote": "Akai_RC-S67", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 588, "space": 0},
 	"B": {"mark": 9068, "space": 2232},

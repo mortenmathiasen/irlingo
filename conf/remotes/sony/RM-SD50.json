@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-SD50.lircd.conf", "remote": "RM-SD50", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 664, "space": 539},
 	"B": {"mark": 1272, "space": 539},

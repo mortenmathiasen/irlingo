@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/hughes/HIRD-B2.lircd.conf", "remote": "b2", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 679, "space": 0},
 	"H": {"mark": 9229, "space": 4355},

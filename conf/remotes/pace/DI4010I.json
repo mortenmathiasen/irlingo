@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/pace/DI4010I.lircd.conf", "remote": "Pace_DI4010I", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 947, "space": 835},
 	"B": {"mark": 1894, "space": 1670},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/onkyo/RC-50.lircd.conf", "remote": "ONKYO_RC-50", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 844, "space": 0},
 	"H": {"mark": 9289, "space": 4214},

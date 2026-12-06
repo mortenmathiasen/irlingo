@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/panasonic/Omnivision.lircd.conf", "remote": "Panasonic_Omnivision", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 482, "space": 0},
 	"H": {"mark": 3552, "space": 1720},

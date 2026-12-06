@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/one_for_all/URC-2510.lircd.conf", "remote": "OneForAll_URC-2510(12341)", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 415, "space": 0},
 	"1": {"mark": 429, "space": 1994},

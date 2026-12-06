@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sagem/HD103-C.lircd.conf", "remote": "Sagem_HD103-C", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 597, "space": 0},
 	"H": {"mark": 8813, "space": 4387},

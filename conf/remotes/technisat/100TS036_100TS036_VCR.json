@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/technisat/100TS036.lircd.conf", "remote": "100TS036_VCR", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 902, "space": 889},
 	"B": {"mark": 1804, "space": 889},

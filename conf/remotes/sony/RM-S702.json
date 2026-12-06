@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-S702.lircd.conf", "remote": "RM-S702", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 610, "space": 0},
 	"B": {"mark": 1210, "space": 0},

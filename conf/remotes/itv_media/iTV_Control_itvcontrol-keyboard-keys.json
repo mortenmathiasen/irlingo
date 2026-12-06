@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/itv_media/iTV_Control.lircd.conf", "remote": "itvcontrol-keyboard-keys", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 420, "space": 860},
 	"B": {"mark": 420, "space": 220},

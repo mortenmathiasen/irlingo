@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/westinghouse/LVM-47W1.lircd.conf", "remote": "Westinghouse_LVM-47W1", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 624, "space": 0},
 	"H": {"mark": 9077, "space": 4441},

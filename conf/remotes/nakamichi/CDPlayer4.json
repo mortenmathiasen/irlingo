@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/nakamichi/CDPlayer4.lircd.conf", "remote": "lirc.config", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 624, "space": 0},
 	"H": {"mark": 9075, "space": 4433},

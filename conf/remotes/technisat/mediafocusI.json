@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/technisat/mediafocusI.lircd.conf", "remote": "TECHNISAT", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.33,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 141, "space": 0},
 	"1": {"mark": 141, "space": 7590},

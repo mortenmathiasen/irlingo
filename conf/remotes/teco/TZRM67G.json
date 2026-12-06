@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/teco/TZRM67G.lircd.conf", "remote": "Teco_TZRM67G", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 803, "space": 0},
 	"H": {"mark": 3321, "space": 3403},

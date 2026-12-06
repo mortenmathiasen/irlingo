@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/denon/RC-877.lircd.conf", "remote": "Denon_RC-877", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 356, "space": 0},
 	"1": {"mark": 337, "space": 1760},

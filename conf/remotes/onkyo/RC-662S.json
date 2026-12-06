@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/onkyo/RC-662S.lircd.conf", "remote": "Onkyo_RC-662S", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 622, "space": 0},
 	"H": {"mark": 9044, "space": 4412},

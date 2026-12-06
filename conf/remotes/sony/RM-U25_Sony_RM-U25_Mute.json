@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-U25.lircd.conf", "remote": "Sony_RM-U25_Mute", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 690, "space": 0},
 	"H": {"mark": 2550, "space": 523},

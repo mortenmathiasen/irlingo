@@ -2,9 +2,6 @@
     "description": "Test remote with a checksum outside its code",
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {
-	"device": "/nonexistent/irlingo-test/lirc0"
-    },
     "symboldefinitions": {
 	"0": {"mark": 560, "space": 560},
 	"1": {"mark": 560, "space": 1690}

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/radix/DTR-9000-Twin.lircd.conf", "remote": "Radix_DTR-9000-Twin", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 663, "space": 0},
 	"H": {"mark": 9133, "space": 4348},

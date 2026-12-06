@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/voxson/DVD250.lircd.conf", "remote": "PT2222-1", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 577, "space": 0},
 	"H": {"mark": 9057, "space": 4496},

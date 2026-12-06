@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/goldstar/RN800AW.lircd.conf", "remote": "RN800AW", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 617, "space": 0},
 	"H": {"mark": 9078, "space": 4445},

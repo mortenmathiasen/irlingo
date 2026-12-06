@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/hitachi/898A.lircd.conf", "remote": "Hitachi", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 524, "space": 0},
 	"H": {"mark": 8940, "space": 4537},

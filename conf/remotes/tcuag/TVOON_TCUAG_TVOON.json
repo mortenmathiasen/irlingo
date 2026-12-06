@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/tcuag/TVOON.lircd.conf", "remote": "TCUAG_TVOON", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38400,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 500, "space": 500},
 	"B": {"mark": 500, "space": 1500},

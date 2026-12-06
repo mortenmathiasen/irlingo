@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/universum/VR743A.lircd.conf", "remote": "VR743A", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 954, "space": 821},
 	"B": {"mark": 1908, "space": 821},

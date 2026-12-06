@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sky/SkyHD.lircd.conf", "remote": "SKY", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 294, "space": 669},
 	"B": {"mark": 294, "space": 1220},

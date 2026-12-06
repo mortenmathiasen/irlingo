@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/aiwa/RC-TN520EX.lircd.conf", "remote": "RC-TN520EX", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 605, "space": 0},
 	"H": {"mark": 9060, "space": 4455},

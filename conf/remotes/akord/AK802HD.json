@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/akord/AK802HD.lircd.conf", "remote": "Akord_AK802HD", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 662, "space": 0},
 	"H": {"mark": 9226, "space": 4378},

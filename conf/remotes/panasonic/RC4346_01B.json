@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/panasonic/RC4346_01B.lircd.conf", "remote": "Philips_RC4346/01B", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 447, "space": 438},
 	"B": {"mark": 447, "space": 876},

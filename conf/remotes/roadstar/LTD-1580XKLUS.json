@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/roadstar/LTD-1580XKLUS.lircd.conf", "remote": "roadstar-LTD-1580XKLUS.conf", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 644, "space": 0},
 	"H": {"mark": 9112, "space": 4432},

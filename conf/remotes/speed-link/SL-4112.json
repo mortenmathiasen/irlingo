@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/speed-link/SL-4112.lircd.conf", "remote": "Speed-Link_SL-4112", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 594, "space": 0},
 	"B": {"mark": 1202, "space": 0},

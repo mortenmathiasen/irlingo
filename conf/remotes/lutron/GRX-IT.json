@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/lutron/GRX-IT.lircd.conf", "remote": "lutron", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 2366, "space": 0},
 	"B": {"mark": 2341, "space": 6800},

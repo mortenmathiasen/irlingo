@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/universal/UR24A.lircd.conf", "remote": "X10_Powerhouse_UR24A", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 702, "space": 0},
 	"H": {"mark": 9035, "space": 4355},

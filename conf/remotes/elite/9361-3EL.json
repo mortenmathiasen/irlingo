@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/elite/9361-3EL.lircd.conf", "remote": "Elite_9361-3EL", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 907, "space": 776},
 	"B": {"mark": 1814, "space": 776},

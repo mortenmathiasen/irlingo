@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/dell/MR425.lircd.conf", "remote": "Dell_XPS_Remote_MR425", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 468, "space": 422},
 	"B": {"mark": 468, "space": 844},

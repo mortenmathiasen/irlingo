@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/philips/FR731.lircd.conf", "remote": "fr731vcd", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 880, "space": 893},
 	"B": {"mark": 1760, "space": 893},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/logitech/Harmony_520.lircd.conf", "remote": "Logitech_HarmonyOne", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 897, "space": 883},
 	"B": {"mark": 1794, "space": 1766},

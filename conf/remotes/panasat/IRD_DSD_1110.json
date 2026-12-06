@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/panasat/IRD_DSD_1110.lircd.conf", "remote": "Panasat_IRD_DSD_1110", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 250, "space": 1300},
 	"B": {"mark": 200, "space": 750},

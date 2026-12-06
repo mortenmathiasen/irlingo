@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/nubert/AW-800.lircd.conf", "remote": "Nubert_AW-800", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 500, "space": 1200},
 	"B": {"mark": 450, "space": 1200},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/technics/RAK-SA612WH.lircd.conf", "remote": "RAK-SA612WH", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 447, "space": 0},
 	"H": {"mark": 3532, "space": 1699},

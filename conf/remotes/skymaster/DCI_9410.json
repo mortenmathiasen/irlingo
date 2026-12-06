@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/skymaster/DCI_9410.lircd.conf", "remote": "Skymaster_DCI_9410", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 229, "space": 0},
 	"1": {"mark": 229, "space": 7374},

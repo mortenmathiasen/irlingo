@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/ads/Instant_TV_DVB-T.lircd.conf", "remote": "ADS_Tech_Instant_TV_DVB-T", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 561, "space": 0},
 	"H": {"mark": 8975, "space": 4523},

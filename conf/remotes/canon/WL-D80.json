@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/canon/WL-D80.lircd.conf", "remote": "WL-D80", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 607, "space": 0},
 	"H": {"mark": 9012, "space": 4421},

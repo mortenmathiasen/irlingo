@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/chinon/CDS-430.lircd.conf", "remote": "CHINON", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 628, "space": 0},
 	"H": {"mark": 9113, "space": 4403},

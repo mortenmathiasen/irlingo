@@ -2,7 +2,6 @@
     "description": "Mitsubishi Heavy SRKxxZJ-S (remote RKX502A001C), as the mitsubishi_heavy_zj model of arduino-heatpumpir",
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
         "-": {"mark": 0, "space": 0},
         "0": {"mark": 400, "space": 400},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/oceanic/TV.lircd.conf", "remote": "oceanic", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 647, "space": 0},
 	"B": {"mark": 9065, "space": 2152},

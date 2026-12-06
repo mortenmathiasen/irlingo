@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/mitsubishi/HD1000.lircd.conf", "remote": "HD1000", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 550, "space": 500},
 	"B": {"mark": 550, "space": 1550},

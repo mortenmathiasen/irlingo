@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sagem/CABLE_DECODER.lircd.conf", "remote": "Sagem", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 500, "space": 0},
 	"B": {"mark": 9000, "space": 2300},

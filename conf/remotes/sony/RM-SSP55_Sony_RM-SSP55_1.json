@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-SSP55.lircd.conf", "remote": "Sony_RM-SSP55_1", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1313, "space": 0},
 	"B": {"mark": 718, "space": 0},

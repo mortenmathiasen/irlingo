@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/funai/V3EE_MK6.lircd.conf", "remote": "FUNAI-V3EE_MK6", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 922, "space": 0},
 	"H": {"mark": 3565, "space": 3384},

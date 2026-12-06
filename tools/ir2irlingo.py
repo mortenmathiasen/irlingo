@@ -1180,7 +1180,7 @@ def encode_remote(remote, wanted):
                   definition.get("checksums", []), wanted, definition.get("overrides", []))
 
 
-def build_remote(captures, description, dutycycle=0.5, outpin=17, tolerance=0.2,
+def build_remote(captures, description, dutycycle=0.5, tolerance=0.2,
                  test_count=30, separators=True, fallback=False):
     """Returns the remote and the captures it does not reproduce. Codes of
     different structures (e.g. a short power off code) become variants,
@@ -1241,7 +1241,6 @@ def build_remote(captures, description, dutycycle=0.5, outpin=17, tolerance=0.2,
     remote["description"] = description
     remote["frequency"] = Counter(c["frequency"] for c in captures).most_common(1)[0][0]
     remote["dutycycle"] = dutycycle
-    remote["transmitter"] = OrderedDict(outpin=outpin)
     symboldefinitions = OrderedDict()
     if separators:
         symboldefinitions[SEPARATOR] = OrderedDict(mark=0, space=0)
@@ -1292,7 +1291,6 @@ def main(argv=None):
     p.add_argument("-o", "--output", help="remote file to write (default: standard output)")
     p.add_argument("--description", default="Remote derived from captures by ir2irlingo")
     p.add_argument("--dutycycle", type=float, default=0.5)
-    p.add_argument("--outpin", type=int, default=17)
     p.add_argument("--tolerance", type=float, default=0.2,
                    help="relative difference of durations still counted as the same (default 0.2)")
     p.add_argument("--tests", type=int, default=30,
@@ -1310,7 +1308,7 @@ def main(argv=None):
     try:
         captures = load_captures(args.captures)
         remote, failures = build_remote(captures, args.description, args.dutycycle,
-                                        args.outpin, args.tolerance, args.tests,
+                                        args.tolerance, args.tests,
                                         args.separators, args.fallback)
         held_out = load_captures(args.check) if args.check else []
     except Ir2IrlingoError as e:

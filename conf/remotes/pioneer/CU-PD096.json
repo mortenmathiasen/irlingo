@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/pioneer/CU-PD096.lircd.conf", "remote": "cu-pd096", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 609, "space": 0},
 	"H": {"mark": 8621, "space": 4139},

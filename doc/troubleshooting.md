@@ -10,7 +10,7 @@
 
 irlingo exits with status 0 once it has handed the code to the transmitter. It cannot know whether the device received it. Work through these:
 
-1. **Does the LED light?** Look at it through a phone camera while sending: most cameras show IR as a faint purple flash (some phones filter IR on the main camera; try the front camera). No flash: check the wiring, the transistor and the GPIO pin in the `dtoverlay` line (or `outpin` for the `gpiod` and `pigpio` backends).
+1. **Does the LED light?** Look at it through a phone camera while sending: most cameras show IR as a faint purple flash (some phones filter IR on the main camera; try the front camera). No flash: check the wiring, the transistor and the GPIO pin in the `dtoverlay` line (or `--transmitter` for the `gpiod` and `pigpio` backends).
 2. **Is it pointed at the device, and close enough?** A LED driven directly from a GPIO pin reaches only a short distance; with a transistor and a proper series resistor, several metres. Try from half a metre first.
 3. **Is it the right remote?** Many models of a manufacturer share a protocol, but not all. Try other remotes of the manufacturer (`irlingo --list | grep -i brand`), or record your own remote, see [Managing remotes](remotes.md#deriving-a-remote-from-recorded-codes).
 4. **Does the device expect repeats or a toggle bit?** Converted LIRC remotes include the repeats of a short press. For RC5/RC6 devices, a key sent twice in a row with the same toggle state counts as one long press; irlingo flips it automatically if the state file can be written (see [Usage](usage.md#remotes-with-a-toggle-bit)).
@@ -23,7 +23,11 @@ irlingo exits with status 0 once it has handed the code to the transmitter. It c
 
 **`Cannot open /dev/lirc0: Permission denied`** — the user may not write to the device. Run irlingo with `sudo`, or add the user to the group shown by `ls -l /dev/lirc0` (`sudo usermod -aG video $USER`) and log in again.
 
-**`/dev/lirc0 cannot transmit`** — that device is an IR receiver, typically because a `gpio-ir` receiver overlay is enabled too. The transmitter is another `/dev/lircN`; set it in the remote file: `"transmitter": {"device": "/dev/lirc1"}`.
+**`/dev/lirc0 cannot transmit`** — that device is an IR receiver, typically because a `gpio-ir` receiver overlay is enabled too. The transmitter is another `/dev/lircN`: check with `ir-ctl --features --device=/dev/lirc1` and give it with `--transmitter /dev/lirc1` or `IRLINGO_TRANSMITTER=/dev/lirc1`, see [Choosing the transmitter](usage.md#choosing-the-transmitter).
+
+**`"transmitter" in ... is deprecated`** — the remote file sets the transmitter, as remotes did up to irlingo 3.6. Give the value with `--transmitter` or `IRLINGO_TRANSMITTER` and delete `"transmitter"` from the remote; irlingo 4.0 will ignore it.
+
+**`--transmitter takes a LIRC device`** or **`takes a Broadcom pin number`** — the value does not fit the backend irlingo was built with: the `lirc` backend takes a device such as `/dev/lirc1`, the `gpiod` and `pigpio` backends a pin number such as `17`.
 
 **`/dev/lirc0 cannot set carrier frequency`** or **`cannot set duty cycle`** (warnings) — the driver uses its own carrier. `gpio-ir-tx` supports both; other drivers may not. Most devices accept 38 kHz anyway.
 

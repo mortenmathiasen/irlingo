@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/grundig/TP_720.lircd.conf", "remote": "TP720_TV", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 512, "space": 512},
 	"B": {"mark": 512, "space": 1024},

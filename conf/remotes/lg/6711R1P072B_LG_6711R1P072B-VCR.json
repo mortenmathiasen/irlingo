@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/lg/6711R1P072B.lircd.conf", "remote": "LG_6711R1P072B-VCR", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 616, "space": 0},
 	"H": {"mark": 9067, "space": 4415},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/samsung/VXK-336.lircd.conf", "remote": "VXK-336", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 624, "space": 0},
 	"H": {"mark": 4645, "space": 4401},

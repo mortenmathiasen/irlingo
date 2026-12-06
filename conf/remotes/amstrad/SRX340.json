@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/amstrad/SRX340.lircd.conf", "remote": "AMSTRAD_SRX340", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 647, "space": 0},
 	"H": {"mark": 9115, "space": 4384},

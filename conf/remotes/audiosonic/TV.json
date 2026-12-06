@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/audiosonic/TV.lircd.conf", "remote": "audiosonic", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 897, "space": 0},
 	"H": {"mark": 3447, "space": 3315},

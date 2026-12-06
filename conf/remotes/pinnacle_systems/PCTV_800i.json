@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/pinnacle_systems/PCTV_800i.lircd.conf", "remote": "PCTV_800i", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 913, "space": 842},
 	"B": {"mark": 1826, "space": 842},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/rca/DB200.lircd.conf", "remote": "Sky_BR-RCA_DB200", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 509, "space": 369},
 	"B": {"mark": 526, "space": 348},

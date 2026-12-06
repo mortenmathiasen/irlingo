@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/grundig/TP_820_SAT.lircd.conf", "remote": "tp820sat", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 530, "space": 530},
 	"B": {"mark": 530, "space": 1060},

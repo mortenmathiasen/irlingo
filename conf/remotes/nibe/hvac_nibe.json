@@ -2,7 +2,6 @@
     "description": "Nibe air to air heat pumps, as the Nibe protocol of arduino-heatpumpir (the clock is sent as 00:00)",
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
         "-": {"mark": 0, "space": 0},
         "0": {"mark": 412, "space": 823},

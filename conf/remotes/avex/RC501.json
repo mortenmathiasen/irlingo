@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/avex/RC501.lircd.conf", "remote": "AVEX-RC501", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 941, "space": 831},
 	"B": {"mark": 1882, "space": 831},

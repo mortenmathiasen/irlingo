@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/lifetec/RC2000.lircd.conf", "remote": "RC2000", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 950, "space": 830},
 	"B": {"mark": 1900, "space": 830},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/panasonic/EUR643800.lircd.conf", "remote": "Panasonic_EUR643800", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 512, "space": 0},
 	"H": {"mark": 3590, "space": 1653},

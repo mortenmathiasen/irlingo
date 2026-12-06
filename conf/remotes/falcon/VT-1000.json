@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/falcon/VT-1000.lircd.conf", "remote": "VT-1000", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 604, "space": 0},
 	"H": {"mark": 9135, "space": 4448},

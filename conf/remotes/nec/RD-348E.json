@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/nec/RD-348E.lircd.conf", "remote": "RD-348E", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 550, "space": 0},
 	"H": {"mark": 8800, "space": 4400},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/viewsonic/N3200w.lircd.conf", "remote": "Viewsonic_N3200w", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 846, "space": 0},
 	"H": {"mark": 3402, "space": 3318},

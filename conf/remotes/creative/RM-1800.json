@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/creative/RM-1800.lircd.conf", "remote": "Creative_RM-1800", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 662, "space": 0},
 	"H": {"mark": 9078, "space": 4671},

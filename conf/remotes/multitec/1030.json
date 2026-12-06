@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/multitec/1030.lircd.conf", "remote": "multiTEC", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 201, "space": 0},
 	"1": {"mark": 209, "space": 7384},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/nad/AVR2.lircd.conf", "remote": "NAD_AVR2-DVD", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 612, "space": 0},
 	"H": {"mark": 4563, "space": 4408},

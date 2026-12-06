@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-470.lircd.conf", "remote": "CD", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1210, "space": 0},
 	"H": {"mark": 2412, "space": 588},

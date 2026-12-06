@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-D15M.lircd.conf", "remote": "SONY", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.33,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 600, "space": 0},
 	"B": {"mark": 1200, "space": 0},

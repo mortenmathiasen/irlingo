@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/panasonic/RAK-RX928WK.lircd.conf", "remote": "panas928", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 518, "space": 0},
 	"H": {"mark": 3610, "space": 1635},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/asus/RC1974502_00.lircd.conf", "remote": "Asus_RC1974502_00", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 440, "space": 433},
 	"B": {"mark": 440, "space": 866},

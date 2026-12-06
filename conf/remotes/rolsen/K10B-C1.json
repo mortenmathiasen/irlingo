@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/rolsen/K10B-C1.lircd.conf", "remote": "Rolsen_K10B-C1", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 619, "space": 0},
 	"H": {"mark": 4562, "space": 4408},

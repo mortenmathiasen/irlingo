@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/yamaha/RAV243.lircd.conf", "remote": "JVCDVD", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 630, "space": 0},
 	"H": {"mark": 8380, "space": 4080},

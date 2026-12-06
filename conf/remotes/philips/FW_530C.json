@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/philips/FW_530C.lircd.conf", "remote": "FW_530C", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 882, "space": 894},
 	"B": {"mark": 1764, "space": 1788},

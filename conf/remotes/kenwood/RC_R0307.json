@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/kenwood/RC_R0307.lircd.conf", "remote": "RC_R0307", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 627, "space": 0},
 	"H": {"mark": 9057, "space": 4424},

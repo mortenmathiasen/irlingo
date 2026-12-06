@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/schneider/RC-193.lircd.conf", "remote": "Schneider_RC-193", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 639, "space": 0},
 	"H": {"mark": 9060, "space": 4401},

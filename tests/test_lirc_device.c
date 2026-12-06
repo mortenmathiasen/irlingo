@@ -10,7 +10,6 @@
 #include <linux/lirc.h>
 #include "unittest.h"
 #include "irgeneric.h"
-#include "config.h"
 #include "log.h"
 
 // --- simulated driver
@@ -71,7 +70,8 @@ ssize_t __wrap_write(int fd, const void *buf, size_t count) {
 
 // --- test setup
 static char dir[] = "/tmp/irlingo-lirc-XXXXXX";
-static char device[64], remote[64];
+static char device[64];
+static const char *useTransmitter;  // the transmitter send() gives
 
 static const symbolDefinition SYMBOLS[] = {
     {'H', 9000, 4500},
@@ -79,13 +79,7 @@ static const symbolDefinition SYMBOLS[] = {
     {'1', 560, 1690},
 };
 
-static void useDevice(const char *path) {
-  FILE *f = fopen(remote, "w");
-  fprintf(f, "{\"transmitter\": {\"device\": \"%s\"}}\n", path);
-  fclose(f);
-  unloadConfig();
-  loadConfig(remote);
-}
+static void useDevice(const char *path) { useTransmitter = path; }
 
 static void reset(void) {
   fakeFeatures = LIRC_CAN_SEND_PULSE | LIRC_CAN_SET_SEND_CARRIER | LIRC_CAN_SET_SEND_DUTY_CYCLE;
@@ -98,7 +92,7 @@ static void reset(void) {
 }
 
 static int send(double duty, const char *code) {
-  return irSlingGeneric(17, 38000, duty, 3, (symbolDefinition *) SYMBOLS, code);
+  return irSlingGeneric(useTransmitter, 38000, duty, 3, (symbolDefinition *) SYMBOLS, code);
 }
 
 static void test_transmit(void) {
@@ -176,12 +170,18 @@ static void test_open_failures(void) {
   CHECK_EQ_INT(1, send(0.5, "H1"));
 }
 
+static void test_not_a_device(void) {
+  reset();
+  useDevice("17");  // a GPIO pin, as the gpiod and pigpio backends take
+  CHECK_EQ_INT(1, send(0.5, "H1"));
+  CHECK_EQ_INT(0, lastMode);
+}
+
 int main(void) {
   log_set_level(LOG_NOTHING);
   if (!mkdtemp(dir))
     return 2;
   snprintf(device, sizeof(device), "%s/lirc0", dir);
-  snprintf(remote, sizeof(remote), "%s/remote.json", dir);
 
   RUN_TEST(test_transmit);
   RUN_TEST(test_duty_cycle_limits);
@@ -190,10 +190,9 @@ int main(void) {
   RUN_TEST(test_ioctl_failures);
   RUN_TEST(test_write_failures);
   RUN_TEST(test_open_failures);
+  RUN_TEST(test_not_a_device);
 
-  unloadConfig();
   unlink(device);
-  unlink(remote);
   rmdir(dir);
   return TEST_RESULT();
 }

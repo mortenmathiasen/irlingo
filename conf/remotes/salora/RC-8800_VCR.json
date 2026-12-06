@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/salora/RC-8800.lircd.conf", "remote": "VCR", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 297, "space": 0},
 	"1": {"mark": 299, "space": 2148},

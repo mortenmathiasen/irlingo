@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/rca/RCR815.lircd.conf", "remote": "rca-rcr815", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 58000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 462, "space": 0},
 	"H": {"mark": 3945, "space": 4044},

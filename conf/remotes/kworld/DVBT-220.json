@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/kworld/DVBT-220.lircd.conf", "remote": "KWorld-DVBT-220", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 666, "space": 0},
 	"H": {"mark": 9144, "space": 4394},

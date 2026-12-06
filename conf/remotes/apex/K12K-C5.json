@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/apex/K12K-C5.lircd.conf", "remote": "Apex_K12K-C5", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 625, "space": 0},
 	"H": {"mark": 9026, "space": 4409},

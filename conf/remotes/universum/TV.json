@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/universum/TV.lircd.conf", "remote": "tvuniversum", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1170, "space": 3331},
 	"B": {"mark": 1186, "space": 1091},

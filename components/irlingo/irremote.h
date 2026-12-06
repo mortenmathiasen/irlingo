@@ -105,13 +105,15 @@ void irRemoteSymbols(const irRemote *remote, symbolDefinition symbols[]);
 const char *irRemoteTemplate(const irRemote *remote);
 /// The "description", NULL when there is none
 const char *irRemoteDescription(const irRemote *remote);
-/// The LIRC device of "transmitter", NULL when there is none
+/// The LIRC device of "transmitter", NULL when there is none. Deprecated:
+/// the transmitter belongs to the installation, not the remote
 const char *irRemoteDevice(const irRemote *remote);
 /// The carrier "frequency" in Hz, 0 when there is none
 int irRemoteFrequency(const irRemote *remote);
 /// The "dutycycle", the share of the carrier period the LED is on, 0 to 1
 double irRemoteDutyCycle(const irRemote *remote);
-/// The GPIO "outpin" of "transmitter", 0 when there is none
+/// The GPIO "outpin" of "transmitter", 0 when there is none. Deprecated:
+/// the transmitter belongs to the installation, not the remote
 unsigned int irRemoteOutPin(const irRemote *remote);
 /// Whether the remote has a "toggle" section (see irRemoteEncode())
 int irRemoteHasToggle(const irRemote *remote);

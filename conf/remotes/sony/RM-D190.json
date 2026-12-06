@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-D190.lircd.conf", "remote": "RM-D190", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1224, "space": 0},
 	"H": {"mark": 2450, "space": 572},

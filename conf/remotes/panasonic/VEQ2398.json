@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/panasonic/VEQ2398.lircd.conf", "remote": "VEQ2398", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 411, "space": 0},
 	"H": {"mark": 3490, "space": 1715},

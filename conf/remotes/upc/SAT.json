@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/upc/SAT.lircd.conf", "remote": "UPC_SAT", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 444, "space": 441},
 	"B": {"mark": 444, "space": 882},

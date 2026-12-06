@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/dse/G1605.lircd.conf", "remote": "DSE_G1605", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 366, "space": 0},
 	"1": {"mark": 366, "space": 7131},

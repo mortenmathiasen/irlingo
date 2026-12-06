@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/onkyo/RC-651M.lircd.conf", "remote": "Onkyo_RC-651M", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 563, "space": 0},
 	"H": {"mark": 8970, "space": 4452},

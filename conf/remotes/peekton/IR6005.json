@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/peekton/IR6005.lircd.conf", "remote": "Peekton_IR6005", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 603, "space": 0},
 	"H": {"mark": 9101, "space": 4464},

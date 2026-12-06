@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/oritron/DVD.lircd.conf", "remote": "ORITRON-DVD", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 111, "space": 0},
 	"1": {"mark": 110, "space": 7506},

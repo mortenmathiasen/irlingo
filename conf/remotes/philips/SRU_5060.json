@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/philips/SRU_5060.lircd.conf", "remote": "PHILIPS_SRU_5060", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 946, "space": 828},
 	"B": {"mark": 1892, "space": 828},

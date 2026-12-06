@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/pcmak/pcmak.lircd.conf", "remote": "PC_MAK", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 833, "space": 833},
 	"B": {"mark": 1666, "space": 833},

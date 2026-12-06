@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/V164G-TV.lircd.conf", "remote": "SONY_V164G/TV", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 652, "space": 0},
 	"H": {"mark": 2474, "space": 530},

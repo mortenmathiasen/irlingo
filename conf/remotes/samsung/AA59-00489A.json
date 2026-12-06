@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/samsung/AA59-00489A.lircd.conf", "remote": "Samsung", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 550, "space": 0},
 	"H": {"mark": 4553, "space": 4500},

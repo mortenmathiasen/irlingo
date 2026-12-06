@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/universal/8in1.lircd.conf", "remote": "Universal_8in1", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1308, "space": 0},
 	"B": {"mark": 706, "space": 0},

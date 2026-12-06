@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/azbox/S700.lircd.conf", "remote": "AzBox_S700", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 546, "space": 0},
 	"H": {"mark": 8971, "space": 4512},

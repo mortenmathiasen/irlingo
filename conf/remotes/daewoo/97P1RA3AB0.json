@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/daewoo/97P1RA3AB0.lircd.conf", "remote": "Daewoo_97P1RA3AB0", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 528, "space": 482},
 	"B": {"mark": 500, "space": 511},

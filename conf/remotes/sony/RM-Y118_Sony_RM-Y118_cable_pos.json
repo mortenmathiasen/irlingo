@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-Y118.lircd.conf", "remote": "Sony_RM-Y118_cable_pos", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 56000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 827, "space": 0},
 	"H": {"mark": 3397, "space": 3372},

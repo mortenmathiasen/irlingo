@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/slim_devices/Squeezebox3.lircd.conf", "remote": "Slim_Devices_Squeezebox3", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 649, "space": 0},
 	"H": {"mark": 9100, "space": 4416},

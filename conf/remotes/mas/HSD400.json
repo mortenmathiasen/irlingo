@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/mas/HSD400.lircd.conf", "remote": "HSD-400", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 626, "space": 0},
 	"H": {"mark": 9109, "space": 4457},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/pansat/SD3500.lircd.conf", "remote": "Pansat_SD3500_AUX", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 187, "space": 0},
 	"1": {"mark": 187, "space": 7299},

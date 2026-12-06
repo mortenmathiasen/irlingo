@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/kathrein/RCU-676.lircd.conf", "remote": "RCU-676", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 468, "space": 422},
 	"B": {"mark": 468, "space": 844},

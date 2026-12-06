@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sanyo/B13509.lircd.conf", "remote": "Sanyo-B13509", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 564, "space": 0},
 	"H": {"mark": 9044, "space": 4494},

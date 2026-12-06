@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/saba/TC521.lircd.conf", "remote": "Saba-TC521.conf", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 509, "space": 0},
 	"1": {"mark": 512, "space": 4532},

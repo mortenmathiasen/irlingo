@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/frigidaire/WF-RG63.lircd.conf", "remote": "frigid", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 613, "space": 0},
 	"H": {"mark": 9005, "space": 4394},

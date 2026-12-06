@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RMT-812.lircd.conf", "remote": "RMT-812", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1200, "space": 600},
 	"B": {"mark": 600, "space": 600},

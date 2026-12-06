@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RMT-D126E.lircd.conf", "remote": "RMT-D126E", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 629, "space": 0},
 	"H": {"mark": 2441, "space": 539},

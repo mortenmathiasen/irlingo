@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/toshiba/VC-642T.lircd.conf", "remote": "VC-642T", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 800, "space": 0},
 	"H": {"mark": 9200, "space": 4000},

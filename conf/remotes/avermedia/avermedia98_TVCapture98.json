@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/avermedia/avermedia98.lircd.conf", "remote": "TVCapture98", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 620, "space": 0},
 	"H": {"mark": 9078, "space": 4437},

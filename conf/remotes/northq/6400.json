@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/northq/6400.lircd.conf", "remote": "NorthQ_6400", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 604, "space": 0},
 	"H": {"mark": 9030, "space": 4421},

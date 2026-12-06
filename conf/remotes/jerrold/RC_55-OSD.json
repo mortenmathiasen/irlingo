@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/jerrold/RC_55-OSD.lircd.conf", "remote": "rc_550-osd", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 526, "space": 0},
 	"H": {"mark": 8888, "space": 4444},

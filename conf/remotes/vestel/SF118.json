@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/vestel/SF118.lircd.conf", "remote": "Vestel_SF118", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 922, "space": 869},
 	"B": {"mark": 1844, "space": 1738},

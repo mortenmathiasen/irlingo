@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/philips/PRC-01-AJ040641.lircd.conf", "remote": "PHILIPS_PRC-01-DISK", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 430, "space": 489},
 	"B": {"mark": 430, "space": 978},

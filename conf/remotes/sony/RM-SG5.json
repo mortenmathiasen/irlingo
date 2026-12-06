@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-SG5.lircd.conf", "remote": "Sony_RM-SG5", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 528, "space": 0},
 	"H": {"mark": 8958, "space": 4550},

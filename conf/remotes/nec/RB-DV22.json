@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/nec/RB-DV22.lircd.conf", "remote": "RB-DV22", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 534, "space": 0},
 	"H": {"mark": 4509, "space": 4532},

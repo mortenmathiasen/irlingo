@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/technics/RAK-SC510W.lircd.conf", "remote": "RAK-SC510W", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 451, "space": 0},
 	"H": {"mark": 3537, "space": 1688},

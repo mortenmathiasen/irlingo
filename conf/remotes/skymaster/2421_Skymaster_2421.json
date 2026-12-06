@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/skymaster/2421.lircd.conf", "remote": "Skymaster_2421", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 910, "space": 835},
 	"B": {"mark": 1820, "space": 835},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/snapstream/Firefly-Mini.lircd.conf", "remote": "SnapStream_Firefly-Mini", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 627, "space": 0},
 	"H": {"mark": 9052, "space": 4475},

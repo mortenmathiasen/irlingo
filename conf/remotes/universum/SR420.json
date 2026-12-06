@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/universum/SR420.lircd.conf", "remote": "Universum_SR420", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 892, "space": 784},
 	"B": {"mark": 1784, "space": 784},

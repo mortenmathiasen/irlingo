@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/seg/SR800.lircd.conf", "remote": "SR800", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 880, "space": 894},
 	"B": {"mark": 1760, "space": 894},

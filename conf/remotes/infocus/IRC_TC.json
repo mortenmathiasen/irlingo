@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/infocus/IRC_TC.lircd.conf", "remote": "My_remote", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 615, "space": 0},
 	"H": {"mark": 9055, "space": 4370},

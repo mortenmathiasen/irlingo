@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/hirschmann/RC_426.lircd.conf", "remote": "RC426", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 576, "space": 423},
 	"B": {"mark": 554, "space": 455},

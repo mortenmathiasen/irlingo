@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/panasonic/N2QAYB000128.lircd.conf", "remote": "Panasonic_N2QAYB000128-TV", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 415, "space": 0},
 	"H": {"mark": 3454, "space": 1750},

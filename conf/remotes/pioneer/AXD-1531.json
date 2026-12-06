@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/pioneer/AXD-1531.lircd.conf", "remote": "Pioneer_AXD-1531", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 548, "space": 0},
 	"H": {"mark": 8532, "space": 4175},

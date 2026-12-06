@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/STR-DE205.lircd.conf", "remote": "STR-DE205", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1300, "space": 0},
 	"B": {"mark": 700, "space": 0},

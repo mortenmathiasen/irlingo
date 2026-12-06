@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/hauppauge/hauppauge-stb.lircd.conf", "remote": "hauppauge-stb", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 889, "space": 889},
 	"B": {"mark": 1778, "space": 889},

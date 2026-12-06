@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/yamaha/VT06460.lircd.conf", "remote": "Yamaha_VT06460", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 550, "space": 0},
 	"H": {"mark": 8800, "space": 4400},

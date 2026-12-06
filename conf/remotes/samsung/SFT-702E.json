@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/samsung/SFT-702E.lircd.conf", "remote": "Samsung_SFT-702E", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 624, "space": 0},
 	"B": {"mark": 9046, "space": 2176},

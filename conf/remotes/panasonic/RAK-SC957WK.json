@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/panasonic/RAK-SC957WK.lircd.conf", "remote": "Panasonic_RAK-SC957WK", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 593, "space": 0},
 	"H": {"mark": 3617, "space": 1601},

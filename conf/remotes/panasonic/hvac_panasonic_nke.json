@@ -2,7 +2,6 @@
     "description": "Panasonic E9/E12-NKE, as the panasonic_nke model of arduino-heatpumpir",
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
         "-": {"mark": 0, "space": 0},
         "0": {"mark": 420, "space": 470},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/uei/DVR-1055.lircd.conf", "remote": "ATLAS_DVR-1055_AUD", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 583, "space": 0},
 	"H": {"mark": 8570, "space": 4201},

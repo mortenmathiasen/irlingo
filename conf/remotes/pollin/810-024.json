@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/pollin/810-024.lircd.conf", "remote": "pollin_irrcvr_t2313_RC", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 516, "space": 497},
 	"B": {"mark": 516, "space": 0},

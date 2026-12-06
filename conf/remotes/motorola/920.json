@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/motorola/920.lircd.conf", "remote": "4dtv", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1043, "space": 0},
 	"H": {"mark": 5011, "space": 1953},

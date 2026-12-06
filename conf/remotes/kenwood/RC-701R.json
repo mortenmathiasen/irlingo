@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/kenwood/RC-701R.lircd.conf", "remote": "Kenwood_RC-701R", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 726, "space": 0},
 	"H": {"mark": 9183, "space": 4341},

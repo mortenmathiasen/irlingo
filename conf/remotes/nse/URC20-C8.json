@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/nse/URC20-C8.lircd.conf", "remote": "NSE_URC20-C8", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 500, "space": 0},
 	"H": {"mark": 3576, "space": 1707},

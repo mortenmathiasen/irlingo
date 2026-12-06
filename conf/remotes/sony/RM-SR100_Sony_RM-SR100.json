@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-SR100.lircd.conf", "remote": "Sony_RM-SR100", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1276, "space": 0},
 	"B": {"mark": 677, "space": 0},

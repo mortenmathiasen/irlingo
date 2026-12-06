@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/radio_shack/kit-1-and-2.conf", "remote": "Radio_Shack_Robotics_Remote_Control", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 469, "space": 1218},
 	"B": {"mark": 469, "space": 1219},

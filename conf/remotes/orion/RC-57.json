@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/orion/RC-57.lircd.conf", "remote": "orion-RC57", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 604, "space": 0},
 	"H": {"mark": 9040, "space": 4443},

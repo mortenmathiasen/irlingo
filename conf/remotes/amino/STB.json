@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/amino/STB.lircd.conf", "remote": "Amino_STB", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 350, "space": 200},
 	"B": {"mark": 400, "space": 150},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/fox/RC_5-Bp2.lircd.conf", "remote": "FOX_RC5-Bp2", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 875, "space": 779},
 	"B": {"mark": 896, "space": 779},

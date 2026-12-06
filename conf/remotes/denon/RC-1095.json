@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/denon/RC-1095.lircd.conf", "remote": "DENON_RC-1095", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 430, "space": 0},
 	"H": {"mark": 3400, "space": 1676},

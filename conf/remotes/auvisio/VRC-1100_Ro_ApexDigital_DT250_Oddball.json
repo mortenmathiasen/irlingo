@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/auvisio/VRC-1100_Ro.lircd.conf", "remote": "ApexDigital_DT250_Oddball", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 512, "space": 1130},
 	"B": {"mark": 512, "space": 512},

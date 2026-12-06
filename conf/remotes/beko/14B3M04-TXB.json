@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/beko/14B3M04-TXB.lircd.conf", "remote": "Beko", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 557, "space": 6996},
 	"B": {"mark": 557, "space": 4470},

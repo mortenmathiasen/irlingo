@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/virgin-media/tivo-remote.lircd.conf", "remote": "VIRGINTIVO", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 35874,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1762, "space": 1756},
 	"B": {"mark": 881, "space": 878},

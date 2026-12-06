@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/viewmaxpro/CABLE_BOX.lircd.conf", "remote": "viewmaxpro", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 600, "space": 0},
 	"H": {"mark": 9134, "space": 4360},

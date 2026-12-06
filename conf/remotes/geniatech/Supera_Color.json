@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/geniatech/Supera_Color.lircd.conf", "remote": "Genentech_Supera_Color", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 883, "space": 797},
 	"B": {"mark": 1766, "space": 797},

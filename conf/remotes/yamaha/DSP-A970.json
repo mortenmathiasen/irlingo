@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/yamaha/DSP-A970.lircd.conf", "remote": "DSP-A970", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 634, "space": 0},
 	"H": {"mark": 9080, "space": 4407},

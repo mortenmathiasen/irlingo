@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/one_for_all/URC-4220.lircd.conf", "remote": "One4All_URC-4220_pvr", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 58000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 539, "space": 0},
 	"H": {"mark": 4034, "space": 3934},

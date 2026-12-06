@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sgi/4-042-281.lircd.conf", "remote": "SGIMON", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 570, "space": 0},
 	"H": {"mark": 2367, "space": 627},

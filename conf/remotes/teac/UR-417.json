@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/teac/UR-417.lircd.conf", "remote": "TEAC_UR-417", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 643, "space": 0},
 	"H": {"mark": 9073, "space": 4445},

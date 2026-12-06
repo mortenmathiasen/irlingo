@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/tevion/MDC-982PLL.lircd.conf", "remote": "Tevion_MDC-982PLL", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 624, "space": 0},
 	"H": {"mark": 4538, "space": 4435},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/gradiente/GSD-100.lircd.conf", "remote": "GSD-100", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 634, "space": 0},
 	"H": {"mark": 9111, "space": 4396},

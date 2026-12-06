@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/pace/DS420.lircd.conf", "remote": "Pase_DS420", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 241, "space": 526},
 	"B": {"mark": 241, "space": 232},

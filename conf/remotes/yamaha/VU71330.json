@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/yamaha/VU71330.lircd.conf", "remote": "VU71330", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 650, "space": 0},
 	"H": {"mark": 9100, "space": 4419},

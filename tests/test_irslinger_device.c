@@ -60,7 +60,7 @@ static void reset(void) {
 
 static void test_transmit(void) {
   reset();
-  CHECK_EQ_INT(0, irSlingGeneric(17, 10000, 0.5, 1, SYMBOLS, "00"));
+  CHECK_EQ_INT(0, irSlingGeneric(NULL, 10000, 0.5, 1, SYMBOLS, "00"));
   CHECK_EQ_INT(PI_OUTPUT, mode);
   CHECK_EQ_INT(4, addedPulses);  // on, off+space, on, off+space
   CHECK_EQ_INT(1, deleted);
@@ -71,7 +71,7 @@ static void test_trace_logging(void) {
   reset();
   log_set_level(LOG_TRACE);
   log_set_quiet(true);
-  CHECK_EQ_INT(0, irSlingGeneric(17, 10000, 0.5, 1, SYMBOLS, "0"));
+  CHECK_EQ_INT(0, irSlingGeneric("17", 10000, 0.5, 1, SYMBOLS, "0"));
   log_set_quiet(false);
   log_set_level(LOG_NOTHING);
 }
@@ -79,20 +79,20 @@ static void test_trace_logging(void) {
 static void test_send_errors(void) {
   reset();
   sendResult = PI_BAD_WAVE_ID;
-  CHECK_EQ_INT(0, irSlingGeneric(17, 10000, 0.5, 1, SYMBOLS, "0"));
+  CHECK_EQ_INT(0, irSlingGeneric("17", 10000, 0.5, 1, SYMBOLS, "0"));
   reset();
   sendResult = PI_BAD_WAVE_MODE;
-  CHECK_EQ_INT(0, irSlingGeneric(17, 10000, 0.5, 1, SYMBOLS, "0"));
+  CHECK_EQ_INT(0, irSlingGeneric("17", 10000, 0.5, 1, SYMBOLS, "0"));
   reset();
   createResult = -1;
-  CHECK_EQ_INT(0, irSlingGeneric(17, 10000, 0.5, 1, SYMBOLS, "0"));
+  CHECK_EQ_INT(0, irSlingGeneric("17", 10000, 0.5, 1, SYMBOLS, "0"));
   CHECK_EQ_INT(0, deleted);
 }
 
 static void test_initialise_fails(void) {
   reset();
   initResult = -1;
-  CHECK_EQ_INT(1, irSlingGeneric(17, 10000, 0.5, 1, SYMBOLS, "0"));
+  CHECK_EQ_INT(1, irSlingGeneric("17", 10000, 0.5, 1, SYMBOLS, "0"));
 }
 
 // These errors abort(); run them in a child process
@@ -112,14 +112,14 @@ static void tooManyPulses(void) {
   reset();
   useAddResult = 1;
   addResult = PI_TOO_MANY_PULSES;
-  irSlingGeneric(17, 10000, 0.5, 1, SYMBOLS, "0");
+  irSlingGeneric("17", 10000, 0.5, 1, SYMBOLS, "0");
 }
 
 static void wrongPulseCount(void) {
   reset();
   useAddResult = 1;
   addResult = 1;
-  irSlingGeneric(17, 10000, 0.5, 1, SYMBOLS, "0");
+  irSlingGeneric("17", 10000, 0.5, 1, SYMBOLS, "0");
 }
 
 static void invalidPulse(void) {

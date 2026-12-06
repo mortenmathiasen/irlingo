@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/panasonic/RAK-RX314W.lircd.conf", "remote": "Panasonic-RAK-RX314W", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 444, "space": 0},
 	"H": {"mark": 3489, "space": 1738},

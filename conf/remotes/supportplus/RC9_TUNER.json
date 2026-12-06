@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/supportplus/RC9.lircd.conf", "remote": "TUNER", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 566, "space": 508},
 	"B": {"mark": 566, "space": 1594},

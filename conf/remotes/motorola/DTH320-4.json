@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/motorola/DTH320-4.lircd.conf", "remote": "Motorola_DTH320-4", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 652, "space": 0},
 	"H": {"mark": 9107, "space": 4419},

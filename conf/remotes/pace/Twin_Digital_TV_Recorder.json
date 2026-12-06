@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/pace/Twin_Digital_TV_Recorder.lircd.conf", "remote": "pacetwin", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 569, "space": 428},
 	"B": {"mark": 569, "space": 1424},

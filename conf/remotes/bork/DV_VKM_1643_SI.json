@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/bork/DV_VKM_1643_SI.lircd.conf", "remote": "BORK_DV_VKM_1643_SI", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 556, "space": 0},
 	"H": {"mark": 8997, "space": 4522},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-D1M.lircd.conf", "remote": "RM-D1M-MIKI", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1225, "space": 548},
 	"B": {"mark": 622, "space": 548},

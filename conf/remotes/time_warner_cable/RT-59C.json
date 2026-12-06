@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/time_warner_cable/RT-59C.lircd.conf", "remote": "SynergyIV", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 56000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 827, "space": 0},
 	"H": {"mark": 3397, "space": 3372},

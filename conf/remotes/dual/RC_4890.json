@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/dual/RC_4890.lircd.conf", "remote": "Dual_RC_4890", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 899, "space": 836},
 	"B": {"mark": 1798, "space": 836},

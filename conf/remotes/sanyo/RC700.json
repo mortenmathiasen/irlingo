@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sanyo/RC700.lircd.conf", "remote": "RC700", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 587, "space": 0},
 	"H": {"mark": 9022, "space": 4411},

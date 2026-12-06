@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/orion/TV-713.lircd.conf", "remote": "Orion_TV-713", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 555, "space": 0},
 	"H": {"mark": 9016, "space": 4447},

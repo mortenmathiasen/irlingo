@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/salora/RC-8800.lircd.conf", "remote": "RC-8800-LearningArea", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 462, "space": 1636},
 	"B": {"mark": 507, "space": 586},

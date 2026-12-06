@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sharp/G1208AJ.lircd.conf", "remote": "G1208AJ_TV", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 281, "space": 0},
 	"1": {"mark": 282, "space": 1827},

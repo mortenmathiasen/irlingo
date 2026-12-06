@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/golden_interstart/DSR-8001.lircd.conf", "remote": "Golden_Interstart_DSR-8001", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 551, "space": 0},
 	"H": {"mark": 9027, "space": 4531},

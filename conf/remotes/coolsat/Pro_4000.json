@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/coolsat/Pro_4000.lircd.conf", "remote": "Coolsat_Pro_4000", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 653, "space": 0},
 	"H": {"mark": 9088, "space": 4370},

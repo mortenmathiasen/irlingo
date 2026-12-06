@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/pace/DS620.lircd.conf", "remote": "PACE_DS620", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 583, "space": 0},
 	"H": {"mark": 9034, "space": 4496},

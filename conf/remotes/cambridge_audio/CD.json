@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/cambridge_audio/CD.lircd.conf", "remote": "Cambridge", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 544, "space": 0},
 	"H": {"mark": 9005, "space": 4563},

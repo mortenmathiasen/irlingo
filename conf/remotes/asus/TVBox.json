@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/asus/TVBox.lircd.conf", "remote": "Asus_TVBox", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 611, "space": 0},
 	"H": {"mark": 9074, "space": 4446},

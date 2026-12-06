@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/syabas/A-100.lircd.conf", "remote": "Syabas_A-100", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 587, "space": 0},
 	"H": {"mark": 9054, "space": 4475},

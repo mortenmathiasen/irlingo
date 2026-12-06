@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/samsung/Dynaflat_TV.lircd.conf", "remote": "Samsung-Dynaflat_TV", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 774, "space": 0},
 	"H": {"mark": 4909, "space": 4320},

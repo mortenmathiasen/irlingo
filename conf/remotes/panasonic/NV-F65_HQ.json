@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/panasonic/NV-F65_HQ.lircd.conf", "remote": "Panasonic_NV-F65_HQ", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 459, "space": 0},
 	"H": {"mark": 3518, "space": 1711},

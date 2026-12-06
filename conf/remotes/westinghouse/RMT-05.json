@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/westinghouse/RMT-05.lircd.conf", "remote": "Westinghouse_RMT_05", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 611, "space": 0},
 	"H": {"mark": 2433, "space": 543},

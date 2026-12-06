@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sejin_electron/SWP-D3956W-KR1.lircd.conf", "remote": "Sejin_Electron_SWP-D3956W-KR1", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 396, "space": 908},
 	"B": {"mark": 376, "space": 908},

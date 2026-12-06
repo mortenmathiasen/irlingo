@@ -207,12 +207,17 @@ cleanup:
   return result;
 }
 
-int irSlingGeneric(uint32_t outPin, int frequency, double dutyCycle, size_t sdDefCount, symbolDefinition *sdDef,
+int irSlingGeneric(const char *transmitter, int frequency, double dutyCycle, size_t sdDefCount, symbolDefinition *sdDef,
                    const char *code) {
-  if (outPin > 31) {
-    // Invalid pin number
+  uint32_t outPin = 0;
+  if (!irParsePin(transmitter, &outPin)) {
+    log_fatal(
+        "This irlingo switches a GPIO pin itself (gpiod): --transmitter takes a Broadcom pin number from 0 to 31, "
+        "e.g. 17, not '%s'",
+        transmitter);
     return 1;
   }
+  log_debug("Transmit on GPIO %u", outPin);
 
   size_t codeLen = strlen(code);
 

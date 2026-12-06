@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/ibm/HD23A.lircd.conf", "remote": "Cable", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 841, "space": 0},
 	"1": {"mark": 838, "space": 5725},

@@ -2,7 +2,6 @@
   "description": "Example air conditioner: power, mode, fan and temperature, with a checksum",
   "frequency": 38000,
   "dutycycle": 0.5,
-  "transmitter": {"outpin": 17},
   "symboldefinitions": {
     "H": {"mark": 9000, "space": 4500},
     "0": {"mark": 560, "space": 560},

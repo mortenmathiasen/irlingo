@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/magnum/5520VT.lircd.conf", "remote": "Magnum_5520VT", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 902, "space": 784},
 	"B": {"mark": 1804, "space": 784},

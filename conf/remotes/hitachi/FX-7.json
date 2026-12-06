@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/hitachi/FX-7.lircd.conf", "remote": "HITACHI_FX7", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 566, "space": 0},
 	"H": {"mark": 8988, "space": 4488},

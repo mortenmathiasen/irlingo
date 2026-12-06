@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/aiwa/RC-L60E.lircd.conf", "remote": "Aiwa_RC-L60E", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 625, "space": 0},
 	"H": {"mark": 9119, "space": 4475},

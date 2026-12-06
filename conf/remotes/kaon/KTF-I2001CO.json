@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/kaon/KTF-I2001CO.lircd.conf", "remote": "Kaon_KTF-I2001CO", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 658, "space": 0},
 	"H": {"mark": 9082, "space": 4355},

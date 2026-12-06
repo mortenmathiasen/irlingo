@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/technotrend/S2400.lircd.conf", "remote": "TechnoTrend_S2400", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1698, "space": 1652},
 	"B": {"mark": 849, "space": 826},

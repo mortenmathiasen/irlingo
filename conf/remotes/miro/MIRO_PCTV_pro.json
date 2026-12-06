@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/miro/MIRO_PCTV_pro.lircd.conf", "remote": "MIRO", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 549, "space": 0},
 	"H": {"mark": 8978, "space": 4522},

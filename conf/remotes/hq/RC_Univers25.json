@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/hq/RC_Univers25.lircd.conf", "remote": "HQ_RC_Univers25", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 927, "space": 0},
 	"H": {"mark": 3647, "space": 3540},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/cypress/cr-72.lircd.conf", "remote": "CYP_CR-72", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 601, "space": 0},
 	"H": {"mark": 9042, "space": 4462},

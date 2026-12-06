@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-D450.lircd.conf", "remote": "RM-D450", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1261, "space": 0},
 	"H": {"mark": 2480, "space": 549},

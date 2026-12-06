@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/raite/DVD.lircd.conf", "remote": "RaiteDVD-7xx", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 638, "space": 0},
 	"H": {"mark": 9048, "space": 4409},

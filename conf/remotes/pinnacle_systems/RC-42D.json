@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/pinnacle_systems/RC-42D.lircd.conf", "remote": "Pinnacle_RC-42D", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 909, "space": 858},
 	"B": {"mark": 1818, "space": 858},

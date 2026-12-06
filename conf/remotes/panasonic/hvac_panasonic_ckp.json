@@ -2,7 +2,6 @@
     "description": "Panasonic E9/E12-CKP (remote A75C2295), as the panasonic_ckp model of arduino-heatpumpir",
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
         "-": {"mark": 0, "space": 0},
         "0": {"mark": 800, "space": 1000},

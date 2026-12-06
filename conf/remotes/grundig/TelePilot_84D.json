@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/grundig/TelePilot_84D.lircd.conf", "remote": "TELEPILOT_84D", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 522, "space": 0},
 	"H": {"mark": 8946, "space": 4508},

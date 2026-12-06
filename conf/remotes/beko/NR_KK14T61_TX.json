@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/beko/NR_KK14T61_TX.lircd.conf", "remote": "BEKO_TV", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 935, "space": 849},
 	"B": {"mark": 1870, "space": 849},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/jvc/LP20106-002.lircd.conf", "remote": "JVC_LP20106-002", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 463, "space": 0},
 	"H": {"mark": 8340, "space": 4264},

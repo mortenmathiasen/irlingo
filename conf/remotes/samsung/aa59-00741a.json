@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/samsung/aa59-00741a.lircd.conf", "remote": "Samsung_TV", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 570, "space": 0},
 	"H": {"mark": 4565, "space": 4509},

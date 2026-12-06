@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/national/VEQ0461.lircd.conf", "remote": "VEQ0461", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 969, "space": 0},
 	"H": {"mark": 3740, "space": 3596},

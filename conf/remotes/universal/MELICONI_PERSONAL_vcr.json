@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/universal/MELICONI_PERSONAL.lircd.conf", "remote": "vcr", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 629, "space": 0},
 	"B": {"mark": 9073, "space": 2187},

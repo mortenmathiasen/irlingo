@@ -2,7 +2,6 @@
     "description": "Philco PHS32, as the philco_phs32 model of arduino-heatpumpir",
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
         "-": {"mark": 0, "space": 0},
         "0": {"mark": 562, "space": 562},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/bbk/NP101S-v2.lircd.conf", "remote": "BBK_Popcorn_NP101S-v2", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 605, "space": 0},
 	"H": {"mark": 9016, "space": 4458},

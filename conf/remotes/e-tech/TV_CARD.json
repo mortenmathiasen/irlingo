@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/e-tech/TV_CARD.lircd.conf", "remote": "FLY98", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 578, "space": 0},
 	"H": {"mark": 9019, "space": 4474},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/goldstar/QUISY_500.lircd.conf", "remote": "VCR", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 627, "space": 0},
 	"H": {"mark": 9029, "space": 4463},

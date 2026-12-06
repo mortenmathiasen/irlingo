@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-921.lircd.conf", "remote": "Sony-RM-921", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1253, "space": 514},
 	"B": {"mark": 1253, "space": 528},

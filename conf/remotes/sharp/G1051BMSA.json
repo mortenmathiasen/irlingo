@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sharp/G1051BMSA.lircd.conf", "remote": "SHARP", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 330, "space": 0},
 	"1": {"mark": 330, "space": 1781},

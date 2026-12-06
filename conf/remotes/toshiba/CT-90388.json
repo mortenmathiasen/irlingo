@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/toshiba/CT-90388.lircd.conf", "remote": "Toshiba40TL868G", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 528, "space": 0},
 	"H": {"mark": 8963, "space": 4473},

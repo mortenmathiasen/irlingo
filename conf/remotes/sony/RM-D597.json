@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-D597.lircd.conf", "remote": "Sony_RM-D597", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1248, "space": 0},
 	"H": {"mark": 2460, "space": 530},

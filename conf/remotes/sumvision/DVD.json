@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sumvision/DVD.lircd.conf", "remote": "Sumvision", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 559, "space": 0},
 	"H": {"mark": 9021, "space": 4442},

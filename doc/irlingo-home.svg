@@ -225,16 +225,12 @@
 
   <!-- Tablet -->
   <g filter="url(#shadow)">
-    <rect x="38" y="146" width="282" height="466" rx="24" fill="#1F2A30"/>
+    <rect x="38" y="170" width="282" height="418" rx="24" fill="#1F2A30"/>
   </g>
-  <rect x="54" y="162" width="250" height="432" rx="12" fill="#ECEFF1"/>
-  <rect x="54" y="162" width="250" height="46" rx="12" fill="#37474F"/>
-  <rect x="54" y="194" width="250" height="14" fill="#37474F"/>
-  <text x="72" y="192" font-size="18" font-weight="700" fill="#FFFFFF">irlingo</text>
-  <circle cx="282" cy="185" r="5" fill="#E53935"/>
+  <rect x="54" y="186" width="250" height="386" rx="12" fill="#ECEFF1"/>
 
   <!-- TV -->
-  <g transform="translate(64 218)">
+  <g transform="translate(64 196)">
     <rect width="111" height="88" rx="9" fill="#FFFFFF" stroke="#CFD8DC"/>
     <g transform="translate(18 -4)">
     <rect x="23" y="28" width="28" height="19" rx="3" fill="none" stroke="#37474F" stroke-width="3"/>
@@ -245,7 +241,7 @@
   </g>
 
   <!-- Stereo -->
-  <g transform="translate(183 218)">
+  <g transform="translate(183 196)">
     <rect width="111" height="88" rx="9" fill="#FFFFFF" stroke="#CFD8DC"/>
     <g transform="translate(18 -4)">
     <path d="M22 34h6l8-6v24l-8-6h-6z" fill="#37474F"/>
@@ -255,7 +251,7 @@
   </g>
 
   <!-- Streaming -->
-  <g transform="translate(64 312)">
+  <g transform="translate(64 290)">
     <rect width="111" height="88" rx="9" fill="#FFFFFF" stroke="#CFD8DC"/>
     <g transform="translate(18 -4)">
     <rect x="21" y="29" width="32" height="22" rx="5" fill="#37474F"/>
@@ -265,7 +261,7 @@
   </g>
 
   <!-- Light -->
-  <g transform="translate(183 312)">
+  <g transform="translate(183 290)">
     <rect width="111" height="88" rx="9" fill="#FFFFFF" stroke="#CFD8DC"/>
     <g transform="translate(18 -4)">
     <circle cx="37" cy="36" r="10" fill="#FFD54F" stroke="#37474F" stroke-width="2.5"/>
@@ -275,7 +271,7 @@
   </g>
 
   <!-- Curtains -->
-  <g transform="translate(64 406)">
+  <g transform="translate(64 384)">
     <rect width="111" height="88" rx="9" fill="#FFFFFF" stroke="#CFD8DC"/>
     <g transform="translate(18 -4)">
     <line x1="21" y1="28" x2="53" y2="28" stroke="#37474F" stroke-width="3" stroke-linecap="round"/>
@@ -285,7 +281,7 @@
   </g>
 
   <!-- Fan -->
-  <g transform="translate(183 406)">
+  <g transform="translate(183 384)">
     <rect width="111" height="88" rx="9" fill="#FFFFFF" stroke="#CFD8DC"/>
     <g transform="translate(18 -4)">
     <g transform="translate(37 40)">
@@ -302,7 +298,7 @@
   </g>
 
   <!-- Candles -->
-  <g transform="translate(64 500)">
+  <g transform="translate(64 478)">
     <rect width="111" height="88" rx="9" fill="#FFFFFF" stroke="#CFD8DC"/>
     <g transform="translate(18 -4)">
     <g fill="#FFF8E1" stroke="#37474F" stroke-width="2">
@@ -318,7 +314,7 @@
   </g>
 
   <!-- Air conditioner -->
-  <g transform="translate(183 500)">
+  <g transform="translate(183 478)">
     <rect width="111" height="88" rx="9" fill="#FFFFFF" stroke="#CFD8DC"/>
     <g transform="translate(8 -4)">
     <text x="-2" y="44" font-size="26" font-weight="700" fill="#263238">21°</text>

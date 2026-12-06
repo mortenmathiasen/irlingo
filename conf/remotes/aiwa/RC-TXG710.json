@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/aiwa/RC-TXG710.lircd.conf", "remote": "AIWA", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 614, "space": 0},
 	"H": {"mark": 9039, "space": 4430},

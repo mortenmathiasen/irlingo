@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/pace/RC-24.lircd.conf", "remote": "Pace_RC-24", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 260, "space": 479},
 	"B": {"mark": 260, "space": 320},

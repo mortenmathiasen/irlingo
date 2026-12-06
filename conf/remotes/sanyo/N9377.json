@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sanyo/N9377.lircd.conf", "remote": "Sanyo_N9377", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 924, "space": 0},
 	"H": {"mark": 3551, "space": 3428},

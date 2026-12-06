@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/watson/FA_5150.lircd.conf", "remote": "WATSON_FA_5150", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 952, "space": 848},
 	"B": {"mark": 1904, "space": 848},

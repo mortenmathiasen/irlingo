@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/denver/DVD-228.lircd.conf", "remote": "Denver_DVD-228", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 657, "space": 0},
 	"H": {"mark": 9150, "space": 4428},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RMT-V501E.lircd.conf", "remote": "Sony_RMT-V501E_TV", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 587, "space": 0},
 	"H": {"mark": 2379, "space": 605},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/tesla/49-900-023.lircd.conf", "remote": "TESLA_49-900-023", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 925, "space": 845},
 	"B": {"mark": 1850, "space": 845},

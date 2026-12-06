@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/rca/RCR504BR.lircd.conf", "remote": "RCR504BR", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 58000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 538, "space": 0},
 	"H": {"mark": 4018, "space": 3947},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/fisher/REM-1500.lircd.conf", "remote": "Fisher_REM-1500", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 604, "space": 0},
 	"H": {"mark": 4533, "space": 4434},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/majestic/DVX377USB.lircd.conf", "remote": "Majestic_DVX377USB", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 595, "space": 0},
 	"H": {"mark": 9011, "space": 4451},

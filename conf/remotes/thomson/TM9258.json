@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/thomson/TM9258.lircd.conf", "remote": "Thomson_TM9258", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 656, "space": 0},
 	"H": {"mark": 9134, "space": 4423},

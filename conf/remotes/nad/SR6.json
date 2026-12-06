@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/nad/SR6.lircd.conf", "remote": "NAD_SR6", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 662, "space": 0},
 	"H": {"mark": 9038, "space": 4332},

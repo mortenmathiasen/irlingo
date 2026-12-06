@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/yamaha/R-V1105.lircd.conf", "remote": "av", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 681, "space": 0},
 	"B": {"mark": 9156, "space": 2119},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/humax/5400IRCI.lircd.conf", "remote": "Humax-5400IRCI", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 642, "space": 0},
 	"H": {"mark": 9116, "space": 4389},

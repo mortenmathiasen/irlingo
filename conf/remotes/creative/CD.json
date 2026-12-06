@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/creative/CD.lircd.conf", "remote": "CREATIVE_INFRA", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 490, "space": 0},
 	"B": {"mark": 9039, "space": 2363},

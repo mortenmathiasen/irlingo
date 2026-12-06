@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/jvc/LP20337-004.lircd.conf", "remote": "LP20337-004-SAT-BIT", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 737, "space": 0},
 	"H": {"mark": 9201, "space": 4309},

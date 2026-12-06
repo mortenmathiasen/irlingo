@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/nad/CDP-5425.lircd.conf", "remote": "NAD", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1291, "space": 0},
 	"H": {"mark": 2487, "space": 511},

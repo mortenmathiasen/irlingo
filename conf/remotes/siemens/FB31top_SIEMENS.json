@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/siemens/FB31top.lircd.conf", "remote": "SIEMENS", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 580, "space": 460},
 	"B": {"mark": 580, "space": 920},

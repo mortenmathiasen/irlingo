@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/ferguson/RC8X02NX.lircd.conf", "remote": "RC8X02NX", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 552, "space": 0},
 	"1": {"mark": 551, "space": 4490},

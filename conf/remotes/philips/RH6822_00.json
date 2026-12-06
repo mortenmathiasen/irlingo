@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/philips/RH6822_00.lircd.conf", "remote": "rh6822", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1019, "space": 760},
 	"B": {"mark": 2038, "space": 760},

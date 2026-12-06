@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/philips/LCD_TV_DISCRETE.lircd.conf", "remote": "Philips_LCD_TV_DISCRETE", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 866, "space": 909},
 	"B": {"mark": 1732, "space": 909},

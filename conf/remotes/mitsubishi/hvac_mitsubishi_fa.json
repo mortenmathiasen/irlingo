@@ -2,7 +2,6 @@
     "description": "Mitsubishi Electric FA series, as the mitsubishi_fa model of arduino-heatpumpir (the clock is sent as 00:00)",
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
         "-": {"mark": 0, "space": 0},
         "0": {"mark": 430, "space": 390},

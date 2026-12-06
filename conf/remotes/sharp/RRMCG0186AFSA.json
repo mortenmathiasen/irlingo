@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sharp/RRMCG0186AFSA.lircd.conf", "remote": "RM-CD-X99", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 275, "space": 0},
 	"1": {"mark": 275, "space": 779},

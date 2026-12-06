@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/one_for_all/ZAPPER.lircd.conf", "remote": "uni-tv-armstard", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 908, "space": 0},
 	"H": {"mark": 3574, "space": 3387},

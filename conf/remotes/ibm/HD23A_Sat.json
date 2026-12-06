@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/ibm/HD23A.lircd.conf", "remote": "Sat", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 684, "space": 0},
 	"B": {"mark": 8983, "space": 2127},

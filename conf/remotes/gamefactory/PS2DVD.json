@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/gamefactory/PS2DVD.lircd.conf", "remote": "GAMEFACTORY_PS2DVD", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 660, "space": 0},
 	"H": {"mark": 9100, "space": 4402},

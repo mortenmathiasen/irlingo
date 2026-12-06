@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RMT-C565.lircd.conf", "remote": "Sony_RMT-C565", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 559, "space": 0},
 	"H": {"mark": 2351, "space": 641},

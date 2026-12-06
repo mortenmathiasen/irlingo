@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RMT-D129A.lircd.conf", "remote": "Sony_RMT-D129A_DVD", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 699, "space": 0},
 	"H": {"mark": 2493, "space": 515},

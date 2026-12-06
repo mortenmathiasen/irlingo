@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/amstrad/SRD650.lircd.conf", "remote": "srd650", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 695, "space": 0},
 	"H": {"mark": 9098, "space": 4547},

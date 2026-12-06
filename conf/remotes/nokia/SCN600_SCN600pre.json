@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/nokia/SCN600.lircd.conf", "remote": "SCN600pre", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 652, "space": 339},
 	"B": {"mark": 652, "space": 0},

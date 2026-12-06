@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/parex/IR9703.lircd.conf", "remote": "PAREX_IR9708", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 56000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 2700, "space": 833},
 	"B": {"mark": 833, "space": 833},

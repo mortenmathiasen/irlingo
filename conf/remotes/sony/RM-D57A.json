@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-D57A.lircd.conf", "remote": "DAT", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1228, "space": 0},
 	"H": {"mark": 2446, "space": 587},

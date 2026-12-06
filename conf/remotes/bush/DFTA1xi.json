@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/bush/DFTA1xi.lircd.conf", "remote": "Bush_DFTA1xi", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1016, "space": 766},
 	"B": {"mark": 2032, "space": 766},

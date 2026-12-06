@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/toshiba/VT-75F.lircd.conf", "remote": "Toshiba_VT-75F", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 612, "space": 0},
 	"H": {"mark": 9050, "space": 4447},

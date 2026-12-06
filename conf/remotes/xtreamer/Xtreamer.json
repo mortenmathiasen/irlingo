@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/xtreamer/Xtreamer.lircd.conf", "remote": "Xtreamer", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 593, "space": 0},
 	"H": {"mark": 9049, "space": 4450},

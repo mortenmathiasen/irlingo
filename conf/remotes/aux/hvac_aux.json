@@ -2,7 +2,6 @@
     "description": "AUX air conditioners, also Hyundai H-AR21-07H / H-AR16-09H (remote YKR-P/002E), as the AUX model of arduino-heatpumpir",
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
         "-": {"mark": 0, "space": 0},
         "0": {"mark": 490, "space": 620},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/fisher_price/C0108.lircd.conf", "remote": "Fisher_Price_C0108", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 121, "space": 839},
 	"B": {"mark": 864, "space": 821},

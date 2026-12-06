@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/one_for_all/URC-7562.lircd.conf", "remote": "urc7562", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 910, "space": 857},
 	"B": {"mark": 1820, "space": 857},

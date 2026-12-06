@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/robotron/RCS-9085.lircd.conf", "remote": "Daas_Color_RCS_9085", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 250, "space": 0},
 	"1": {"mark": 254, "space": 7337},

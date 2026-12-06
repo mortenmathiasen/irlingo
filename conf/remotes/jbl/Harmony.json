@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/jbl/Harmony.lircd.conf", "remote": "JBL-Harmony", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 598, "space": 0},
 	"H": {"mark": 9104, "space": 4474},

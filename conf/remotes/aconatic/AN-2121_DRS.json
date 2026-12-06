@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/aconatic/AN-2121_DRS.lircd.conf", "remote": "Aconatic_AN-2121_DRS", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 568, "space": 0},
 	"H": {"mark": 9063, "space": 4553},

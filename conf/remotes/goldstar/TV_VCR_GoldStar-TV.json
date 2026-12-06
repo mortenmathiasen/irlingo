@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/goldstar/TV_VCR.lircd.conf", "remote": "GoldStar-TV", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 899, "space": 783},
 	"B": {"mark": 1798, "space": 783},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/teac/RC-614.lircd.conf", "remote": "RC-614", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 828, "space": 907},
 	"B": {"mark": 1656, "space": 907},

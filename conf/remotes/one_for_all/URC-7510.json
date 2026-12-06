@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/one_for_all/URC-7510.lircd.conf", "remote": "control-Philips-0081d", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 883, "space": 894},
 	"B": {"mark": 1766, "space": 894},

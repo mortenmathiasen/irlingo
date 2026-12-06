@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/universum/B21421.lircd.conf", "remote": "B21421", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 599, "space": 0},
 	"H": {"mark": 9017, "space": 4452},

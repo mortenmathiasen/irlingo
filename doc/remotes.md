@@ -133,7 +133,7 @@ tools/ir2irlingo.py captures.jsonl --check more-captures.jsonl -o conf/remotes/m
 |--------|--|
 | `-o`, `--output FILE` | the remote to write (default: standard output) |
 | `--description TEXT` | the remote's description |
-| `--dutycycle`, `--outpin` | written into the remote |
+| `--dutycycle` | written into the remote |
 | `--tolerance X` | relative difference of durations still counted as the same symbol (default 0.2) |
 | `--tests N` | number of captures stored as test vectors (default 30) |
 | `--check FILE` | captures to check the remote against, not used to derive it |

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-DM7.lircd.conf", "remote": "RM-DM7", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1256, "space": 0},
 	"H": {"mark": 2505, "space": 511},

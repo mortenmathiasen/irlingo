@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sencor/sencor_sfn9011sl.lircd.conf", "remote": "Sencor_SFN9011SL", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 616, "space": 0},
 	"H": {"mark": 9058, "space": 4453},

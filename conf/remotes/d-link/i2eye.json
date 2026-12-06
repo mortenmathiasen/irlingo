@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/d-link/i2eye.lircd.conf", "remote": "i2eye", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 664, "space": 0},
 	"H": {"mark": 9131, "space": 4394},

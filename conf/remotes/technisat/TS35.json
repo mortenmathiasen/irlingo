@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/technisat/TS35.lircd.conf", "remote": "TTS35AI", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 882, "space": 803},
 	"B": {"mark": 1764, "space": 1606},

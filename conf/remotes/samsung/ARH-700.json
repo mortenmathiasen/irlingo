@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/samsung/ARH-700.lircd.conf", "remote": "ARH-700", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 651, "space": 0},
 	"H": {"mark": 4576, "space": 4377},

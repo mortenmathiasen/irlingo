@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RMT-V108.irman.lircd.conf", "remote": "Sony_RMT-V108-TV", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1024, "space": 0},
 	"1": {"mark": 1024, "space": 3072},

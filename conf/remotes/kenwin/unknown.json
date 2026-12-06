@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/kenwin/unknown.lircd.conf", "remote": "/home/pi/kenwin-lirc.cfg", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 617, "space": 0},
 	"H": {"mark": 9050, "space": 4485},

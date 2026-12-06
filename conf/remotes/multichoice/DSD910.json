@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/multichoice/DSD910.lircd.conf", "remote": "Multichoice_DSD910", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 962, "space": 808},
 	"B": {"mark": 1924, "space": 808},

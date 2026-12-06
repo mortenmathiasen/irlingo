@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/one_for_all/URC-6012w.lircd.conf", "remote": "URC-6012w", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 636, "space": 0},
 	"H": {"mark": 2447, "space": 573},

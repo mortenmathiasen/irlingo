@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/rca/DTA800B1.lircd.conf", "remote": "RCA_DTA800B1", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 58000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 551, "space": 0},
 	"H": {"mark": 4062, "space": 3862},

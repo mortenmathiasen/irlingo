@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/mitsubishi/RM_75501.lircd.conf", "remote": "RM_75501", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 282, "space": 0},
 	"1": {"mark": 283, "space": 2157},

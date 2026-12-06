@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/denon/RC-541.lircd.conf", "remote": "RC-541", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 400, "space": 0},
 	"H": {"mark": 3500, "space": 1800},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/kingman/10in1.lircd.conf", "remote": "k12in1_112", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 969, "space": 0},
 	"H": {"mark": 3692, "space": 3590},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sanyo/CXWY.lircd.conf", "remote": "plvz2000", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 598, "space": 0},
 	"H": {"mark": 8984, "space": 4432},

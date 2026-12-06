@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/pace/DC420N.lircd.conf", "remote": "Foxtel_Digital_Cable_STB", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 444, "space": 444},
 	"B": {"mark": 444, "space": 888},

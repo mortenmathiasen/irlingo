@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/grundig/TP_760.lircd.conf", "remote": "Grunding_TP_760", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 645, "space": 412},
 	"B": {"mark": 621, "space": 436},

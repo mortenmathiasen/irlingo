@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/conrad/MF_150.lircd.conf", "remote": "conrad_mf150_tv_0579", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 942, "space": 830},
 	"B": {"mark": 1884, "space": 830},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/tivii/TiVii_650.lircd.conf", "remote": "TiVII", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 592, "space": 0},
 	"H": {"mark": 9032, "space": 4440},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/harting_helling/H+H_8in1.lircd.conf", "remote": "H+H_8in1_SAT2", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 633, "space": 0},
 	"H": {"mark": 9066, "space": 4466},

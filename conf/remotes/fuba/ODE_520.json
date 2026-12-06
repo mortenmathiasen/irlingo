@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/fuba/ODE_520.lircd.conf", "remote": "FUBA", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 656, "space": 0},
 	"B": {"mark": 9075, "space": 2147},

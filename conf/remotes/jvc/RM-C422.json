@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/jvc/RM-C422.lircd.conf", "remote": "RM-C422", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 559, "space": 0},
 	"H": {"mark": 8492, "space": 4182},

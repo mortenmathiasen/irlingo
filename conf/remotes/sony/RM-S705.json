@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-S705.lircd.conf", "remote": "RM-S705", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1202, "space": 0},
 	"B": {"mark": 599, "space": 0},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/salora/PayTV.lircd.conf", "remote": "Salora_PayTV", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 522, "space": 0},
 	"1": {"mark": 522, "space": 5080},

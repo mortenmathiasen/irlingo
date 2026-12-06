@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/q-sonic/Master_Remote_PC_TV.lircd.conf", "remote": "Q-Sonic", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 634, "space": 374},
 	"B": {"mark": 634, "space": 1437},

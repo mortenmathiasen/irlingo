@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/supra/RM-L1120.lircd.conf", "remote": "SUPRA_RM-L1120", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 581, "space": 0},
 	"H": {"mark": 9047, "space": 4504},

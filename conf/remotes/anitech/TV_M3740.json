@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/anitech/TV_M3740.lircd.conf", "remote": "ANITECH_TV", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 827, "space": 950},
 	"B": {"mark": 1654, "space": 950},

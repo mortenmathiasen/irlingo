@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/atlanta_dth/8009_DSR.lircd.conf", "remote": "Atlanta_DTH_8009_DSR", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 163, "space": 0},
 	"1": {"mark": 165, "space": 7374},

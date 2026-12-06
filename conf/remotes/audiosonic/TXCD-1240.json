@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/audiosonic/TXCD-1240.lircd.conf", "remote": "audiosonic_TXCD-1240", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 607, "space": 0},
 	"H": {"mark": 4546, "space": 4455},

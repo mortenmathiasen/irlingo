@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/aiwa/RC-TZ800.lircd.conf", "remote": "AIWA_RC-TZ800", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 647, "space": 0},
 	"B": {"mark": 9119, "space": 4428},

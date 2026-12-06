@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/samsung/528Z.lircd.conf", "remote": "528Z", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 510, "space": 539},
 	"B": {"mark": 528, "space": 539},

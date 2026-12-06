@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/onkyo/TX-L5.lircd.conf", "remote": "Onkyo_TX-L5", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1005, "space": 0},
 	"H": {"mark": 2987, "space": 975},

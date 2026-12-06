@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-V202.lircd.conf", "remote": "RMV202_CBL013", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 620, "space": 0},
 	"H": {"mark": 9070, "space": 4413},

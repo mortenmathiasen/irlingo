@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/cosmel/TV_3790.lircd.conf", "remote": "COSMEL", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 581, "space": 479},
 	"B": {"mark": 606, "space": 479},

@@ -28,24 +28,80 @@ static char *localpath = 0;       // The remotes in the current directory, ./con
 
 static const char *PROGRAMNAME = 0;  // argv[0], for the usage text
 
+static const char *transmitterOption = 0;  // --transmitter
+
 static struct option long_options[] = {/* These options don’t set a flag.
                                           We distinguish them by their indices. */
-                                       {"remote", required_argument, 0, 'r'},  {"feature", required_argument, 0, 'f'},
-                                       {"verbose", required_argument, 0, 'v'}, {"help", no_argument, 0, 'h'},
-                                       {"list", no_argument, 0, 'l'},          {0, 0, 0, 0}};
+                                       {"remote", required_argument, 0, 'r'},
+                                       {"feature", required_argument, 0, 'f'},
+                                       {"verbose", required_argument, 0, 'v'},
+                                       {"help", no_argument, 0, 'h'},
+                                       {"list", no_argument, 0, 'l'},
+                                       {"transmitter", required_argument, 0, 't'},
+                                       {0, 0, 0, 0}};
 
 void printAvailableConfigFiles();
+
+#ifdef HAVE_LINUX_LIRC_H
+#define TRANSMITTER_HELP "the LIRC device of the kernel IR driver, e.g. /dev/lirc1"
+#else
+#define TRANSMITTER_HELP "the Broadcom GPIO pin of the IR LED, e.g. 17"
+#endif
+
+/// The transmitter the backend uses when none is given
+static const char *defaultTransmitter(void) {
+#ifdef HAVE_LINUX_LIRC_H
+  return LIRC_DEVICE;
+#else
+#define STRINGIFY(x) #x
+#define TOSTRING(x) STRINGIFY(x)
+  return TOSTRING(DEFAULT_GPIO_PIN);
+#endif
+}
+
+/// Where to send: --transmitter, else IRLINGO_TRANSMITTER, else the deprecated
+/// "transmitter" of the remote file (with a warning), else NULL for the
+/// backend's default. pinText holds a pin read from the remote file.
+static const char *chooseTransmitter(char *pinText, size_t size) {
+  if (transmitterOption)
+    return transmitterOption;
+  const char *environment = getenv("IRLINGO_TRANSMITTER");
+  if (environment && *environment)
+    return environment;
+  const char *fromRemote = 0;
+#ifdef HAVE_LINUX_LIRC_H
+  (void) pinText;
+  (void) size;
+  loadDevice(&fromRemote);
+#else
+  unsigned int pin = 0;
+  loadOutPin(&pin);
+  if (pin) {
+    snprintf(pinText, size, "%u", pin);
+    fromRemote = pinText;
+  }
+#endif
+  if (fromRemote)
+    fprintf(stderr,
+            "Warning: \"transmitter\" in %s is deprecated and will not be used from irlingo 4.0. "
+            "Give --transmitter %s or set IRLINGO_TRANSMITTER=%s, and remove \"transmitter\" from the remote.\n",
+            configfilepath, fromRemote, fromRemote);
+  return fromRemote;
+}
 
 /// Print how to use the command and exit with an error
 void usage() {
   printf("\nusage:      %s\n", PROGRAMNAME);
   printf("            --remote, -r REMOTE\n");
   printf("            [--feature, -f NAME=VALUE]\n");
+  printf("            [--transmitter, -t TRANSMITTER]\n");
   printf("            [--verbose, -v (TRACE|DEBUG|INFO|WARN|ERROR|FATAL|NOTHING)]\n");
   printf("            [--list, -l]\n");
   printf("            [--help, -h]\n");
   printf("\nREMOTE is a remote name from --list, e.g. sony/RM-ED011, a file name\n");
   printf("that is unique among the remotes, e.g. RM-ED011, or a path to a JSON file.\n");
+  printf("\nTRANSMITTER is where to send, default %s, or set IRLINGO_TRANSMITTER:\n", defaultTransmitter());
+  printf("%s\n", TRANSMITTER_HELP);
   printf("\nexamples:   %s --help\n", PROGRAMNAME);
   printf("            %s --list\n", PROGRAMNAME);
   printf("            %s --remote hvac_panasonic --help\n", PROGRAMNAME);
@@ -202,7 +258,7 @@ int main(int argc, char *argv[]) {
   // Load remote agnostic parameters
   while (1) {
     int option_index = -1;  // getopt_long stores the option index here.
-    int c = getopt_long(argc, argv, ":r:v:hlf:", long_options, &option_index);
+    int c = getopt_long(argc, argv, ":r:v:hlf:t:", long_options, &option_index);
 
     // detect the end of the options
     if (c == -1)
@@ -223,6 +279,10 @@ int main(int argc, char *argv[]) {
 
       case 'l':
         listAllRemotes();
+        break;
+
+      case 't':
+        transmitterOption = optarg;
         break;
 
       case 'f':
@@ -269,7 +329,6 @@ int main(int argc, char *argv[]) {
   const char *description = 0;
   int frequency = 0;
   double dutycycle = 0;
-  unsigned int outPin = 0;  // The Broadcom pin number the signal will be sent on
   char *symbolString = 0;
 
   size_t noOfConfigSymbols = getSymboldefinitionsCount();
@@ -300,11 +359,10 @@ int main(int argc, char *argv[]) {
   }
 
   log_debug("Transmitting: %s", symbolString);
-  // Load outPin number from config file
-  loadOutPin(&outPin);
-
   // Transmit symbol string
-  int result = irSlingGeneric((uint32_t) outPin, frequency, dutycycle, noOfConfigSymbols, configSymbols, symbolString);
+  char pinText[16];
+  const char *transmitter = chooseTransmitter(pinText, sizeof(pinText));
+  int result = irSlingGeneric(transmitter, frequency, dutycycle, noOfConfigSymbols, configSymbols, symbolString);
 
   // The device received this press, so the next one toggles
   if (result == 0 && hasToggle())

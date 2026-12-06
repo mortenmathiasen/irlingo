@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/accessmedia/ThinBox.lircd.conf", "remote": "AccessMedia_ThinBox", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 946, "space": 821},
 	"B": {"mark": 1892, "space": 1642},

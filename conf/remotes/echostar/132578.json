@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/echostar/132578.lircd.conf", "remote": "EchoStar_132578", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 56800,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 400, "space": 0},
 	"H": {"mark": 400, "space": 6000},

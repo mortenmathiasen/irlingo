@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/khl/REC-R3000.lircd.conf", "remote": "REC-R3000", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 708, "space": 0},
 	"H": {"mark": 9165, "space": 4328},

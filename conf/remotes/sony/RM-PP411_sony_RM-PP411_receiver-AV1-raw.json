@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-PP411.lircd.conf", "remote": "sony_RM-PP411_receiver-AV1-raw", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 712, "space": 494},
 	"B": {"mark": 739, "space": 466},

@@ -114,7 +114,7 @@ static void reset(const char *chip, int offset) {
 
 static void test_transmit_on_named_line(void) {
   reset("/dev/gpiochip4", 17);
-  CHECK_EQ_INT(0, irSlingGeneric(17, 10000, 0.5, 1, SYMBOLS, "0"));
+  CHECK_EQ_INT(0, irSlingGeneric(NULL, 10000, 0.5, 1, SYMBOLS, "0"));
   CHECK_EQ_INT(17, lineOffset);
   // 100 us mark at 10 kHz is one carrier cycle: on, off, then the space,
   // which merges with the off half, and finally the LED is switched off
@@ -127,7 +127,7 @@ static void test_transmit_on_named_line(void) {
 
 static void test_fallback_to_first_chip(void) {
   reset(NULL, 0);
-  CHECK_EQ_INT(0, irSlingGeneric(17, 10000, 0.5, 1, SYMBOLS, "00"));
+  CHECK_EQ_INT(0, irSlingGeneric("17", 10000, 0.5, 1, SYMBOLS, "00"));
   CHECK_EQ_INT(17, lineOffset);  // the pin number used as line offset
   CHECK_EQ_INT(5, valueCount);
   CHECK_EQ_INT(0, chipsOpen);
@@ -145,7 +145,7 @@ static void test_failures(void) {
     reset("/dev/gpiochip0", 3);
     failFunction = functions[i];
     int before = unittest_failures;
-    CHECK_EQ_INT(EXIT_FAILURE, irSlingGeneric(17, 10000, 0.5, 1, SYMBOLS, "0"));
+    CHECK_EQ_INT(EXIT_FAILURE, irSlingGeneric("17", 10000, 0.5, 1, SYMBOLS, "0"));
     CHECK_EQ_INT(0, chipsOpen);
     if (unittest_failures != before)
       printf("  when %s fails\n", functions[i]);
@@ -156,7 +156,7 @@ static void test_final_switch_off_fails(void) {
   reset("/dev/gpiochip0", 3);
   failFunction = "gpiod_line_request_set_value";
   // the two pulses are set, switching off afterwards fails
-  CHECK_EQ_INT(EXIT_FAILURE, irSlingGeneric(17, 10000, 0.5, 1, SYMBOLS, "0"));
+  CHECK_EQ_INT(EXIT_FAILURE, irSlingGeneric("17", 10000, 0.5, 1, SYMBOLS, "0"));
 }
 
 static void touch(const char *name) {

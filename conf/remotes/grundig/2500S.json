@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/grundig/2500S.lircd.conf", "remote": "2500S", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 863, "space": 904},
 	"B": {"mark": 1726, "space": 1808},

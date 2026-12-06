@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/yamaha/VK34080.lircd.conf", "remote": "VK34080", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 632, "space": 0},
 	"H": {"mark": 9079, "space": 4424},

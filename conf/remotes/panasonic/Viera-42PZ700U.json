@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/panasonic/Viera-42PZ700U.lircd.conf", "remote": "Panasonic_Viera-42PZ700U", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 450, "space": 0},
 	"H": {"mark": 3503, "space": 1681},

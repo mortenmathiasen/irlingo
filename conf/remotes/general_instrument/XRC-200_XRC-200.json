@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/general_instrument/XRC-200.lircd.conf", "remote": "XRC-200", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 493, "space": 0},
 	"H": {"mark": 8905, "space": 4459},

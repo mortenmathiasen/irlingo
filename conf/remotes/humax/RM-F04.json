@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/humax/RM-F04.lircd.conf", "remote": "humax", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 615, "space": 0},
 	"H": {"mark": 9002, "space": 4433},

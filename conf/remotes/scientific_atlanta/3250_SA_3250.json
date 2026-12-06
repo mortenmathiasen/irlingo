@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/scientific_atlanta/3250.lircd.conf", "remote": "SA_3250", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 58000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 897, "space": 0},
 	"H": {"mark": 3426, "space": 3260},

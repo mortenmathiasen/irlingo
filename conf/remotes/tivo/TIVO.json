@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/tivo/TIVO.lircd.conf", "remote": "TIVO", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 614, "space": 0},
 	"H": {"mark": 9073, "space": 4418},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/bluesky/DV900.lircd.conf", "remote": "Bluesky_DV900", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 244, "space": 0},
 	"1": {"mark": 246, "space": 7290},

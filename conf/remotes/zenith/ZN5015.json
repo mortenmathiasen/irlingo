@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/zenith/ZN5015.lircd.conf", "remote": "Zenith_ZN5015_CODE838", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1278, "space": 0},
 	"H": {"mark": 2478, "space": 503},

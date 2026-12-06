@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RMT-V145A.lircd.conf", "remote": "sony.rmtv145a", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 579, "space": 0},
 	"H": {"mark": 2379, "space": 620},

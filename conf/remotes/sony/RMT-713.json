@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RMT-713.lircd.conf", "remote": "sonyCam", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 564, "space": 636},
 	"B": {"mark": 1163, "space": 636},

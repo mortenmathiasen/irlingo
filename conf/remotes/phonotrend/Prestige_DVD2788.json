@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/phonotrend/Prestige_DVD2788.lircd.conf", "remote": "Phonotrend_Prestige_DVD2788", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 570, "space": 0},
 	"H": {"mark": 9027, "space": 4491},

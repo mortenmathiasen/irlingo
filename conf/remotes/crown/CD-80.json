@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/crown/CD-80.lircd.conf", "remote": "cd-80", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 685, "space": 0},
 	"H": {"mark": 9111, "space": 4360},

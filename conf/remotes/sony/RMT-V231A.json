@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RMT-V231A.lircd.conf", "remote": "Sony_RMT-V231A", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 562, "space": 633},
 	"B": {"mark": 1159, "space": 633},

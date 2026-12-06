@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/goldstar/6710S-6000A.lircd.conf", "remote": "cd", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 657, "space": 0},
 	"H": {"mark": 4630, "space": 4372},

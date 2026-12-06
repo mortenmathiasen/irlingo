@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/onkyo/RC-308C.lircd.conf", "remote": "ONKYO_RC-308C", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 643, "space": 0},
 	"H": {"mark": 9092, "space": 4419},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/microsoft/Xbox_PG-8012.lircd.conf", "remote": "xbox", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 540, "space": 1531},
 	"B": {"mark": 563, "space": 1499},

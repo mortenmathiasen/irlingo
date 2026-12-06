@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/ge/UNIVERSAL.lircd.conf", "remote": "GE_UNIVERSAL", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 58000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 556, "space": 0},
 	"H": {"mark": 4041, "space": 3978},

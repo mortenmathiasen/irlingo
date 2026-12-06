@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/universal/CV150.lircd.conf", "remote": "Conrad_Commander_CV_150", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 866, "space": 873},
 	"B": {"mark": 1732, "space": 873},

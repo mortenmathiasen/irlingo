@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-W101.lircd.conf", "remote": "Sony_RM-W101", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 589, "space": 0},
 	"H": {"mark": 2420, "space": 565},

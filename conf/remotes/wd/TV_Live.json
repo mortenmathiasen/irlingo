@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/wd/TV_Live.lircd.conf", "remote": "WD_TV_LIVE_REMOTE", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 640, "space": 0},
 	"H": {"mark": 9088, "space": 4483},

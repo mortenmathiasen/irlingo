@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/philips/RC2070.lircd.conf", "remote": "RC2070", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 908, "space": 879},
 	"B": {"mark": 1816, "space": 879},

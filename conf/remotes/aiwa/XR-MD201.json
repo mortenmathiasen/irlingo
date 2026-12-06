@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/aiwa/XR-MD201.lircd.conf", "remote": "RC-XR-MD201", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 540, "space": 0},
 	"H": {"mark": 9000, "space": 4500},

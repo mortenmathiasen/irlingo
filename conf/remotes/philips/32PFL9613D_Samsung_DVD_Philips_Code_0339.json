@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/philips/32PFL9613D.lircd.conf", "remote": "Samsung_DVD_Philips_Code_0339", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 502, "space": 0},
 	"B": {"mark": 1628, "space": 0},

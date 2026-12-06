@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sanyo/JXZB.lircd.conf", "remote": "Sanyo-JXZB", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 649, "space": 0},
 	"H": {"mark": 9046, "space": 4383},

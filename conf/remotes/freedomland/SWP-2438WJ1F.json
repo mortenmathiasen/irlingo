@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/freedomland/SWP-2438WJ1F.lircd.conf", "remote": "Freedomland_SWP-2438WJ1F", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 839, "space": 716},
 	"B": {"mark": 860, "space": 696},

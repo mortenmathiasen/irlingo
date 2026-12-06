@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/microsoft/Xbox360.lircd.conf", "remote": "Microsoft_Xbox360", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 454, "space": 429},
 	"B": {"mark": 454, "space": 858},

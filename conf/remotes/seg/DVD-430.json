@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/seg/DVD-430.lircd.conf", "remote": "SEG-DVD-430", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 606, "space": 0},
 	"H": {"mark": 9105, "space": 4484},

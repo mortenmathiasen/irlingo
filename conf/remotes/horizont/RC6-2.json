@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/horizont/RC6-2.lircd.conf", "remote": "HORIZONT_RC6-2", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1100, "space": 800},
 	"B": {"mark": 2200, "space": 800},

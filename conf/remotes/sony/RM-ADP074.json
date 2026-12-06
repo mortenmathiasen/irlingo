@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-ADP074.lircd.conf", "remote": "SONY_RM-ADP074", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 601, "space": 601},
 	"B": {"mark": 776, "space": 429},

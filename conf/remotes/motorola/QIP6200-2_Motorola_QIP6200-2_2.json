@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/motorola/QIP6200-2.lircd.conf", "remote": "Motorola_QIP6200-2", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 663, "space": 0},
 	"H": {"mark": 2462, "space": 532},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sanyo/RB-DA300.lircd.conf", "remote": "Sanyo_RB-DA300", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 566, "space": 0},
 	"H": {"mark": 8959, "space": 4515},

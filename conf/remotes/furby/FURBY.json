@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/furby/FURBY.lircd.conf", "remote": "furby", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 39200,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 550, "space": 0},
 	"1": {"mark": 550, "space": 1650},

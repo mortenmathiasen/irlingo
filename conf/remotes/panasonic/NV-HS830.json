@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/panasonic/NV-HS830.lircd.conf", "remote": "Panasonic", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 474, "space": 0},
 	"H": {"mark": 3529, "space": 1654},

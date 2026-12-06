@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/samsung/SVR-80D.lircd.conf", "remote": "samsung_vcr", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 624, "space": 0},
 	"H": {"mark": 4539, "space": 4462},

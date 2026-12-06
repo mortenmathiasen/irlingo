@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/aoc/M19W531.lircd.conf", "remote": "AOC_M19W531", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 502, "space": 0},
 	"H": {"mark": 8979, "space": 4544},

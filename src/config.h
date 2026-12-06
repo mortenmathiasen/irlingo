@@ -77,11 +77,13 @@ size_t getSymboldefinitionsCount();
 void loadConfigSymbols(symbolDefinition configSymbols[]);
 /// The remote's template
 void loadTemplateCode(const char **symbolString);
-/// The GPIO pin of "transmitter"
+/// The GPIO pin of "transmitter", 0 when there is none. Deprecated: the
+/// command takes the transmitter from --transmitter instead
 void loadOutPin(unsigned int *outPin);
 /// The "description"
 void loadDescription(const char **description);
-/// The LIRC device of "transmitter"
+/// The LIRC device of "transmitter", NULL when there is none. Deprecated: the
+/// command takes the transmitter from --transmitter instead
 void loadDevice(const char **device);
 /// The carrier frequency in Hz
 void loadFrequency(int *frequency);

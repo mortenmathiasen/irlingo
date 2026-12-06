@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/toshiba/CT-835S.lircd.conf", "remote": "TOSHIBA", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 601, "space": 0},
 	"H": {"mark": 9043, "space": 4440},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/toshiba/CT-816.lircd.conf", "remote": "CT-816", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 569, "space": 0},
 	"H": {"mark": 8999, "space": 4513},

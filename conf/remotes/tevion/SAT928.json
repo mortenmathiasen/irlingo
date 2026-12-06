@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/tevion/SAT928.lircd.conf", "remote": "Tevion_SAT928", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 206, "space": 0},
 	"1": {"mark": 203, "space": 7409},

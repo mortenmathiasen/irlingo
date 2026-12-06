@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/emerson/TV.lircd.conf", "remote": "emerson", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 636, "space": 0},
 	"H": {"mark": 9085, "space": 4487},

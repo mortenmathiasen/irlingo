@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sharp/GJ210.lircd.conf", "remote": "Sharp_GJ210", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 668, "space": 0},
 	"H": {"mark": 9109, "space": 4392},

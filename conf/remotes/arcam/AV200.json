@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/arcam/AV200.lircd.conf", "remote": "Arcam_AV200", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 975, "space": 783},
 	"B": {"mark": 1950, "space": 783},

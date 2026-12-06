@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/irlink/irlink.vs.lircd.conf", "remote": "IRLink.VS", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 583, "space": 0},
 	"H": {"mark": 8888, "space": 4444},

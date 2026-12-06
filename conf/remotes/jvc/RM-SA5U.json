@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/jvc/RM-SA5U.lircd.conf", "remote": "RM-SA5U", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 682, "space": 0},
 	"H": {"mark": 8614, "space": 4072},

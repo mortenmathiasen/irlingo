@@ -986,7 +986,6 @@ def convert_remote(remote, source=None):
     result.update({
         "frequency": freq,
         "dutycycle": duty / 100.0,
-        "transmitter": {"outpin": 17},
         "symboldefinitions": symboldefs,
         "template": "-" * longest,
         "features": {"key": features},

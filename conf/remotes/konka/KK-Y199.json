@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/konka/KK-Y199.lircd.conf", "remote": "Konka_KK-Y199", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 604, "space": 0},
 	"H": {"mark": 9008, "space": 4441},

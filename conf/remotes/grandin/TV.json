@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/grandin/TV.lircd.conf", "remote": "Grandin_TV", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1085, "space": 698},
 	"B": {"mark": 1213, "space": 577},

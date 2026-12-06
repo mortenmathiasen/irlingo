@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/dishnet/SAT_301.lircd.conf", "remote": "3100", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 56000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 400, "space": 0},
 	"H": {"mark": 400, "space": 6100},

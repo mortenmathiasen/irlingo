@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/apple/A1156.lircd.conf", "remote": "Apple_A1156", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 567, "space": 0},
 	"H": {"mark": 9065, "space": 4484},

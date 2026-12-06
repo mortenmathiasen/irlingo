@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/tokai/DVD-715.lircd.conf", "remote": "Tokai_DVD-715", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 565, "space": 0},
 	"H": {"mark": 8964, "space": 4519},

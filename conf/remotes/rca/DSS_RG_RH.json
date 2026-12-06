@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/rca/DSS_RG_RH.lircd.conf", "remote": "RCA_DSS_RG_RH", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 58000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 500, "space": 0},
 	"H": {"mark": 4000, "space": 4000},

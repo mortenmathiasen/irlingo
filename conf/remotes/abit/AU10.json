@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/abit/AU10.lircd.conf", "remote": "ABIT_WINDVD", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 666, "space": 0},
 	"H": {"mark": 9149, "space": 4422},

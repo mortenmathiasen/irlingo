@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/onkyo/RC-866M.lircd.conf", "remote": "lircd.conf", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 644, "space": 0},
 	"H": {"mark": 8998, "space": 4416},

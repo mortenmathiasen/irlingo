@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/aiwa/RC-T503.lircd.conf", "remote": "RC-T503", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 608, "space": 0},
 	"H": {"mark": 9124, "space": 4526},

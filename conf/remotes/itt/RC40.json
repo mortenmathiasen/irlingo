@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/itt/RC40.lircd.conf", "remote": "ITT", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 735, "space": 0},
 	"H": {"mark": 9167, "space": 4328},

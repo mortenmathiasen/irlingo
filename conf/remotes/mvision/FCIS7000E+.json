@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/mvision/FCIS7000E+.lircd.conf", "remote": "Mvision_FCIS7000E+", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 538, "space": 0},
 	"H": {"mark": 9050, "space": 4498},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sharp/G1220.conf", "remote": "G1220", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 262, "space": 0},
 	"1": {"mark": 260, "space": 1844},

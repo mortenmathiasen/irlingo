@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/topseed/RM-VR1.lircd.conf", "remote": "Topseed", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 458, "space": 429},
 	"B": {"mark": 458, "space": 858},

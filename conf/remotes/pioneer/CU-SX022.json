@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/pioneer/CU-SX022.lircd.conf", "remote": "Pioneer_CU-SX022", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 560, "space": 0},
 	"H": {"mark": 8589, "space": 4163},

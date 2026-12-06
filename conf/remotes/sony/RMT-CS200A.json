@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RMT-CS200A.lircd.conf", "remote": "RMT-CS200A", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 648, "space": 0},
 	"H": {"mark": 2458, "space": 557},

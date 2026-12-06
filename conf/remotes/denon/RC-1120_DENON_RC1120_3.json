@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/denon/RC-1120.lircd.conf", "remote": "DENON_RC1120_3", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 677, "space": 0},
 	"H": {"mark": 2475, "space": 507},

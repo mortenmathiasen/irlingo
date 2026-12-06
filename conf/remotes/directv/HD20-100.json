@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/directv/HD20-100.lircd.conf", "remote": "DirecTV_HD20-100", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 650, "space": 550},
 	"B": {"mark": 650, "space": 1150},

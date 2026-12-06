@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/samsung/VR8708.lircd.conf", "remote": "samsung", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 735, "space": 0},
 	"H": {"mark": 4710, "space": 4260},

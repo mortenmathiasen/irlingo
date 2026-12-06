@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/curtis_electronics/TV.lircd.conf", "remote": "Curtis_TV", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 927, "space": 848},
 	"B": {"mark": 1854, "space": 848},

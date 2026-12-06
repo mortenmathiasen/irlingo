@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/irobot/Roomba_Discovery_4220.lircd.conf", "remote": "iRobot_Roomba_Discovery_4220", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 887, "space": 2896},
 	"B": {"mark": 887, "space": 2895},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/viewsonic/98TR7BD-ONT-VSF.lircd.conf", "remote": "ViewSonic_98TR7BD-ONT-VSF", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 580, "space": 0},
 	"H": {"mark": 9107, "space": 4466},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/silent-gliss/autoglide-5090.lircd.conf", "remote": "silentgliss", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 459, "space": 0},
 	"H": {"mark": 3534, "space": 1748},

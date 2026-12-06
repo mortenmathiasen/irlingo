@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/mcl/Remote_Controller.lircd.conf", "remote": "MCL_RemoteController", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 542, "space": 0},
 	"H": {"mark": 9008, "space": 4497},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/pace/PSR900.lircd.conf", "remote": "pace900", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 673, "space": 0},
 	"H": {"mark": 762, "space": 3077},

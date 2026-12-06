@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/universal/LT_3607.lircd.conf", "remote": "lt3607-aux599", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 619, "space": 0},
 	"H": {"mark": 9091, "space": 4596},

@@ -2,7 +2,6 @@
     "description": "Gree YAA, e.g. Tosot T18H-SN/I and Tadiran (remote YAA1FB), as the greeyaa model of arduino-heatpumpir",
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
         "-": {"mark": 0, "space": 0},
         "0": {"mark": 620, "space": 540},

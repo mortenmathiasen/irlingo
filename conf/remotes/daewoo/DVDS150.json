@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/daewoo/DVDS150.lircd.conf", "remote": "Daewoo_DVDS150", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 433, "space": 0},
 	"H": {"mark": 8931, "space": 4584},

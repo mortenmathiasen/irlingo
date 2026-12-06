@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-SG20.lircd.conf", "remote": "RM-SG20", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 638, "space": 0},
 	"H": {"mark": 9102, "space": 4396},

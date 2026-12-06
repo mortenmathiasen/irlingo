@@ -14,6 +14,7 @@ This guide installs the `irlingo` command on a Raspberry Pi. For an ESP32 or Tuy
 - [Cross compiling](#cross-compiling)
 - [Where things are installed](#where-things-are-installed)
 - [Uninstalling](#uninstalling)
+- [Upgrading to 3.7.0](#upgrading-to-370)
 - [Upgrading to 3.6.0, 3.6.1 and 3.6.2](#upgrading-to-360-361-and-362)
 - [Upgrading to 3.4.0 and 3.5.0](#upgrading-to-340-and-350)
 - [Upgrading to 3.3.0 and 3.3.1](#upgrading-to-330-and-331)
@@ -38,8 +39,8 @@ irlingo generates the IR signal through one of three backends, chosen when it is
 | Backend | How it sends | Pi models | Pin set by | Notes |
 |---------|--------------|-----------|------------|-------|
 | `lirc` (default) | Linux kernel IR transmitter driver, `/dev/lirc0` | all, including Pi 5 | the `gpio-ir-tx` overlay | Accurate timing, no extra library. Used by the release packages. |
-| `gpiod` | toggles the pin from user space with [libgpiod](https://git.kernel.org/pub/scm/libs/libgpiod/libgpiod.git/) 2.0 or newer | all | `outpin` in the remote file | The carrier is generated in software, so timing is much less accurate. |
-| `pigpio` | DMA waveforms with [pigpio](http://abyz.me.uk/rpi/pigpio/) | Pi 1-4, Zero | `outpin` in the remote file | Not supported on the Pi 5. |
+| `gpiod` | toggles the pin from user space with [libgpiod](https://git.kernel.org/pub/scm/libs/libgpiod/libgpiod.git/) 2.0 or newer | all | `--transmitter PIN`, default 17 | The carrier is generated in software, so timing is much less accurate. |
+| `pigpio` | DMA waveforms with [pigpio](http://abyz.me.uk/rpi/pigpio/) | Pi 1-4, Zero | `--transmitter PIN`, default 17 | Not supported on the Pi 5. |
 
 Use `lirc` unless you have a reason not to.
 
@@ -81,17 +82,18 @@ $ ls -l /dev/lirc*
 crw-rw---- 1 root video 251, 0 Nov 21 10:00 /dev/lirc0
 ```
 
-The pin is set by the overlay only; with this backend the `outpin` setting of a remote file is not used.
+The pin is set by the overlay only; irlingo sends to the device, see [Choosing the transmitter](usage.md#choosing-the-transmitter).
 
 **Permissions.** The user running irlingo must be allowed to write to the device. Either run irlingo with `sudo`, or add your user to the group owning the device (shown by `ls -l`, often `video`) and log in again:
 ```
 sudo usermod -aG video $USER
 ```
 
-**More than one IR device.** If an IR receiver overlay (`gpio-ir`) is enabled too, the transmitter may be `/dev/lirc1` instead. Check which device is the transmitter, e.g. with `ir-ctl --features --device=/dev/lirc1` from the `v4l-utils` package, and set it in the remote file:
-```json
-"transmitter": {"device": "/dev/lirc1"}
+**More than one IR device.** If an IR receiver overlay (`gpio-ir`) is enabled too, the transmitter may be `/dev/lirc1` instead. The numbering depends on which driver registers first, so it can differ from what a HAT's manual says. Check which device is the transmitter with `ir-ctl --features --device=/dev/lirc0` and `--device=/dev/lirc1` from the `v4l-utils` package: the transmitter lists sending. Give it to irlingo for every remote:
 ```
+irlingo --transmitter /dev/lirc1 --remote sony/RM-ED011 --feature key=KEY_POWER
+```
+or set `IRLINGO_TRANSMITTER=/dev/lirc1`, see [Choosing the transmitter](usage.md#choosing-the-transmitter).
 
 ## Checking the installation
 
@@ -194,6 +196,21 @@ xargs sudo rm -f < build/install_manifest.txt
 ```
 removes them. Remove the overlay line from `/boot/firmware/config.txt` if you no longer need the transmitter.
 
+## Upgrading to 3.7.0
+
+Install the new package as above, over the old one. The remotes send the same
+codes as before, but no longer say which transmitter to use: the new option
+`--transmitter`, or `IRLINGO_TRANSMITTER`, sets it for the installation, see
+[Choosing the transmitter](usage.md#choosing-the-transmitter).
+
+- With the defaults, `/dev/lirc0` for the release packages or GPIO 17 for the
+  `gpiod` and `pigpio` backends, nothing changes.
+- If you set `"transmitter"` in remote files of your own, e.g.
+  `{"device": "/dev/lirc1"}` or another `outpin`, 3.7.0 still uses it, with a
+  warning. Give the value with `--transmitter` or `IRLINGO_TRANSMITTER` instead
+  and delete `"transmitter"` from the files: irlingo 4.0 will ignore it.
+- `tools/ir2irlingo.py` no longer has the `--outpin` option.
+
 ## Upgrading to 3.6.0, 3.6.1 and 3.6.2
 
 Install the new package as above, over the old one. The `irlingo` command and
@@ -253,7 +270,7 @@ To upgrade:
 The command line options of PIIR 1.x still work, and so do its remote files, except for Panasonic air conditioners (see Plugins below). What changed:
 
 - **Build system.** CMake instead of autotools: `./autogen.sh && ./configure && make && sudo make install` becomes `cmake -B build && cmake --build build && sudo cmake --install build`. The default prefix is still `/usr/local`.
-- **Transmitter.** PIIR 1.x always used pigpio. PIIR 2 uses the kernel IR driver, which needs the `dtoverlay=gpio-ir-tx,gpio_pin=17` line (see [above](#enabling-the-kernel-ir-transmitter)) and ignores `outpin`. Without the overlay irlingo stops with `Cannot open /dev/lirc0`. To keep pigpio and `outpin`, build with `-DIRLINGO_GPIO_BACKEND=pigpio` (release 2.1.0 or later).
+- **Transmitter.** PIIR 1.x always used pigpio. PIIR 2 uses the kernel IR driver, which needs the `dtoverlay=gpio-ir-tx,gpio_pin=17` line (see [above](#enabling-the-kernel-ir-transmitter)) and does not use a pin number. Without the overlay irlingo stops with `Cannot open /dev/lirc0`. To keep pigpio, build with `-DIRLINGO_GPIO_BACKEND=pigpio` (release 2.1.0 or later) and give the pin with `--transmitter` if it is not 17.
 - **Exit codes and output.** After errors and `--help`, PIIR 1.x aborted (exit status 134); PIIR 2 exits with 1. The `gpioWaveTxSend OK` line is only printed by the pigpio backend.
 - **Remote locations.** Remotes are in manufacturer directories, e.g. `conf/remotes/panasonic/hvac_panasonic.json`. Your own remotes directly in `conf/remotes/` are still found, and `--remote hvac_panasonic` still works.
 - **Plugins.** irlingo has no plugins. PIIR 1.x added the Panasonic checksum to remote files whose name contained `hvac_panasonic`; irlingo computes it with a [`checksums`](remote-format.md#checksums) entry in the remote file. Use the shipped `panasonic/hvac_panasonic`, or copy its `checksums` into your own file.

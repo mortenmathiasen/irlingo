@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sharpsat/T28.lircd.conf", "remote": "T28", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 639, "space": 0},
 	"H": {"mark": 9133, "space": 4434},

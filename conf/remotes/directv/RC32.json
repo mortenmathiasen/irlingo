@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/directv/RC32.lircd.conf", "remote": "DirecTV_RC32", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1256, "space": 1136},
 	"B": {"mark": 663, "space": 540},

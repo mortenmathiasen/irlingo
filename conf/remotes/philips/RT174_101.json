@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/philips/RT174_101.lircd.conf", "remote": "Philips_RT174/101", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 888, "space": 892},
 	"B": {"mark": 1776, "space": 892},

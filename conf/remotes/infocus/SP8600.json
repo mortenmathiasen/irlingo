@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/infocus/SP8600.lircd.conf", "remote": "InFocus-SP8600", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 584, "space": 0},
 	"H": {"mark": 9009, "space": 4413},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/seg/CTV_3281-100_VTS.lircd.conf", "remote": "SEG_CTV_3281-100_VTS", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 917, "space": 859},
 	"B": {"mark": 1834, "space": 859},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/pc_expert_tech/MKB975.lircd.conf", "remote": "ir_keyboard", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 293, "space": 0},
 	"H": {"mark": 2035, "space": 1027},

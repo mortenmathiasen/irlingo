@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/thomson/ROC85.lircd.conf", "remote": "THOMSON_ROC85_SAT", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 933, "space": 813},
 	"B": {"mark": 1866, "space": 813},

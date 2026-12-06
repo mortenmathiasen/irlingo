@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/loewe/Dialog_control.lircd.conf", "remote": "Dialog_control", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 933, "space": 837},
 	"B": {"mark": 1866, "space": 837},

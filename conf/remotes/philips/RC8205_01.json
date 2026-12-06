@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/philips/RC8205_01.lircd.conf", "remote": "RC8205_01", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 880, "space": 895},
 	"B": {"mark": 1760, "space": 895},

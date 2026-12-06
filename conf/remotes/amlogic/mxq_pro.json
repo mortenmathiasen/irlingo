@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/amlogic/mxq_pro.lircd.conf", "remote": "Amlogic_MXQ_PRO", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 533, "space": 0},
 	"H": {"mark": 9017, "space": 4533},

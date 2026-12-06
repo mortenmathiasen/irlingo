@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/avtoolbox/SW-5070.lircd.conf", "remote": "hdswitch", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 609, "space": 0},
 	"H": {"mark": 8992, "space": 4473},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/motorola/Millenium_4_Universal.lircd.conf", "remote": "motorola", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 600, "space": 0},
 	"H": {"mark": 9070, "space": 4409},

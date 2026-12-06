@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/amytel/ACI-200.lircd.conf", "remote": "Amytel_ACI-200", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 634, "space": 0},
 	"H": {"mark": 9107, "space": 4439},

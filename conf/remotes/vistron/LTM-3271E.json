@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/vistron/LTM-3271E.lircd.conf", "remote": "Vistron_LTM-3271E", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 570, "space": 0},
 	"H": {"mark": 9001, "space": 4426},

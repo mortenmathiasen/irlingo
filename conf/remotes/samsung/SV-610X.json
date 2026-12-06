@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/samsung/SV-610X.lircd.conf", "remote": "Samsung_SV-610X", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 633, "space": 0},
 	"H": {"mark": 4572, "space": 4364},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/nec/RD-1083E.lircd.conf", "remote": "NEC_RD-1083E", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 703, "space": 0},
 	"H": {"mark": 9174, "space": 4368},

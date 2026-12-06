@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/telenet/DB-AD110.lircd.conf", "remote": "Telenet_DB-AD110", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 400, "space": 200},
 	"B": {"mark": 750, "space": 500},

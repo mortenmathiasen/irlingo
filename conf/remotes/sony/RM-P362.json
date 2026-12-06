@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-P362.lircd.conf", "remote": "Sony_RM-P362", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1278, "space": 0},
 	"B": {"mark": 678, "space": 0},

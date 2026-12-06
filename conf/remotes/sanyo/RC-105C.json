@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sanyo/RC-105C.lircd.conf", "remote": "Sanyo_RC-105C", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 511, "space": 500},
 	"B": {"mark": 532, "space": 1563},

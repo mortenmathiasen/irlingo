@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/panasonic/RX-ED70.lircd.conf", "remote": "RX-ED70", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 447, "space": 0},
 	"H": {"mark": 3470, "space": 1758},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/echostar/AD3000IP.lircd.conf", "remote": "Echostar_AD3000IP", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 56000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 400, "space": 0},
 	"H": {"mark": 400, "space": 6100},

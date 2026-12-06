@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/universal/RZ-55.lircd.conf", "remote": "AV7_RZ-55_123", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 626, "space": 0},
 	"H": {"mark": 2435, "space": 533},

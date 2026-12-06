@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/technics/RAK-CH220WH.lircd.conf", "remote": "RAK-CH220WH", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 473, "space": 0},
 	"H": {"mark": 3546, "space": 1699},

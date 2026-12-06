@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/yamaha/RAX7.lircd.conf", "remote": "yamaha-rax7", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 680, "space": 0},
 	"H": {"mark": 9099, "space": 4371},

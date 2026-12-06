@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RMT-B104P.lircd.conf", "remote": "SONY_RMT_B104P", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1221, "space": 0},
 	"H": {"mark": 2426, "space": 565},

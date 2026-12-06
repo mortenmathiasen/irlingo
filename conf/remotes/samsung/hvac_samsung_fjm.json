@@ -2,7 +2,6 @@
     "description": "Samsung FJM, RJ040F2HXEA / 2XMH026FNEA (remote ARH-465), as the samsung_fjm model of arduino-heatpumpir",
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
         "-": {"mark": 0, "space": 0},
         "0": {"mark": 490, "space": 546},

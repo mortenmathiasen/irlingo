@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/toshiba/CT-9954.lircd.conf", "remote": "Toshiba", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 14000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 709, "space": 0},
 	"H": {"mark": 9119, "space": 4284},

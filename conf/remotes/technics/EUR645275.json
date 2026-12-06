@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/technics/EUR645275.lircd.conf", "remote": "Technics_CD", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 473, "space": 0},
 	"H": {"mark": 3545, "space": 1676},

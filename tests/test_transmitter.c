@@ -75,13 +75,16 @@ static void test_space(void) {
 
 static void test_transmit_errors(void) {
   symbolDefinition symbols[] = {{'0', 436, 436}};
-  CHECK_EQ_INT(1, irSlingGeneric(32, 38000, 0.5, 1, symbols, "0"));
-  CHECK_EQ_INT(1, irSlingGeneric(17, 38000, 0.5, 1, symbols, "01"));
+  CHECK_EQ_INT(1, irSlingGeneric("32", 38000, 0.5, 1, symbols, "0"));
+  CHECK_EQ_INT(1, irSlingGeneric("/dev/lirc0", 38000, 0.5, 1, symbols, "0"));
+  CHECK_EQ_INT(1, irSlingGeneric("-1", 38000, 0.5, 1, symbols, "0"));
+  CHECK_EQ_INT(1, irSlingGeneric("", 38000, 0.5, 1, symbols, "0"));
+  CHECK_EQ_INT(1, irSlingGeneric("17", 38000, 0.5, 1, symbols, "01"));
 
   char longCode[MAX_COMMAND_SIZE + 2];
   memset(longCode, '0', sizeof(longCode) - 1);
   longCode[sizeof(longCode) - 1] = 0;
-  CHECK_EQ_INT(1, irSlingGeneric(17, 38000, 0.5, 1, symbols, longCode));
+  CHECK_EQ_INT(1, irSlingGeneric("17", 38000, 0.5, 1, symbols, longCode));
 }
 
 int main(void) {

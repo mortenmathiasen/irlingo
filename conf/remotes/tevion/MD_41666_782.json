@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/tevion/MD_41666_782.lircd.conf", "remote": "MD_41666", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 564, "space": 0},
 	"H": {"mark": 9010, "space": 4438},

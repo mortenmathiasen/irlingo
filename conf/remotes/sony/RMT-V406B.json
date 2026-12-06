@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RMT-V406B.lircd.conf", "remote": "RMT-V406B", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 711, "space": 0},
 	"H": {"mark": 2511, "space": 466},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/philips/RC25271.lircd.conf", "remote": "Philips_RC_25271", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 864, "space": 902},
 	"B": {"mark": 1728, "space": 902},

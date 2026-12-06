@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/pace/MSS1000_IRD.lircd.conf", "remote": "pace", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 738, "space": 0},
 	"H": {"mark": 797, "space": 2984},

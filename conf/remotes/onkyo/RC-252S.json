@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/onkyo/RC-252S.lircd.conf", "remote": "onkyo_rc-252s", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 621, "space": 0},
 	"H": {"mark": 9095, "space": 4448},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/philips/RD6834.lircd.conf", "remote": "RD6834", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 881, "space": 894},
 	"B": {"mark": 1762, "space": 1788},

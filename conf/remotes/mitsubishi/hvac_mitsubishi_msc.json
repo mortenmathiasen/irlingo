@@ -2,7 +2,6 @@
     "description": "Mitsubishi Electric MSC-GA20VB / GA25VB / GA35VB (remote KP1A), as the mitsubishi_msc model of arduino-heatpumpir",
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
         "-": {"mark": 0, "space": 0},
         "0": {"mark": 350, "space": 390},

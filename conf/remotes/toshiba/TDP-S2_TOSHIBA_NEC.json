@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/toshiba/TDP-S2.lircd.conf", "remote": "TOSHIBA_NEC", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 579, "space": 0},
 	"H": {"mark": 9014, "space": 4444},

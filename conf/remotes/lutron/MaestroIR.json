@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/lutron/MaestroIR.lircd.conf", "remote": "Lutron_MaestroIR", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.4,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 2288, "space": 6864},
 	"B": {"mark": 10000, "space": 6864},

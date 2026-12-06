@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sherwood/GC-1205.lircd.conf", "remote": "Sherwood_GC-1285", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1024, "space": 0},
 	"1": {"mark": 1024, "space": 3072},

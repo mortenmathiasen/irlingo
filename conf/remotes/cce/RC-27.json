@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/cce/RC-27.lircd.conf", "remote": "RC-27", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 937, "space": 825},
 	"B": {"mark": 1874, "space": 825},

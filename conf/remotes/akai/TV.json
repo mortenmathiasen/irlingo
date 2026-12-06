@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/akai/TV.lircd.conf", "remote": "Akai_TV", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 938, "space": 847},
 	"B": {"mark": 1876, "space": 847},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/cce/HPS-2290.lircd.conf", "remote": "TV-CCE", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 620, "space": 0},
 	"H": {"mark": 9110, "space": 4377},

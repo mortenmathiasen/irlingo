@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/grundig/RP75_LCD.lircd.conf", "remote": "grundig_rp75", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 636, "space": 1728},
 	"B": {"mark": 636, "space": 441},

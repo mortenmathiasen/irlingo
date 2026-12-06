@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/nikko/NK-1000.lircd.conf", "remote": "Nikko", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 117, "space": 0},
 	"1": {"mark": 118, "space": 7510},

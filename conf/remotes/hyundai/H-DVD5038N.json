@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/hyundai/H-DVD5038N.lircd.conf", "remote": "HYUNDAY_H-DVD5038N", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 670, "space": 0},
 	"H": {"mark": 9179, "space": 4372},

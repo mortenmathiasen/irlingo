@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/avermedia/RM-KS.lircd.conf", "remote": "avermedia-rm-ks", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 591, "space": 0},
 	"H": {"mark": 8977, "space": 4486},

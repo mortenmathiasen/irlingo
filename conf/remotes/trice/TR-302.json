@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/trice/TR-302.lircd.conf", "remote": "Trice_TR-302", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 300, "space": 0},
 	"1": {"mark": 300, "space": 4942},

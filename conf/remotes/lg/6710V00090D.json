@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/lg/6710V00090D.lircd.conf", "remote": "LG_6710V00090D", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 805, "space": 876},
 	"B": {"mark": 1610, "space": 876},

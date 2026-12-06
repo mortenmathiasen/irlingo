@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/rca/TV_VCR.lircd.conf", "remote": "rca-tv03", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1029, "space": 0},
 	"H": {"mark": 3555, "space": 3194},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/snazio/Net_DVD_Cinema_HD.lircd.conf", "remote": "Snazio_Net_DVD_Cinema_HD", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 607, "space": 0},
 	"H": {"mark": 9075, "space": 4466},

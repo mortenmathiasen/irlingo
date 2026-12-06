@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/atlas/ABS-1Q76.lircd.conf", "remote": "ABS_8776", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 571, "space": 0},
 	"H": {"mark": 9003, "space": 4528},

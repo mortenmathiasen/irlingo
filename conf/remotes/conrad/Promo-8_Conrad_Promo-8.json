@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/conrad/Promo-8.lircd.conf", "remote": "Conrad_Promo-8", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 902, "space": 871},
 	"B": {"mark": 1804, "space": 871},

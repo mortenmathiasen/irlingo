@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/yamaha/RAV285.lircd.conf", "remote": "Yamaha_RAV285", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 630, "space": 0},
 	"B": {"mark": 9118, "space": 2169},

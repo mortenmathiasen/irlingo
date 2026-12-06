@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/one_for_all/URC-6131nwB00.lircd.conf", "remote": "URC-6131nwB00_VCR_0695", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 662, "space": 0},
 	"B": {"mark": 9078, "space": 2216},

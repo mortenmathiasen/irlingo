@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/tevii/S650_DVB-S2_USB.lircd.conf", "remote": "TeVii_S650_DVB-S2_USB", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 580, "space": 0},
 	"H": {"mark": 9037, "space": 4458},

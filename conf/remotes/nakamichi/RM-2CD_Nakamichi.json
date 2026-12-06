@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/nakamichi/RM-2CD.lircd.conf", "remote": "Nakamichi", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 600, "space": 0},
 	"B": {"mark": 600, "space": 4400},

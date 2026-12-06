@@ -2,10 +2,6 @@
     "description": "Fixture brand2/dup",
     "frequency": 36000,
     "dutycycle": 0.33,
-    "transmitter": {
-	"outpin": 22,
-	"device": "/dev/lirc7"
-    },
     "symboldefinitions": {
 	"S": {"mark": 9000, "space": 4500},
 	"0": {"mark": 560, "space": 560},

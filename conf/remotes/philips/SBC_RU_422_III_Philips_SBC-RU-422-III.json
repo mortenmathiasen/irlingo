@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/philips/SBC_RU_422_III.lircd.conf", "remote": "Philips/SBC-RU-422-III", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 932, "space": 847},
 	"B": {"mark": 1864, "space": 847},

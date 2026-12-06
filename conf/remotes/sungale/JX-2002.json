@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sungale/JX-2002.lircd.conf", "remote": "Sungale_JX-2002", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 579, "space": 0},
 	"B": {"mark": 9037, "space": 2247},

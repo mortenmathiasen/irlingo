@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/visionetics/Cable_Box.lircd.conf", "remote": "Visionetics_Cable_Box", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 538, "space": 0},
 	"H": {"mark": 8972, "space": 4550},

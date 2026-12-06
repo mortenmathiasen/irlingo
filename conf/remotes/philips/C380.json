@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/philips/C380.lircd.conf", "remote": "C380", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 909, "space": 863},
 	"B": {"mark": 1818, "space": 863},

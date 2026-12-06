@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/nvidia/Personal_Cinema.lircd.conf", "remote": "NVIDIA_Personal_Cinema", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 576, "space": 0},
 	"H": {"mark": 9056, "space": 4499},

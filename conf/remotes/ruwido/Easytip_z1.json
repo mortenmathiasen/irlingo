@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/ruwido/Easytip_z1.lircd.conf", "remote": "Ruwido_Easytip_z1", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 712, "space": 2887},
 	"B": {"mark": 712, "space": 10084},

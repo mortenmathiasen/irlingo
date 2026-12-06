@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/RM-YD003.lircd.conf", "remote": "Sony_RM-YD003:DVR", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 1250, "space": 0},
 	"B": {"mark": 650, "space": 0},

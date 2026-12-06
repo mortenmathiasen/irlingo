@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/belkin/F5X019.lircd.conf", "remote": "Belkin_F5X019", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 994, "space": 775},
 	"B": {"mark": 1022, "space": 750},

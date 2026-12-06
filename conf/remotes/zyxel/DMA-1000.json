@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/zyxel/DMA-1000.lircd.conf", "remote": "Zyxel_DMA-1000", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 650, "space": 0},
 	"H": {"mark": 9082, "space": 4421},

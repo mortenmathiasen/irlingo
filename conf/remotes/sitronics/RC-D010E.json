@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sitronics/RC-D010E.lircd.conf", "remote": "Sitronics_RC-D010E", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 568, "space": 0},
 	"H": {"mark": 9004, "space": 4447},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/one_for_all/URC-3021B00.lircd.conf", "remote": "One-For-All_URC-3021B00-VCR-0081", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 889, "space": 889},
 	"B": {"mark": 1778, "space": 889},

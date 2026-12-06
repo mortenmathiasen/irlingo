@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/roku/Netflix_Player.lircd.conf", "remote": "Roku_Netflix_Player", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 640, "space": 0},
 	"H": {"mark": 9088, "space": 4480},

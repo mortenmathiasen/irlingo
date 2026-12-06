@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/st/DTTRC-4.lircd.conf", "remote": "ST_DTTRC-4", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 634, "space": 0},
 	"H": {"mark": 9141, "space": 4467},

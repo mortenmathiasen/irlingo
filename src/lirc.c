@@ -13,14 +13,21 @@
 #include <sys/ioctl.h>
 #include <linux/lirc.h>
 #include "log.h"
-#include "config.h"
 #include "irgeneric.h"
 #include "pulses.h"
 
 // Transmit using the kernel IR transmitter driver (e.g. dtoverlay=gpio-ir-tx).
-// The GPIO pin is set by the device tree overlay, so outPin is not used.
-int irSlingGeneric(uint32_t outPin, int frequency, double dutyCycle, size_t sdDefCount, symbolDefinition *sdDef,
+// The transmitter is the LIRC device; the device tree overlay sets the pin.
+int irSlingGeneric(const char *transmitter, int frequency, double dutyCycle, size_t sdDefCount, symbolDefinition *sdDef,
                    const char *code) {
+  const char *device = transmitter ? transmitter : LIRC_DEVICE;
+  if (device[0] != '/') {
+    log_fatal("This irlingo sends through the kernel IR driver: --transmitter takes a LIRC device, e.g. /dev/lirc1, "
+              "not '%s'. The GPIO pin is set by the gpio-ir-tx overlay in /boot/firmware/config.txt",
+              device);
+    return 1;
+  }
+
   size_t codeLen = strlen(code);
 
   log_info("code length is %zu", codeLen);
@@ -39,20 +46,16 @@ int irSlingGeneric(uint32_t outPin, int frequency, double dutyCycle, size_t sdDe
     return 1;
   log_trace("pulse count is %zu", count);
 
-  const char *device = 0;
-  loadDevice(&device);
-  if (!device)
-    device = LIRC_DEVICE;
-  log_debug("Transmit pulses on %s (GPIO pin is set by the device tree overlay, config outpin is %u)", device, outPin);
+  log_debug("Transmit pulses on %s (the GPIO pin is set by the device tree overlay)", device);
 
   int fd = open(device, O_WRONLY);
   if (fd < 0) {
     int openError = errno;
     log_fatal("Cannot open %s: %s", device, strerror(openError));
     if (openError == ENOENT)
-      log_fatal("Enable the kernel IR transmitter by adding 'dtoverlay=gpio-ir-tx,gpio_pin=%u' "
+      log_fatal("Enable the kernel IR transmitter by adding 'dtoverlay=gpio-ir-tx,gpio_pin=%d' (the LED's pin) "
                 "to /boot/firmware/config.txt and reboot",
-                outPin);
+                DEFAULT_GPIO_PIN);
     else if (openError == EACCES)
       log_fatal("Run irlingo with sudo or add your user to the group owning %s", device);
     return 1;
@@ -61,7 +64,9 @@ int irSlingGeneric(uint32_t outPin, int frequency, double dutyCycle, size_t sdDe
   int result = 1;
   uint32_t features = 0;
   if (ioctl(fd, LIRC_GET_FEATURES, &features) || !(features & LIRC_CAN_SEND_PULSE)) {
-    log_fatal("%s cannot transmit", device);
+    log_fatal("%s cannot transmit; if a receiver overlay (gpio-ir) is enabled too, the transmitter may be another "
+              "/dev/lircN, see ir-ctl --features --device=/dev/lircN, and give it with --transmitter",
+              device);
     goto cleanup;
   }
 

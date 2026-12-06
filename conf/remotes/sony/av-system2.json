@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sony/av-system2.lircd.conf", "remote": "radio", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 40000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 613, "space": 0},
 	"B": {"mark": 1204, "space": 0},

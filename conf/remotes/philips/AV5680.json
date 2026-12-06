@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/philips/AV5680.lircd.conf", "remote": "AV5680", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 2047, "space": 1534},
 	"B": {"mark": 1189, "space": 1499},

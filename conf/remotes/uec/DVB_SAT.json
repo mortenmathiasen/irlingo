@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/uec/DVB_SAT.lircd.conf", "remote": "UEC_DVB_SAT", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 933, "space": 841},
 	"B": {"mark": 1866, "space": 841},

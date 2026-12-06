@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/hauppauge/WinTV-HVR_900.lircd.conf", "remote": "Hauppauge_WinTV-HVR_900", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 500, "space": 400},
 	"B": {"mark": 550, "space": 350},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/eclipse/CD101.lircd.conf", "remote": "Eclipse_CD", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 641, "space": 0},
 	"H": {"mark": 9154, "space": 4411},

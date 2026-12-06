@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sky/Rev4.lircd.conf", "remote": "Sky_rev.4", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 554, "space": 336},
 	"B": {"mark": 536, "space": 336},

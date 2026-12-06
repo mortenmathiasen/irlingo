@@ -27,7 +27,6 @@ A remote is a JSON file. It describes the symbols a remote sends (a mark and a s
   "description": "Example air conditioner: power, mode, fan and temperature, with a checksum",
   "frequency": 38000,
   "dutycycle": 0.5,
-  "transmitter": {"outpin": 17},
   "symboldefinitions": {
     "H": {"mark": 9000, "space": 4500},
     "0": {"mark": 560, "space": 560},
@@ -104,7 +103,6 @@ For `mode=HEAT`, `temperature=21`:
 | `description` | no | shown by `--verbose=INFO` |
 | `frequency` | yes | carrier frequency in Hz, usually 38000 |
 | `dutycycle` | yes | share of the carrier period the LED is on, 0 to 1, usually 0.5 or 0.33 |
-| `transmitter` | no | `outpin` and `device` |
 | `symboldefinitions` | yes | the symbols and their durations |
 | `template` | yes | the default code |
 | `features` | yes | the features and the codes of their values |
@@ -126,14 +124,7 @@ The carrier is the frequency at which the LED blinks during a mark. Most remotes
 
 ### transmitter
 
-```json
-"transmitter": {"outpin": 17, "device": "/dev/lirc0"}
-```
-
-| Key | Backend | Meaning |
-|-----|---------|---------|
-| `outpin` | `gpiod`, `pigpio` | Broadcom GPIO number of the LED. Ignored by `lirc`, where the `gpio-ir-tx` overlay sets the pin. |
-| `device` | `lirc` | transmitter device, default `/dev/lirc0` |
+Remote files no longer set the transmitter: it belongs to the installation and is given with `--transmitter` or `IRLINGO_TRANSMITTER`, see [Choosing the transmitter](usage.md#choosing-the-transmitter). irlingo 3.7 still uses a `"transmitter"` (`outpin` or `device`) in a remote file when neither is given, with a warning; irlingo 4.0 will ignore it.
 
 ### symboldefinitions
 

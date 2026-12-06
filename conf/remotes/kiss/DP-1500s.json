@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/kiss/DP-1500s.lircd.conf", "remote": "Kiss_DP-1500s", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 965, "space": 821},
 	"B": {"mark": 1930, "space": 821},

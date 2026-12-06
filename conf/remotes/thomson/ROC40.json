@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/thomson/ROC40.lircd.conf", "remote": "k", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 517, "space": 0},
 	"1": {"mark": 517, "space": 1939},

@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/loewe/150_TV.lircd.conf", "remote": "Loewe_150_VTR_RC5", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 912, "space": 852},
 	"B": {"mark": 1824, "space": 1704},

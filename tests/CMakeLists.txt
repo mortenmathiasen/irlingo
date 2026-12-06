@@ -63,13 +63,13 @@ set(HVAC ${PROJECT_SOURCE_DIR}/conf/remotes/panasonic/hvac_panasonic.json)
 
 # irlingo_cli_test(name [EXIT 0|nonzero|any] [WORKDIR dir] [PROG program]
 #               [TARGET target] [STATE dir] [ARGS ...] [MATCH regex...]
-#               [NOMATCH regex...] [FIXTURES ...])
+#               [NOMATCH regex...] [FIXTURES ...] [ENV NAME=VALUE...])
 # PROG is a script run on the build machine, TARGET an executable built here
 # (irlingo by default), run with the cross compiling emulator if there is one.
 # Each test keeps toggle states in its own directory (STATE) instead of the
-# user's.
+# user's. ENV sets more environment variables.
 function(irlingo_cli_test name)
-  cmake_parse_arguments(T "" "EXIT;WORKDIR;PROG;TARGET;STATE" "ARGS;MATCH;NOMATCH;FIXTURES" ${ARGN})
+  cmake_parse_arguments(T "" "EXIT;WORKDIR;PROG;TARGET;STATE" "ARGS;MATCH;NOMATCH;FIXTURES;ENV" ${ARGN})
   if(NOT T_STATE)
     set(T_STATE ${CMAKE_CURRENT_BINARY_DIR}/state/${name})
   endif()
@@ -97,7 +97,7 @@ function(irlingo_cli_test name)
       -DMATCH=${match}
       -DNOMATCH=${nomatch}
       -P ${CMAKE_CURRENT_SOURCE_DIR}/run_cli.cmake)
-  set_tests_properties(cli.${name} PROPERTIES ENVIRONMENT IRLINGO_STATE_DIR=${T_STATE})
+  set_tests_properties(cli.${name} PROPERTIES ENVIRONMENT "IRLINGO_STATE_DIR=${T_STATE};${T_ENV}")
   if(T_FIXTURES)
     set_tests_properties(cli.${name} PROPERTIES FIXTURES_REQUIRED "${T_FIXTURES}")
   endif()
@@ -165,26 +165,26 @@ irlingo_cli_test(unknown_option EXIT nonzero
   ARGS --bogus
   MATCH "Unknown argument")
 
-# Full run up to the transmitter, using a copy of the remote that points the
-# lirc backend at a device that does not exist, so nothing is sent even on a Pi.
+# Full run up to the transmitter, pointing the lirc backend at a device that
+# does not exist, so nothing is sent even on a Pi.
+set(NO_DEVICE /nonexistent/irlingo-test/lirc0)
 if(IRLINGO_BACKEND STREQUAL "lirc" AND NOT CMAKE_VERSION VERSION_LESS 3.19)
   file(READ ${HVAC} hvac_json)
-  string(JSON hvac_json SET "${hvac_json}" transmitter device "\"/nonexistent/irlingo-test/lirc0\"")
-  file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/remotes/hvac_panasonic.json "${hvac_json}")
   string(JSON outcome GET "${hvac_json}" tests 0 outcome)
 
   irlingo_cli_test(transmit_hvac_panasonic EXIT nonzero
-    ARGS --remote ${CMAKE_CURRENT_BINARY_DIR}/remotes/hvac_panasonic.json
+    ARGS --remote ${HVAC} --transmitter ${NO_DEVICE}
          --feature temperature=21 --feature mode=AUTO --feature option=AUTO
          --feature fan=AUTO --feature updown=AUTO --feature leftright=AUTO
          --verbose DEBUG
-    MATCH "Transmitting: ${outcome}" "Cannot open /nonexistent/irlingo-test/lirc0")
+    MATCH "Transmitting: ${outcome}" "Cannot open ${NO_DEVICE}"
+    NOMATCH "deprecated")
 
   # Options override the fan speed even when the fan is given later, and
   # repeating features more often than there are features is fine
   string(JSON outcome GET "${hvac_json}" tests 17 outcome)
   irlingo_cli_test(transmit_option_overrides_fan EXIT nonzero
-    ARGS --remote ${CMAKE_CURRENT_BINARY_DIR}/remotes/hvac_panasonic.json
+    ARGS --remote ${HVAC} -t ${NO_DEVICE}
          --feature temperature=30 --feature temperature=21 --feature mode=COOL
          --feature mode=AUTO --feature option=QUIET --feature fan=FAST
          --feature fan=AUTO --feature updown=AUTO --feature leftright=AUTO
@@ -192,14 +192,41 @@ if(IRLINGO_BACKEND STREQUAL "lirc" AND NOT CMAKE_VERSION VERSION_LESS 3.19)
     MATCH "Transmitting: ${outcome}")
 
   # A remote converted from LIRC
-  file(READ ${PROJECT_SOURCE_DIR}/conf/remotes/sony/RM-ED011.json sony_json)
-  string(JSON sony_json SET "${sony_json}" transmitter device "\"/nonexistent/irlingo-test/lirc0\"")
-  file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/remotes/RM-ED011.json "${sony_json}")
+  set(SONY ${PROJECT_SOURCE_DIR}/conf/remotes/sony/RM-ED011.json)
+  file(READ ${SONY} sony_json)
   string(JSON code GET "${sony_json}" features key KEY_POWER)
   irlingo_cli_test(transmit_converted_remote EXIT nonzero
-    ARGS --remote ${CMAKE_CURRENT_BINARY_DIR}/remotes/RM-ED011.json
+    ARGS --remote ${SONY} --transmitter ${NO_DEVICE}
          --feature key=KEY_POWER --verbose DEBUG
-    MATCH "Transmitting: ${code}" "Cannot open /nonexistent/irlingo-test/lirc0")
+    MATCH "Transmitting: ${code}" "Cannot open ${NO_DEVICE}")
+
+  # IRLINGO_TRANSMITTER sets the transmitter for the installation, and
+  # --transmitter wins over it
+  irlingo_cli_test(transmitter_from_environment EXIT nonzero
+    ENV IRLINGO_TRANSMITTER=/nonexistent/irlingo-env/lirc3
+    ARGS --remote ${SONY} --feature key=KEY_POWER
+    MATCH "Cannot open /nonexistent/irlingo-env/lirc3")
+  irlingo_cli_test(transmitter_option_wins EXIT nonzero
+    ENV IRLINGO_TRANSMITTER=/nonexistent/irlingo-env/lirc3
+    ARGS --remote ${SONY} --transmitter ${NO_DEVICE} --feature key=KEY_POWER
+    MATCH "Cannot open ${NO_DEVICE}")
+
+  # A pin is no transmitter for the lirc backend
+  irlingo_cli_test(transmitter_pin_for_lirc EXIT nonzero
+    ARGS --remote ${SONY} --transmitter 17 --feature key=KEY_POWER
+    MATCH "--transmitter takes a LIRC device" "gpio-ir-tx overlay")
+
+  # A remote file with "transmitter" is still used, with a warning, until 4.0
+  string(JSON sony_json SET "${sony_json}" transmitter "{\"device\": \"/nonexistent/irlingo-old/lirc0\"}")
+  file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/remotes/old-transmitter.json "${sony_json}")
+  irlingo_cli_test(transmitter_in_remote_deprecated EXIT nonzero
+    ARGS --remote ${CMAKE_CURRENT_BINARY_DIR}/remotes/old-transmitter.json --feature key=KEY_POWER
+    MATCH "\"transmitter\" in .*old-transmitter.json is deprecated"
+          "--transmitter /nonexistent/irlingo-old/lirc0" "Cannot open /nonexistent/irlingo-old/lirc0")
+  irlingo_cli_test(transmitter_option_over_remote EXIT nonzero
+    ARGS --remote ${CMAKE_CURRENT_BINARY_DIR}/remotes/old-transmitter.json --transmitter ${NO_DEVICE}
+         --feature key=KEY_POWER
+    MATCH "Cannot open ${NO_DEVICE}" NOMATCH "deprecated")
 endif()
 
 # Toggle bits: the state file decides which code is sent, and a failed
@@ -209,13 +236,13 @@ if(IRLINGO_BACKEND STREQUAL "lirc")
   set(toggled_state ${CMAKE_CURRENT_BINARY_DIR}/state/toggled)
   file(WRITE ${toggled_state}/toggle-state "1 /other/remote.json\n1 ${toggle_remote}\n")
   irlingo_cli_test(toggle_first_press EXIT nonzero
-    ARGS --remote ${toggle_remote} --feature key=KEY_POWER --verbose DEBUG
+    ARGS --remote ${toggle_remote} --transmitter ${NO_DEVICE} --feature key=KEY_POWER --verbose DEBUG
     MATCH "Toggle state 0" "Transmitting: AAAA")
   irlingo_cli_test(toggle_second_press EXIT nonzero STATE ${toggled_state}
-    ARGS --remote ${toggle_remote} --feature key=KEY_POWER --verbose DEBUG
+    ARGS --remote ${toggle_remote} --transmitter ${NO_DEVICE} --feature key=KEY_POWER --verbose DEBUG
     MATCH "Toggle state 1 from .*/state/toggled/toggle-state" "Transmitting: BAAA")
   irlingo_cli_test(toggle_state_kept_after_failure EXIT nonzero STATE ${toggled_state}
-    ARGS --remote ${toggle_remote} --feature key=KEY_POWER --verbose DEBUG
+    ARGS --remote ${toggle_remote} --transmitter ${NO_DEVICE} --feature key=KEY_POWER --verbose DEBUG
     MATCH "Toggle state 1" "Transmitting: BAAA")
   set_tests_properties(cli.toggle_state_kept_after_failure PROPERTIES
     DEPENDS cli.toggle_second_press)
@@ -228,11 +255,9 @@ if(IRLINGO_BACKEND STREQUAL "lirc")
   if(IRLINGO_STATIC)
     target_link_options(irlingo_fake_lirc PRIVATE -static)
   endif()
-  file(READ ${FIXTURE_DIR}/toggle.json toggle_json)
-  string(JSON toggle_json SET "${toggle_json}" transmitter device
-    "\"${CMAKE_CURRENT_BINARY_DIR}/fake-lirc0\"")
-  file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/remotes/fake/toggle.json "${toggle_json}")
+  configure_file(${FIXTURE_DIR}/toggle.json ${CMAKE_CURRENT_BINARY_DIR}/remotes/fake/toggle.json COPYONLY)
   set(fake_remote ${CMAKE_CURRENT_BINARY_DIR}/remotes/fake/toggle.json)
+  set(fake_device ${CMAKE_CURRENT_BINARY_DIR}/fake-lirc0)
   set(fake_state ${CMAKE_CURRENT_BINARY_DIR}/state/fake)
   add_test(NAME toggle.clean COMMAND ${CMAKE_COMMAND} -E rm -rf ${fake_state})
   add_test(NAME toggle.device COMMAND ${CMAKE_COMMAND} -E touch ${CMAKE_CURRENT_BINARY_DIR}/fake-lirc0)
@@ -246,7 +271,7 @@ if(IRLINGO_BACKEND STREQUAL "lirc")
     endif()
     irlingo_cli_test(toggle_press_${press} EXIT 0 TARGET irlingo_fake_lirc STATE ${fake_state}
       FIXTURES toggle_presses
-      ARGS --remote ${fake_remote} --feature key=KEY_POWER --verbose DEBUG
+      ARGS --remote ${fake_remote} --transmitter ${fake_device} --feature key=KEY_POWER --verbose DEBUG
       MATCH "Transmitting: ${code}")
     if(previous)
       set_tests_properties(cli.toggle_press_${press} PROPERTIES DEPENDS ${previous})
@@ -256,7 +281,7 @@ if(IRLINGO_BACKEND STREQUAL "lirc")
   # The state belongs to the remote, not the key
   irlingo_cli_test(toggle_press_other_key EXIT 0 TARGET irlingo_fake_lirc STATE ${fake_state}
     FIXTURES toggle_presses
-    ARGS --remote ${fake_remote} --feature key=KEY_MUTE --verbose DEBUG
+    ARGS --remote ${fake_remote} --transmitter ${fake_device} --feature key=KEY_MUTE --verbose DEBUG
     MATCH "Toggle state 1" "Transmitting: ABBB")
   set_tests_properties(cli.toggle_press_other_key PROPERTIES DEPENDS ${previous})
 

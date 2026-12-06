@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/philips/mci-500h.lircd.conf", "remote": "philips_mci-500h", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 477, "space": 414},
 	"B": {"mark": 477, "space": 828},

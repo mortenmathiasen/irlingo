@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/hp/DV4-1125NR.lircd.conf", "remote": "HP_DV4-1125NR", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 494, "space": 396},
 	"B": {"mark": 494, "space": 792},

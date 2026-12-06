@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/xlogic/KF8000D.lircd.conf", "remote": "XLOGIC-KF8000D", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 574, "space": 0},
 	"H": {"mark": 9053, "space": 4488},

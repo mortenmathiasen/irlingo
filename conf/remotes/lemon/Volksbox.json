@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/lemon/Volksbox.lircd.conf", "remote": "LEMON", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 36000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 881, "space": 798},
 	"B": {"mark": 1762, "space": 798},

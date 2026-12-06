@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/foxtel/Digital_Satellite_STB.lircd.conf", "remote": "foxtel", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 172, "space": 260},
 	"B": {"mark": 172, "space": 602},

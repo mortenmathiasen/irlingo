@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/sanyo/VHR-766G.lircd.conf", "remote": "Sanyo", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 626, "space": 0},
 	"H": {"mark": 9103, "space": 4439},

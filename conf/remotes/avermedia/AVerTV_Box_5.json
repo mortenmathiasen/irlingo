@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/avermedia/AVerTV_Box_5.lircd.conf", "remote": "AVerTV5", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 645, "space": 0},
 	"H": {"mark": 9074, "space": 4409},

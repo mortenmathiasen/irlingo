@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/tevion/TDR51DV.lircd.conf", "remote": "Tevion_TDR51DV", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 603, "space": 0},
 	"H": {"mark": 9051, "space": 4445},

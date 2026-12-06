@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/hitachi/CLU4341UG2.lircd.conf", "remote": "Hitachi_CLU4341UG2", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 675, "space": 0},
 	"H": {"mark": 9066, "space": 4410},

@@ -2,7 +2,6 @@
     "description": "Daikin air conditioners with remote ARC480A14, as the daikin_arc480 model of arduino-heatpumpir",
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
         "-": {"mark": 0, "space": 0},
         "0": {"mark": 360, "space": 520},

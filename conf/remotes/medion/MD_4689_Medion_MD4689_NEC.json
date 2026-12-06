@@ -3,7 +3,6 @@
     "source": {"lirc-remotes": "remotes/medion/MD_4689.lircd.conf", "remote": "Medion_MD4689_NEC", "converter": "tools/lirc2irlingo.py 1.1"},
     "frequency": 38000,
     "dutycycle": 0.5,
-    "transmitter": {"outpin": 17},
     "symboldefinitions": {
 	"A": {"mark": 691, "space": 0},
 	"H": {"mark": 9100, "space": 4351},

@@ -13,8 +13,6 @@ import ircapture
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-CANDLES = os.path.join(HERE, "ircapture", "led_candles_4.jsonl")
-CANDLES_REMOTE = os.path.join(ROOT, "conf", "remotes", "generic", "led_candles_4.json")
 
 
 def nec(command, address=0x00):
@@ -175,20 +173,25 @@ class MainTest(unittest.TestCase):
             ircapture.main(["-o", "x.jsonl"])
 
 
-class CandlesTest(unittest.TestCase):
-    """conf/remotes/generic/led_candles_4.json is derived from the recording"""
+class RecordedRemotesTest(unittest.TestCase):
+    """The remotes in conf/remotes recorded with ircapture are derived from
+    their recordings in tests/ircapture"""
 
-    def test_remote_matches_the_recording(self):
-        captures = ir2irlingo.load_captures([CANDLES])
-        remote, failures = ir2irlingo.build_remote(
-            captures, "", dutycycle=0.35)
+    def check(self, name, dutycycle):
+        captures = ir2irlingo.load_captures([os.path.join(HERE, "ircapture", name + ".jsonl")])
+        remote, failures = ir2irlingo.build_remote(captures, "", dutycycle=dutycycle)
         self.assertEqual([], failures)
-        with open(CANDLES_REMOTE) as f:
+        with open(os.path.join(ROOT, "conf", "remotes", "generic", name + ".json")) as f:
             stored = json.load(f)
-        for name in ("frequency", "dutycycle", "symboldefinitions", "checksums",
-                     "template", "features"):
-            self.assertEqual(stored[name], remote[name], name)
+        for setting in ("frequency", "dutycycle", "symboldefinitions", "checksums",
+                        "template", "features"):
+            self.assertEqual(stored[setting], remote[setting], setting)
 
+    def test_candles(self):
+        self.check("led_candles_4", 0.35)
+
+    def test_calendar_candle(self):
+        self.check("led_calendar_candle", 0.36)
 
 if __name__ == "__main__":
     unittest.main()

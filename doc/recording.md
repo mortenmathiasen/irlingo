@@ -140,6 +140,8 @@ On ESPHome, use the file with `file:`, see [Remotes](esphome.md#configuration). 
 
 *The candle remote: ON, OFF and Timer for all candles on the left, ON and OFF for each of the candles 1 to 4. It sends NEC codes, address 0x00, at 37.8 kHz.*
 
+[conf/remotes/generic/led_calendar_candle.json](../conf/remotes/generic/led_calendar_candle.json), for an LED calendar candle with ON, OFF, +, − and TIMER, was recorded the same way ([captures](../tests/ircapture/led_calendar_candle.jsonl)). Its keys are `ON`, `OFF`, `PLUS`, `MINUS` and `TIMER`. Cheap LED remotes often share the NEC address 0x00 and some commands: its + and − send the same codes as OFF 2 and OFF 3 of the four-candle remote, so with both kinds of candles in one room, one button can reach both.
+
 ## Limits
 
 - **Code length:** the demodulating receiver has 320 of the classic ESP32's 512 receive symbols, enough for codes of about 600 marks and spaces. An ESP32-S3 has more.

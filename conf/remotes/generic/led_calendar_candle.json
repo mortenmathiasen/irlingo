@@ -1,0 +1,45 @@
+{
+    "description": "LED calendar candle, remote with ON, OFF, +, - and TIMER (recorded with tools/ircapture.py)",
+    "frequency": 38000,
+    "dutycycle": 0.36,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 587, "space": 572},
+        "1": {"mark": 587, "space": 1645},
+        "H": {"mark": 9072, "space": 4481}
+    },
+    "checksums": [
+        {"type": "xor", "from": 0, "to": 2, "at": 3}
+    ],
+    "template": "H-00000000-11111111-00000000-11111111-0",
+    "features": {
+        "key": {"ON": "                    00000              ", "OFF": "                    01000              ", "PLUS": "                    10010              ", "MINUS": "                    10110              ", "TIMER": "                    10001              "}
+    },
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "ON"},
+            "outcome": "H-00000000-11111111-00000000-11111111-0"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "OFF"},
+            "outcome": "H-00000000-11111111-01000000-10111111-0"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"key": "PLUS"},
+            "outcome": "H-00000000-11111111-10010000-01101111-0"
+        },
+        {
+            "description": "Capture 4",
+            "features": {"key": "MINUS"},
+            "outcome": "H-00000000-11111111-10110000-01001111-0"
+        },
+        {
+            "description": "Capture 5",
+            "features": {"key": "TIMER"},
+            "outcome": "H-00000000-11111111-10001000-01110111-0"
+        }
+    ]
+}

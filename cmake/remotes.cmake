@@ -64,11 +64,14 @@ foreach(_remote IN LISTS _irlingo_selected)
     DESTINATION ${CMAKE_INSTALL_DATADIR}/irlingo/conf/remotes/${_dir})
 endforeach()
 
-# Archive with every remote, attached to releases
-file(GLOB _irlingo_remote_dirs RELATIVE ${IRLINGO_REMOTES_DIR} ${IRLINGO_REMOTES_DIR}/*)
+# Archive with every remote, attached to releases: only the remotes, not
+# the photos of remotes next to them
 set(IRLINGO_REMOTES_ARCHIVE ${PROJECT_BINARY_DIR}/irlingo-remotes-${PROJECT_VERSION}.tar.gz)
+string(REPLACE ";" "\n" _irlingo_remote_list "${_irlingo_all_remotes}")
+file(WRITE ${PROJECT_BINARY_DIR}/irlingo-remotes-files.txt "${_irlingo_remote_list}\n")
 add_custom_target(remotes_archive
-  COMMAND ${CMAKE_COMMAND} -E tar czf ${IRLINGO_REMOTES_ARCHIVE} -- ${_irlingo_remote_dirs}
+  COMMAND ${CMAKE_COMMAND} -E tar czf ${IRLINGO_REMOTES_ARCHIVE}
+    --files-from=${PROJECT_BINARY_DIR}/irlingo-remotes-files.txt
   WORKING_DIRECTORY ${IRLINGO_REMOTES_DIR}
   COMMENT "Packing all remotes into ${IRLINGO_REMOTES_ARCHIVE}"
   VERBATIM)

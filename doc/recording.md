@@ -132,6 +132,8 @@ irlingo --remote conf/remotes/mybrand/candles.json --help
 irlingo --remote conf/remotes/mybrand/candles.json --feature key=ON
 ```
 
+Add a photo of the remote next to it, e.g. `conf/remotes/mybrand/candles.jpg`, so that others can see whether it fits theirs, see [Photos of remotes](remotes.md#photos-of-remotes).
+
 On ESPHome, use the file with `file:`, see [Remotes](esphome.md#configuration). Quote names that YAML reads as true or false, such as `ON` and `OFF`: `features: {key: "ON"}`.
 
 [conf/remotes/generic/led_candles_4.json](../conf/remotes/generic/led_candles_4.json) was recorded this way, from [these captures](../tests/ircapture/led_candles_4.jsonl): a remote for four LED candles, with on and off for each candle, for all of them, and a timer.

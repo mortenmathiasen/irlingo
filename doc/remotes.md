@@ -2,6 +2,7 @@
 
 - [Where remotes come from](#where-remotes-come-from)
 - [Remotes confirmed on devices](#remotes-confirmed-on-devices)
+- [Photos of remotes](#photos-of-remotes)
 - [Adding remotes to an installation](#adding-remotes-to-an-installation)
 - [Your own remotes](#your-own-remotes)
 - [Converting a LIRC configuration](#converting-a-lirc-configuration)
@@ -31,14 +32,31 @@ If your device is not among them, make a remote:
 
 The remotes are named after the remote control, not the device, and many devices use the remote of an earlier model: manufacturers keep their codes for years. These have been tried on the device, with every button that was tested working:
 
-| Device | Remote | Notes |
-|--------|--------|-------|
-| Sony TV KDL-55W805B | `sony/RM-ED011` | the remote of an earlier Bravia; buttons added later, such as Netflix, are not in it |
-| Sony AV receiver STR-DH510 | `sony/RM-AAU014` | the remote of a receiver of the same series |
-| LED candles with a remote for four candles | `generic/led_candles_4` | [recorded](recording.md) from the remote; NEC codes, address 0x00 |
-| LED calendar candle | `generic/led_calendar_candle` | [recorded](recording.md) from the remote; NEC codes, address 0x00; its + and − send the same codes as OFF 2 and OFF 3 of `generic/led_candles_4` |
+| Device | Remote | Photo | Notes |
+|--------|--------|-------|-------|
+| Sony TV KDL-55W805B | `sony/RM-ED011` | | the remote of an earlier Bravia; buttons added later, such as Netflix, are not in it |
+| Sony AV receiver STR-DH510 | `sony/RM-AAU014` | | the remote of a receiver of the same series |
+| LED candles with a remote for four candles | `generic/led_candles_4` | [photo](../conf/remotes/generic/led_candles_4.jpg) | [recorded](recording.md) from the remote; NEC codes, address 0x00 |
+| LED calendar candle | `generic/led_calendar_candle` | | [recorded](recording.md) from the remote; NEC codes, address 0x00; its + and − send the same codes as OFF 2 and OFF 3 of `generic/led_candles_4` |
 
 Has a remote worked for a device not listed here? Please [report it](https://github.com/mortenmathiasen/irlingo/issues), with the device's model and the buttons you tried.
+
+## Photos of remotes
+
+A remote can have a photo of the remote control next to it, with the same name: `conf/remotes/generic/led_candles_4.jpg` shows the remote of `conf/remotes/generic/led_candles_4.json`. Compare it with your own remote to see whether the remote fits, before trying the buttons. On GitHub, open the photo in the remote's folder.
+
+| Remote | Photo |
+|--------|-------|
+| `generic/led_candles_4` | [led_candles_4.jpg](../conf/remotes/generic/led_candles_4.jpg) |
+
+Photos are not installed with the remotes. To add one:
+
+- take it from the front, so that every button can be read
+- scale it to at most 800 pixels and 200 KB, as JPEG, PNG or WebP
+- remove the EXIF data, which can hold the place and the camera
+- add only a photo of exactly this remote, which you took yourself or may share
+
+`tests/test_remote_photos.py` checks that each photo has its remote, is small enough and has no EXIF data.
 
 ## Adding remotes to an installation
 

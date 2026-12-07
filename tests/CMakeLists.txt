@@ -370,6 +370,9 @@ if(Python3_FOUND)
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
   set_tests_properties(ircapture.unit PROPERTIES
     ENVIRONMENT PYTHONPATH=${PROJECT_SOURCE_DIR}/tools)
+  add_test(NAME remote_photos.unit
+    COMMAND ${PYTHON} -m unittest -v test_remote_photos
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
   # The Home Assistant integration's Python encoder: every test vector, and
   # the same codes and pulses as the C core (encode_reference) for every
   # feature value. A cross-compiled reference cannot run on the build host.

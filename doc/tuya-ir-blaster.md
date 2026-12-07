@@ -182,7 +182,7 @@ wifi:
 captive_portal:
 
 external_components:
-  - source: github://mortenmathiasen/irlingo@v3.8.1
+  - source: github://mortenmathiasen/irlingo@v3.9.0
     components: [irlingo]
 
 remote_transmitter:

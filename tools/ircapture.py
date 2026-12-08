@@ -237,6 +237,7 @@ def main(argv=None):
     if duties:
         recorder.say("Next: tools/ir2irlingo.py %s --dutycycle %.2f -o REMOTE.json"
                      % (args.output, statistics.median(duties)))
+    recorder.say("Share the remote with others: see \"Sharing a recorded remote\" in doc/recording.md")
 
 
 if __name__ == "__main__":

@@ -111,7 +111,7 @@ More in [Usage](doc/usage.md) and [Integration](doc/integration.md) (scripts, cr
 ### And also
 
 - **The device is in another place**, e.g. a summer house: an ESP32 there connects home through WireGuard, see [An ESP32 in another place](doc/remote-location.md).
-- **Your remote is not included**: convert a LIRC file or record your remote, see [Managing remotes](doc/remotes.md) and [Recording a remote](doc/recording.md).
+- **Your remote is not included**: convert a LIRC file or record your remote, see [Managing remotes](doc/remotes.md) and [Recording a remote](doc/recording.md), and [share it](doc/recording.md#sharing-a-recorded-remote) so that others can use it too.
 
 ## Documentation
 
@@ -135,9 +135,7 @@ The [documentation](doc/README.md) has a guide for each step:
 
 ## Contributing
 
-Contribution to implement more transmitters is welcome. [Development](doc/development.md) describes how to build and test irlingo.
-
-Please read [CONTRIBUTING.md](https://gist.github.com/PurpleBooth/b24679402957c63ec426) for details on our code of conduct, and the process for submitting pull requests to us.
+Contributions are welcome: remotes, confirmed devices, more transmitters and fixes. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report problems and submit pull requests, and [Development](doc/development.md) for how to build and test irlingo. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md); report security issues as described in [SECURITY.md](SECURITY.md).
 
 ## Versioning
 

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://github.com/mortenmathiasen/irlingo/blob/master/doc/README.md
+    about: Guides for Home Assistant, ESPHome, the Raspberry Pi, remotes and troubleshooting.
+  - name: Security vulnerability
+    url: https://github.com/mortenmathiasen/irlingo/security/advisories/new
+    about: Report security issues privately, not in a public issue.

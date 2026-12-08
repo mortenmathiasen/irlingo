@@ -1,0 +1,49 @@
+name: Bug report
+description: Something does not work as described.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please check [Troubleshooting](https://github.com/mortenmathiasen/irlingo/blob/master/doc/troubleshooting.md) first.
+  - type: dropdown
+    id: way
+    attributes:
+      label: How irlingo runs
+      options:
+        - Home Assistant integration
+        - ESPHome component
+        - Command line on a Raspberry Pi
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: irlingo version
+      placeholder: "3.9.0"
+    validations:
+      required: true
+  - type: input
+    id: emitter
+    attributes:
+      label: Emitter and backend
+      description: E.g. ESP32 with an IR LED on GPIO4, Tuya IR blaster, Broadlink RM4, Raspberry Pi 4 with the lirc backend.
+    validations:
+      required: true
+  - type: input
+    id: remote
+    attributes:
+      label: Remote and what was sent
+      placeholder: "sony/RM-ED011, key=KEY_POWER"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log or error message
+      render: text

@@ -1,0 +1,31 @@
+name: Remote works on a device
+description: A remote worked for a device not listed in "Remotes confirmed on devices".
+labels: [remote]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      description: Manufacturer, type and model.
+      placeholder: "Sony TV KDL-55W805B"
+    validations:
+      required: true
+  - type: input
+    id: remote
+    attributes:
+      label: Remote
+      placeholder: "sony/RM-ED011"
+    validations:
+      required: true
+  - type: textarea
+    id: buttons
+    attributes:
+      label: Buttons tried
+      description: Which worked, and which did not.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes and photo
+      description: Anything else worth knowing. A photo of the remote control is welcome.

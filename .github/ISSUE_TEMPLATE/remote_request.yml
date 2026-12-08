@@ -1,0 +1,26 @@
+name: Missing remote
+description: A remote control that irlingo does not have.
+labels: [remote]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can often add a remote yourself: convert its LIRC file or record it, see [Managing remotes](https://github.com/mortenmathiasen/irlingo/blob/master/doc/remotes.md) and [Recording a remote](https://github.com/mortenmathiasen/irlingo/blob/master/doc/recording.md).
+  - type: input
+    id: device
+    attributes:
+      label: Device and remote control
+      description: Manufacturer and model of the device, and of its remote control if it has a model number.
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: Remotes already tried
+      description: Remotes of the same manufacturer you tried, and what happened.
+  - type: textarea
+    id: codes
+    attributes:
+      label: Codes or LIRC file
+      description: A LIRC configuration, recorded codes or a link to the protocol, if you have one.
+      render: text

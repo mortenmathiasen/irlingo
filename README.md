@@ -135,9 +135,7 @@ The [documentation](doc/README.md) has a guide for each step:
 
 ## Contributing
 
-Contribution to implement more transmitters is welcome. [Development](doc/development.md) describes how to build and test irlingo.
-
-Please read [CONTRIBUTING.md](https://gist.github.com/PurpleBooth/b24679402957c63ec426) for details on our code of conduct, and the process for submitting pull requests to us.
+Contributions are welcome: remotes, confirmed devices, more transmitters and fixes. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report problems and submit pull requests, and [Development](doc/development.md) for how to build and test irlingo. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md); report security issues as described in [SECURITY.md](SECURITY.md).
 
 ## Versioning
 

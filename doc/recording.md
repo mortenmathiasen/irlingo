@@ -10,6 +10,7 @@ It is made for remotes with buttons, e.g. LED candles, a TV or a fan, where each
 - [The ESPHome configuration](#the-esphome-configuration)
 - [Recording](#recording)
 - [Making the remote](#making-the-remote)
+- [Sharing a recorded remote](#sharing-a-recorded-remote)
 - [Limits](#limits)
 - [Troubleshooting](#troubleshooting)
 
@@ -143,6 +144,46 @@ On ESPHome, use the file with `file:`, see [Remotes](esphome.md#configuration). 
 *The candle remote: ON, OFF and Timer for all candles on the left, ON and OFF for each of the candles 1 to 4. It sends NEC codes, address 0x00, at 37.8 kHz.*
 
 [conf/remotes/generic/led_calendar_candle.json](../conf/remotes/generic/led_calendar_candle.json), for an LED calendar candle with ON, OFF, +, − and TIMER, was recorded the same way ([captures](../tests/ircapture/led_calendar_candle.jsonl)). Its keys are `ON`, `OFF`, `PLUS`, `MINUS` and `TIMER`. Cheap LED remotes often share the NEC address 0x00 and some commands: its + and − send the same codes as OFF 2 and OFF 3 of the four-candle remote, so with both kinds of candles in one room, one button can reach both.
+
+## Sharing a recorded remote
+
+Once your remote is in irlingo, everyone with the same remote control can use it: the Home Assistant integration, ESPHome and the Raspberry Pi packages include it from the next release. Choose the way that suits you; the first needs no git and no tools besides ircapture.
+
+### The easy way: an issue
+
+Open the [Share a recorded remote](https://github.com/mortenmathiasen/irlingo/issues/new?template=recorded_remote.yml) form and paste the capture file, e.g. `candles.jsonl`, as ircapture wrote it. Say which device the remote belongs to, which buttons you recorded, and drag in a photo of the remote if you have one. The remote is then made from your recording and added for you.
+
+### A pull request from the GitHub website
+
+Without git, you can add the files on GitHub itself:
+
+1. Make the remote as in [Making the remote](#making-the-remote), and try it.
+2. Open the manufacturer's folder in [conf/remotes](https://github.com/mortenmathiasen/irlingo/tree/master/conf/remotes), or `generic` for a remote without a brand, and choose *Add file → Upload files*. Upload the remote and its photo, then choose *Propose changes*: GitHub copies the repository to your account (a fork) and opens a pull request.
+3. In your fork, on the branch GitHub made, open [tests/ircapture](https://github.com/mortenmathiasen/irlingo/tree/master/tests/ircapture) and upload the capture file there too. It joins the same pull request.
+
+CI then checks the remote, as for any pull request.
+
+### A pull request with git
+
+Add these files, all with the same name, and open a pull request, see [CONTRIBUTING.md](../CONTRIBUTING.md#pull-requests):
+
+| File | |
+|------|--|
+| `conf/remotes/MANUFACTURER/NAME.json` | the remote ir2irlingo made |
+| `tests/ircapture/NAME.jsonl` | the capture file ircapture wrote |
+| `conf/remotes/MANUFACTURER/NAME.jpg` | a photo of the remote, if you have one, see [Photos of remotes](remotes.md#photos-of-remotes) |
+
+- `MANUFACTURER` is the folder already in `conf/remotes` for the brand, or a new one in lower case; `generic` for a remote without a brand.
+- `NAME` is the model on the remote control, e.g. `RM-ED011`; without one, say what it is, in lower case with underscores, e.g. `led_calendar_candle`.
+- Give the remote a `--description` that says what it is for and which buttons it has.
+
+`RecordedRemotesTest` in `tests/test_ircapture.py` (CTest `ircapture.unit`) derives every remote in `conf/remotes` again from its capture file in `tests/ircapture`, so no test needs changing. Run it with
+
+```
+cd tests && PYTHONPATH=../tools python3 -m unittest test_ircapture
+```
+
+If you tried the remote on a device, add a line for it to [Remotes confirmed on devices](remotes.md#remotes-confirmed-on-devices).
 
 ## Limits
 

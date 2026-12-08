@@ -1,6 +1,7 @@
 """Unit tests of tools/ircapture.py (run with PYTHONPATH=tools)"""
 
 import contextlib
+import glob
 import io
 import json
 import os
@@ -174,24 +175,25 @@ class MainTest(unittest.TestCase):
 
 
 class RecordedRemotesTest(unittest.TestCase):
-    """The remotes in conf/remotes recorded with ircapture are derived from
-    their recordings in tests/ircapture"""
+    """Every recording tests/ircapture/NAME.jsonl derives the remote
+    conf/remotes/MANUFACTURER/NAME.json again, with the remote's duty cycle"""
 
-    def check(self, name, dutycycle):
-        captures = ir2irlingo.load_captures([os.path.join(HERE, "ircapture", name + ".jsonl")])
-        remote, failures = ir2irlingo.build_remote(captures, "", dutycycle=dutycycle)
-        self.assertEqual([], failures)
-        with open(os.path.join(ROOT, "conf", "remotes", "generic", name + ".json")) as f:
-            stored = json.load(f)
-        for setting in ("frequency", "dutycycle", "symboldefinitions", "checksums",
-                        "template", "features"):
-            self.assertEqual(stored[setting], remote[setting], setting)
+    def test_recordings(self):
+        recordings = sorted(glob.glob(os.path.join(HERE, "ircapture", "*.jsonl")))
+        self.assertTrue(recordings)
+        for recording in recordings:
+            name = os.path.splitext(os.path.basename(recording))[0]
+            with self.subTest(name):
+                remotes = glob.glob(os.path.join(ROOT, "conf", "remotes", "*", name + ".json"))
+                self.assertEqual(1, len(remotes), "conf/remotes/*/%s.json" % name)
+                with open(remotes[0]) as f:
+                    stored = json.load(f)
+                captures = ir2irlingo.load_captures([recording])
+                remote, failures = ir2irlingo.build_remote(captures, "", dutycycle=stored.get("dutycycle"))
+                self.assertEqual([], failures)
+                for setting in ("frequency", "dutycycle", "symboldefinitions", "checksums", "template", "features"):
+                    self.assertEqual(stored.get(setting), remote.get(setting), setting)
 
-    def test_candles(self):
-        self.check("led_candles_4", 0.35)
-
-    def test_calendar_candle(self):
-        self.check("led_calendar_candle", 0.36)
 
 if __name__ == "__main__":
     unittest.main()

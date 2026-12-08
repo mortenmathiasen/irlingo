@@ -111,7 +111,7 @@ More in [Usage](doc/usage.md) and [Integration](doc/integration.md) (scripts, cr
 ### And also
 
 - **The device is in another place**, e.g. a summer house: an ESP32 there connects home through WireGuard, see [An ESP32 in another place](doc/remote-location.md).
-- **Your remote is not included**: convert a LIRC file or record your remote, see [Managing remotes](doc/remotes.md) and [Recording a remote](doc/recording.md).
+- **Your remote is not included**: convert a LIRC file or record your remote, see [Managing remotes](doc/remotes.md) and [Recording a remote](doc/recording.md), and [share it](doc/recording.md#sharing-a-recorded-remote) so that others can use it too.
 
 ## Documentation
 

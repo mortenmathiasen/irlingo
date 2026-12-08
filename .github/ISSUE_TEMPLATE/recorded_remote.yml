@@ -1,0 +1,55 @@
+name: Share a recorded remote
+description: A remote you recorded with tools/ircapture.py, to add to irlingo for everyone.
+title: "Recorded remote: "
+labels: [remote]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! Record the remote as described in [Recording a remote](https://github.com/mortenmathiasen/irlingo/blob/master/doc/recording.md), then paste what ircapture wrote below. No git needed: the remote is made from your recording and added for you.
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      description: "What the remote controls: manufacturer, type and model, as far as you know."
+      placeholder: "LED calendar candle"
+    validations:
+      required: true
+  - type: input
+    id: remote
+    attributes:
+      label: Remote control
+      description: The brand and model printed on the remote control, if any.
+      placeholder: "no brand, 5 buttons"
+  - type: textarea
+    id: buttons
+    attributes:
+      label: Buttons
+      description: The buttons you recorded, with the names you gave them and what each does.
+      placeholder: |
+        ON: candle on
+        OFF: candle off
+        TIMER: on for 6 hours
+    validations:
+      required: true
+  - type: textarea
+    id: captures
+    attributes:
+      label: Capture file
+      description: Paste the whole capture file ircapture wrote (e.g. candles.jsonl), one line per button.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: photo
+    attributes:
+      label: Photo of the remote
+      description: Optional. Drag a photo of the front of the remote here, taken by you. It is scaled down and stripped of EXIF data before it is added.
+  - type: checkboxes
+    id: tried
+    attributes:
+      label: Checks
+      options:
+        - label: I tried the remote made by ir2irlingo on the device, and the buttons work
+        - label: The recording and photo may be added to irlingo under its MIT License
+          required: true

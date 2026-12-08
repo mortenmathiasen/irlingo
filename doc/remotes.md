@@ -39,7 +39,7 @@ The remotes are named after the remote control, not the device, and many devices
 | LED candles with a remote for four candles | `generic/led_candles_4` | [photo](../conf/remotes/generic/led_candles_4.jpg) | [recorded](recording.md) from the remote; NEC codes, address 0x00 |
 | LED calendar candle | `generic/led_calendar_candle` | | [recorded](recording.md) from the remote; NEC codes, address 0x00; its + and − send the same codes as OFF 2 and OFF 3 of `generic/led_candles_4` |
 
-Has a remote worked for a device not listed here? Please [report it](https://github.com/mortenmathiasen/irlingo/issues), with the device's model and the buttons you tried.
+Has a remote worked for a device not listed here? Please [report it](https://github.com/mortenmathiasen/irlingo/issues/new?template=remote_works.yml), with the device's model and the buttons you tried.
 
 ## Photos of remotes
 

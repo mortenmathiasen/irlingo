@@ -173,7 +173,8 @@ workflow, followed by `tools/clang-tidy.py`. A separate workflow converts the LI
 1. Put it in `conf/remotes/<manufacturer>/<name>.json`. Remotes made for irlingo have no `source` setting; files with `source` are replaced by the LIRC conversion check.
 2. Add `tests`: codes recorded from the real remote (or the protocol's reference implementation), with the features they were sent for.
 3. Name an air conditioner remote `hvac_<model>.json`: `native` in `cmake/remotes.cmake` selects irlingo's own remotes by that name. The release packages contain every remote.
-4. Run the tests.
+4. A remote recorded with `tools/ircapture.py`: put the capture file in `tests/ircapture/<name>.jsonl`, with the remote's name; `tests/test_ircapture.py` derives the remote from it again. See [Sharing a recorded remote](recording.md#sharing-a-recorded-remote).
+5. Run the tests.
 
 The 44 air conditioner remotes for arduino-heatpumpir's models were derived with `tools/heatpumpir` and `ir2irlingo`; to derive one again, e.g. after a change in the library, see [Air conditioners supported by arduino-heatpumpir](remotes.md#air-conditioners-supported-by-arduino-heatpumpir).
 

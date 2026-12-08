@@ -10,7 +10,12 @@ irlingo (formerly PIIR) sends infrared signals like remote controls do, to TVs, 
 
 ![A living room where an IR emitter on the coffee table controls the TV, stereo, streaming box, candles, light, curtains, fan and air conditioner, all from a tablet](https://github.com/mortenmathiasen/irlingo/blob/master/doc/irlingo-home.png?raw=true)
 
-## What's new in 3.9.0
+## What's new in 3.9.1
+
+- **Photos of remotes**: a remote can have a photo of the remote control next to it, e.g. `conf/remotes/generic/led_candles_4.jpg`, to compare with your own before trying the buttons, see [Photos of remotes](doc/remotes.md#photos-of-remotes).
+- **Share the remotes you record**: paste what `tools/ircapture.py` recorded into the *Share a recorded remote* issue form, no git needed, or open a pull request, see [Sharing a recorded remote](doc/recording.md#sharing-a-recorded-remote) and [CONTRIBUTING.md](CONTRIBUTING.md).
+
+3.9.0 added:
 
 - **A remote for an LED calendar candle**, `generic/led_calendar_candle`, recorded with `tools/ircapture.py`: on, off, +, − and timer. Its + and − send the same codes as OFF 2 and OFF 3 of `generic/led_candles_4`, see [Recording a remote](doc/recording.md#making-the-remote).
 - **Remotes confirmed on devices**: which remote works for a device whose model is not in a remote's name, e.g. `sony/RM-ED011` for the Sony TV KDL-55W805B, `sony/RM-AAU014` for the Sony receiver STR-DH510, and both LED candle remotes, see [Remotes confirmed on devices](doc/remotes.md#remotes-confirmed-on-devices).
@@ -59,7 +64,7 @@ More in [irlingo in Home Assistant](doc/home-assistant.md).
 
    ```yaml
    external_components:
-     - source: github://mortenmathiasen/irlingo@v3.9.0
+     - source: github://mortenmathiasen/irlingo@v3.9.1
        components: [irlingo]
 
    remote_transmitter:
@@ -87,7 +92,7 @@ More in [irlingo on ESPHome](doc/esphome.md): buttons, automations and the suppo
 2. **Install the package** for your Pi from the [latest release](https://github.com/mortenmathiasen/irlingo/releases/latest), e.g. on a 64-bit Pi (see [Installation](doc/installation.md) for which one):
 
    ```
-   sudo apt install ./irlingo_3.9.0_aarch64.deb
+   sudo apt install ./irlingo_3.9.1_aarch64.deb
    ```
 
 3. **Enable the kernel IR transmitter** for the GPIO pin of the LED and reboot:

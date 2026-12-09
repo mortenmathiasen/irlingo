@@ -19,7 +19,7 @@ It is made for remotes with buttons, e.g. LED candles, a TV or a fan, where each
 | Receiver | Gives | Example |
 |----------|-------|---------|
 | demodulating, e.g. VS1838B or another 38 kHz TSOP | the marks and spaces of the whole code, but not the carrier | VS1838B |
-| carrier receiver, without demodulator | each cycle of the carrier: its frequency and duty cycle, but too much data for a whole code | Vishay TSMP58000 (20 to 60 kHz) |
+| carrier receiver, without demodulator | each cycle of the carrier: its frequency and duty cycle, but too much data for a whole code | Vishay TSMP58000 (20 to 60 kHz) or TSMP98000 (30 to 60 kHz) |
 
 The carrier receiver reports one pulse per carrier cycle, about 40 per millisecond. The classic ESP32 has room for 512 pulses in all, about 13 ms of carrier, while a code lasts 50 to 150 ms. So the carrier receiver measures the frequency from the first few milliseconds, and the demodulating receiver records the whole code. Both see the same press.
 
@@ -28,14 +28,18 @@ The duty cycle from the carrier receiver is an estimate: its output does not fol
 ## Parts
 
 - a classic ESP32 board, e.g. Joy-IT SBC-NodeMCU-ESP32 or ESP32-DevKitC
-- a TSMP58000 and a VS1838B (or another demodulating 38 kHz receiver)
+- a TSMP58000 (or a TSMP98000, see [Replacing the TSMP58000](#replacing-the-tsmp58000)) and a VS1838B (or another demodulating 38 kHz receiver)
 - a 100 Ω resistor and a 4.7 µF (or larger) capacitor, which filter the TSMP58000's supply
 - a 4.7 kΩ resistor, the pull-up on the TSMP58000's output
 - a breadboard and jumper wires
 
+### Replacing the TSMP58000
+
+The TSMP58000 can be hard to buy. The [TSMP98000](https://www.vishay.com/docs/82908/tsmp98000.pdf) replaces it directly: also leaded, with the same pin order (OUT, GND, VS), wiring, supply filter and pull-up. It covers carriers from 30 to 60 kHz, enough for the remotes of TVs, audio, LED lights and air conditioners, and runs on 2.0 to 5.5 V.
+
 ## Wiring
 
-Both receivers have the same pin order. With the dome facing you and the legs down:
+Both receivers have the same pin order, and so does the TSMP98000, which is wired exactly like the TSMP58000. With the dome facing you and the legs down:
 
 ```
       ┌─────┐
@@ -190,11 +194,11 @@ If you tried the remote on a device, add a line for it to [Remotes confirmed on 
 - **Code length:** the demodulating receiver has 320 of the classic ESP32's 512 receive symbols, enough for codes of about 600 marks and spaces. An ESP32-S3 has more.
 - **Toggle bits** (RC5, RC6): the two presses differ, so they are never accepted. ir2irlingo cannot derive such remotes either.
 - **One code per press:** a remote that sends different codes in one press (e.g. a code and then a different repeat code) is recorded by its first code. Short NEC repeat codes are ignored.
-- **Carrier:** the TSMP58000 covers 20 to 60 kHz. Without a carrier receiver, the captures have no frequency and ir2irlingo assumes 38 kHz.
+- **Carrier:** the TSMP58000 covers 20 to 60 kHz, its replacement the TSMP98000 30 to 60 kHz, see [Replacing the TSMP58000](#replacing-the-tsmp58000). Without a carrier receiver, the captures have no frequency and ir2irlingo assumes 38 kHz.
 
 ## Troubleshooting
 
 - **Nothing is recorded:** check that the ESP32 board is pushed all the way in, and that every leg of the receivers sits in the right strip. Check the receiver with a phone camera: most phones show the remote's LED flashing.
-- **No carrier measured:** check the TSMP58000's wiring: OUT on GPIO14 with the 4.7 kΩ pull-up, the middle leg on GND, VS behind the 100 Ω. Measure about 3.2 V between VS and GND.
+- **No carrier measured:** check the TSMP58000's (or TSMP98000's) wiring: OUT on GPIO14 with the 4.7 kΩ pull-up, the middle leg on GND, VS behind the 100 Ω. Measure about 3.2 V between VS and GND.
 - **The two presses always differ:** the remote may have a toggle bit, see [Limits](#limits), or one receiver gets a reflection: move the remote closer.
 - **`esphome logs` cannot connect:** check that `esphome logs FILE --device ADDRESS` alone shows the device's log.

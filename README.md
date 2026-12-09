@@ -15,23 +15,7 @@ irlingo (formerly PIIR) sends infrared signals like remote controls do, to TVs, 
 - **Photos of remotes**: a remote can have a photo of the remote control next to it, e.g. `conf/remotes/generic/led_candles_4.jpg`, to compare with your own before trying the buttons, see [Photos of remotes](doc/remotes.md#photos-of-remotes).
 - **Share the remotes you record**: paste what `tools/ircapture.py` recorded into the *Share a recorded remote* issue form, no git needed, or open a pull request, see [Sharing a recorded remote](doc/recording.md#sharing-a-recorded-remote) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
-3.9.0 added:
-
-- **A remote for an LED calendar candle**, `generic/led_calendar_candle`, recorded with `tools/ircapture.py`: on, off, +, − and timer. Its + and − send the same codes as OFF 2 and OFF 3 of `generic/led_candles_4`, see [Recording a remote](doc/recording.md#making-the-remote).
-- **Remotes confirmed on devices**: which remote works for a device whose model is not in a remote's name, e.g. `sony/RM-ED011` for the Sony TV KDL-55W805B, `sony/RM-AAU014` for the Sony receiver STR-DH510, and both LED candle remotes, see [Remotes confirmed on devices](doc/remotes.md#remotes-confirmed-on-devices).
-
-3.8.0 added recording:
-
-- **Record your own remote**: an ESP32 with two IR receivers, a VS1838B for the code and a TSMP58000 (or TSMP98000) for the carrier, records a remote's buttons with `tools/ircapture.py`, including the carrier frequency and duty cycle; ir2irlingo turns the recording into a remote, see [Recording a remote](doc/recording.md).
-- **A remote for LED candles**, `generic/led_candles_4`, recorded this way: on and off for each of four candles, for all of them, and a timer.
-
-3.7.0 made the transmitter part of the installation:
-
-- **The transmitter belongs to the installation**: the new option `--transmitter`, or `IRLINGO_TRANSMITTER`, says where to send, e.g. `/dev/lirc1` when an IR receiver overlay took `/dev/lirc0`, or another GPIO pin for the `gpiod` and `pigpio` backends, see [Choosing the transmitter](doc/usage.md#choosing-the-transmitter). The remotes no longer carry `"transmitter": {"outpin": 17}`; one in a remote file of your own still works, with a warning, see [Upgrading to 3.7.0](doc/installation.md#upgrading-to-370).
-
-3.6.0 removed the `plugin` setting: your own Panasonic remote files from PIIR 1.x need a [`checksums`](doc/remote-format.md#checksums) entry, see [Upgrading to 3.6.0, 3.6.1 and 3.6.2](doc/installation.md#upgrading-to-360-361-and-362).
-
-Earlier releases and all changes: [releases](https://github.com/mortenmathiasen/irlingo/releases).
+All releases and their changes: [releases](https://github.com/mortenmathiasen/irlingo/releases).
 
 ## Getting started
 

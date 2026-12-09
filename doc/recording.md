@@ -4,24 +4,33 @@
 
 It is made for remotes with buttons, e.g. LED candles, a TV or a fan, where each button sends its own code. For air conditioners, which send all settings in every code, write the captures with the settings each code was sent for, see [Deriving a remote from recorded codes](remotes.md#1-record).
 
-- [Parts](#parts)
-- [Why two receivers](#why-two-receivers)
-- [Wiring](#wiring)
-- [The ESPHome configuration](#the-esphome-configuration)
-- [Recording](#recording)
-- [Making the remote](#making-the-remote)
-- [Sharing a recorded remote](#sharing-a-recorded-remote)
-- [Limits](#limits)
-- [Troubleshooting](#troubleshooting)
+## Steps
+
+1. Get the [parts](#parts) and install the [software](#software) on your computer.
+2. [Wire](#wiring) the two receivers to the ESP32.
+3. [Flash](#flashing-the-esp32) the ESP32 with the ESPHome configuration.
+4. [Check](#checking-the-receivers) that a button press reaches both receivers.
+5. [Record](#recording) the buttons of the remote.
+6. [Make the remote](#making-the-remote) and try it.
+7. [Share it](#sharing-a-recorded-remote), so that others can use it.
+
+Background and help: [Why two receivers](#why-two-receivers), [Limits](#limits), [Troubleshooting](#troubleshooting).
 
 ## Parts
 
 - a classic ESP32 board, e.g. Joy-IT SBC-NodeMCU-ESP32 or ESP32-DevKitC
 - a [TSOP receiver](#tsop-receiver), e.g. a VS1838B
 - a [TSMP receiver](#tsmp-receiver), a TSMP58000 or TSMP98000
-- a 100 Ω resistor and a 4.7 µF (or larger) capacitor, which filter the TSMP receiver's supply
-- a 4.7 kΩ resistor, the pull-up on the TSMP receiver's output
+- a 100 Ω resistor and a 4.7 µF (or larger) capacitor, which filter the supply of both receivers
+- a 4.7 kΩ resistor, the pull-up on the TSMP receiver's output; the TSOP receiver needs none, it has its own and the ESP32's internal pull-up
 - a breadboard and jumper wires
+
+### Software
+
+- Python 3; [tools/ircapture.py](../tools/ircapture.py) and [tools/ir2irlingo.py](../tools/ir2irlingo.py) need nothing else
+- ESPHome on the computer: `pip install esphome`
+- irlingo itself: `git clone https://github.com/mortenmathiasen/irlingo`; run the commands below from its folder
+- a USB cable for the ESP32 board; on Linux, your user must be in the `dialout` group to use its serial port
 
 ### TSOP receiver
 
@@ -32,17 +41,6 @@ A demodulating IR receiver for one carrier, usually 38 kHz, e.g. the VS1838B or 
 An IR receiver for code learning, without demodulator, from Vishay's TSMP series: the TSMP58000 (20 to 60 kHz) or the TSMP98000 (30 to 60 kHz). It passes the carrier on, one pulse per carrier cycle, so it measures the carrier frequency and duty cycle, but gives too much data for a whole code.
 
 The TSMP58000 can be hard to buy. The [TSMP98000](https://www.vishay.com/docs/82908/tsmp98000.pdf) replaces it directly: also leaded, with the same pin order (OUT, GND, VS), wiring, supply filter and pull-up. It covers carriers from 30 to 60 kHz, enough for the remotes of TVs, audio, LED lights and air conditioners, and runs on 2.0 to 5.5 V.
-
-## Why two receivers
-
-| Receiver | Gives | Example |
-|----------|-------|---------|
-| [TSOP receiver](#tsop-receiver) | the marks and spaces of the whole code, but not the carrier | VS1838B, TSOP38238 |
-| [TSMP receiver](#tsmp-receiver) | each cycle of the carrier: its frequency and duty cycle, but too much data for a whole code | TSMP58000, TSMP98000 |
-
-The [TSMP receiver](#tsmp-receiver) reports one pulse per carrier cycle, about 40 per millisecond. The classic ESP32 has room for 512 pulses in all, about 13 ms of carrier, while a code lasts 50 to 150 ms. So the TSMP receiver measures the frequency from the first few milliseconds, and the [TSOP receiver](#tsop-receiver) records the whole code. Both see the same press.
-
-The duty cycle from the TSMP receiver is an estimate: its output does not follow the LED's on time exactly. The frequency is accurate, typically within 0.1 kHz.
 
 ## Wiring
 
@@ -74,9 +72,27 @@ A breadboard connects the holes of a short strip only up to its centre groove: a
 
 *Both receivers. The TSMP receiver, a TSMP58000, sits right of the ESP32's VIN to D14 pins, its OUT on D14, with the 4.7 kΩ and the capacitor next to it. The 100 Ω at the top left comes from 3V3; the black wire takes the VS line across to them. The TSOP receiver, a VS1838B in its metal shield, hangs on three jumper wires: orange to the VS line, brown to GND, blue to D27.*
 
-## The ESPHome configuration
+## Flashing the ESP32
 
-[doc/examples/ircapture-esphome.yaml](examples/ircapture-esphome.yaml) has both receivers. Every press is logged under the tag `ircapture`:
+[doc/examples/ircapture-esphome.yaml](examples/ircapture-esphome.yaml) is the ESPHome configuration, with both receivers. Connect the ESP32 board over USB and flash it:
+
+```
+esphome run doc/examples/ircapture-esphome.yaml --device /dev/ttyUSB0
+```
+
+The first build takes a few minutes. The serial port is `/dev/ttyUSB0` or `/dev/ttyACM0` on Linux, `/dev/cu.usbserial-…` on macOS and `COM3` or similar on Windows. After flashing, `esphome run` shows the device's log; stop it with Ctrl+C, so that the next step can use the port.
+
+To record over Wi-Fi, add `wifi:` and `api:` as for any ESPHome device, and give the device's address instead of the serial port; in ESPHome Builder (Home Assistant), copy the `remote_receiver:` section into a new device, and give its YAML file to the commands below.
+
+## Checking the receivers
+
+Before recording, check that both receivers see the remote:
+
+```
+esphome logs doc/examples/ircapture-esphome.yaml --device /dev/ttyUSB0
+```
+
+Aim the remote at both domes from 10 to 30 cm and press a button. Every press is logged under the tag `ircapture`:
 
 ```
 [I][ircapture]: carrier frequency=37810 duty=0.37 cycles=189
@@ -85,13 +101,7 @@ A breadboard connects the holes of a short strip only up to its centre groove: a
 [I][ircapture]: code end
 ```
 
-Flash it over USB:
-
-```
-esphome run doc/examples/ircapture-esphome.yaml --device /dev/ttyUSB0
-```
-
-To record over Wi-Fi, add `wifi:` and `api:` as for any ESPHome device; in ESPHome Builder (Home Assistant), copy the `remote_receiver:` section into a new device.
+The `carrier` line comes from the [TSMP receiver](#tsmp-receiver), the `code` lines from the [TSOP receiver](#tsop-receiver). If a press shows neither or only one of them, see [Troubleshooting](#troubleshooting). Stop the log with Ctrl+C.
 
 ## Recording
 
@@ -99,10 +109,10 @@ To record over Wi-Fi, add `wifi:` and `api:` as for any ESPHome device; in ESPHo
 tools/ircapture.py --config doc/examples/ircapture-esphome.yaml --device /dev/ttyUSB0 -o candles.jsonl
 ```
 
-It asks for the name of each button, then for two presses of it. Aim the remote at both domes from 10 to 30 cm. The two codes must agree, so a bad press is recorded again; an empty name ends the recording. With `--key`, it records the buttons named, in that order:
+It asks for the name of each button, then for two presses of it. Aim the remote at both domes from 10 to 30 cm, as when checking. The two codes must agree, so a bad press is recorded again; an empty name ends the recording. With `--key`, it records the buttons named, in that order:
 
 ```
-tools/ircapture.py --config ircapture.yaml -o candles.jsonl --key ON --key OFF --key TIMER
+tools/ircapture.py --config doc/examples/ircapture-esphome.yaml --device /dev/ttyUSB0 -o candles.jsonl --key ON --key OFF --key TIMER
 ```
 
 ```
@@ -131,13 +141,19 @@ Each button becomes one line, with the feature `key`, the frequency rounded to w
 
 ## Making the remote
 
-ircapture ends with the command to run, with the measured duty cycle:
+ircapture ends with the next command, with the measured duty cycle:
+
+```
+Next: tools/ir2irlingo.py candles.jsonl --dutycycle 0.37 -o REMOTE.json
+```
+
+Run it with the remote's path, see [A pull request with git](#a-pull-request-with-git) for the names, and a description:
 
 ```
 tools/ir2irlingo.py candles.jsonl --dutycycle 0.37 -o conf/remotes/mybrand/candles.json --description "My LED candles"
 ```
 
-ir2irlingo prints what it found and checks that the remote sends every recorded code. Then try it:
+ir2irlingo prints what it found and checks that the remote sends every recorded code. Then try it with the `irlingo` command, on a Raspberry Pi with an IR LED or [built from source](installation.md#building-from-source):
 
 ```
 irlingo --remote conf/remotes/mybrand/candles.json --help
@@ -196,6 +212,17 @@ cd tests && PYTHONPATH=../tools python3 -m unittest test_ircapture
 
 If you tried the remote on a device, add a line for it to [Remotes confirmed on devices](remotes.md#remotes-confirmed-on-devices).
 
+## Why two receivers
+
+| Receiver | Gives | Example |
+|----------|-------|---------|
+| [TSOP receiver](#tsop-receiver) | the marks and spaces of the whole code, but not the carrier | VS1838B, TSOP38238 |
+| [TSMP receiver](#tsmp-receiver) | each cycle of the carrier: its frequency and duty cycle, but too much data for a whole code | TSMP58000, TSMP98000 |
+
+The [TSMP receiver](#tsmp-receiver) reports one pulse per carrier cycle, about 40 per millisecond. The classic ESP32 has room for 512 pulses in all, and the configuration gives 192 of them to the TSMP receiver, about 5 ms of carrier, while a code lasts 50 to 150 ms. So the TSMP receiver measures the frequency from the first few milliseconds, and the [TSOP receiver](#tsop-receiver) records the whole code. Both see the same press.
+
+The duty cycle from the TSMP receiver is an estimate: its output does not follow the LED's on time exactly. The frequency is accurate, typically within 0.1 kHz.
+
 ## Limits
 
 - **Code length:** the [TSOP receiver](#tsop-receiver) has 320 of the classic ESP32's 512 receive symbols, enough for codes of about 600 marks and spaces. An ESP32-S3 has more.
@@ -205,7 +232,9 @@ If you tried the remote on a device, add a line for it to [Remotes confirmed on 
 
 ## Troubleshooting
 
-- **Nothing is recorded:** check that the ESP32 board is pushed all the way in, and that every leg of the receivers sits in the right strip. Check the receiver with a phone camera: most phones show the remote's LED flashing.
+- **Nothing is recorded:** check that the ESP32 board is pushed all the way in, and that every leg of the receivers sits in the right strip. Check the remote with a phone camera: most phones show its LED flashing; if not, change its battery.
+- **Only `carrier` or only `code` lines:** check the wiring of the receiver that is silent: the TSMP receiver on GPIO14, the TSOP receiver on GPIO27.
 - **No carrier measured:** check the [TSMP receiver](#tsmp-receiver)'s wiring: OUT on GPIO14 with the 4.7 kΩ pull-up, the middle leg on GND, VS behind the 100 Ω. Measure about 3.2 V between VS and GND.
 - **The two presses always differ:** the remote may have a toggle bit, see [Limits](#limits), or one receiver gets a reflection: move the remote closer.
-- **`esphome logs` cannot connect:** check that `esphome logs FILE --device ADDRESS` alone shows the device's log.
+- **`esphome logs` cannot connect:** check that `esphome logs FILE --device ADDRESS` alone shows the device's log, and that no other `esphome run` or `esphome logs` still holds the serial port.
+- **Permission denied on the serial port** (Linux): add your user to the `dialout` group, `sudo usermod -aG dialout $USER`, and log in again.

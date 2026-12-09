@@ -1,14 +1,14 @@
 # An IR recorder for tools/ircapture.py: an ESP32 with two IR receivers.
 #
-# - a carrier receiver (TSMP58000 or TSMP98000) measures the carrier
-#   frequency and duty cycle
-# - a demodulating receiver (VS1838B or another 38 kHz TSOP) records the
-#   marks and spaces of the whole code
+# - the TSMP receiver (TSMP58000 or TSMP98000), without demodulator,
+#   measures the carrier frequency and duty cycle
+# - the TSOP receiver (VS1838B or another demodulating 38 kHz receiver)
+#   records the marks and spaces of the whole code
 #
-# Wiring: see doc/recording.md. Flash it over USB, then record over the
-# same cable:
-#   esphome run ircapture-esphome.yaml --device /dev/ttyUSB0
-#   tools/ircapture.py --config ircapture-esphome.yaml --device /dev/ttyUSB0 -o captures.jsonl
+# Wiring: see doc/recording.md. From the irlingo folder, flash it over USB,
+# stop the log with Ctrl+C, then record over the same cable:
+#   esphome run doc/examples/ircapture-esphome.yaml --device /dev/ttyUSB0
+#   tools/ircapture.py --config doc/examples/ircapture-esphome.yaml --device /dev/ttyUSB0 -o captures.jsonl
 #
 # To record over Wi-Fi instead, add wifi: and api: as for any ESPHome device,
 # and leave out --device (or give the device's address).
@@ -27,7 +27,7 @@ logger:
 #   carrier frequency=37810 duty=0.37 cycles=189
 #   code begin count=68 / code 0: 9036,-4522,578,... / code end
 remote_receiver:
-  # The carrier receiver: every carrier cycle, of the first few
+  # The TSMP receiver: every carrier cycle, of the first few
   # milliseconds of the code
   - id: carrier
     pin:
@@ -56,7 +56,7 @@ remote_receiver:
               ESP_LOGI("ircapture", "carrier frequency=%d duty=%.2f cycles=%d",
                        (int) (1000000LL * cycles / period), (double) mark / period, cycles);
 
-  # The demodulating receiver: the whole code
+  # The TSOP receiver: the whole code
   - id: code
     pin:
       number: GPIO27

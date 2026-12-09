@@ -33,20 +33,9 @@ The duty cycle from the carrier receiver is an estimate: its output does not fol
 - a 4.7 kΩ resistor, the pull-up on the TSMP58000's output
 - a breadboard and jumper wires
 
-### Other carrier receivers
+### Replacing the TSMP58000
 
-The TSMP58000 can be hard to buy. Vishay's newer IR receivers for code learning also pass the carrier on, active low, and use the same supply filter and pull-up (100 Ω, 4.7 µF, 4.7 kΩ):
-
-| Receiver | Carrier | Supply | Package and pins | Use it |
-|----------|---------|--------|------------------|--------|
-| TSMP58000 | 20 to 60 kHz | 2.5 to 5.5 V | leaded; 1 OUT, 2 GND, 3 VS | as described here |
-| [TSMP98000](https://www.vishay.com/docs/82908/tsmp98000.pdf) | 30 to 60 kHz | 2.0 to 5.5 V | leaded (Minicast); 1 OUT, 2 GND, 3 VS | in place of the TSMP58000, with the same pin order and wiring |
-| [TSMP96000](https://www.vishay.com/docs/82906/tsmp96000.pdf) | 30 to 60 kHz | 2.0 to 5.5 V | surface mount (Panhead); 1 GND, 2 not connected, 3 VS, 4 OUT | on a breakout board, e.g. [Adafruit's](https://learn.adafruit.com/adafruit-tsmp96000-ir-receiver-breakout); follow the board's labels |
-| TSMP95000 | 30 to 60 kHz | 2.0 to 5.5 V | surface mount (Heimdall) | on a breakout board or a board of your own; see its datasheet |
-
-Their carrier range starts at 30 kHz, which covers the remotes of TVs, audio, LED lights and air conditioners (36 to 40 kHz, some 56 kHz). The older TSMP77000 (20 to 60 kHz) and TSMP6000 are no longer made, but work the same way if you have one.
-
-A receiver for one carrier, e.g. a 38 kHz VS1838B or TSOP38238, does not work here: it removes the carrier, which is why the recorder has two receivers.
+The TSMP58000 can be hard to buy. The [TSMP98000](https://www.vishay.com/docs/82908/tsmp98000.pdf) replaces it directly: also leaded, with the same pin order (OUT, GND, VS), wiring, supply filter and pull-up. It covers carriers from 30 to 60 kHz, enough for the remotes of TVs, audio, LED lights and air conditioners, and runs on 2.0 to 5.5 V.
 
 ## Wiring
 
@@ -205,7 +194,7 @@ If you tried the remote on a device, add a line for it to [Remotes confirmed on 
 - **Code length:** the demodulating receiver has 320 of the classic ESP32's 512 receive symbols, enough for codes of about 600 marks and spaces. An ESP32-S3 has more.
 - **Toggle bits** (RC5, RC6): the two presses differ, so they are never accepted. ir2irlingo cannot derive such remotes either.
 - **One code per press:** a remote that sends different codes in one press (e.g. a code and then a different repeat code) is recorded by its first code. Short NEC repeat codes are ignored.
-- **Carrier:** the TSMP58000 covers 20 to 60 kHz, the newer TSMP98000 and TSMP96000 30 to 60 kHz, see [Other carrier receivers](#other-carrier-receivers). Without a carrier receiver, the captures have no frequency and ir2irlingo assumes 38 kHz.
+- **Carrier:** the TSMP58000 covers 20 to 60 kHz, its replacement the TSMP98000 30 to 60 kHz, see [Replacing the TSMP58000](#replacing-the-tsmp58000). Without a carrier receiver, the captures have no frequency and ir2irlingo assumes 38 kHz.
 
 ## Troubleshooting
 

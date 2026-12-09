@@ -5,8 +5,8 @@ The codes come from an ESPHome device with two IR receivers (see
 doc/recording.md and doc/examples/ircapture-esphome.yaml):
 
   - a demodulating receiver, e.g. a VS1838B, for the marks and spaces
-  - a carrier receiver, e.g. a TSMP58000, for the carrier frequency and duty
-    cycle
+  - a carrier receiver, e.g. a TSMP58000 or TSMP98000, for the carrier
+    frequency and duty cycle
 
 The device logs every press under the tag "ircapture":
 

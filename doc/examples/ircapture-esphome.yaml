@@ -1,7 +1,7 @@
 # An IR recorder for tools/ircapture.py: an ESP32 with two IR receivers.
 #
-# - a carrier receiver (TSMP58000 or TSMP98000) measures the carrier frequency and duty
-#   cycle
+# - a carrier receiver (TSMP58000 or TSMP98000) measures the carrier
+#   frequency and duty cycle
 # - a demodulating receiver (VS1838B or another 38 kHz TSOP) records the
 #   marks and spaces of the whole code
 #

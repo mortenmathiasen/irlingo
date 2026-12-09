@@ -22,7 +22,7 @@ irlingo (formerly PIIR) sends infrared signals like remote controls do, to TVs, 
 
 3.8.0 added recording:
 
-- **Record your own remote**: an ESP32 with two IR receivers, a VS1838B for the code and a TSMP58000 for the carrier, records a remote's buttons with `tools/ircapture.py`, including the carrier frequency and duty cycle; ir2irlingo turns the recording into a remote, see [Recording a remote](doc/recording.md).
+- **Record your own remote**: an ESP32 with two IR receivers, a VS1838B for the code and a TSMP58000 (or TSMP98000) for the carrier, records a remote's buttons with `tools/ircapture.py`, including the carrier frequency and duty cycle; ir2irlingo turns the recording into a remote, see [Recording a remote](doc/recording.md).
 - **A remote for LED candles**, `generic/led_candles_4`, recorded this way: on and off for each of four candles, for all of them, and a timer.
 
 3.7.0 made the transmitter part of the installation:

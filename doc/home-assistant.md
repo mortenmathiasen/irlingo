@@ -170,7 +170,10 @@ Remotes with a `mode` feature become climate entities. The modes are guessed
 from the remote's values (HEAT, COOL, DRY, FAN, AUTO and OFF), and a `power`
 feature with ON and OFF gives the *off* mode. `temperature` gives the target
 temperature, rounded to the nearest value the remote has, and `fan` the fan
-speeds: AUTO becomes *auto*, the other values are offered by name.
+speeds: AUTO becomes *auto*, the other values are offered by name. A target in
+a gap between the remote's temperatures goes on to the next one in the
+direction it was changed, so a thermostat card's arrows step from 10 to 16 °C
+and back when the remote has nothing in between.
 
 Every change sends one code with the mode, the temperature and the fan speed,
 as the real remote does. The state is assumed: it is the last one sent, since

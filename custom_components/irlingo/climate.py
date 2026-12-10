@@ -81,6 +81,22 @@ class IrlingoClimate(IrlingoEntity, ClimateEntity, RestoreEntity):
         """The remote's temperature value nearest to temperature."""
         return min(self.mapping.temperatures, key=lambda entry: abs(entry[0] - temperature))
 
+    def _towards(self, temperature: float) -> float:
+        """The remote's temperature for a target asked for: the nearest one, but
+        in a gap between its values (e.g. 11 to 15 °C for a remote with 10 and
+        16 °C) the next one in the direction from the current target, so a
+        thermostat card's arrows step over the temperatures it does not have."""
+        number = self._nearest(temperature)[0]
+        current = self._attr_target_temperature
+        if abs(number - temperature) <= self._attr_target_temperature_step / 2 or current is None:
+            return number
+        numbers = [entry[0] for entry in self.mapping.temperatures]
+        if temperature > current:
+            return min((n for n in numbers if n >= temperature), default=numbers[-1])
+        if temperature < current:
+            return max((n for n in numbers if n <= temperature), default=numbers[0])
+        return number
+
     async def async_added_to_hass(self) -> None:
         """Restore the last state without sending it: a restart must not switch
         the air conditioner."""
@@ -153,7 +169,7 @@ class IrlingoClimate(IrlingoEntity, ClimateEntity, RestoreEntity):
             if self._attr_hvac_mode != HVACMode.OFF:
                 self._last_on_mode = self._attr_hvac_mode
         if (temperature := kwargs.get(ATTR_TEMPERATURE)) is not None and self.mapping.temperatures:
-            self._attr_target_temperature = self._nearest(float(temperature))[0]
+            self._attr_target_temperature = self._towards(float(temperature))
         await self._async_send_state()
 
     async def async_set_fan_mode(self, fan_mode: str) -> None:

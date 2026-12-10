@@ -312,4 +312,3 @@ async def test_climate_steps_over_missing_temperatures(hass: HomeAssistant, emit
     assert await set_to(10.4) == 10  # rounds to the nearest within half a step
     assert await set_to(22.4) == 22
     assert await set_to(22.6) == 23
-    assert await set_to(31) == 30

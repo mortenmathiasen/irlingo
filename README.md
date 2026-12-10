@@ -10,10 +10,10 @@ irlingo (formerly PIIR) sends infrared signals like remote controls do, to TVs, 
 
 ![A living room where an IR emitter on the coffee table controls the TV, stereo, streaming box, candles, light, curtains, fan and air conditioner, all from a tablet](https://github.com/mortenmathiasen/irlingo/blob/master/doc/irlingo-home.png?raw=true)
 
-## What's new in 3.9.1
+## What's new in 3.9.2
 
-- **Photos of remotes**: a remote can have a photo of the remote control next to it, e.g. `conf/remotes/generic/led_candles_4.jpg`, to compare with your own before trying the buttons, see [Photos of remotes](doc/remotes.md#photos-of-remotes).
-- **Share the remotes you record**: paste what `tools/ircapture.py` recorded into the *Share a recorded remote* issue form, no git needed, or open a pull request, see [Sharing a recorded remote](doc/recording.md#sharing-a-recorded-remote) and [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Panasonic heat pumps' 8/10 °C frost mode**: `panasonic/hvac_panasonic` now sends options 8 and 10 with the louvre positions a real remote uses, vertical VERYHIGH and horizontal MIDDLE. With the louvres on auto, a heat pump ignored the frost mode and held a higher temperature. The remote's carrier is now 36.7 kHz, as measured on the remote, instead of 38 kHz.
+- **Guides from setting up a second Tuya IR blaster**: [A Tuya IR blaster as emitter](doc/tuya-ir-blaster.md) covers cloudcutter's menu, a slow firmware update, getting the Wi-Fi adapter back and Kickstart's access point; [An ESP32 in another place](doc/remote-location.md) covers several devices in one WireGuard tunnel, Wi-Fi networks with priorities and testing the tunnel over a phone's hotspot.
 
 All releases and their changes: [releases](https://github.com/mortenmathiasen/irlingo/releases).
 
@@ -48,7 +48,7 @@ More in [irlingo in Home Assistant](doc/home-assistant.md).
 
    ```yaml
    external_components:
-     - source: github://mortenmathiasen/irlingo@v3.9.1
+     - source: github://mortenmathiasen/irlingo@v3.9.2
        components: [irlingo]
 
    remote_transmitter:
@@ -76,7 +76,7 @@ More in [irlingo on ESPHome](doc/esphome.md): buttons, automations and the suppo
 2. **Install the package** for your Pi from the [latest release](https://github.com/mortenmathiasen/irlingo/releases/latest), e.g. on a 64-bit Pi (see [Installation](doc/installation.md) for which one):
 
    ```
-   sudo apt install ./irlingo_3.9.1_aarch64.deb
+   sudo apt install ./irlingo_3.9.2_aarch64.deb
    ```
 
 3. **Enable the kernel IR transmitter** for the GPIO pin of the LED and reboot:

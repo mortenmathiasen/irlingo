@@ -14,6 +14,7 @@ irlingo (formerly PIIR) sends infrared signals like remote controls do, to TVs, 
 
 - **Panasonic heat pumps' 8/10 °C frost mode, however it is asked for**: heat at 8 or 10 °C now sends exactly the code recorded from a real remote, like `option=8` and `option=10`, whatever fan, louvre and option values come with it: from a thermostat card, `climate.set_temperature` or `remote.send_command`.
 - **The climate entity shows what was sent**: a thermostat card follows every code the remote sends, also with `remote.send_command` from an automation, and shows the mode, temperature and fan speed the code holds, e.g. fan VERYFAST in the Panasonic frost mode, see [Air conditioners](doc/home-assistant.md#air-conditioners).
+- **The arrows and the gauge skip temperatures the remote does not have**: a target in a gap between the remote's temperatures goes on to the next one in the direction it was changed, e.g. from 10 to 16 °C and back for the Panasonic remote with 8, 10 and 16 to 30 °C.
 
 3.9.2 fixed the louvres of the Panasonic frost mode and set the remote's carrier to the measured 36.7 kHz.
 

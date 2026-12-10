@@ -3,7 +3,7 @@
     "checksums": [
 	{"type": "sum", "from": 8, "to": 25, "at": 26}
     ],
-    "frequency":38000,
+    "frequency":36700,
     "dutycycle":0.5,
     "symboldefinitions": {
 	"-":{"mark":0,"space":0},

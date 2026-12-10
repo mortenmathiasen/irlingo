@@ -3,8 +3,11 @@
 Every change sends one code with the features of the mode, the target
 temperature (the remote's nearest value) and the fan speed, as the ESPHome
 component does. The remote's fan value AUTO becomes Home Assistant's "auto";
-its other values are offered by name. The state is assumed: the last one sent,
-restored after a restart without sending it.
+its other values are offered by name. The state is assumed: the mode,
+temperature and fan speed of the last code sent, through this entity or with
+remote.send_command, as far as the code holds them (an override of the remote
+can send another fan speed than the one asked for), restored after a restart
+without sending it.
 """
 
 from __future__ import annotations
@@ -20,7 +23,7 @@ from homeassistant.components.climate import (
     HVACMode,
 )
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 
@@ -82,6 +85,7 @@ class IrlingoClimate(IrlingoEntity, ClimateEntity, RestoreEntity):
         """Restore the last state without sending it: a restart must not switch
         the air conditioner."""
         await super().async_added_to_hass()
+        self.async_on_remove(self.device.add_listener(self._async_code_sent))
         if (state := await self.async_get_last_state()) is None:
             return
         if state.state in self._attr_hvac_modes:
@@ -103,6 +107,36 @@ class IrlingoClimate(IrlingoEntity, ClimateEntity, RestoreEntity):
         if self.mapping.fan is not None and self._attr_fan_mode in self._fan_values:
             features[self.mapping.fan] = self._fan_values[self._attr_fan_mode]
         await self.device.async_send(self, features)
+
+    @callback
+    def _async_code_sent(self, requested: dict[str, str], code: str) -> None:
+        """Show the mode, temperature and fan speed of a code sent: the values
+        whose codes it holds, else the requested ones, else the current ones."""
+        remote = self.device.remote
+
+        def values(name: str | None) -> list[str]:
+            if name is None:
+                return []
+            if found := remote.values_in(code, requested, name):
+                return found
+            return [requested[name]] if name in requested else []
+
+        modes = [self._attr_hvac_mode, *(mode for mode in self.mapping.modes if mode != self._attr_hvac_mode)]
+        for mode in modes:
+            wanted = self.mapping.modes.get(mode)
+            if wanted and all(value in values(name) for name, value in wanted.items()):
+                self._attr_hvac_mode = HVACMode(mode)
+                if mode != HVACMode.OFF:
+                    self._last_on_mode = HVACMode(mode)
+                break
+        temperatures = values(self.mapping.temperature)
+        numbers = [number for number, value in self.mapping.temperatures if value in temperatures]
+        if numbers and self._attr_target_temperature not in numbers:
+            self._attr_target_temperature = numbers[0]
+        fans = values(self.mapping.fan)
+        fan_modes = [fan_mode for fan_mode, value in self._fan_values.items() if value in fans]
+        if fan_modes and self._attr_fan_mode not in fan_modes:
+            self._attr_fan_mode = fan_modes[0]
         self.async_write_ha_state()
 
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:

@@ -244,6 +244,47 @@ async def test_panasonic_frost_mode(hass: HomeAssistant, emitter, temperature: s
         assert await call("remote", "send_command", {"entity_id": remote, "command": command}) == recorded, command
     # The other frost temperature is not sent by mistake
     assert recorded != other
+    # The card shows what the frost code holds: heat, the temperature, fan VERYFAST
+    state = hass.states.get(entity)
+    assert (state.state, state.attributes["temperature"], state.attributes["fan_mode"]) == (
+        HVACMode.HEAT,
+        int(temperature),
+        "VERYFAST",
+    )
     # Other temperatures still send ordinary heat
     await call("climate", "set_temperature", {"entity_id": entity, "temperature": 16})
     assert emitter.commands[-1].get_raw_timings() not in (recorded, other)
+
+
+async def test_climate_follows_remote_commands(hass: HomeAssistant, emitter) -> None:
+    """The climate entity shows the mode, temperature and fan speed of the last
+    code sent, also when it is sent with remote.send_command."""
+    await add_remote(hass, "panasonic/hvac_panasonic", "Heat pump")
+    entity = "climate.heat_pump"
+
+    async def send(command: str) -> tuple:
+        await hass.services.async_call(
+            "remote", "send_command", {"entity_id": "remote.heat_pump_remote", "command": command}, blocking=True
+        )
+        state = hass.states.get(entity)
+        return state.state, state.attributes["temperature"], state.attributes["fan_mode"]
+
+    assert await send("mode=COOL temperature=23 fan=SLOW") == (HVACMode.COOL, 23, "SLOW")
+    assert await send("option=10") == (HVACMode.HEAT, 10, "VERYFAST")
+    assert await send("mode=HEAT temperature=8 option=8") == (HVACMode.HEAT, 8, "VERYFAST")
+    assert await send("mode=HEAT temperature=20 fan=AUTO") == (HVACMode.HEAT, 20, "auto")
+    assert await send("mode=OFF temperature=20") == (HVACMode.OFF, 20, "auto")
+
+    # Asking the card for another fan speed in the frost mode shows the one sent
+    await hass.services.async_call(
+        "climate", "set_temperature", {"entity_id": entity, "hvac_mode": "heat", "temperature": 10}, blocking=True
+    )
+    await hass.services.async_call("climate", "set_fan_mode", {"entity_id": entity, "fan_mode": "SLOW"}, blocking=True)
+    assert hass.states.get(entity).attributes["fan_mode"] == "VERYFAST"
+    # and leaving it sends the fan speed shown
+    await hass.services.async_call(
+        "climate", "set_temperature", {"entity_id": entity, "temperature": 20}, blocking=True
+    )
+    assert emitter.commands[-1].get_raw_timings() == expected_timings(
+        "panasonic/hvac_panasonic", {"mode": "HEAT", "temperature": "20", "fan": "VERYFAST"}
+    )

@@ -20,9 +20,10 @@ firmware, see [The tested device](#the-tested-device).
 
 This guide replaces the factory firmware over Wi-Fi, without opening the case
 or soldering, using [tuya-cloudcutter](https://github.com/tuya-cloudcutter/tuya-cloudcutter).
-It was tested on one unit, described below; other units may differ.
+It was tested on two units of the same model, described below; other units
+may differ.
 
-> **The pin that matters:** on the tested unit the IR LEDs are driven by
+> **The pin that matters:** on both tested units the IR LEDs are driven by
 > **P7**, not P26 as the factory configuration and the cloudcutter profile
 > say. See [The IR pin: P7, not P26](#the-ir-pin-p7-not-p26).
 
@@ -64,7 +65,7 @@ To find the version before flashing:
   - `GET /v2.0/cloud/thing/{device_id}/firmware`, *Get Update Information*
   - `GET /v2.0/cloud/thing/{device_id}`, *Query Device Details*
 - Note the firmware version and the chip or module of each module, and look
-  them up in cloudcutter's device list. The tested unit matched
+  them up in cloudcutter's device list. Both tested units matched
   `oem-bk7231n-irbox-mol-ty-2.0.0`.
 
 Use only these read-only calls: a call that starts or schedules a firmware
@@ -112,7 +113,10 @@ sudo ./tuya-cloudcutter.sh -w wlo1 -r -f ESPHome-kickstart-bk7231n-tuya-2026-10-
 - `-w`: the Wi-Fi adapter, as `iw dev` lists it.
 - `-r`: reset the saved Wi-Fi state first, to avoid stale state.
 - `-f`: the firmware file name in `custom-firmware/`, without a path.
-- When asked, choose the profile **`oem_bk7231n_irbox_mol_ty`**.
+- When asked how to choose the device, pick **By firmware version and name**,
+  then **2.0.0 - BK7231N** and the profile **`oem_bk7231n_irbox_mol_ty`**. The
+  profile is fetched online; *From device-profiles* lists only profiles in the
+  local `device-profiles/` folder, which does not include it.
 
 **Pairing mode:** the script waits for the device's setup access point, which
 it opens only in pairing mode, with its LED blinking fast. The blaster has no
@@ -120,19 +124,60 @@ obvious button; the reset button is small and recessed. Power it on and hold
 the button until the LED blinks fast. If the script keeps scanning or stops
 at "waiting for AP", the device did not enter pairing mode: reset it again.
 
-When cloudcutter reports success, the device restarts with Kickstart.
+**Be patient during the update.** The blaster first downloads the whole
+image, shown as `send complete, request range: bytes=0-…`, and then writes it
+while it reports its progress. The progress can stay at a low number, e.g.
+7%, for many minutes and creep up a few percent at a time. Do not stop the
+script with Ctrl+C: on the second tested unit an interrupted run left the
+factory firmware in place, and the next run, left alone, succeeded. Wait for:
+
+```
+Flashing should be complete.  It takes about 15 seconds for the device to reboot and verify the flash was valid.
+```
+
+The device then restarts with Kickstart by itself; there is no need to unplug
+it. The script also prints the device's MAC address, useful for finding it on
+the network later.
+
+**Get the Wi-Fi adapter back.** cloudcutter moves the adapter into its
+container, and after the script ends it may not come back: `iw dev` lists no
+interface. Reload the driver, here for an Intel adapter:
+
+```bash
+sudo modprobe -r iwlmvm iwlwifi
+sudo modprobe iwlwifi
+```
+
+Run the two commands separately: chained with `&&`, the reload may not
+happen and the adapter stays gone. Restarting the computer also works.
 
 ## 3. Kickstart to ESPHome with irlingo
 
-Kickstart joins Wi-Fi, or opens a fallback access point to enter the Wi-Fi
-details in, and shows up in ESPHome Builder as a device to adopt.
+Kickstart knows no Wi-Fi yet, so it opens an open access point, named
+`kickstart-bk7231n-tuya` on the tested units, about a minute after it
+starts. The first start after flashing can take a minute or two longer.
 
-1. Create the device's configuration, see [Configuration](#configuration).
-2. Install it over the network: ESPHome Builder → the device → *Install* →
-   *Wirelessly*. If the device is not discovered, give Kickstart's IP address
-   under the install options.
-3. The device restarts with ESPHome and irlingo; its entities show up in Home
+1. Join `kickstart-bk7231n-tuya` with a phone; a setup page opens, or browse
+   to `http://192.168.4.1`. Choose your 2.4 GHz network and enter its
+   password.
+2. If the access point is still there a minute later, unplug the blaster for
+   ten seconds. On the second tested unit Kickstart joined Wi-Fi only after
+   this restart.
+3. Kickstart shows up on the network as `kickstart-bk7231n-tuya.local`, and in
+   ESPHome Builder as a device to adopt. The router's client list shows its
+   address, or look for the MAC address cloudcutter printed.
+4. Create the device's configuration, see [Configuration](#configuration).
+5. Install it over the network: ESPHome Builder → the device → *Install* →
+   *Wirelessly*. If the device is not discovered, set
+   `wifi: use_address:` to Kickstart's IP address for this first install.
+6. The device restarts with ESPHome and irlingo; its entities show up in Home
    Assistant through the ESPHome integration.
+
+Keep the default ports, 6053 for the API and 8892 for firmware updates, in
+this first configuration. ESPHome Builder uploads to the port the *new*
+configuration names, while Kickstart listens on 8892, so a configuration with
+another `ota:` port cannot be installed over Kickstart. Change ports, if
+needed, in a later update.
 
 Later changes are ordinary ESPHome updates over Wi-Fi; cloudcutter is no
 longer needed.
@@ -140,7 +185,7 @@ longer needed.
 ## The IR pin: P7, not P26
 
 The factory configuration and the cloudcutter profile give `infre=26` (IR
-send) and `infrr=24` (IR receive). On the tested unit the sending pin is
+send) and `infrr=24` (IR receive). On both tested units the sending pin is
 wrong: P26, steady or with a 38 kHz carrier, gives no infrared at all. P7
 lights the IR LEDs, seen as a faint purple glow through a phone camera, and
 `remote_transmitter` on P7 controls real devices:
@@ -187,7 +232,7 @@ external_components:
 
 remote_transmitter:
   id: ir_tx
-  pin: P7                    # the IR LEDs on the tested unit
+  pin: P7                    # the IR LEDs on the tested units
   carrier_duty_percent: 50%
 
 # The emitter for the Home Assistant integration
@@ -237,7 +282,7 @@ remote_receiver:
 ```
 
 **Check it:** point the blaster at the TV and press *TV power* in Home
-Assistant. On the tested unit, switching the TV on and off with the irlingo
+Assistant. On both tested units, switching the TV on and off with the irlingo
 component worked once the transmitter was on P7. The configuration above,
 with the `infrared` emitter, compiles to 14% RAM and 67% flash. The emitter
 works with the integration too: a heat pump's climate card in Home Assistant

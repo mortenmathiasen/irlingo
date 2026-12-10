@@ -288,3 +288,28 @@ async def test_climate_follows_remote_commands(hass: HomeAssistant, emitter) -> 
     assert emitter.commands[-1].get_raw_timings() == expected_timings(
         "panasonic/hvac_panasonic", {"mode": "HEAT", "temperature": "20", "fan": "VERYFAST"}
     )
+
+
+async def test_climate_steps_over_missing_temperatures(hass: HomeAssistant, emitter) -> None:
+    """The Panasonic remote has 8, 10 and 16 to 30 °C: a thermostat card's
+    arrows step over 9 and 11 to 15 °C in the direction pressed."""
+    await add_remote(hass, "panasonic/hvac_panasonic", "Heat pump")
+    entity = "climate.heat_pump"
+
+    async def set_to(temperature: float) -> float:
+        await hass.services.async_call(
+            "climate", "set_temperature", {"entity_id": entity, "temperature": temperature}, blocking=True
+        )
+        return hass.states.get(entity).attributes["temperature"]
+
+    assert await set_to(10) == 10
+    assert await set_to(11) == 16  # up from 10
+    assert await set_to(15) == 10  # down from 16
+    assert await set_to(9) == 8  # down from 10
+    assert await set_to(9) == 10  # up from 8
+    assert await set_to(13) == 16  # up from 10, though 10 is nearer
+    assert await set_to(12) == 10  # down from 16
+    assert await set_to(10.4) == 10  # rounds to the nearest within half a step
+    assert await set_to(22.4) == 22
+    assert await set_to(22.6) == 23
+    assert await set_to(31) == 30

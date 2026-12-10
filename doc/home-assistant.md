@@ -170,23 +170,26 @@ Remotes with a `mode` feature become climate entities. The modes are guessed
 from the remote's values (HEAT, COOL, DRY, FAN, AUTO and OFF), and a `power`
 feature with ON and OFF gives the *off* mode. `temperature` gives the target
 temperature, rounded to the nearest value the remote has, and `fan` the fan
-speeds: AUTO becomes *auto*, the other values are offered by name. A target in
+speeds: AUTO becomes *auto*, the other values are offered by name. The
+louvres become swing modes the same way: up and down (`vertical` or `updown`)
+the swing mode, left and right (`horizontal` or `leftright`) the horizontal
+swing mode. A target in
 a gap between the remote's temperatures goes on to the next one in the
 direction it was changed, so a thermostat card's arrows step from 10 to 16 °C
 and back when the remote has nothing in between.
 
-Every change sends one code with the mode, the temperature and the fan speed,
-as the real remote does. The state is assumed: it is the last one sent, since
+Every change sends one code with the mode, the temperature, the fan speed and
+the louvres, as the real remote does. The state is assumed: it is the last one sent, since
 an air conditioner does not report back. It follows every code the remote
 sends, also with `remote.send_command` from an automation, and shows the mode,
-temperature and fan speed the code holds. When the remote's overrides send
-another fan speed than the one asked for, e.g. in a Panasonic heat pump's
-8/10 °C frost mode, the card shows the one sent. After a restart the last state comes
-back without anything being sent, so a restart does not switch the air
+temperature, fan speed and louvres the code holds. When the remote's overrides
+send another fan speed or louvre position than the one asked for, e.g. in a
+Panasonic heat pump's 8/10 °C frost mode, the card shows the one sent. After a
+restart the last state comes back without anything being sent, so a restart does not switch the air
 conditioner.
 
-On a dashboard, a thermostat card with the mode and fan speed as drop-down
-lists:
+On a dashboard, a thermostat card with the mode, the fan speed and the
+louvres as drop-down lists:
 
 ```yaml
 type: thermostat
@@ -195,6 +198,10 @@ features:
   - type: climate-hvac-modes
     style: dropdown
   - type: climate-fan-modes
+    style: dropdown
+  - type: climate-swing-modes
+    style: dropdown
+  - type: climate-swing-horizontal-modes
     style: dropdown
 ```
 

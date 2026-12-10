@@ -312,3 +312,60 @@ async def test_climate_steps_over_missing_temperatures(hass: HomeAssistant, emit
     assert await set_to(10.4) == 10  # rounds to the nearest within half a step
     assert await set_to(22.4) == 22
     assert await set_to(22.6) == 23
+
+
+async def test_climate_louvres(hass: HomeAssistant, emitter) -> None:
+    """The louvres are swing modes: up/down the swing mode, left/right the
+    horizontal one; sent with every code and following the codes sent."""
+    await add_remote(hass, "panasonic/hvac_panasonic", "Heat pump")
+    entity = "climate.heat_pump"
+    state = hass.states.get(entity)
+    assert state.attributes["swing_modes"] == ["auto", "VERYLOW", "LOW", "MIDDLE", "HIGH", "VERYHIGH"]
+    assert state.attributes["swing_horizontal_modes"] == ["auto", "VERYLEFT", "LEFT", "MIDDLE", "RIGHT", "VERYRIGHT"]
+    assert (state.attributes["swing_mode"], state.attributes["swing_horizontal_mode"]) == ("auto", "auto")
+
+    await hass.services.async_call(
+        "climate", "set_temperature", {"entity_id": entity, "hvac_mode": "heat", "temperature": 20}, blocking=True
+    )
+    await hass.services.async_call(
+        "climate", "set_swing_mode", {"entity_id": entity, "swing_mode": "HIGH"}, blocking=True
+    )
+    assert emitter.commands[-1].get_raw_timings() == expected_timings(
+        "panasonic/hvac_panasonic",
+        {"mode": "HEAT", "temperature": "20", "fan": "AUTO", "updown": "HIGH", "leftright": "AUTO"},
+    )
+    await hass.services.async_call(
+        "climate", "set_swing_horizontal_mode", {"entity_id": entity, "swing_horizontal_mode": "LEFT"}, blocking=True
+    )
+    assert emitter.commands[-1].get_raw_timings() == expected_timings(
+        "panasonic/hvac_panasonic",
+        {"mode": "HEAT", "temperature": "20", "fan": "AUTO", "updown": "HIGH", "leftright": "LEFT"},
+    )
+    state = hass.states.get(entity)
+    assert (state.attributes["swing_mode"], state.attributes["swing_horizontal_mode"]) == ("HIGH", "LEFT")
+
+    # The frost mode sends its recorded louvres, and the card shows them
+    await hass.services.async_call(
+        "climate", "set_temperature", {"entity_id": entity, "temperature": 10}, blocking=True
+    )
+    assert emitter.commands[-1].get_raw_timings() == panasonic_frost("10")
+    state = hass.states.get(entity)
+    assert (state.attributes["swing_mode"], state.attributes["swing_horizontal_mode"]) == ("VERYHIGH", "MIDDLE")
+
+    # remote.send_command moves them too
+    await hass.services.async_call(
+        "remote",
+        "send_command",
+        {"entity_id": "remote.heat_pump_remote", "command": "mode=HEAT temperature=22 updown=LOW leftright=RIGHT"},
+        blocking=True,
+    )
+    state = hass.states.get(entity)
+    assert (state.attributes["swing_mode"], state.attributes["swing_horizontal_mode"]) == ("LOW", "RIGHT")
+
+
+async def test_climate_louvres_vertical_horizontal(hass: HomeAssistant, emitter) -> None:
+    """Remotes naming the louvres vertical and horizontal get swing modes too."""
+    await add_remote(hass, "ivt/hvac_ivt", "Bedroom AC")
+    state = hass.states.get("climate.bedroom_ac")
+    assert state.attributes["swing_modes"][:2] == ["auto", "SWING"]
+    assert state.attributes["swing_horizontal_modes"][:2] == ["auto", "SWING"]

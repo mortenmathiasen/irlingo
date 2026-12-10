@@ -28,6 +28,11 @@ class IrlingoCommand(InfraredCommand):
         return list(self._timings)
 
 
+# Feature names of the louvres, in the order looked for
+SWING_FEATURES = ("vertical", "updown")
+SWING_HORIZONTAL_FEATURES = ("horizontal", "leftright")
+
+
 @dataclass
 class ClimateMapping:
     """How a remote's features become a climate entity."""
@@ -39,6 +44,12 @@ class ClimateMapping:
     temperatures: list[tuple[float, str]] = field(default_factory=list)
     fan: str | None = None
     fan_values: list[str] = field(default_factory=list)
+    # The louvres: up/down is Home Assistant's swing mode, left/right its
+    # horizontal swing mode
+    swing: str | None = None
+    swing_values: list[str] = field(default_factory=list)
+    swing_horizontal: str | None = None
+    swing_horizontal_values: list[str] = field(default_factory=list)
 
 
 def _number(value: str) -> float | None:
@@ -77,6 +88,12 @@ def climate_mapping(remote: Remote) -> ClimateMapping | None:
     if "fan" in features:
         mapping.fan = "fan"
         mapping.fan_values = list(features["fan"])
+    if swing := next((name for name in SWING_FEATURES if name in features), None):
+        mapping.swing = swing
+        mapping.swing_values = list(features[swing])
+    if swing := next((name for name in SWING_HORIZONTAL_FEATURES if name in features), None):
+        mapping.swing_horizontal = swing
+        mapping.swing_horizontal_values = list(features[swing])
     return mapping
 
 

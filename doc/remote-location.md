@@ -9,17 +9,21 @@ through that tunnel. This works the same for the
 [Home Assistant integration](home-assistant.md).
 
 A Tuya IR blaster flashed with ESPHome works here as well as an ESP32, see
-[A Tuya IR blaster as emitter](tuya-ir-blaster.md); this was tested with one.
+[A Tuya IR blaster as emitter](tuya-ir-blaster.md); this was tested with one,
+side by side with an ESP32 in the same tunnel.
 Its BK7231N chip needs two differences, both marked below: `netmask` in the
 `wireguard` part, and port 8892 instead of 3232 for firmware updates. Where
 this guide says ESP32, read the blaster.
 
-Tested with Home Assistant 2026.11 on Home Assistant OS, the community
-WireGuard app 0.14 and ESPHome 2026.11.
+Tested with Home Assistant 2026.11 and 2026.12 on Home Assistant OS, the
+community WireGuard app 0.14 and ESPHome 2026.11.
 
 - [How it works](#how-it-works)
 - [At home: the WireGuard app](#at-home-the-wireguard-app)
+  - [Several devices in one tunnel](#several-devices-in-one-tunnel)
 - [On the ESP32](#on-the-esp32)
+  - [Several Wi-Fi networks](#several-wi-fi-networks)
+  - [Test the tunnel over a phone hotspot](#test-the-tunnel-over-a-phone-hotspot)
 - [In Home Assistant](#in-home-assistant)
 - [Moving the ESP32](#moving-the-esp32)
 - [Troubleshooting](#troubleshooting)
@@ -94,8 +98,67 @@ interfaces and addresses.
 **A Tuya IR blaster or another BK72xx device** receives firmware updates on
 port 8892, not 3232: use 8892 in the two `--dport 3232` lines.
 
-One forwarded port pair serves one ESP32. For a second one, forward other
-ports to it and set its API port (`api: port:`) and OTA port to match.
+One forwarded port pair serves one ESP32. For more devices, see
+[Several devices in one tunnel](#several-devices-in-one-tunnel).
+
+### Several devices in one tunnel
+
+Each device gets a peer of its own, with its own tunnel address and its own
+ports, so several devices work side by side, on the same Wi-Fi or in
+different places. Tested with a Tuya IR blaster and an ESP32 receiver:
+
+| Device | Peer address | API port | OTA port |
+|-|-|-|-|
+| Tuya IR blaster (BK7231N) | 172.27.66.2 | 6053 | 8892 |
+| ESP32 receiver | 172.27.66.3 | 6054 | 3232 |
+
+- **Pick the OTA ports so that each device keeps its default.** A BK72xx
+  listens on 8892 and an ESP32 on 3232, so a blaster and an ESP32 need no
+  change. Two devices of the same kind need different OTA ports, and an OTA
+  port cannot be changed over the network: ESPHome Builder uploads to the
+  port the *new* configuration names, while the device still listens on the
+  old one. Install such a change once over USB.
+- **Change the API port instead where two would clash.** Set it with
+  `api: port: 6054` on the device and connect Home Assistant to that port.
+  The API port does not affect firmware updates, so this installs over the
+  network.
+- **Forward each pair to its peer** in `post_up`, and the same lines with
+  `-D` in `post_down`:
+
+  ```
+  iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 6053 -j DNAT --to-destination 172.27.66.2;
+  iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 8892 -j DNAT --to-destination 172.27.66.2;
+  iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 6054 -j DNAT --to-destination 172.27.66.3;
+  iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 3232 -j DNAT --to-destination 172.27.66.3;
+  ```
+
+- **Add the peer:**
+
+  ```yaml
+  peers:
+    - name: ir-summerhouse
+      addresses:
+        - 172.27.66.2
+      allowed_ips: []
+      client_allowed_ips:
+        - 172.27.66.0/24
+    - name: ir-receiver
+      addresses:
+        - 172.27.66.3
+      allowed_ips: []
+      client_allowed_ips:
+        - 172.27.66.0/24
+      public_key: <the device's public key>
+  ```
+
+  The app writes keys for a new peer to `/ssl/wireguard/<name>/client.conf`
+  when it starts. Or make the key pair yourself with
+  `wg genkey | tee private.key | wg pubkey`, put the public key in the peer's
+  `public_key`, and the private key in ESPHome Builder's secrets; then
+  nothing needs to be copied out of the app.
+
+Restarting the app briefly drops every tunnel; the devices make a new
+handshake by themselves within a minute or two.
 
 ## On the ESP32
 
@@ -130,6 +193,53 @@ Put the keys from `client.conf` and the Wi-Fi password in ESPHome Builder's
 secrets. With both networks listed, the ESP32 joins whichever is in range, so
 it can be tested at home first: the tunnel comes up from the home network too.
 
+The first install of the tunnel configuration goes over the home network.
+If ESPHome Builder does not find the device, set `use_address` to its home
+address for that install, and to `a0d7b954-wireguard` afterwards.
+
+### Several Wi-Fi networks
+
+A device that moves between places can know all of their networks. With
+several in range it joins the one with the highest `priority`; a phone's
+hotspot makes a last resort before the fallback access point:
+
+```yaml
+wifi:
+  networks:
+    - ssid: "Summer house"
+      password: !secret summerhouse_wifi_password
+      priority: 20
+    - ssid: !secret wifi_ssid                   # home
+      password: !secret wifi_password
+      priority: 10
+    - ssid: "My iPhone"                         # hotspot, last resort
+      password: !secret iphone_hotspot_password
+      priority: 0
+  ap:
+    ssid: IR summerhouse Fallback Hotspot
+  use_address: a0d7b954-wireguard
+```
+
+The device chooses when it connects, e.g. after a restart or a lost
+connection; while connected it stays put. An iPhone's hotspot is named after
+the phone (Settings → General → About → Name), and the device needs
+*Maximize Compatibility* turned on for 2.4 GHz.
+
+### Test the tunnel over a phone hotspot
+
+At home the tunnel runs over the home network. A phone's hotspot, with the
+phone's Wi-Fi turned off, sends it over mobile data instead, as in the
+summer house:
+
+1. Give the hotspot the highest priority for the test, e.g. `priority: 30`,
+   and install through the tunnel. The device restarts and joins the hotspot.
+2. Check its log in ESPHome Builder: the Wi-Fi part shows the hotspot's name
+   and an address like `172.20.10.x`, and `wireguard` reports
+   *Remote peer is online*. The home router no longer lists the device.
+3. Send something from Home Assistant, e.g. a TV's power button.
+4. Set the priority back and install again, which tests a firmware update
+   over mobile data too.
+
 The `netmask` is needed on a BK72xx chip, e.g. the Tuya IR blaster. Without it
 the handshake succeeds, but the device sends its replies to Home Assistant over
 Wi-Fi instead of through the tunnel, so Home Assistant cannot connect. An ESP32
@@ -155,6 +265,15 @@ mdns:
 ```
 
 ESPHome Builder may then show the device as offline although it works.
+It may also show it as online when it is not: with `use_address` set to the
+app, it sees the app, not the device. The integration's entities and the
+app's handshakes tell the truth.
+
+A device that Home Assistant does not use, e.g. a receiver for recording
+remotes, needs no integration and can keep mDNS on. Its log is read through
+the tunnel in ESPHome Builder (*Logs*), from anywhere. A computer at home
+reaches it by mDNS while it is on the home network, but cannot reach the
+tunnel addresses, which only exist inside the app.
 
 ## Moving the ESP32
 
@@ -183,3 +302,13 @@ ESPHome Builder may then show the device as offline although it works.
 - **A firmware update over the tunnel fails:** check that port 3232 is
   forwarded in `post_up`, or 8892 for a BK72xx device; the first install can
   always be done over USB, or over the home network.
+- **Handshakes again after the app restarted, but the entities stay
+  unavailable:** Home Assistant waits longer between attempts after many
+  failures. Reload the device's ESPHome integration entry (⋮ → *Reload*).
+- **The device left a phone's hotspot and does not come back:** when a
+  hotspot it was on is turned off, the device may not rejoin another network
+  by itself. Unplug it for ten seconds; it then picks the best network in
+  range.
+- **The first handshake comes a minute after boot:** the device needs Wi-Fi
+  and the time first. A connection attempt from Home Assistant in that minute
+  fails; try again.

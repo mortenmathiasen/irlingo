@@ -51,6 +51,24 @@ class Remote:
         values = self.features.get(name)
         return isinstance(values, dict) and value in values
 
+    def values_in(self, code: str, requested: Mapping[str, str], name: str) -> list[str]:
+        """The values of a feature whose codes a code encoded for requested
+        contains: those it was sent with, however overrides changed them. Empty
+        when a variant with its own template encoded it."""
+        if self._select_definition(dict(requested)) is not self.data:
+            return []
+        values = self.features.get(name)
+        found = []
+        for value, overlay in values.items() if isinstance(values, dict) else ():
+            if (
+                isinstance(overlay, str)
+                and len(overlay) <= len(code)
+                and any(symbol != " " for symbol in overlay)
+                and all(symbol in (" ", code[i]) for i, symbol in enumerate(overlay))
+            ):
+                found.append(value)
+        return found
+
     @property
     def symbols(self) -> list[tuple[str, int, int]]:
         """The symbols and their mark and space durations in microseconds."""

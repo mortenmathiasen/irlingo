@@ -63,10 +63,20 @@ def main():
                    help="random feature sets checked but not used as captures")
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--expect-checksums")
+    p.add_argument("--without-overrides", action="store_true",
+                   help="derive from a copy of the remote without its overrides, for "
+                        "overrides that depend on several features, which ir2irlingo "
+                        "cannot learn from captures")
     args = p.parse_args()
 
     with open(args.remote) as f:
         remote = json.load(f, object_pairs_hook=OrderedDict)
+    os.makedirs(args.out, exist_ok=True)
+    if args.without_overrides:
+        remote.pop("overrides", None)
+        args.remote = os.path.join(args.out, "original.json")
+        with open(args.remote, "w") as f:
+            json.dump(remote, f, indent=1)
     values = OrderedDict((n, list(v)) for n, v in remote["features"].items())
     tests = remote.get("tests")
     if tests:

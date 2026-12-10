@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -89,6 +90,8 @@ class IrlingoDevice:
         self.remote = remote
         self.emitter = emitter
         self.toggled = False
+        # Called with the feature values and the code of every code sent
+        self._listeners: list[Callable[[dict[str, str], str], None]] = []
         self._store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.{entry_id}")
 
     async def async_load(self) -> None:
@@ -98,6 +101,10 @@ class IrlingoDevice:
 
     def command(self, features: dict[str, str]) -> IrlingoCommand:
         """The command for these feature values."""
+        return self._encode(features)[1]
+
+    def _encode(self, features: dict[str, str]) -> tuple[str, IrlingoCommand]:
+        """The code for these feature values, and its command."""
         for name, value in features.items():
             if not self.remote.has_feature(name, value):
                 raise HomeAssistantError(f"Remote {self.remote.name} has no feature {name}={value}")
@@ -106,12 +113,20 @@ class IrlingoDevice:
             timings = self.remote.timings(code)
         except EncodeError as err:
             raise HomeAssistantError(f"Remote {self.remote.name}: {err}") from err
-        return IrlingoCommand(timings, self.remote.frequency or DEFAULT_FREQUENCY)
+        return code, IrlingoCommand(timings, self.remote.frequency or DEFAULT_FREQUENCY)
+
+    def add_listener(self, listener: Callable[[dict[str, str], str], None]) -> Callable[[], None]:
+        """Call listener with the feature values and the code of every code sent,
+        through any entity of the remote; returns the function removing it."""
+        self._listeners.append(listener)
+        return lambda: self._listeners.remove(listener)
 
     async def async_send(self, entity: InfraredEmitterConsumerEntity, features: dict[str, str]) -> None:
         """Send the code for these feature values through the entity's emitter."""
-        command = self.command(features)
+        code, command = self._encode(features)
         await entity._send_command(command)  # noqa: SLF001
+        for listener in list(self._listeners):
+            listener(features, code)
         if self.remote.has_toggle:
             self.toggled = not self.toggled
             self._store.async_delay_save(lambda: {"toggled": self.toggled}, 1)

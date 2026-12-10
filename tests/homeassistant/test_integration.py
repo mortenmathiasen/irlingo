@@ -172,3 +172,119 @@ async def test_climate_restores_without_sending(hass: HomeAssistant, emitter) ->
     assert state.attributes["temperature"] == 20
     assert state.attributes["fan_mode"] == "2"
     assert not emitter.commands
+
+
+# The 8/10 °C background heat (frost) mode, recorded from a real Panasonic remote
+PANASONIC_FROST_FIRST = "01000000-00000100-00000111-00100000-00000000-00000000-00000000-01100000"
+PANASONIC_FROST = {
+    "10": "01000000-00000100-00000111-00100000-00000000-10010010-00101000-00000001-10001110-01100000"
+    "-00000000-01110000-00000111-00000000-00000000-10000001-00000000-00000000-10010011",
+    "8": "01000000-00000100-00000111-00100000-00000000-10010010-00001000-00000001-10001110-01100000"
+    "-00000000-01110000-00000111-00000000-00000000-10000001-00000000-00000000-10100011",
+}
+
+
+def panasonic_frost(temperature: str) -> list[int]:
+    """The recorded code of the frost mode at 8 or 10 °C, as timings."""
+    remote = load_remote("panasonic/hvac_panasonic")
+    return remote.timings(f"H-{PANASONIC_FROST_FIRST}-WH-{PANASONIC_FROST[temperature]}-0")
+
+
+@pytest.mark.parametrize("temperature", ["8", "10"])
+async def test_panasonic_frost_mode(hass: HomeAssistant, emitter, temperature: str) -> None:
+    """Heat at 8 or 10 °C, however a card or an automation asks for it, sends
+    exactly the code recorded from the remote, at its measured carrier."""
+    await add_remote(hass, "panasonic/hvac_panasonic", "Heat pump")
+    entity = "climate.heat_pump"
+    recorded = panasonic_frost(temperature)
+    other = panasonic_frost("8" if temperature == "10" else "10")
+
+    async def call(domain: str, service: str, data: dict) -> list[int]:
+        sent = len(emitter.commands)
+        await hass.services.async_call(domain, service, data, blocking=True)
+        assert len(emitter.commands) == sent + 1
+        assert emitter.commands[-1].modulation == 36700
+        return emitter.commands[-1].get_raw_timings()
+
+    # The automation: heat and temperature in one call, from off
+    assert (
+        await call(
+            "climate", "set_temperature", {"entity_id": entity, "hvac_mode": "heat", "temperature": int(temperature)}
+        )
+        == recorded
+    )
+    # The automation's fan step and a card's fan control, in every fan mode
+    for fan_mode in hass.states.get(entity).attributes["fan_modes"]:
+        assert await call("climate", "set_fan_mode", {"entity_id": entity, "fan_mode": fan_mode}) == recorded
+    # A card: off and on again, and the mode buttons
+    await call("climate", "turn_off", {"entity_id": entity})
+    assert await call("climate", "turn_on", {"entity_id": entity}) == recorded
+    await call("climate", "set_hvac_mode", {"entity_id": entity, "hvac_mode": "cool"})
+    assert await call("climate", "set_hvac_mode", {"entity_id": entity, "hvac_mode": "heat"}) == recorded
+    # A card's temperature arrows: from 20 °C down, and a value it rounds
+    await call("climate", "set_temperature", {"entity_id": entity, "temperature": 20})
+    assert await call("climate", "set_temperature", {"entity_id": entity, "temperature": int(temperature)}) == recorded
+    assert (
+        await call("climate", "set_temperature", {"entity_id": entity, "temperature": int(temperature) + 0.4})
+        == recorded
+    )
+    state = hass.states.get(entity)
+    assert state.state == HVACMode.HEAT
+    assert state.attributes["temperature"] == int(temperature)
+
+    # remote.send_command, as the automation sends it, and with other values
+    remote = "remote.heat_pump_remote"
+    for command in (
+        f"mode=HEAT temperature={temperature} option={temperature}",
+        f"mode=HEAT temperature={temperature}",
+        f"option={temperature}",
+        f"mode=HEAT temperature=20 option={temperature}",
+        f"mode=HEAT temperature={temperature} fan=SLOW updown=LOW leftright=LEFT option=QUIET",
+    ):
+        assert await call("remote", "send_command", {"entity_id": remote, "command": command}) == recorded, command
+    # The other frost temperature is not sent by mistake
+    assert recorded != other
+    # The card shows what the frost code holds: heat, the temperature, fan VERYFAST
+    state = hass.states.get(entity)
+    assert (state.state, state.attributes["temperature"], state.attributes["fan_mode"]) == (
+        HVACMode.HEAT,
+        int(temperature),
+        "VERYFAST",
+    )
+    # Other temperatures still send ordinary heat
+    await call("climate", "set_temperature", {"entity_id": entity, "temperature": 16})
+    assert emitter.commands[-1].get_raw_timings() not in (recorded, other)
+
+
+async def test_climate_follows_remote_commands(hass: HomeAssistant, emitter) -> None:
+    """The climate entity shows the mode, temperature and fan speed of the last
+    code sent, also when it is sent with remote.send_command."""
+    await add_remote(hass, "panasonic/hvac_panasonic", "Heat pump")
+    entity = "climate.heat_pump"
+
+    async def send(command: str) -> tuple:
+        await hass.services.async_call(
+            "remote", "send_command", {"entity_id": "remote.heat_pump_remote", "command": command}, blocking=True
+        )
+        state = hass.states.get(entity)
+        return state.state, state.attributes["temperature"], state.attributes["fan_mode"]
+
+    assert await send("mode=COOL temperature=23 fan=SLOW") == (HVACMode.COOL, 23, "SLOW")
+    assert await send("option=10") == (HVACMode.HEAT, 10, "VERYFAST")
+    assert await send("mode=HEAT temperature=8 option=8") == (HVACMode.HEAT, 8, "VERYFAST")
+    assert await send("mode=HEAT temperature=20 fan=AUTO") == (HVACMode.HEAT, 20, "auto")
+    assert await send("mode=OFF temperature=20") == (HVACMode.OFF, 20, "auto")
+
+    # Asking the card for another fan speed in the frost mode shows the one sent
+    await hass.services.async_call(
+        "climate", "set_temperature", {"entity_id": entity, "hvac_mode": "heat", "temperature": 10}, blocking=True
+    )
+    await hass.services.async_call("climate", "set_fan_mode", {"entity_id": entity, "fan_mode": "SLOW"}, blocking=True)
+    assert hass.states.get(entity).attributes["fan_mode"] == "VERYFAST"
+    # and leaving it sends the fan speed shown
+    await hass.services.async_call(
+        "climate", "set_temperature", {"entity_id": entity, "temperature": 20}, blocking=True
+    )
+    assert emitter.commands[-1].get_raw_timings() == expected_timings(
+        "panasonic/hvac_panasonic", {"mode": "HEAT", "temperature": "20", "fan": "VERYFAST"}
+    )

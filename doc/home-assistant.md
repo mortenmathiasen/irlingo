@@ -174,7 +174,11 @@ speeds: AUTO becomes *auto*, the other values are offered by name.
 
 Every change sends one code with the mode, the temperature and the fan speed,
 as the real remote does. The state is assumed: it is the last one sent, since
-an air conditioner does not report back. After a restart the last state comes
+an air conditioner does not report back. It follows every code the remote
+sends, also with `remote.send_command` from an automation, and shows the mode,
+temperature and fan speed the code holds. When the remote's overrides send
+another fan speed than the one asked for, e.g. in a Panasonic heat pump's
+8/10 °C frost mode, the card shows the one sent. After a restart the last state comes
 back without anything being sent, so a restart does not switch the air
 conditioner.
 

@@ -10,10 +10,13 @@ irlingo (formerly PIIR) sends infrared signals like remote controls do, to TVs, 
 
 ![A living room where an IR emitter on the coffee table controls the TV, stereo, streaming box, candles, light, curtains, fan and air conditioner, all from a tablet](https://github.com/mortenmathiasen/irlingo/blob/master/doc/irlingo-home.png?raw=true)
 
-## What's new in 3.9.2
+## What's new in 3.9.3
 
-- **Panasonic heat pumps' 8/10 °C frost mode**: `panasonic/hvac_panasonic` now sends options 8 and 10 with the louvre positions a real remote uses, vertical VERYHIGH and horizontal MIDDLE. With the louvres on auto, a heat pump ignored the frost mode and held a higher temperature. The remote's carrier is now 36.7 kHz, as measured on the remote, instead of 38 kHz.
-- **Guides from setting up a second Tuya IR blaster**: [A Tuya IR blaster as emitter](doc/tuya-ir-blaster.md) covers cloudcutter's menu, a slow firmware update, getting the Wi-Fi adapter back and Kickstart's access point; [An ESP32 in another place](doc/remote-location.md) covers several devices in one WireGuard tunnel, Wi-Fi networks with priorities and testing the tunnel over a phone's hotspot.
+- **Panasonic heat pumps' 8/10 °C frost mode, however it is asked for**: heat at 8 or 10 °C now sends exactly the code recorded from a real remote, like `option=8` and `option=10`, whatever fan, louvre and option values come with it: from a thermostat card, `climate.set_temperature` or `remote.send_command`.
+- **The climate entity shows what was sent**: a thermostat card follows every code the remote sends, also with `remote.send_command` from an automation, and shows the mode, temperature and fan speed the code holds, e.g. fan VERYFAST in the Panasonic frost mode, see [Air conditioners](doc/home-assistant.md#air-conditioners).
+- **The arrows and the gauge skip temperatures the remote does not have**: a target in a gap between the remote's temperatures goes on to the next one in the direction it was changed, e.g. from 10 to 16 °C and back for the Panasonic remote with 8, 10 and 16 to 30 °C.
+
+3.9.2 fixed the louvres of the Panasonic frost mode and set the remote's carrier to the measured 36.7 kHz.
 
 All releases and their changes: [releases](https://github.com/mortenmathiasen/irlingo/releases).
 
@@ -48,7 +51,7 @@ More in [irlingo in Home Assistant](doc/home-assistant.md).
 
    ```yaml
    external_components:
-     - source: github://mortenmathiasen/irlingo@v3.9.2
+     - source: github://mortenmathiasen/irlingo@v3.9.3
        components: [irlingo]
 
    remote_transmitter:
@@ -76,7 +79,7 @@ More in [irlingo on ESPHome](doc/esphome.md): buttons, automations and the suppo
 2. **Install the package** for your Pi from the [latest release](https://github.com/mortenmathiasen/irlingo/releases/latest), e.g. on a 64-bit Pi (see [Installation](doc/installation.md) for which one):
 
    ```
-   sudo apt install ./irlingo_3.9.2_aarch64.deb
+   sudo apt install ./irlingo_3.9.3_aarch64.deb
    ```
 
 3. **Enable the kernel IR transmitter** for the GPIO pin of the LED and reboot:

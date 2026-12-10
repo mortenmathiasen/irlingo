@@ -30,7 +30,7 @@ For Home Assistant, an ESP32 or a Tuya IR blaster, see [Getting started](getting
 
 ```
 # 1. Install the package for your Pi (see Installation for which one)
-sudo apt install ./irlingo_3.9.2_aarch64.deb
+sudo apt install ./irlingo_3.9.3_aarch64.deb
 
 # 2. Enable the kernel IR transmitter and reboot
 echo 'dtoverlay=gpio-ir-tx,gpio_pin=17' | sudo tee -a /boot/firmware/config.txt

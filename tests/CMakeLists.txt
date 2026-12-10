@@ -394,6 +394,7 @@ if(Python3_FOUND)
       --ir2irlingo ${PROJECT_SOURCE_DIR}/tools/ir2irlingo.py
       --out ${CMAKE_CURRENT_BINARY_DIR}/ir2irlingo/panasonic
       --expect-checksums [{"type":"sum","from":8,"to":25,"at":26}]
+      --without-overrides
       ${HVAC})
   irlingo_cli_test(converter_rc5_help EXIT nonzero FIXTURES converted
     ARGS --remote ${CONVERTED}/rc5.json --help

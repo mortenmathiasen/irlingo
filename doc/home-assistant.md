@@ -105,14 +105,21 @@ internet access afterwards.
 
 Settings → Devices & services → Add integration → *irlingo*:
 
-1. Choose the manufacturer of your device.
+1. Choose the manufacturer of your device. Or, to shorten the lists, filter
+   the remotes by type of device first: an air conditioner, TV, set-top box,
+   video or audio player, projector, PC, fan, light or other; the manufacturer
+   and remote lists then hold only remotes of that type. The types of remotes
+   converted from LIRC are guessed from their descriptions and keys, so if your
+   remote is missing, start again without the filter.
 2. Choose the remote, the infrared emitter that sends it, and optionally a
    name. Air conditioner remotes are named `hvac_*`, e.g. `daikin/hvac_daikin`
    (see [Setting an air conditioner](usage.md#setting-an-air-conditioner) for
    which model to choose).
 
 Add the integration again for each device. Several devices can share one
-emitter.
+emitter. To send a remote through another emitter, e.g. after replacing one,
+choose *Reconfigure* in the remote's menu on the integration's page; its
+entities keep their ids.
 
 Your own remotes (from [lirc2irlingo or ir2irlingo](remotes.md)) can be added by
 copying them into `config/custom_components/irlingo/remotes/<manufacturer>/`;
@@ -219,7 +226,7 @@ remotes live:
 | Set up in | YAML, then a firmware install per change | the user interface; a new remote needs no firmware install |
 | Without Home Assistant | works: schedules, buttons, a web page, see [Without Home Assistant](esphome.md#without-home-assistant) | does not work |
 | Without a network | schedules and buttons on the ESP32 still send | does not work |
-| Air conditioners | `climate` entities, mapped without configuration for 47 air conditioner remotes | `climate` entities for remotes with a `mode` feature |
+| Air conditioners | `climate` entities, mapped without configuration for 52 air conditioner remotes | `climate` entities for remotes with a `mode` feature |
 | Other remotes | a `button` per key you configure, `irlingo.send` in automations | a `button` per key, `remote.send_command` |
 | Remotes on the device | limited by its flash, see [Memory and limits](esphome.md#memory-and-limits) | every irlingo remote, and your own |
 

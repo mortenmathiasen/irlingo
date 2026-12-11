@@ -1,6 +1,7 @@
 {
     "description": "TIVO (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/tivo/TIVO.lircd.conf", "remote": "TIVO", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/tivo/TIVO.lircd.conf", "remote": "TIVO", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["settopbox", "computer"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

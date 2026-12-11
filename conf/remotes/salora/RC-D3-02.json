@@ -1,6 +1,7 @@
 {
     "description": "RC-D3-02 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/salora/RC-D3-02.lircd.conf", "remote": "RC-D3-02", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/salora/RC-D3-02.lircd.conf", "remote": "RC-D3-02", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

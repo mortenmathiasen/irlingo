@@ -1,6 +1,7 @@
 {
     "description": "ANITECH (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/anitech/VCR.lircd.conf", "remote": "ANITECH", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/anitech/VCR.lircd.conf", "remote": "ANITECH", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

@@ -1,6 +1,7 @@
 {
     "description": "RM-C530 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/jvc/RM-C530.lircd.conf", "remote": "RM-C530", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/jvc/RM-C530.lircd.conf", "remote": "RM-C530", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

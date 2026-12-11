@@ -1,6 +1,7 @@
 {
     "description": "Apex_RM-2600 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/apex/RM-2600.lircd.conf", "remote": "Apex_RM-2600", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/apex/RM-2600.lircd.conf", "remote": "Apex_RM-2600", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

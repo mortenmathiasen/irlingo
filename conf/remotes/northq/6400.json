@@ -1,6 +1,7 @@
 {
     "description": "NorthQ_6400 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/northq/6400.lircd.conf", "remote": "NorthQ_6400", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/northq/6400.lircd.conf", "remote": "NorthQ_6400", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv", "audio"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

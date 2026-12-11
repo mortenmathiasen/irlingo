@@ -1,6 +1,7 @@
 {
     "description": "DVD (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/sony/RMT-D100A.lircd.conf", "remote": "DVD", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/sony/RMT-D100A.lircd.conf", "remote": "DVD", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 40000,
     "dutycycle": 0.5,
     "symboldefinitions": {

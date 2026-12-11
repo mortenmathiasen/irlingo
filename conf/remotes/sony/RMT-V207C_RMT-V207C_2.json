@@ -1,6 +1,7 @@
 {
     "description": "RMT-V207C (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/sony/RMT-V207C.lircd.conf", "remote": "RMT-V207C", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/sony/RMT-V207C.lircd.conf", "remote": "RMT-V207C", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv", "player"],
     "frequency": 40000,
     "dutycycle": 0.5,
     "symboldefinitions": {

@@ -1,6 +1,7 @@
 {
     "description": "RCA312W_TV (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/rca/RCA312W.lircd.conf", "remote": "RCA312W_TV", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/rca/RCA312W.lircd.conf", "remote": "RCA312W_TV", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv"],
     "frequency": 58000,
     "dutycycle": 0.5,
     "symboldefinitions": {

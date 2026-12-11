@@ -1,6 +1,7 @@
 {
     "description": "Daewoo_DV-F24D (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/daewoo/DV-F24D.lircd.conf", "remote": "Daewoo_DV-F24D", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/daewoo/DV-F24D.lircd.conf", "remote": "Daewoo_DV-F24D", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

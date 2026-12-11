@@ -1,6 +1,7 @@
 {
     "description": "Technisat_TTS35AI.conf (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/technisat/TTS35AI.lircd.conf", "remote": "Technisat_TTS35AI.conf", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/technisat/TTS35AI.lircd.conf", "remote": "Technisat_TTS35AI.conf", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

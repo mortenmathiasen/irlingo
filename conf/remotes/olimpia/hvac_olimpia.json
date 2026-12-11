@@ -1,5 +1,6 @@
 {
     "description": "Olimpia Splendid Maestro, as the olimpia model of arduino-heatpumpir",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

@@ -1,6 +1,7 @@
 {
     "description": "YAMAHA-RAV294 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/yamaha/RAV294.lircd.conf", "remote": "YAMAHA-RAV294", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/yamaha/RAV294.lircd.conf", "remote": "YAMAHA-RAV294", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv", "player", "audio"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

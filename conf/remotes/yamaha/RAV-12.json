@@ -1,6 +1,7 @@
 {
     "description": "YAMAHA_RAV-12 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/yamaha/RAV-12.lircd.conf", "remote": "YAMAHA_RAV-12", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/yamaha/RAV-12.lircd.conf", "remote": "YAMAHA_RAV-12", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["audio"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

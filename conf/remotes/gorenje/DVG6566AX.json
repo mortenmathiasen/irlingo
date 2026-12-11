@@ -1,6 +1,7 @@
 {
     "description": "Gorenje_DVG6566AX (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/gorenje/DVG6566AX.lircd.conf", "remote": "Gorenje_DVG6566AX", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/gorenje/DVG6566AX.lircd.conf", "remote": "Gorenje_DVG6566AX", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["other"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

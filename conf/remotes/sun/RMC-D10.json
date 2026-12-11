@@ -1,6 +1,7 @@
 {
     "description": "sun (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/sun/RMC-D10.lircd.conf", "remote": "sun", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/sun/RMC-D10.lircd.conf", "remote": "sun", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["other"],
     "frequency": 40000,
     "dutycycle": 0.5,
     "symboldefinitions": {

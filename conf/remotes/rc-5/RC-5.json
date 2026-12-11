@@ -1,6 +1,7 @@
 {
     "description": "PHILIPS_RC-5 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/rc-5/RC-5.lircd.conf", "remote": "PHILIPS_RC-5", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/rc-5/RC-5.lircd.conf", "remote": "PHILIPS_RC-5", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv", "player", "audio"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

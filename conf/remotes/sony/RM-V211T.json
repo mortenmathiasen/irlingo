@@ -1,6 +1,7 @@
 {
     "description": "RM-V211T (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/sony/RM-V211T.lircd.conf", "remote": "RM-V211T", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/sony/RM-V211T.lircd.conf", "remote": "RM-V211T", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player", "computer"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

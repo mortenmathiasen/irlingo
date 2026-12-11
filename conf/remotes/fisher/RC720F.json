@@ -1,6 +1,7 @@
 {
     "description": "Fisher_RC720F (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/fisher/RC720F.lircd.conf", "remote": "Fisher_RC720F", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/fisher/RC720F.lircd.conf", "remote": "Fisher_RC720F", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

@@ -1,6 +1,7 @@
 {
     "description": "galaxis_rc1 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/galaxis/RC1.lircd.conf", "remote": "galaxis_rc1", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/galaxis/RC1.lircd.conf", "remote": "galaxis_rc1", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

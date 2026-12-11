@@ -1,5 +1,6 @@
 {
     "description": "Panasonic E9/E12-DKE (remote A75C2616), as the panasonic_dke model of arduino-heatpumpir",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

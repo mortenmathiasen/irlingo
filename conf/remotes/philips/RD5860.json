@@ -1,6 +1,7 @@
 {
     "description": "rd5860.conf (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/philips/RD5860.lircd.conf", "remote": "rd5860.conf", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/philips/RD5860.lircd.conf", "remote": "rd5860.conf", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

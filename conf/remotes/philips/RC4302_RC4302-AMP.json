@@ -1,6 +1,7 @@
 {
     "description": "RC4302-AMP (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/philips/RC4302.lircd.conf", "remote": "RC4302-AMP", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/philips/RC4302.lircd.conf", "remote": "RC4302-AMP", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["audio"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

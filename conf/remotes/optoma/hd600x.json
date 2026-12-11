@@ -1,6 +1,7 @@
 {
     "description": "OptomaHD600X (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/optoma/hd600x.lircd.conf", "remote": "OptomaHD600X", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/optoma/hd600x.lircd.conf", "remote": "OptomaHD600X", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["other"],
     "frequency": 38000,
     "dutycycle": 0.33,
     "symboldefinitions": {

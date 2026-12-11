@@ -1,6 +1,7 @@
 {
     "description": "Sony_RMT-D143E-TV (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/sony/RMT-D143E.lircd.conf", "remote": "Sony_RMT-D143E-TV", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/sony/RMT-D143E.lircd.conf", "remote": "Sony_RMT-D143E-TV", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv"],
     "frequency": 40000,
     "dutycycle": 0.5,
     "symboldefinitions": {

@@ -1,6 +1,7 @@
 {
     "description": "Philips_SF172_200 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/philips/SF172_200.lircd.conf", "remote": "Philips_SF172_200", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/philips/SF172_200.lircd.conf", "remote": "Philips_SF172_200", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["settopbox", "audio"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

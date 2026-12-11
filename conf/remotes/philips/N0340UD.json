@@ -1,6 +1,7 @@
 {
     "description": "Philips_N0340UD (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/philips/N0340UD.lircd.conf", "remote": "Philips_N0340UD", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/philips/N0340UD.lircd.conf", "remote": "Philips_N0340UD", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

@@ -1,6 +1,7 @@
 {
     "description": "RM-DM7 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/sony/RM-DM7.lircd.conf", "remote": "RM-DM7", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/sony/RM-DM7.lircd.conf", "remote": "RM-DM7", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player", "audio"],
     "frequency": 40000,
     "dutycycle": 0.5,
     "symboldefinitions": {

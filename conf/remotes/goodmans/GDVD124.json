@@ -1,6 +1,7 @@
 {
     "description": "GOODMAN_GDVD124 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/goodmans/GDVD124.lircd.conf", "remote": "GOODMAN_GDVD124", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/goodmans/GDVD124.lircd.conf", "remote": "GOODMAN_GDVD124", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player", "audio"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

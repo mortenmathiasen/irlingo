@@ -1,6 +1,7 @@
 {
     "description": "RC-27 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/cce/RC-27.lircd.conf", "remote": "RC-27", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/cce/RC-27.lircd.conf", "remote": "RC-27", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

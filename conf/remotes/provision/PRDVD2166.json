@@ -1,6 +1,7 @@
 {
     "description": "Provision_PRDVD2166 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/provision/PRDVD2166.lircd.conf", "remote": "Provision_PRDVD2166", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/provision/PRDVD2166.lircd.conf", "remote": "Provision_PRDVD2166", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["settopbox"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

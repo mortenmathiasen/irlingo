@@ -1,6 +1,7 @@
 {
     "description": "MeliconiSpeedy2 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/meliconi/Speedy2.lircd.conf", "remote": "MeliconiSpeedy2", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/meliconi/Speedy2.lircd.conf", "remote": "MeliconiSpeedy2", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv", "player"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

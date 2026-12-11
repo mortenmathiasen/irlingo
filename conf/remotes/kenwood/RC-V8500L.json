@@ -1,6 +1,7 @@
 {
     "description": "RC-V8500L (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/kenwood/RC-V8500L.lircd.conf", "remote": "RC-V8500L", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/kenwood/RC-V8500L.lircd.conf", "remote": "RC-V8500L", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["audio"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

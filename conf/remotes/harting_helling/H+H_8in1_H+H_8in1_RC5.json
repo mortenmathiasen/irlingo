@@ -1,6 +1,7 @@
 {
     "description": "H+H_8in1_RC5 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/harting_helling/H+H_8in1.lircd.conf", "remote": "H+H_8in1_RC5", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/harting_helling/H+H_8in1.lircd.conf", "remote": "H+H_8in1_RC5", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["audio"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

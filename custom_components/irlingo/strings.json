@@ -1,13 +1,29 @@
 {
   "config": {
     "abort": {
-      "no_infrared_emitters": "No infrared emitter found. Set up an integration that provides one first, e.g. an ESPHome device with an IR transmitter or a Broadlink remote."
+      "no_infrared_emitters": "No infrared emitter found. Set up an integration that provides one first, e.g. an ESPHome device with an IR transmitter or a Broadlink remote.",
+      "reconfigure_successful": "The remote now sends through the new infrared emitter."
     },
     "error": {
       "cannot_load": "This remote cannot be loaded."
     },
     "step": {
       "user": {
+        "title": "Add a remote",
+        "description": "Choose the manufacturer of the device you want to control, or first filter the remotes by type of device.",
+        "menu_options": {
+          "manufacturer": "Choose the manufacturer",
+          "device_type": "Filter by type of device"
+        }
+      },
+      "device_type": {
+        "title": "Add a remote",
+        "description": "Choose the type of device you want to control. The types of remotes converted from LIRC are guessed from their descriptions and keys; if you cannot find your remote, start again without the filter.",
+        "data": {
+          "device_type": "Type of device"
+        }
+      },
+      "manufacturer": {
         "title": "Add a remote",
         "description": "Choose the manufacturer of the device you want to control.",
         "data": {
@@ -27,6 +43,16 @@
           "infrared_emitter_entity_id": "The infrared emitter entity that sends the codes.",
           "name": "Optional; the remote's name when left empty."
         }
+      },
+      "reconfigure": {
+        "title": "Change the infrared emitter",
+        "description": "Choose the infrared emitter that sends the codes of {remote}, e.g. after replacing the old one. The remote's entities keep their ids.",
+        "data": {
+          "infrared_emitter_entity_id": "Infrared emitter"
+        },
+        "data_description": {
+          "infrared_emitter_entity_id": "The infrared emitter entity that sends the codes."
+        }
       }
     }
   },
@@ -34,6 +60,22 @@
     "remote": {
       "remote": {
         "name": "Remote"
+      }
+    }
+  },
+  "selector": {
+    "device_type": {
+      "options": {
+        "climate": "Air conditioner or heat pump",
+        "tv": "TV",
+        "settopbox": "Set-top box, satellite or cable receiver",
+        "player": "DVD, Blu-ray or video player or recorder",
+        "audio": "Audio: amplifier, receiver, CD, radio",
+        "projector": "Projector",
+        "computer": "PC or media center",
+        "fan": "Fan",
+        "light": "Light",
+        "other": "Other"
       }
     }
   }

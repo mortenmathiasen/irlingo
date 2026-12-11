@@ -1,6 +1,7 @@
 {
     "description": "lircd.bench-KH6777.conf (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/bench/KH6777.lircd.conf", "remote": "lircd.bench-KH6777.conf", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/bench/KH6777.lircd.conf", "remote": "lircd.bench-KH6777.conf", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

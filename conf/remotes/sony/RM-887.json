@@ -1,6 +1,7 @@
 {
     "description": "RM-887 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/sony/RM-887.lircd.conf", "remote": "RM-887", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/sony/RM-887.lircd.conf", "remote": "RM-887", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv", "settopbox"],
     "frequency": 40000,
     "dutycycle": 0.5,
     "symboldefinitions": {

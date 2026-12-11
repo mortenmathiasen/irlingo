@@ -1,6 +1,7 @@
 {
     "description": "DVICO_FusionRemote (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/dvico/FusionRemote.lircd.conf", "remote": "DVICO_FusionRemote", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/dvico/FusionRemote.lircd.conf", "remote": "DVICO_FusionRemote", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["computer"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

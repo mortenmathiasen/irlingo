@@ -1,5 +1,6 @@
 {
     "description": "Panasonic LKE air conditioners, as the panasonic_lke model of arduino-heatpumpir",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

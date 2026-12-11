@@ -1,6 +1,7 @@
 {
     "description": "LeadTek_Y0400046 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/leadtek/Y0400046.lircd.conf", "remote": "LeadTek_Y0400046", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/leadtek/Y0400046.lircd.conf", "remote": "LeadTek_Y0400046", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["computer"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

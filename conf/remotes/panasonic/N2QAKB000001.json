@@ -1,6 +1,7 @@
 {
     "description": "N2QAKB000001 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/panasonic/N2QAKB000001.lircd.conf", "remote": "N2QAKB000001", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/panasonic/N2QAKB000001.lircd.conf", "remote": "N2QAKB000001", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["other"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

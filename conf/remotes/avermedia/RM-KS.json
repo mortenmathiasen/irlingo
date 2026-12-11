@@ -1,6 +1,7 @@
 {
     "description": "avermedia-rm-ks (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/avermedia/RM-KS.lircd.conf", "remote": "avermedia-rm-ks", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/avermedia/RM-KS.lircd.conf", "remote": "avermedia-rm-ks", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["computer"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

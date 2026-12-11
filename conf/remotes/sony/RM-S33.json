@@ -1,6 +1,7 @@
 {
     "description": "irr (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/sony/RM-S33.lircd.conf", "remote": "irr", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/sony/RM-S33.lircd.conf", "remote": "irr", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["audio"],
     "frequency": 40000,
     "dutycycle": 0.5,
     "symboldefinitions": {

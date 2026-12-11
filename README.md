@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/mortenmathiasen/irlingo/actions/workflows/ci.yml/badge.svg)](https://github.com/mortenmathiasen/irlingo/actions/workflows/ci.yml)
 
-irlingo (formerly PIIR) sends infrared signals like remote controls do, to TVs, receivers, air conditioners, heat pumps and anything else with an IR receiver. It comes with more than 3000 remotes, 47 of them for air conditioners and heat pumps, and supports any signal, including long air conditioner codes. The same remotes and encoder run as:
+irlingo (formerly PIIR) sends infrared signals like remote controls do, to TVs, receivers, air conditioners, heat pumps and anything else with an IR receiver. It comes with more than 3000 remotes, 52 of them for air conditioners and heat pumps, and supports any signal, including long air conditioner codes. The same remotes and encoder run as:
 
 - **a Home Assistant integration**, installed from HACS, sending through an ESP32, a Broadlink or any other infrared emitter Home Assistant has,
 - **an ESPHome component** on an ESP32 or a Tuya IR blaster, with or without Home Assistant,

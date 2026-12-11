@@ -1,6 +1,7 @@
 {
     "description": "DAT (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/sony/RM-D57A.lircd.conf", "remote": "DAT", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/sony/RM-D57A.lircd.conf", "remote": "DAT", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 40000,
     "dutycycle": 0.5,
     "symboldefinitions": {

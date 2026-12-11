@@ -1,6 +1,7 @@
 {
     "description": "CTTC-CLA_Tronic (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/cttc/CLA_Tronic.lircd.conf", "remote": "CTTC-CLA_Tronic", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/cttc/CLA_Tronic.lircd.conf", "remote": "CTTC-CLA_Tronic", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

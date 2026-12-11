@@ -716,6 +716,23 @@ class Commands(unittest.TestCase):
         with open(os.path.join(out_dir, "brand", "one.json")) as f:
             data = json.load(f)
         self.assertEqual("remotes/brand/one.lircd.conf", data["source"]["lirc-remotes"])
+        self.assertEqual(["description", "source", "types"], list(data)[:3])
+        self.assertEqual(["other"], data["types"])
+
+    def test_convert_types_from_header(self):
+        header = """\
+            #
+            # brand:                       Brand
+            # model no. of remote control: RC-1
+            # devices being controlled by this remote:
+            # VCR, TV, SAT
+            #
+            """
+        path = self.write("src/brand/rc1.lircd.conf", header + NEC)
+        out_dir = os.path.join(self.dir, "out")
+        self.run_main("convert", "-o", out_dir, path)
+        with open(os.path.join(out_dir, "rc1.json")) as f:
+            self.assertEqual(["tv", "settopbox", "player"], json.load(f)["types"])
 
     def test_convert_single_file_reports_to_stderr(self):
         path = self.write("x.lircd.conf", NEC.replace("SPACE_ENC", "XMP"))
@@ -784,6 +801,53 @@ class Commands(unittest.TestCase):
         with self.assertRaises(SystemExit):
             with contextlib.redirect_stdout(io.StringIO()):
                 L.main(["--version"])
+
+
+class DeviceTypes(unittest.TestCase):
+    def types(self, comments="", file_name="RC-1", remote_name="RC-1", keys=(), remotes_in_file=1):
+        return L.device_types(textwrap.dedent(comments), file_name, remote_name, list(keys), remotes_in_file)
+
+    def test_controlled_devices(self):
+        self.assertEqual(["tv"], self.types("devices being controlled by this remote:\nPhilips 32PFL TV\n\n"))
+        self.assertEqual(["climate"], self.types("devices being controlled by this remote: window AC unit\n"))
+        self.assertEqual(["player"], self.types("devices being controlled by this remote: Sony DVD player\n"))
+        self.assertEqual(["audio"], self.types("devices being controlled by this remote: Sony CD player\n"))
+
+    def test_universal_remote_has_every_type(self):
+        comments = "devices being controlled by this remote:\nMore than 400 TV,VCR,CD,DVD,CAB, SAT,AUX\n"
+        self.assertEqual(["tv", "settopbox", "player", "audio"], self.types(comments))
+
+    def test_a_satellite_receiver_is_not_audio(self):
+        comments = "devices being controlled by this remote: digital satellite receiver\n"
+        self.assertEqual(["settopbox"], self.types(comments))
+        self.assertEqual(["settopbox"], self.types("devices being controlled by this remote: Fresat receiver SAT\n"))
+        self.assertEqual(["audio"], self.types("devices being controlled by this remote: Sony Stereo Receiver\n"))
+
+    def test_the_recording_receiver_is_not_the_device(self):
+        self.assertEqual(["other"], self.types("devices being controlled by this remote: homebrew ir receiver\n"))
+
+    def test_addresses_are_not_words(self):
+        # .ac. of an e-mail address is no air conditioner
+        self.assertEqual(["other"], self.types("contributed by someone (someone@cs.york.ac.uk)\n"))
+
+    def test_name(self):
+        self.assertEqual(["player"], self.types(file_name="RMT-V402", remote_name="Sony_RM-V402-VCR"))
+
+    def test_name_of_a_remote_among_several_in_a_file(self):
+        comments = "devices being controlled by this remote: TV, VCR\n"
+        self.assertEqual(["tv"], self.types(comments, remote_name="RC-1_TV", remotes_in_file=2))
+        self.assertEqual(["tv", "player"], self.types(comments, remote_name="RC-1", remotes_in_file=2))
+
+    def test_other_comments_when_no_devices_are_named(self):
+        self.assertEqual(["light"], self.types("LED strip remote\n"))
+
+    def test_keys(self):
+        tv = ["KEY_POWER", "KEY_CHANNELUP", "KEY_CHANNELDOWN", "KEY_VOLUMEUP", "KEY_VOLUMEDOWN"]
+        self.assertEqual(["tv"], self.types(keys=tv))
+        self.assertEqual(["settopbox"], self.types(keys=tv + ["KEY_EPG"]))
+        self.assertEqual(["player"], self.types(keys=["KEY_PLAY", "KEY_STOP", "KEY_EJECTCD"]))
+        self.assertEqual(["audio"], self.types(keys=["KEY_VOLUMEUP", "KEY_TUNER", "KEY_CD", "KEY_TAPE"]))
+        self.assertEqual(["other"], self.types(keys=["KEY_1", "KEY_2"]))
 
 
 if __name__ == "__main__":

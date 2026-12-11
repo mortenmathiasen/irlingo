@@ -1,5 +1,6 @@
 {
     "description": "Carrier MCA air conditioners, as the carrier_mca model of arduino-heatpumpir",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

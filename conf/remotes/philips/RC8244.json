@@ -1,6 +1,7 @@
 {
     "description": "Philips_RC8244 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/philips/RC8244.lircd.conf", "remote": "Philips_RC8244", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/philips/RC8244.lircd.conf", "remote": "Philips_RC8244", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["other"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

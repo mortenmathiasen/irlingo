@@ -1,6 +1,7 @@
 {
     "description": "Mvision_FCIS7000E+ (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/mvision/FCIS7000E+.lircd.conf", "remote": "Mvision_FCIS7000E+", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/mvision/FCIS7000E+.lircd.conf", "remote": "Mvision_FCIS7000E+", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["settopbox"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

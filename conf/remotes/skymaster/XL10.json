@@ -1,6 +1,7 @@
 {
     "description": "Skymaster_XL10 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/skymaster/XL10.lircd.conf", "remote": "Skymaster_XL10", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/skymaster/XL10.lircd.conf", "remote": "Skymaster_XL10", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["settopbox"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

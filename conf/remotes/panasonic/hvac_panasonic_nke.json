@@ -1,5 +1,6 @@
 {
     "description": "Panasonic E9/E12-NKE, as the panasonic_nke model of arduino-heatpumpir",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

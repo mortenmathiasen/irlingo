@@ -1,5 +1,6 @@
 {
     "description": "LED candles, remote with ON/OFF for each of 4 candles, all on/off and timer (recorded with tools/ircapture.py)",
+    "types": ["light"],
     "frequency": 38000,
     "dutycycle": 0.35,
     "symboldefinitions": {

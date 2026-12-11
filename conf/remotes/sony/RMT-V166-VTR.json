@@ -1,6 +1,7 @@
 {
     "description": "RMT-V166-VTR (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/sony/RMT-V166-VTR.lircd.conf", "remote": "RMT-V166-VTR", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/sony/RMT-V166-VTR.lircd.conf", "remote": "RMT-V166-VTR", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 40000,
     "dutycycle": 0.5,
     "symboldefinitions": {

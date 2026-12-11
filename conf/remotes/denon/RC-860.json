@@ -1,6 +1,7 @@
 {
     "description": "amp (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/denon/RC-860.lircd.conf", "remote": "amp", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/denon/RC-860.lircd.conf", "remote": "amp", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["audio"],
     "frequency": 32000,
     "dutycycle": 0.5,
     "symboldefinitions": {

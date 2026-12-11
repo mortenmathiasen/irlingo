@@ -1,6 +1,7 @@
 {
     "description": "EUR64798 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/technics/EUR64798.lircd.conf", "remote": "EUR64798", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/technics/EUR64798.lircd.conf", "remote": "EUR64798", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

@@ -1,6 +1,7 @@
 {
     "description": "G0412GE (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/sharp/G0412GE.lircd.conf", "remote": "G0412GE", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/sharp/G0412GE.lircd.conf", "remote": "G0412GE", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

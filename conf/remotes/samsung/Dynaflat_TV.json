@@ -1,6 +1,7 @@
 {
     "description": "Samsung-Dynaflat_TV (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/samsung/Dynaflat_TV.lircd.conf", "remote": "Samsung-Dynaflat_TV", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/samsung/Dynaflat_TV.lircd.conf", "remote": "Samsung-Dynaflat_TV", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

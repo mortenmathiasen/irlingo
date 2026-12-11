@@ -1,6 +1,7 @@
 {
     "description": "RMT-V676B (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/sony/RMT-V676B.lircd.conf", "remote": "RMT-V676B", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/sony/RMT-V676B.lircd.conf", "remote": "RMT-V676B", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

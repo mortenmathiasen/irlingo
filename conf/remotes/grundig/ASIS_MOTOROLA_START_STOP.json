@@ -1,6 +1,7 @@
 {
     "description": "MOTOROLA_START/STOP (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/grundig/ASIS.lircd.conf", "remote": "MOTOROLA_START/STOP", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/grundig/ASIS.lircd.conf", "remote": "MOTOROLA_START/STOP", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["other"],
     "frequency": 32000,
     "dutycycle": 0.25,
     "symboldefinitions": {

@@ -39,11 +39,23 @@ async def test_flow_without_emitters(hass: HomeAssistant) -> None:
     assert result["reason"] == "no_infrared_emitters"
 
 
+def options(result, field: str) -> list[str]:
+    """The values a select field of a flow form offers."""
+    selector = next(value for key, value in result["data_schema"].schema.items() if key == field)
+    return [option["value"] if isinstance(option, dict) else option for option in selector.config["options"]]
+
+
 async def test_flow(hass: HomeAssistant, emitter) -> None:
-    """Manufacturer, then remote, emitter and name."""
+    """Manufacturer, then remote, emitter and name: without filtering by type."""
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    assert result["type"] is FlowResultType.FORM
+    assert result["type"] is FlowResultType.MENU
     assert result["step_id"] == "user"
+    assert result["menu_options"] == ["manufacturer", "device_type"]
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "manufacturer"})
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "manufacturer"
+    assert "sony" in options(result, "manufacturer")
+    assert "panasonic" in options(result, "manufacturer")
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"manufacturer": "sony"})
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "remote"
@@ -61,6 +73,58 @@ async def test_flow(hass: HomeAssistant, emitter) -> None:
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Living room TV"
     assert result["data"] == {CONF_REMOTE: "sony/RM-ED011", CONF_INFRARED_EMITTER_ENTITY_ID: EMITTER}
+
+
+async def test_flow_by_type(hass: HomeAssistant, emitter) -> None:
+    """Filtered by a type of device: the manufacturers and remotes of that type only."""
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "device_type"})
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "device_type"
+    assert options(result, "device_type")[:2] == ["climate", "tv"]
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"device_type": "climate"})
+    assert result["step_id"] == "manufacturer"
+    manufacturers = options(result, "manufacturer")
+    assert "lg" in manufacturers
+    assert "panasonic" in manufacturers
+    assert "sony" not in manufacturers
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"manufacturer": "lg"})
+    assert result["step_id"] == "remote"
+    # irlingo's own and an air conditioner remote from the LIRC database
+    assert options(result, CONF_REMOTE) == ["lg/6711A20015N", "lg/hvac_lg"]
+
+    with pytest.raises(InvalidData):  # an LG TV remote is not an air conditioner
+        await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_REMOTE: "lg/AKB72915207", CONF_INFRARED_EMITTER_ENTITY_ID: EMITTER}
+        )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_REMOTE: "lg/hvac_lg", CONF_INFRARED_EMITTER_ENTITY_ID: EMITTER}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"] == {CONF_REMOTE: "lg/hvac_lg", CONF_INFRARED_EMITTER_ENTITY_ID: EMITTER}
+
+
+async def test_reconfigure_emitter(hass: HomeAssistant, emitter, second_emitter) -> None:
+    """The emitter of a remote can be changed; its entities keep their ids and send through the new one."""
+    entry = await add_remote(hass, "sony/RM-ED011", "TV")
+    registry = er.async_get(hass)
+    power = registry.async_get_entity_id("button", DOMAIN, f"{entry.entry_id}_key_KEY_POWER")
+
+    result = await entry.start_reconfigure_flow(hass)
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "reconfigure"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_INFRARED_EMITTER_ENTITY_ID: "infrared.other_emitter"}
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    await hass.async_block_till_done()
+    assert entry.data == {CONF_REMOTE: "sony/RM-ED011", CONF_INFRARED_EMITTER_ENTITY_ID: "infrared.other_emitter"}
+
+    assert registry.async_get_entity_id("button", DOMAIN, f"{entry.entry_id}_key_KEY_POWER") == power
+    await hass.services.async_call("button", "press", {"entity_id": power}, blocking=True)
+    assert len(second_emitter.commands) == 1
+    assert emitter.commands == []
 
 
 async def test_tv_buttons_and_remote(hass: HomeAssistant, emitter) -> None:

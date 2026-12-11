@@ -1,6 +1,7 @@
 {
     "description": "Video7-RC750 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/video7/RC750.lircd.conf", "remote": "Video7-RC750", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/video7/RC750.lircd.conf", "remote": "Video7-RC750", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

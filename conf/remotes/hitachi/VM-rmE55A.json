@@ -1,6 +1,7 @@
 {
     "description": "HITACHI_VM-rmE55A (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/hitachi/VM-rmE55A.lircd.conf", "remote": "HITACHI_VM-rmE55A", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/hitachi/VM-rmE55A.lircd.conf", "remote": "HITACHI_VM-rmE55A", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

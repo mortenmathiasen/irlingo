@@ -1,5 +1,6 @@
 {
     "description": "Gree air conditioners with remote YAC, as the greeyac model of arduino-heatpumpir",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

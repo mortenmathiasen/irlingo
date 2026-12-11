@@ -1,6 +1,7 @@
 {
     "description": "AVerMedia_RM-H7 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/avermedia/RM-H7.lircd.conf", "remote": "AVerMedia_RM-H7", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/avermedia/RM-H7.lircd.conf", "remote": "AVerMedia_RM-H7", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["computer"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

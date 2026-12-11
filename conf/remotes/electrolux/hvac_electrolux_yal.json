@@ -1,5 +1,6 @@
 {
     "description": "Electrolux air conditioners with remote YAL, as the electroluxyal model of arduino-heatpumpir",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

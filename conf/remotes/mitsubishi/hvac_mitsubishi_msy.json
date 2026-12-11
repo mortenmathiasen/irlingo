@@ -1,5 +1,6 @@
 {
     "description": "Mitsubishi Electric MSY series, as the mitsubishi_msy model of arduino-heatpumpir (the clock is sent as 00:00)",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

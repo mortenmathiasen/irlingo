@@ -1,5 +1,6 @@
 {
     "description": "Panasonic HVAC remotes, e.g. JKE models",
+    "types": ["climate"],
     "checksums": [
 	{"type": "sum", "from": 8, "to": 25, "at": 26}
     ],

@@ -1,6 +1,7 @@
 {
     "description": "TECHNISAT_ST3004S (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/technisat/100TS008.lircd.conf", "remote": "TECHNISAT_ST3004S", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/technisat/100TS008.lircd.conf", "remote": "TECHNISAT_ST3004S", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["settopbox"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

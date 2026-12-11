@@ -1,6 +1,7 @@
 {
     "description": "Amstrad_DX3070 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/amstrad/DX3070.lircd.conf", "remote": "Amstrad_DX3070", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/amstrad/DX3070.lircd.conf", "remote": "Amstrad_DX3070", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

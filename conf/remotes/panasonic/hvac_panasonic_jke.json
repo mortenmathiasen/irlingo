@@ -1,5 +1,6 @@
 {
     "description": "Panasonic E9/E12-JKE; see also panasonic/hvac_panasonic, irlingo's own remote for these models, as the panasonic_jke model of arduino-heatpumpir",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

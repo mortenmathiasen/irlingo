@@ -1,6 +1,7 @@
 {
     "description": "Grundig_TP_800_HOTEL (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/grundig/TP_800_HOTEL.lircd.conf", "remote": "Grundig_TP_800_HOTEL", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/grundig/TP_800_HOTEL.lircd.conf", "remote": "Grundig_TP_800_HOTEL", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv"],
     "frequency": 32000,
     "dutycycle": 0.25,
     "symboldefinitions": {

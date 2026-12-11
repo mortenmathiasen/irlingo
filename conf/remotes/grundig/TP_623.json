@@ -1,6 +1,7 @@
 {
     "description": "TP623 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/grundig/TP_623.lircd.conf", "remote": "TP623", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/grundig/TP_623.lircd.conf", "remote": "TP623", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

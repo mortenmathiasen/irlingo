@@ -1,6 +1,7 @@
 {
     "description": "TWC_UR4-P360-SONY (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/pioneer/UR4-P360.lircd.conf", "remote": "TWC_UR4-P360-SONY", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/pioneer/UR4-P360.lircd.conf", "remote": "TWC_UR4-P360-SONY", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["settopbox"],
     "frequency": 40000,
     "dutycycle": 0.5,
     "symboldefinitions": {

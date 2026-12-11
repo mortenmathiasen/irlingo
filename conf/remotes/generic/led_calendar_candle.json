@@ -1,5 +1,6 @@
 {
     "description": "LED calendar candle, remote with ON, OFF, +, - and TIMER (recorded with tools/ircapture.py)",
+    "types": ["light"],
     "frequency": 38000,
     "dutycycle": 0.36,
     "symboldefinitions": {

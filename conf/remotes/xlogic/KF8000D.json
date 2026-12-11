@@ -1,6 +1,7 @@
 {
     "description": "XLOGIC-KF8000D (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/xlogic/KF8000D.lircd.conf", "remote": "XLOGIC-KF8000D", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/xlogic/KF8000D.lircd.conf", "remote": "XLOGIC-KF8000D", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

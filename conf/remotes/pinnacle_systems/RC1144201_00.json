@@ -1,6 +1,7 @@
 {
     "description": "Pinnacle_300i (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/pinnacle_systems/RC1144201_00.lircd.conf", "remote": "Pinnacle_300i", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/pinnacle_systems/RC1144201_00.lircd.conf", "remote": "Pinnacle_300i", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["settopbox", "computer"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

@@ -1,6 +1,7 @@
 {
     "description": "SAE8000 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/scientific_atlanta/AT8400.lircd.conf", "remote": "SAE8000", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/scientific_atlanta/AT8400.lircd.conf", "remote": "SAE8000", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 56000,
     "dutycycle": 0.5,
     "symboldefinitions": {

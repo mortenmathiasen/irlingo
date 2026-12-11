@@ -1,6 +1,7 @@
 {
     "description": "Xbox_MCE (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/microsoft/Xbox_MCE.lircd.conf", "remote": "Xbox_MCE", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/microsoft/Xbox_MCE.lircd.conf", "remote": "Xbox_MCE", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player", "computer"],
     "frequency": 58000,
     "dutycycle": 0.5,
     "symboldefinitions": {

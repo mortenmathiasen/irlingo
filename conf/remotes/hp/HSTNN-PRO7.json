@@ -1,6 +1,7 @@
 {
     "description": "HP_Pavilion (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/hp/HSTNN-PRO7.lircd.conf", "remote": "HP_Pavilion", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/hp/HSTNN-PRO7.lircd.conf", "remote": "HP_Pavilion", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

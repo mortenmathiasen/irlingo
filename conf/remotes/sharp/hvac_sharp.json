@@ -1,5 +1,6 @@
 {
     "description": "Sharp AY-ZP40KR (remote CRMC-A788JBEZ), as the sharp model of arduino-heatpumpir",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

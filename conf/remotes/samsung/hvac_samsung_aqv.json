@@ -1,5 +1,6 @@
 {
     "description": "Samsung AQV12PSBN / AQV09ASA / AQV12MSAN (remote ARH-1362), as the samsung_aqv model of arduino-heatpumpir",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

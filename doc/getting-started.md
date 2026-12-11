@@ -2,7 +2,7 @@
 
 irlingo sends infrared codes like a remote control does: to TVs, receivers,
 air conditioners, heat pumps and anything else with an IR receiver. It comes
-with more than 3000 remotes, 47 of them for air conditioners and heat pumps,
+with more than 3000 remotes, 52 of them for air conditioners and heat pumps,
 and builds the code for any key or setting of a remote, e.g. *heat, 21 °C, fan
 auto*.
 

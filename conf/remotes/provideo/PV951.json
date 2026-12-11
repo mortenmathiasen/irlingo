@@ -1,6 +1,7 @@
 {
     "description": "PV951 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/provideo/PV951.lircd.conf", "remote": "PV951", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/provideo/PV951.lircd.conf", "remote": "PV951", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv", "computer"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

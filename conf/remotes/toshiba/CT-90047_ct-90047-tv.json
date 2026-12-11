@@ -1,6 +1,7 @@
 {
     "description": "ct-90047-tv (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/toshiba/CT-90047.lircd.conf", "remote": "ct-90047-tv", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/toshiba/CT-90047.lircd.conf", "remote": "ct-90047-tv", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

@@ -1,6 +1,7 @@
 {
     "description": "SONY_RM-934_TV_and_VCR_mode (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/sony/RM-934.lircd.conf", "remote": "SONY_RM-934_TV_and_VCR_mode", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/sony/RM-934.lircd.conf", "remote": "SONY_RM-934_TV_and_VCR_mode", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv", "player"],
     "frequency": 40000,
     "dutycycle": 0.5,
     "symboldefinitions": {

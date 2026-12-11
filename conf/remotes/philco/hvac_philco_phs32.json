@@ -1,5 +1,6 @@
 {
     "description": "Philco PHS32, as the philco_phs32 model of arduino-heatpumpir",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

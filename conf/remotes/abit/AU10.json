@@ -1,6 +1,7 @@
 {
     "description": "ABIT_WINDVD (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/abit/AU10.lircd.conf", "remote": "ABIT_WINDVD", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/abit/AU10.lircd.conf", "remote": "ABIT_WINDVD", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["audio"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

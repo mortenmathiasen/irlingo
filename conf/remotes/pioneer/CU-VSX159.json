@@ -1,6 +1,7 @@
 {
     "description": "Pioneer_CU-VSX159 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/pioneer/CU-VSX159.lircd.conf", "remote": "Pioneer_CU-VSX159", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/pioneer/CU-VSX159.lircd.conf", "remote": "Pioneer_CU-VSX159", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["audio"],
     "frequency": 39200,
     "dutycycle": 0.5,
     "symboldefinitions": {

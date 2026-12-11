@@ -1,5 +1,6 @@
 {
     "description": "Daikin air conditioners with remote ARC417, as the daikin_arc417 model of arduino-heatpumpir",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

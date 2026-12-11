@@ -1,6 +1,7 @@
 {
     "description": "Hitachi (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/hitachi/TV_VCR.lircd.conf", "remote": "Hitachi", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/hitachi/TV_VCR.lircd.conf", "remote": "Hitachi", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv", "player"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

@@ -1,6 +1,7 @@
 {
     "description": "RAX16 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/yamaha/RAX16.lircd.conf", "remote": "RAX16", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/yamaha/RAX16.lircd.conf", "remote": "RAX16", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv", "settopbox", "player", "audio", "computer"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

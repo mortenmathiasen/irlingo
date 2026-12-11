@@ -1,6 +1,7 @@
 {
     "description": "One4All_URC-7530 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/one_for_all/URC-7530.lircd.conf", "remote": "One4All_URC-7530", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/one_for_all/URC-7530.lircd.conf", "remote": "One4All_URC-7530", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 40000,
     "dutycycle": 0.5,
     "symboldefinitions": {

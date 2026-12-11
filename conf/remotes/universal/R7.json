@@ -1,6 +1,7 @@
 {
     "description": "URC-R7-Code_001 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/universal/R7.lircd.conf", "remote": "URC-R7-Code_001", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/universal/R7.lircd.conf", "remote": "URC-R7-Code_001", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["computer"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

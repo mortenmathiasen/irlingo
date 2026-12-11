@@ -1,6 +1,7 @@
 {
     "description": "Toshiba_CT-90038 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/toshiba/CT-90038.lircd.conf", "remote": "Toshiba_CT-90038", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/toshiba/CT-90038.lircd.conf", "remote": "Toshiba_CT-90038", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["projector"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

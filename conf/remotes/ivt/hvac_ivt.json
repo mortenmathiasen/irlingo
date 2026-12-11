@@ -1,5 +1,6 @@
 {
     "description": "IVT AY-XP12FR-N (remote CRMC-A673JBEZ), as the ivt model of arduino-heatpumpir",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

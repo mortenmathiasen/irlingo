@@ -6,7 +6,23 @@ DOMAIN: Final = "irlingo"
 
 CONF_REMOTE: Final = "remote"
 CONF_MANUFACTURER: Final = "manufacturer"
+CONF_DEVICE_TYPE: Final = "device_type"
 CONF_INFRARED_EMITTER_ENTITY_ID: Final = "infrared_emitter_entity_id"
+
+# The types of device a remote can control (its "types"), in the order offered;
+# remotes without types are "other"
+DEVICE_TYPES: Final = [
+    "climate",
+    "tv",
+    "settopbox",
+    "player",
+    "audio",
+    "projector",
+    "computer",
+    "fan",
+    "light",
+    "other",
+]
 
 # Carrier frequency for remotes that give none, as LIRC assumes
 DEFAULT_FREQUENCY: Final = 38000

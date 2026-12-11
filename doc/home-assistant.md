@@ -153,7 +153,7 @@ entities have:
   (a player's play keys first), and its other keys in a list below.
 
 Developer tools → Actions → *irlingo: Dashboard card*, choose the remote and
-perform the action. Copy the `yaml` of the response (without `yaml: |`), then
+perform the action. The response is the card: copy it with the copy button, then
 on the dashboard: Edit → Add card → Manual, and paste it. Change the card as you
 like; it is an ordinary card and does not change when the remote does.
 

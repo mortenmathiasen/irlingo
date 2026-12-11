@@ -1,4 +1,4 @@
-"""The irlingo.dashboard_card action: a dashboard card for a remote."""
+"""The irlingo.dashboard_card action: a dashboard card for a remote, as its response."""
 
 from __future__ import annotations
 
@@ -6,7 +6,6 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv, entity_registry as er
-from homeassistant.util.yaml import dump
 import voluptuous as vol
 
 from .card import climate_card, keys_card
@@ -29,8 +28,8 @@ def async_setup_services(hass: HomeAssistant) -> None:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_remote")
         if entry.state is not ConfigEntryState.LOADED:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="remote_not_loaded")
-        card = remote_card(hass, entry.entry_id, entry.title, entry.runtime_data)
-        return {"card": card, "yaml": dump(card)}
+        # The card itself, so that copying the whole response gives it
+        return remote_card(hass, entry.entry_id, entry.title, entry.runtime_data)
 
     hass.services.async_register(
         DOMAIN, SERVICE_DASHBOARD_CARD, dashboard_card, schema=SCHEMA, supports_response=SupportsResponse.ONLY

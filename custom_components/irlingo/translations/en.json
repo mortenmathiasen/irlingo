@@ -90,7 +90,7 @@
   "services": {
     "dashboard_card": {
       "name": "Dashboard card",
-      "description": "Builds a dashboard card for a remote: a thermostat for an air conditioner, the keys of other remotes laid out as on a remote. Copy the yaml of the response into a manual card.",
+      "description": "Builds a dashboard card for a remote: a thermostat for an air conditioner, the keys of other remotes laid out as on a remote. The response is the card: copy it into a manual card.",
       "fields": {
         "config_entry_id": {
           "name": "Remote",

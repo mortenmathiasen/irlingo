@@ -142,7 +142,7 @@ async def test_dashboard_card_of_a_tv(hass: HomeAssistant, emitter) -> None:
     response = await hass.services.async_call(
         DOMAIN, "dashboard_card", {"config_entry_id": entry.entry_id}, blocking=True, return_response=True
     )
-    card = response["card"]
+    card = response
     assert card["type"] == "vertical-stack"
     assert card["title"] == "Living room TV"
     registry = er.async_get(hass)
@@ -158,7 +158,6 @@ async def test_dashboard_card_of_a_tv(hass: HomeAssistant, emitter) -> None:
         "perform_action": "button.press",
         "target": {"entity_id": power},
     }
-    assert "type: vertical-stack" in response["yaml"]
 
 
 async def test_dashboard_card_of_an_air_conditioner(hass: HomeAssistant, emitter) -> None:
@@ -168,7 +167,7 @@ async def test_dashboard_card_of_an_air_conditioner(hass: HomeAssistant, emitter
         DOMAIN, "dashboard_card", {"config_entry_id": entry.entry_id}, blocking=True, return_response=True
     )
     climate = er.async_get(hass).async_get_entity_id("climate", DOMAIN, entry.entry_id)
-    card = response["card"]
+    card = response
     assert card["type"] == "thermostat"
     assert card["entity"] == climate
     assert card["features"][0]["type"] == "climate-hvac-modes"

@@ -10,13 +10,14 @@ irlingo (formerly PIIR) sends infrared signals like remote controls do, to TVs, 
 
 ![A living room where an IR emitter on the coffee table controls the TV, stereo, streaming box, candles, light, curtains, fan and air conditioner, all from a tablet](https://github.com/mortenmathiasen/irlingo/blob/master/doc/irlingo-home.png?raw=true)
 
-## What's new in 3.9.3
+## What's new in 3.10.0
 
-- **Panasonic heat pumps' 8/10 °C frost mode, however it is asked for**: heat at 8 or 10 °C now sends exactly the code recorded from a real remote, like `option=8` and `option=10`, whatever fan, louvre and option values come with it: from a thermostat card, `climate.set_temperature` or `remote.send_command`.
-- **The climate entity shows what was sent**: a thermostat card follows every code the remote sends, also with `remote.send_command` from an automation, and shows the mode, temperature and fan speed the code holds, e.g. fan VERYFAST in the Panasonic frost mode, see [Air conditioners](doc/home-assistant.md#air-conditioners).
-- **The arrows and the gauge skip temperatures the remote does not have**: a target in a gap between the remote's temperatures goes on to the next one in the direction it was changed, e.g. from 10 to 16 °C and back for the Panasonic remote with 8, 10 and 16 to 30 °C.
+- **LG, Haier, TCL and Whirlpool air conditioners**: five new remotes, `lg/hvac_lg`, `haier/hvac_haier_tundra`, `tcl/hvac_tcl112` (half degrees) and `whirlpool/hvac_whirlpool_dg11j1_3a` and `_91`, written from [infrared-protocols](https://github.com/home-assistant-libs/infrared-protocols), the library behind Home Assistant's infrared integrations. They send exactly what the library sends, see [Setting an air conditioner](doc/usage.md#setting-an-air-conditioner).
+- **Choosing remotes by type**: remotes have the [types](doc/remote-format.md#types) of device they control, and adding a remote in Home Assistant can filter the manufacturer and remote lists by type: air conditioner, TV, set-top box, player, audio, projector, PC, fan, light.
+- **A dashboard card for every remote**: the `irlingo.dashboard_card` action builds a card for a remote, a thermostat for an air conditioner or its keys laid out as on a remote, to paste into a manual card, see [A dashboard card](doc/home-assistant.md#a-dashboard-card).
+- **Changing a remote's emitter**: *Reconfigure* sends an existing remote through another infrared emitter; its entities keep their ids.
 
-3.9.2 fixed the louvres of the Panasonic frost mode and set the remote's carrier to the measured 36.7 kHz.
+3.9.3 made heat at 8/10 °C send the recorded Panasonic frost code and the climate entity follow every code sent.
 
 All releases and their changes: [releases](https://github.com/mortenmathiasen/irlingo/releases).
 
@@ -51,7 +52,7 @@ More in [irlingo in Home Assistant](doc/home-assistant.md).
 
    ```yaml
    external_components:
-     - source: github://mortenmathiasen/irlingo@v3.9.3
+     - source: github://mortenmathiasen/irlingo@v3.10.0
        components: [irlingo]
 
    remote_transmitter:
@@ -79,7 +80,7 @@ More in [irlingo on ESPHome](doc/esphome.md): buttons, automations and the suppo
 2. **Install the package** for your Pi from the [latest release](https://github.com/mortenmathiasen/irlingo/releases/latest), e.g. on a 64-bit Pi (see [Installation](doc/installation.md) for which one):
 
    ```
-   sudo apt install ./irlingo_3.9.3_aarch64.deb
+   sudo apt install ./irlingo_3.10.0_aarch64.deb
    ```
 
 3. **Enable the kernel IR transmitter** for the GPIO pin of the LED and reboot:

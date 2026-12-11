@@ -148,6 +148,8 @@ class _Layout:
                 self.give_back(cells)
                 return None
             buttons = [cell[1] for cell in cells if cell]
+            for button in buttons:
+                button["show_name"] = False  # the icon is the digit
             return _grid([*buttons[:9], _BLANK, buttons[9], _BLANK], 3)
         slots = {"power": POWER, "volume": VOLUME, "transport": TRANSPORT, "colours": COLOURS}[name]
         buttons = [cell[1] for cell in self.fill(slots) if cell]

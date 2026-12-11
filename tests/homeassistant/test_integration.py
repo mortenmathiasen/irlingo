@@ -153,6 +153,8 @@ async def test_dashboard_card_of_a_tv(hass: HomeAssistant, emitter) -> None:
     power = registry.async_get_entity_id("button", DOMAIN, f"{entry.entry_id}_key_KEY_POWER")
     first = card["cards"][0]["cards"][0]
     assert first["entity"] == power
+    digits = next(grid for grid in card["cards"] if grid.get("cards") and grid["cards"][0].get("name") == "1")
+    assert [b.get("show_name") for b in digits["cards"] if "entity" in b] == [False] * 10
     assert first["tap_action"] == {
         "action": "perform-action",
         "perform_action": "button.press",

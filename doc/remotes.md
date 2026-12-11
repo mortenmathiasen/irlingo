@@ -202,7 +202,7 @@ ir2irlingo derives a remote that sends the same codes as the library for 44 of t
 
 ## Air conditioners from infrared-protocols
 
-[infrared-protocols](https://github.com/home-assistant-libs/infrared-protocols) (MIT) is the library behind Home Assistant's infrared integrations. irlingo's LG, Haier Tundra, TCL112 and Whirlpool DG11J1 remotes are written from its source by [tools/infrared_protocols/derive.py](../tools/infrared_protocols/derive.py), which also compares the code of every combination of feature values with the library's: each must be identical, timings included. Its test vectors are the library's captures from real remotes (LG and TCL), the remote's default setting and every single change of it. The CI's Home Assistant tests repeat the comparison with the library version Home Assistant pins. To derive them again, e.g. after a change in the library:
+[infrared-protocols](https://github.com/home-assistant-libs/infrared-protocols) (MIT) is the library behind Home Assistant's infrared integrations. irlingo's LG, Haier Tundra, TCL112 and Whirlpool DG11J1 remotes are written from its source by [tools/infrared_protocols/derive.py](../tools/infrared_protocols/derive.py), which also compares the code of every combination of feature values with the library's: each must be identical, timings included. Its test vectors are the library's captures from real remotes (LG and TCL), the remote's default setting and every single change of it. CI repeats the comparison with the library version named in the remotes. To derive them again, e.g. after a change in the library:
 
 ```
 git clone https://github.com/home-assistant-libs/infrared-protocols.git

@@ -16,6 +16,7 @@ component send.
 - [Installing](#installing)
 - [Adding a remote](#adding-a-remote)
 - [Entities](#entities)
+- [A dashboard card](#a-dashboard-card)
 - [Sending from automations](#sending-from-automations)
 - [Air conditioners](#air-conditioners)
 - [Limitations](#limitations)
@@ -139,6 +140,22 @@ Each remote becomes a device with:
 The entities are unavailable while the emitter is. Remotes with a toggle bit
 send the other code every other press, as the real remote does; which one is
 next is kept across restarts.
+
+## A dashboard card
+
+The action `irlingo.dashboard_card` builds a card for a remote, with the ids its
+entities have:
+
+- an air conditioner gets a thermostat card with its modes and fan speeds;
+- a remote with keys gets its keys laid out as on the remote: power, mute and
+  input, volume and channel, the arrows around OK, the numbers, the play keys
+  and the colour keys, in an order fitting its [types](remote-format.md#types)
+  (a player's play keys first), and its other keys in a list below.
+
+Developer tools → Actions → *irlingo: Dashboard card*, choose the remote and
+perform the action. Copy the `yaml` of the response (without `yaml: |`), then
+on the dashboard: Edit → Add card → Manual, and paste it. Change the card as you
+like; it is an ordinary card and does not change when the remote does.
 
 ## Sending from automations
 

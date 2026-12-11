@@ -78,5 +78,25 @@
         "other": "Other"
       }
     }
+  },
+  "exceptions": {
+    "unknown_remote": {
+      "message": "This is not an irlingo remote."
+    },
+    "remote_not_loaded": {
+      "message": "The remote is not set up; check its infrared emitter."
+    }
+  },
+  "services": {
+    "dashboard_card": {
+      "name": "Dashboard card",
+      "description": "Builds a dashboard card for a remote: a thermostat for an air conditioner, the keys of other remotes laid out as on a remote. Copy the yaml of the response into a manual card.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Remote",
+          "description": "The remote to build the card for."
+        }
+      }
+    }
   }
 }

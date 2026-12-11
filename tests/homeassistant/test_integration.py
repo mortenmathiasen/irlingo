@@ -127,6 +127,63 @@ async def test_reconfigure_emitter(hass: HomeAssistant, emitter, second_emitter)
     assert emitter.commands == []
 
 
+def card_entities(card: dict) -> list[str]:
+    """Every entity a card and the cards in it show."""
+    found = [card["entity"]] if "entity" in card else []
+    found += [e for e in card.get("entities", []) if isinstance(e, str)]
+    for inner in card.get("cards", []):
+        found += card_entities(inner)
+    return found
+
+
+async def test_dashboard_card_of_a_tv(hass: HomeAssistant, emitter) -> None:
+    """A TV remote's card lays out its keys; every key is on it once, through its button."""
+    entry = await add_remote(hass, "sony/RM-ED011", "Living room TV")
+    response = await hass.services.async_call(
+        DOMAIN, "dashboard_card", {"config_entry_id": entry.entry_id}, blocking=True, return_response=True
+    )
+    card = response["card"]
+    assert card["type"] == "vertical-stack"
+    assert card["title"] == "Living room TV"
+    registry = er.async_get(hass)
+    buttons = sorted(
+        e.entity_id for e in er.async_entries_for_config_entry(registry, entry.entry_id) if e.domain == "button"
+    )
+    assert sorted(card_entities(card)) == buttons
+    power = registry.async_get_entity_id("button", DOMAIN, f"{entry.entry_id}_key_KEY_POWER")
+    first = card["cards"][0]["cards"][0]
+    assert first["entity"] == power
+    assert first["tap_action"] == {
+        "action": "perform-action",
+        "perform_action": "button.press",
+        "target": {"entity_id": power},
+    }
+    assert "type: vertical-stack" in response["yaml"]
+
+
+async def test_dashboard_card_of_an_air_conditioner(hass: HomeAssistant, emitter) -> None:
+    """An air conditioner's card is a thermostat with its modes and fan speeds."""
+    entry = await add_remote(hass, "panasonic/hvac_panasonic", "Heat pump")
+    response = await hass.services.async_call(
+        DOMAIN, "dashboard_card", {"config_entry_id": entry.entry_id}, blocking=True, return_response=True
+    )
+    climate = er.async_get(hass).async_get_entity_id("climate", DOMAIN, entry.entry_id)
+    card = response["card"]
+    assert card["type"] == "thermostat"
+    assert card["entity"] == climate
+    assert card["features"][0]["type"] == "climate-hvac-modes"
+    assert "heat" in card["features"][0]["hvac_modes"]
+    assert card["features"][1] == {"type": "climate-fan-modes", "style": "dropdown"}
+
+
+async def test_dashboard_card_of_no_remote(hass: HomeAssistant, emitter) -> None:
+    """Only an irlingo remote has a card."""
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            DOMAIN, "dashboard_card", {"config_entry_id": "nope"}, blocking=True, return_response=True
+        )
+
+
 async def test_tv_buttons_and_remote(hass: HomeAssistant, emitter) -> None:
     """A TV remote: a button per key, and remote.send_command."""
     entry = await add_remote(hass, "sony/RM-ED011", "TV")

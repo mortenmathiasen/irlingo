@@ -4,7 +4,8 @@
 usage: package_homeassistant.py --version VERSION --out ZIP
 
 The zip holds custom_components/irlingo/ and, in its remotes/ directory, every
-remote in conf/remotes without its test vectors, minified. HACS installs the
+remote in conf/remotes without its test vectors, minified, and remotes/index.json
+with the types of every remote, for choosing remotes by type. HACS installs the
 zip of a release into custom_components/irlingo/ (hacs.json: zip_release).
 The integration's manifest must have the version being released.
 """
@@ -36,12 +37,16 @@ def main():
             if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc":
                 archive.write(path, path.relative_to(INTEGRATION).as_posix())
                 files += 1
+        types = {}
         for path in sorted(REMOTES.glob("*/*.json")):
             remote = json.loads(path.read_text(encoding="utf-8"))
             remote.pop("tests", None)
             name = "remotes/" + path.relative_to(REMOTES).as_posix()
             archive.writestr(name, json.dumps(remote, separators=(",", ":"), ensure_ascii=False))
+            types[f"{path.parent.name}/{path.stem}"] = remote.get("types") or ["other"]
             remotes += 1
+        # custom_components/irlingo/remotes.py reads it (INDEX)
+        archive.writestr("remotes/index.json", json.dumps({"types": types}, separators=(",", ":")))
     print(f"{args.out}: {files} integration files, {remotes} remotes")
 
 

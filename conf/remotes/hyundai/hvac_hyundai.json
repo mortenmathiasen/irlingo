@@ -1,5 +1,6 @@
 {
     "description": "Hyundai air conditioners (remote Y512F2), probably a generic Gree model, as the hyundai model of arduino-heatpumpir",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

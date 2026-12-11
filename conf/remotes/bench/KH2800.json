@@ -1,6 +1,7 @@
 {
     "description": "kh2800 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/bench/KH2800.lircd.conf", "remote": "kh2800", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/bench/KH2800.lircd.conf", "remote": "kh2800", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["settopbox", "audio"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

@@ -1,5 +1,6 @@
 {
     "description": "Air conditioners with the generic remote ZH/JG-01, as the ZHJG01 model of arduino-heatpumpir",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

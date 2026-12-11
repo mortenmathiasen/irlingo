@@ -1,6 +1,7 @@
 {
     "description": "Tivo_S2_VOL (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/tivo/TIVO_Series_2.lircd.conf", "remote": "Tivo_S2_VOL", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/tivo/TIVO_Series_2.lircd.conf", "remote": "Tivo_S2_VOL", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["settopbox"],
     "frequency": 40000,
     "dutycycle": 0.5,
     "symboldefinitions": {

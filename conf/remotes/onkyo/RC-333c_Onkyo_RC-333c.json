@@ -1,6 +1,7 @@
 {
     "description": "Onkyo_RC-333c (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/onkyo/RC-333c.lircd.conf", "remote": "Onkyo_RC-333c", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/onkyo/RC-333c.lircd.conf", "remote": "Onkyo_RC-333c", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["audio"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

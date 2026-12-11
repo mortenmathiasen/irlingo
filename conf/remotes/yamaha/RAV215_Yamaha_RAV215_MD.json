@@ -1,6 +1,7 @@
 {
     "description": "Yamaha_RAV215_MD (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/yamaha/RAV215.lircd.conf", "remote": "Yamaha_RAV215_MD", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/yamaha/RAV215.lircd.conf", "remote": "Yamaha_RAV215_MD", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["audio"],
     "frequency": 38000,
     "dutycycle": 0.33,
     "symboldefinitions": {

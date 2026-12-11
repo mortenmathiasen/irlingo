@@ -1,6 +1,7 @@
 {
     "description": "Sony_RMT-V181N (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/sony/RMT-V181N.lircd.conf", "remote": "Sony_RMT-V181N", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/sony/RMT-V181N.lircd.conf", "remote": "Sony_RMT-V181N", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["other"],
     "frequency": 40000,
     "dutycycle": 0.5,
     "symboldefinitions": {

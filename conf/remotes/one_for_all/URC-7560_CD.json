@@ -1,6 +1,7 @@
 {
     "description": "CD (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/one_for_all/URC-7560.lircd.conf", "remote": "CD", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/one_for_all/URC-7560.lircd.conf", "remote": "CD", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["audio"],
     "frequency": 40000,
     "dutycycle": 0.5,
     "symboldefinitions": {

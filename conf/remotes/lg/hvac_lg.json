@@ -1,0 +1,413 @@
+{
+  "description": "LG air conditioners (LG2 protocol: 28 bits). Written from infrared-protocols 10.9.0 (MIT, github.com/home-assistant-libs/infrared-protocols), which Home Assistant's LG Infrared integration uses; tests 1-4 are its captures from a real remote. Every code also switches the unit on; DRY always sends 24 degrees and FAN none.",
+  "types": [
+    "climate"
+  ],
+  "frequency": 38000,
+  "dutycycle": 0.5,
+  "symboldefinitions": {
+    "H": {
+      "mark": 3200,
+      "space": 9900
+    },
+    "0": {
+      "mark": 550,
+      "space": 550
+    },
+    "1": {
+      "mark": 550,
+      "space": 1600
+    },
+    "E": {
+      "mark": 550,
+      "space": 0
+    },
+    "-": {
+      "mark": 0,
+      "space": 0
+    }
+  },
+  "template": "H-1000-1000-0000-0000-0111-0101-1100-E",
+  "features": {
+    "power": {
+      "ON": "",
+      "OFF": ""
+    },
+    "mode": {
+      "COOL": "            0000 0000",
+      "DRY": "            0000 0001",
+      "FAN": "            0000 0010",
+      "HEAT": "            0000 0100"
+    },
+    "temperature": {
+      "16": "                      0001",
+      "17": "                      0010",
+      "18": "                      0011",
+      "19": "                      0100",
+      "20": "                      0101",
+      "21": "                      0110",
+      "22": "                      0111",
+      "23": "                      1000",
+      "24": "                      1001",
+      "25": "                      1010",
+      "26": "                      1011",
+      "27": "                      1100",
+      "28": "                      1101",
+      "29": "                      1110",
+      "30": "                      1111"
+    },
+    "fan": {
+      "AUTO": "                           0101",
+      "QUIET": "                           0001",
+      "LOW": "                           0000",
+      "MEDIUM_LOW": "                           1001",
+      "MEDIUM": "                           0010",
+      "MEDIUM_HIGH": "                           1010",
+      "HIGH": "                           0100"
+    }
+  },
+  "overrides": [
+    {
+      "when": {
+        "mode": "DRY"
+      },
+      "code": "                      1001"
+    },
+    {
+      "when": {
+        "mode": "FAN"
+      },
+      "code": "                      0000"
+    }
+  ],
+  "variants": [
+    {
+      "when": {
+        "power": "OFF"
+      },
+      "template": "H-1000-1000-1100-0000-0000-0101-0001-E"
+    }
+  ],
+  "checksums": [
+    {
+      "type": "sum",
+      "unit": "nibble",
+      "from": 0,
+      "to": 5,
+      "at": 6,
+      "bitorder": "msb"
+    }
+  ],
+  "tests": [
+    {
+      "description": "Capture 0x8800B2D",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "26",
+        "fan": "MEDIUM"
+      },
+      "outcome": "H-1000-1000-0000-0000-1011-0010-1101-E"
+    },
+    {
+      "description": "Capture 0x8800992",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "24",
+        "fan": "MEDIUM_LOW"
+      },
+      "outcome": "H-1000-1000-0000-0000-1001-1001-0010-E"
+    },
+    {
+      "description": "Capture 0x88009A3",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "24",
+        "fan": "MEDIUM_HIGH"
+      },
+      "outcome": "H-1000-1000-0000-0000-1001-1010-0011-E"
+    },
+    {
+      "description": "Capture 0x88C0051",
+      "features": {
+        "power": "OFF",
+        "mode": "COOL",
+        "temperature": "22",
+        "fan": "AUTO"
+      },
+      "outcome": "H-1000-1000-1100-0000-0000-0101-0001-E"
+    },
+    {
+      "description": "Default setting",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "22",
+        "fan": "AUTO"
+      },
+      "outcome": "H-1000-1000-0000-0000-0111-0101-1100-E"
+    },
+    {
+      "description": "power OFF",
+      "features": {
+        "power": "OFF",
+        "mode": "COOL",
+        "temperature": "22",
+        "fan": "AUTO"
+      },
+      "outcome": "H-1000-1000-1100-0000-0000-0101-0001-E"
+    },
+    {
+      "description": "mode DRY",
+      "features": {
+        "power": "ON",
+        "mode": "DRY",
+        "temperature": "22",
+        "fan": "AUTO"
+      },
+      "outcome": "H-1000-1000-0000-0001-1001-0101-1111-E"
+    },
+    {
+      "description": "mode FAN",
+      "features": {
+        "power": "ON",
+        "mode": "FAN",
+        "temperature": "22",
+        "fan": "AUTO"
+      },
+      "outcome": "H-1000-1000-0000-0010-0000-0101-0111-E"
+    },
+    {
+      "description": "mode HEAT",
+      "features": {
+        "power": "ON",
+        "mode": "HEAT",
+        "temperature": "22",
+        "fan": "AUTO"
+      },
+      "outcome": "H-1000-1000-0000-0100-0111-0101-0000-E"
+    },
+    {
+      "description": "temperature 16",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "16",
+        "fan": "AUTO"
+      },
+      "outcome": "H-1000-1000-0000-0000-0001-0101-0110-E"
+    },
+    {
+      "description": "temperature 17",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "17",
+        "fan": "AUTO"
+      },
+      "outcome": "H-1000-1000-0000-0000-0010-0101-0111-E"
+    },
+    {
+      "description": "temperature 18",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "18",
+        "fan": "AUTO"
+      },
+      "outcome": "H-1000-1000-0000-0000-0011-0101-1000-E"
+    },
+    {
+      "description": "temperature 19",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "19",
+        "fan": "AUTO"
+      },
+      "outcome": "H-1000-1000-0000-0000-0100-0101-1001-E"
+    },
+    {
+      "description": "temperature 20",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "20",
+        "fan": "AUTO"
+      },
+      "outcome": "H-1000-1000-0000-0000-0101-0101-1010-E"
+    },
+    {
+      "description": "temperature 21",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "21",
+        "fan": "AUTO"
+      },
+      "outcome": "H-1000-1000-0000-0000-0110-0101-1011-E"
+    },
+    {
+      "description": "temperature 23",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "23",
+        "fan": "AUTO"
+      },
+      "outcome": "H-1000-1000-0000-0000-1000-0101-1101-E"
+    },
+    {
+      "description": "temperature 24",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "24",
+        "fan": "AUTO"
+      },
+      "outcome": "H-1000-1000-0000-0000-1001-0101-1110-E"
+    },
+    {
+      "description": "temperature 25",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "25",
+        "fan": "AUTO"
+      },
+      "outcome": "H-1000-1000-0000-0000-1010-0101-1111-E"
+    },
+    {
+      "description": "temperature 26",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "26",
+        "fan": "AUTO"
+      },
+      "outcome": "H-1000-1000-0000-0000-1011-0101-0000-E"
+    },
+    {
+      "description": "temperature 27",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "27",
+        "fan": "AUTO"
+      },
+      "outcome": "H-1000-1000-0000-0000-1100-0101-0001-E"
+    },
+    {
+      "description": "temperature 28",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "28",
+        "fan": "AUTO"
+      },
+      "outcome": "H-1000-1000-0000-0000-1101-0101-0010-E"
+    },
+    {
+      "description": "temperature 29",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "29",
+        "fan": "AUTO"
+      },
+      "outcome": "H-1000-1000-0000-0000-1110-0101-0011-E"
+    },
+    {
+      "description": "temperature 30",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "30",
+        "fan": "AUTO"
+      },
+      "outcome": "H-1000-1000-0000-0000-1111-0101-0100-E"
+    },
+    {
+      "description": "fan QUIET",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "22",
+        "fan": "QUIET"
+      },
+      "outcome": "H-1000-1000-0000-0000-0111-0001-1000-E"
+    },
+    {
+      "description": "fan LOW",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "22",
+        "fan": "LOW"
+      },
+      "outcome": "H-1000-1000-0000-0000-0111-0000-0111-E"
+    },
+    {
+      "description": "fan MEDIUM_LOW",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "22",
+        "fan": "MEDIUM_LOW"
+      },
+      "outcome": "H-1000-1000-0000-0000-0111-1001-0000-E"
+    },
+    {
+      "description": "fan MEDIUM",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "22",
+        "fan": "MEDIUM"
+      },
+      "outcome": "H-1000-1000-0000-0000-0111-0010-1001-E"
+    },
+    {
+      "description": "fan MEDIUM_HIGH",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "22",
+        "fan": "MEDIUM_HIGH"
+      },
+      "outcome": "H-1000-1000-0000-0000-0111-1010-0001-E"
+    },
+    {
+      "description": "fan HIGH",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "22",
+        "fan": "HIGH"
+      },
+      "outcome": "H-1000-1000-0000-0000-0111-0100-1011-E"
+    },
+    {
+      "description": "Dry always sends 24 degrees",
+      "features": {
+        "power": "ON",
+        "mode": "DRY",
+        "temperature": "18",
+        "fan": "AUTO"
+      },
+      "outcome": "H-1000-1000-0000-0001-1001-0101-1111-E"
+    },
+    {
+      "description": "Fan sends no temperature",
+      "features": {
+        "power": "ON",
+        "mode": "FAN",
+        "temperature": "30",
+        "fan": "HIGH"
+      },
+      "outcome": "H-1000-1000-0000-0010-0000-0100-0110-E"
+    }
+  ]
+}

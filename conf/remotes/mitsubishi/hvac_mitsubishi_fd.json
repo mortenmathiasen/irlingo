@@ -1,5 +1,6 @@
 {
     "description": "Mitsubishi Electric MSZ FD-25 / FD-35 and FH series (remote KM09D 0052376), as the mitsubishi_fd model of arduino-heatpumpir (the clock is sent as 00:00)",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

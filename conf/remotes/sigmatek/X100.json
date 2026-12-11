@@ -1,6 +1,7 @@
 {
     "description": "Sigmatek_X100 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/sigmatek/X100.lircd.conf", "remote": "Sigmatek_X100", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/sigmatek/X100.lircd.conf", "remote": "Sigmatek_X100", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

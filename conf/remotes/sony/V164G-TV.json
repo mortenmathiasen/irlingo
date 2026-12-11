@@ -1,6 +1,7 @@
 {
     "description": "SONY_V164G/TV (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/sony/V164G-TV.lircd.conf", "remote": "SONY_V164G/TV", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/sony/V164G-TV.lircd.conf", "remote": "SONY_V164G/TV", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv"],
     "frequency": 40000,
     "dutycycle": 0.5,
     "symboldefinitions": {

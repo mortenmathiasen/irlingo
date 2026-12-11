@@ -309,6 +309,16 @@ jobs:
       - name: Tests
         run: python -m pytest tests/homeassistant
 
+      # The air conditioner remotes derived from infrared-protocols send exactly
+      # what the library version they come from sends, for every combination
+      # of feature values; derive.py writes them again, which must change nothing
+      - name: Remotes from infrared-protocols
+        run: |
+          python -m venv "$RUNNER_TEMP/infrared-protocols"
+          "$RUNNER_TEMP/infrared-protocols/bin/pip" install --quiet infrared-protocols==10.9.0
+          "$RUNNER_TEMP/infrared-protocols/bin/python" tools/infrared_protocols/derive.py
+          git diff --exit-code conf/remotes
+
       # Fails when custom_components/irlingo/manifest.json has another version
       - name: Package for HACS
         run: |

@@ -1,6 +1,7 @@
 {
     "description": "NSE_URC22B-12.DVD (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/nse/URC22B-12.lircd.conf", "remote": "NSE_URC22B-12.DVD", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/nse/URC22B-12.lircd.conf", "remote": "NSE_URC22B-12.DVD", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

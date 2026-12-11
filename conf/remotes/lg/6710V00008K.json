@@ -1,6 +1,7 @@
 {
     "description": "LG.6710V00008K (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/lg/6710V00008K.lircd.conf", "remote": "LG.6710V00008K", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/lg/6710V00008K.lircd.conf", "remote": "LG.6710V00008K", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

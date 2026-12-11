@@ -1,6 +1,7 @@
 {
     "description": "panasonic.conf (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/panasonic/VEQ1100.lircd.conf", "remote": "panasonic.conf", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/panasonic/VEQ1100.lircd.conf", "remote": "panasonic.conf", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["settopbox"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

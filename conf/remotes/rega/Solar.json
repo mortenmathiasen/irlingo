@@ -1,6 +1,7 @@
 {
     "description": "Rega_Solar (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/rega/Solar.lircd.conf", "remote": "Rega_Solar", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/rega/Solar.lircd.conf", "remote": "Rega_Solar", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["audio"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

@@ -1,6 +1,7 @@
 {
     "description": "Ecotel (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/ecotel/UNIVERSAL.lircd.conf", "remote": "Ecotel", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/ecotel/UNIVERSAL.lircd.conf", "remote": "Ecotel", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["other"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

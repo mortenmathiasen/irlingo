@@ -1,6 +1,7 @@
 {
     "description": "JVC-RM-SRX5022U (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/jvc/RM-SRX5022U.lircd.conf", "remote": "JVC-RM-SRX5022U", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/jvc/RM-SRX5022U.lircd.conf", "remote": "JVC-RM-SRX5022U", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv", "player", "audio"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

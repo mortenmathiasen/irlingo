@@ -1,6 +1,7 @@
 {
     "description": "d9 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/echostar/DBS.lircd.conf", "remote": "d9", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/echostar/DBS.lircd.conf", "remote": "d9", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["audio", "computer"],
     "frequency": 56000,
     "dutycycle": 0.5,
     "symboldefinitions": {

@@ -1,6 +1,7 @@
 {
     "description": "Sonicview_SV-1000 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/sonicview/SV-1000.lircd.conf", "remote": "Sonicview_SV-1000", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/sonicview/SV-1000.lircd.conf", "remote": "Sonicview_SV-1000", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["settopbox"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

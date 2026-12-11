@@ -1,6 +1,7 @@
 {
     "description": "STRONG (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/strong/ZapBox.lircd.conf", "remote": "STRONG", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/strong/ZapBox.lircd.conf", "remote": "STRONG", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv", "settopbox"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

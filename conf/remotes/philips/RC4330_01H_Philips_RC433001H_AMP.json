@@ -1,6 +1,7 @@
 {
     "description": "Philips_RC433001H_AMP (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/philips/RC4330_01H.lircd.conf", "remote": "Philips_RC433001H_AMP", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/philips/RC4330_01H.lircd.conf", "remote": "Philips_RC433001H_AMP", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["audio"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

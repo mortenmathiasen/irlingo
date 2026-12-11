@@ -1,6 +1,7 @@
 {
     "description": "toshiba-tv (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/toshiba/VC-685.irman.lircd.conf", "remote": "toshiba-tv", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/toshiba/VC-685.irman.lircd.conf", "remote": "toshiba-tv", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

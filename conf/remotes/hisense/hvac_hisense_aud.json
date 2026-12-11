@@ -1,5 +1,6 @@
 {
     "description": "Hisense AUD (remotes Y-H1-01, Y-H1-02(E), Y-J1, Y-E4-07), as the hisense_aud model of arduino-heatpumpir",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

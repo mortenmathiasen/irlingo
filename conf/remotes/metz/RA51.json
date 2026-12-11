@@ -1,6 +1,7 @@
 {
     "description": "METZ (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/metz/RA51.lircd.conf", "remote": "METZ", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/metz/RA51.lircd.conf", "remote": "METZ", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

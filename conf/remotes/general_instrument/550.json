@@ -1,6 +1,7 @@
 {
     "description": "GI_550 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/general_instrument/550.lircd.conf", "remote": "GI_550", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/general_instrument/550.lircd.conf", "remote": "GI_550", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

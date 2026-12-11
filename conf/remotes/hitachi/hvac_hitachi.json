@@ -1,5 +1,6 @@
 {
     "description": "Hitachi air conditioners, as the hitachi model of arduino-heatpumpir",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

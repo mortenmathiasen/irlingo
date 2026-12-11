@@ -1,6 +1,7 @@
 {
     "description": "Rolsen_K10B-C1 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/rolsen/K10B-C1.lircd.conf", "remote": "Rolsen_K10B-C1", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/rolsen/K10B-C1.lircd.conf", "remote": "Rolsen_K10B-C1", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

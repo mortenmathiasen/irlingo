@@ -1,6 +1,7 @@
 {
     "description": "RM-0010 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/leadtek/RM-0010.lircd.conf", "remote": "RM-0010", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/leadtek/RM-0010.lircd.conf", "remote": "RM-0010", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv", "computer"],
     "frequency": 38000,
     "dutycycle": 0.33,
     "symboldefinitions": {

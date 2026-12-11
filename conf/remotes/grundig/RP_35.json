@@ -1,6 +1,7 @@
 {
     "description": "RP_35 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/grundig/RP_35.lircd.conf", "remote": "RP_35", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/grundig/RP_35.lircd.conf", "remote": "RP_35", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

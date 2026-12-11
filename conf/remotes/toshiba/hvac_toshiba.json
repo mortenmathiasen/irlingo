@@ -1,5 +1,6 @@
 {
     "description": "Toshiba air conditioners, as the toshiba model of arduino-heatpumpir",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

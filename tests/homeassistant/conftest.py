@@ -25,9 +25,11 @@ class FakeEmitter(InfraredEmitterEntity):
     _attr_name = "Fake emitter"
     _attr_unique_id = "fake_emitter"
 
-    def __init__(self) -> None:
+    def __init__(self, name: str = "Fake emitter") -> None:
         """No commands sent yet."""
         self.commands: list[InfraredCommand] = []
+        self._attr_name = name
+        self._attr_unique_id = name.lower().replace(" ", "_")
 
     async def async_send_command(self, command: InfraredCommand) -> None:
         """Record the command."""
@@ -42,4 +44,14 @@ async def emitter(hass: HomeAssistant) -> FakeEmitter:
     await hass.data[DATA_COMPONENT].async_add_entities([entity])
     await hass.async_block_till_done()
     assert entity.entity_id == "infrared.fake_emitter"
+    return entity
+
+
+@pytest.fixture
+async def second_emitter(hass: HomeAssistant, emitter: FakeEmitter) -> FakeEmitter:
+    """Another infrared emitter, infrared.other_emitter."""
+    entity = FakeEmitter("Other emitter")
+    await hass.data[DATA_COMPONENT].async_add_entities([entity])
+    await hass.async_block_till_done()
+    assert entity.entity_id == "infrared.other_emitter"
     return entity

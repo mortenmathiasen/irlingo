@@ -1,6 +1,7 @@
 {
     "description": "Emerson-NB050-DVD (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/emerson/NB050.lircd.conf", "remote": "Emerson-NB050-DVD", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/emerson/NB050.lircd.conf", "remote": "Emerson-NB050-DVD", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

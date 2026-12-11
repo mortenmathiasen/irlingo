@@ -1,6 +1,7 @@
 {
     "description": "eltax_corniche (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/eltax/Corniche.lircd.conf", "remote": "eltax_corniche", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/eltax/Corniche.lircd.conf", "remote": "eltax_corniche", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player", "audio"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

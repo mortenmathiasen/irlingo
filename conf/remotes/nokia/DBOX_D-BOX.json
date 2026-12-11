@@ -1,6 +1,7 @@
 {
     "description": "D-BOX (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/nokia/DBOX.lircd.conf", "remote": "D-BOX", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/nokia/DBOX.lircd.conf", "remote": "D-BOX", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["settopbox"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

@@ -1,6 +1,7 @@
 {
     "description": "Toshiba_VT-209W (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/toshiba/VT-209W.lircd.conf", "remote": "Toshiba_VT-209W", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/toshiba/VT-209W.lircd.conf", "remote": "Toshiba_VT-209W", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

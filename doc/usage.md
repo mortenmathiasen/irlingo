@@ -146,13 +146,25 @@ A feature you leave out keeps the value in the remote's template, which is the r
 
 Features are applied in the order they appear in the remote file, not the order on the command line, so where two features set the same bits the one later in the file wins. Remotes use this to copy the real remote's behaviour, e.g. for `hvac_panasonic` `mode=FAN` always sends 27 degrees and `option=QUIET` sets the fan speed. Some remotes also have *overrides* that apply only to combinations, e.g. a fan mode that is forced only while the power is on. Giving the same feature twice uses the last value.
 
-irlingo has 47 air conditioner and heat pump remotes, named `hvac_*`. The release packages contain all of them.
+irlingo has 52 air conditioner and heat pump remotes, named `hvac_*`. The release packages contain all of them.
 
 Since irlingo 3.3.0: the 44 remotes for arduino-heatpumpir's models besides `hvac_nibe` and `hvac_carrier_nqv`. With an older version, copy the JSON file from [conf/remotes](../conf/remotes) and give its path to `--remote`.
 
 `panasonic/hvac_panasonic` was reverse engineered from a Panasonic remote (e.g. JKE models), with the features temperature, mode, option, fan, updown and leftright.
 
-The other 46 send what the [arduino-heatpumpir](https://github.com/ToniA/arduino-heatpumpir) library sends for its models, see [Managing remotes](remotes.md#air-conditioners-supported-by-arduino-heatpumpir). They all have the same features: `power` (ON, OFF), `mode` (AUTO, HEAT, COOL, DRY, FAN), `fan` (AUTO and speeds), `temperature`, `vertical` and `horizontal` (vane positions); the values depend on the model, see `--help`. They match the library's codes, but most have not been tried on the air conditioner itself; please report what works.
+Since irlingo 3.10.0: five remotes written from [infrared-protocols](https://github.com/home-assistant-libs/infrared-protocols), the library behind Home Assistant's infrared integrations, see [Managing remotes](remotes.md#air-conditioners-from-infrared-protocols). They send exactly what the library sends and have `power`, `mode`, `temperature` and `fan`, and the louvres and options of the protocol; only the LG and TCL codes have been compared with captures from a real remote.
+
+| Remote | Devices |
+|--------|---------|
+| `haier/hvac_haier_tundra` | Haier air conditioners with the Tundra protocol; also `vertical` and `horizontal` (FIXED, SWING), `health`, `option` (QUIET, TURBO) and `unit` (A, B for paired units) |
+| `lg/hvac_lg` | LG air conditioners (LG2 protocol), as Home Assistant's LG Infrared integration sends them |
+| `tcl/hvac_tcl112` | TCL air conditioners with the TCL112 protocol, in half degrees from 16 to 31; also `vertical` (FIXED, SWING) |
+| `whirlpool/hvac_whirlpool_dg11j1_3a` | Whirlpool air conditioners with remote DG11J1-3A, 18 to 32 degrees |
+| `whirlpool/hvac_whirlpool_dg11j1_91` | Whirlpool air conditioners with remote DG11J1-91, 16 to 30 degrees |
+
+The Whirlpool remote's power and swing buttons toggle, so a code does not say whether the unit is on: `power=TOGGLE` and `swing=TOGGLE` press them along with the settings, `power=OFF` sends the remote's off code, and without them (`KEEP`, the default) a code only changes the settings of a running unit. Home Assistant's climate entity for these remotes therefore has no off mode; switch the unit with `remote.send_command` and `power=TOGGLE` or `power=OFF`.
+
+The other 46 below send what the [arduino-heatpumpir](https://github.com/ToniA/arduino-heatpumpir) library sends for its models, see [Managing remotes](remotes.md#air-conditioners-supported-by-arduino-heatpumpir). They all have the same features: `power` (ON, OFF), `mode` (AUTO, HEAT, COOL, DRY, FAN), `fan` (AUTO and speeds), `temperature`, `vertical` and `horizontal` (vane positions); the values depend on the model, see `--help`. They match the library's codes, but most have not been tried on the air conditioner itself; please report what works.
 
 | Remote | Devices |
 |--------|---------|

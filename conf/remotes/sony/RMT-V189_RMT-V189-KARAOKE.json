@@ -1,6 +1,7 @@
 {
     "description": "RMT-V189-KARAOKE (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/sony/RMT-V189.lircd.conf", "remote": "RMT-V189-KARAOKE", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/sony/RMT-V189.lircd.conf", "remote": "RMT-V189-KARAOKE", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv", "player"],
     "frequency": 40000,
     "dutycycle": 0.5,
     "symboldefinitions": {

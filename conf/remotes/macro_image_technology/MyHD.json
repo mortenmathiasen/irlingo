@@ -1,6 +1,7 @@
 {
     "description": "MyHD (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/macro_image_technology/MyHD.lircd.conf", "remote": "MyHD", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/macro_image_technology/MyHD.lircd.conf", "remote": "MyHD", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["audio", "computer"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

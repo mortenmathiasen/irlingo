@@ -1,6 +1,7 @@
 {
     "description": "Cambridge (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/cambridge_audio/CD.lircd.conf", "remote": "Cambridge", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/cambridge_audio/CD.lircd.conf", "remote": "Cambridge", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["audio"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

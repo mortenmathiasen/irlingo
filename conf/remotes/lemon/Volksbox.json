@@ -1,6 +1,7 @@
 {
     "description": "LEMON (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/lemon/Volksbox.lircd.conf", "remote": "LEMON", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/lemon/Volksbox.lircd.conf", "remote": "LEMON", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["computer"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

@@ -29,7 +29,7 @@ import subprocess
 import sys
 import tempfile
 
-VERSION = "1.1"
+VERSION = "1.2"
 
 # LIRC constants (lib/ir_remote_types.h, lib/transmit.c)
 DEFAULT_FREQ = 38000
@@ -996,6 +996,113 @@ def convert_remote(remote, source=None):
     return result, warnings
 
 
+# --- The type of device a remote controls, for choosing remotes by type
+
+# The device types a remote can have, in the order they are listed
+DEVICE_TYPES = ["climate", "tv", "settopbox", "player", "audio", "projector", "computer", "fan", "light", "other"]
+
+# Words naming a device of each type, in a LIRC file's comments or a remote's name
+_TYPE_WORDS = {
+    "climate": r"air ?con|aircon|\ba/?c\b|hvac|heat ?pump|klima",
+    "fan": r"\bfans?\b|ventilat",
+    "light": r"\blights?\b|lighting|\blamps?\b|\bled ?strip|\brgb\b|candle|dimmer|\bbulbs?\b",
+    "projector": r"projector|beamer",
+    "settopbox": r"set[- ]?top|\bstb\b|\bsat\b|satellit|\bdvb|\bcable\b|\bcab\b|decoder|freeview|\bsky\b|"
+    r"\bdish\b|tivo|dreambox|digibox|\bdtv\b|\biptv\b|\bfta\b|\bdbox|\bd-box|\bzapper\b|\bsat[_-]",
+    "audio": r"\bamp\b|amplifier|(?<!sat )(?<!satellite )(?<!digital )(?<!cable )(?<!dvb )(?<!fta )(?<!dvb-s )"
+    r"(?<!dvb-t )(?<!dvb-c )(?<!ir )(?<!infrared )(?<!usb )(?<!homebrew )\breceiver|hi-?fi|stereo|\btuner\b|\bradio\b|soundbar|sound bar|speakers?\b|"
+    r"\baudio\b|\bcd\b|cd[- ]?player|\bcd-?r\b|minidisc|\bmd\b|cassette deck|tape deck|\bdeck\b|mini ?system|"
+    r"home ?theat|subwoofer|\bavr\b|\ba/?v receiver|\bmp3\b|\bipod\b|\bphono\b|turntable",
+    "player": r"\bdvd|blu-?ray|\bbd\b|\bbdp\b|\bvcr|video ?recorder|\bvtr\b|\bvhs\b|video ?cassette|"
+    r"(?<!cd )(?<!cd-)(?<!mp3 )\bplayers?\b|media ?player|\bpvr\b|\bdvr\b|(?<!tape )(?<!cassette )recorder|"
+    r"laserdisc|\bld\b|playstation|\bps[23]\b|xbox|apple ?tv|roku|chromecast|fire ?tv|\bhdd\b|\bvideo\b",
+    "tv": r"\btvs?\b|television|\blcd\b|\bled tv|plasma|\bcrt\b|\btv[_-]|[_-]tv\b|\bfernseh|\btelevisor",
+    "computer": r"\bpc\b|computer|mythtv|\bvdr\b|kodi|xbmc|media ?cent(?:er|re)|\bmce\b|tv[- ]?card|"
+    r"capture card|hauppauge|pinnacle|avermedia|leadtek|\bpctv\b|twinhan|dvico|winfast|\bimon\b|streamzap|"
+    r"snapstream|remote wonder|\bati\b|\bhtpc\b|\blaptop\b|notebook|\bmac\b|macbook|\bimac\b",
+}
+
+
+_RECEIVER = r"(?<!ir )(?<!infrared )(?<!usb )(?<!homebrew )\breceiver"
+
+
+def _words(text):
+    """The types whose words appear in text. Next to a set-top box, a receiver is
+    that box (a satellite receiver), not an audio receiver."""
+    text = re.sub(r"\S+@\S+|\S*\.ac\.\S+|\w+://\S+|\bwww\.\S+", " ", text)  # e-mail and web addresses
+    types = {t for t, words in _TYPE_WORDS.items() if re.search(words, text, re.I)}
+    if "settopbox" in types and "audio" in types and not re.search(_TYPE_WORDS["audio"], re.sub(_RECEIVER, "", text, flags=re.I), re.I):
+        types.discard("audio")
+    return types
+
+
+def _controlled(comments):
+    """The devices a LIRC file's header says the remote controls: the text after
+    'devices being controlled by this remote:' up to the next empty comment line."""
+    m = re.search(r"devices being controlled by this remote:?(.*?)(?:\n[ \t]*\n|\Z)", comments, re.I | re.S)
+    return m.group(1) if m else ""
+
+
+def _key_types(keys):
+    """Types guessed from the key names, when nothing names the device."""
+    k = {re.sub(r"[^A-Z0-9+-]", "", key.upper().removeprefix("KEY_").removeprefix("BTN_")) for key in keys}
+
+    def has(*names):
+        return any(n in k for n in names)
+
+    channel = has("CHANNELUP", "CHANNELDOWN", "CH+", "CH-", "CHUP", "CHDOWN", "CHANNEL+", "CHANNEL-", "P+", "P-",
+                  "PROG+", "PROG-")
+    volume = has("VOLUMEUP", "VOLUMEDOWN", "VOL+", "VOL-", "VOLUP", "VOLDOWN", "VOLUME+", "VOLUME-")
+    transport = has("PLAY", "STOP", "PAUSE", "PLAYPAUSE", "REWIND", "FASTFORWARD", "FF", "REW")
+    eject = has("EJECTCD", "EJECTCLOSECD", "EJECT", "OPEN", "OPENCLOSE", "OPEN/CLOSE")
+    record = has("RECORD", "REC")
+    sources = sum(has(*names) for names in (("TUNER", "RADIO", "FM", "AM"), ("CD",), ("TAPE",), ("AUX",), ("PHONO",),
+                                            ("DVD",), ("SAT",), ("VCR",), ("VIDEO", "VIDEO1", "VIDEO2")))
+    epg = has("EPG", "GUIDE", "PROGRAM")
+    types = set()
+    if sources >= 3 and volume:
+        types.add("audio")
+    elif eject or (transport and (record or not channel)):
+        types.add("player")
+    elif channel and epg:
+        types.add("settopbox")
+    elif channel and volume:
+        types.add("tv")
+    return types
+
+
+def device_types(comments, file_name, remote_name, keys, remotes_in_file=1):
+    """The types of device a converted LIRC remote controls, from what its file's
+    comments say it controls, its name and, when nothing names the device, its
+    keys. A universal remote has several types; one with no clue is 'other'."""
+    named = _words(" ".join((file_name, remote_name)).replace("_", " "))
+    if remotes_in_file > 1 and named:
+        # A file with a remote per device: the name says which one this is
+        types = named
+    else:
+        controlled = _controlled(comments)
+        types = _words(controlled) | named
+        if not types and not controlled.strip():
+            types = _words(comments)
+        if not types:
+            types = _key_types(keys)
+    return [t for t in DEVICE_TYPES if t in types] or ["other"]
+
+
+def lirc_comments(text):
+    """The comment lines of a LIRC file before its first remote, without '#',
+    with its empty lines kept as empty lines."""
+    lines = []
+    for line in text.splitlines():
+        if line.strip().lower().startswith("begin remote"):
+            break
+        if line.lstrip().startswith("#"):
+            lines.append(line.lstrip("# \t"))
+        elif not line.strip():
+            lines.append("")
+    return "\n".join(lines)
+
+
 def safe_name(name):
     return re.sub(r"[^A-Za-z0-9._+-]", "_", name).strip("._") or "remote"
 
@@ -1075,14 +1182,17 @@ def cmd_convert(args):
     written = 0
     for path, rel in find_configs(args.paths):
         base = output_base(rel)
+        text = read_text(path)
         try:
-            remotes = parse_config(read_text(path))
+            remotes = parse_config(text)
         except ConfigError as e:
             report.append("SKIP %s: %s" % (rel, e))
             continue
         if not remotes:
             report.append("SKIP %s: no remotes" % rel)
             continue
+        comments = lirc_comments(text)
+        file_name = os.path.basename(rel).removesuffix(".conf").removesuffix(".lircd")
         names = set()
         for remote in remotes:
             name = base if len(remotes) == 1 else "%s_%s" % (base, safe_name(remote.name))
@@ -1102,6 +1212,9 @@ def cmd_convert(args):
                 continue
             for w in warnings:
                 report.append("WARN %s [%s]: %s" % (rel, remote.name, w))
+            types = device_types(comments, file_name, remote.name, data["features"]["key"], len(remotes))
+            # after the description and source, before the codes
+            data = dict(list(data.items())[:2] + [("types", types)] + list(data.items())[2:])
             write_json(os.path.join(args.output, name + ".json"), data)
             written += 1
     if args.report:

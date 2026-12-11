@@ -1,6 +1,7 @@
 {
     "description": "ADS_Instant_TV_PCI (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/ads/PTV-350.lircd.conf", "remote": "ADS_Instant_TV_PCI", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/ads/PTV-350.lircd.conf", "remote": "ADS_Instant_TV_PCI", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv", "computer"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

@@ -1,6 +1,7 @@
 {
     "description": "Teufel-IP42RC (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/teufel/IP42RC.lircd.conf", "remote": "Teufel-IP42RC", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/teufel/IP42RC.lircd.conf", "remote": "Teufel-IP42RC", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv", "settopbox", "player", "audio", "computer"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

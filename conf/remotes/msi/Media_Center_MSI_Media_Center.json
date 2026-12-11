@@ -1,6 +1,7 @@
 {
     "description": "MSI_Media_Center (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/msi/Media_Center.lircd.conf", "remote": "MSI_Media_Center", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/msi/Media_Center.lircd.conf", "remote": "MSI_Media_Center", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["computer"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

@@ -1,6 +1,7 @@
 {
     "description": "k12in1_299 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/kingman/12in1_299.lircd.conf", "remote": "k12in1_299", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/kingman/12in1_299.lircd.conf", "remote": "k12in1_299", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 40000,
     "dutycycle": 0.5,
     "symboldefinitions": {

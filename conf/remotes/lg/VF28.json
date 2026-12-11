@@ -1,6 +1,7 @@
 {
     "description": "LG_VCR_Remote (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/lg/VF28.lircd.conf", "remote": "LG_VCR_Remote", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/lg/VF28.lircd.conf", "remote": "LG_VCR_Remote", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

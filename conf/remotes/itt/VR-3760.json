@@ -1,6 +1,7 @@
 {
     "description": "ITTNOKIA (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/itt/VR-3760.lircd.conf", "remote": "ITTNOKIA", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/itt/VR-3760.lircd.conf", "remote": "ITTNOKIA", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player", "audio"],
     "frequency": 39200,
     "dutycycle": 0.5,
     "symboldefinitions": {

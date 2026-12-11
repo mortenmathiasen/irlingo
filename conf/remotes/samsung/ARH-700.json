@@ -1,6 +1,7 @@
 {
     "description": "ARH-700 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/samsung/ARH-700.lircd.conf", "remote": "ARH-700", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/samsung/ARH-700.lircd.conf", "remote": "ARH-700", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

@@ -1,6 +1,7 @@
 {
     "description": "Toshiba_CT-847 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/toshiba/CT-847.lircd.conf", "remote": "Toshiba_CT-847", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/toshiba/CT-847.lircd.conf", "remote": "Toshiba_CT-847", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["settopbox", "player"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

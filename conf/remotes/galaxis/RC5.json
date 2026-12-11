@@ -1,6 +1,7 @@
 {
     "description": "GALAXIS-RC5 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/galaxis/RC5.lircd.conf", "remote": "GALAXIS-RC5", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/galaxis/RC5.lircd.conf", "remote": "GALAXIS-RC5", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["other"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

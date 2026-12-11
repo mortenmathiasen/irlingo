@@ -1,6 +1,7 @@
 {
     "description": "Hauppauge_R808_HPG (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/hauppauge/R808-HPG.lircd.conf", "remote": "Hauppauge_R808_HPG", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/hauppauge/R808-HPG.lircd.conf", "remote": "Hauppauge_R808_HPG", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["computer"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

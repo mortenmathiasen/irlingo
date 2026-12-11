@@ -1,6 +1,7 @@
 {
     "description": "TV553 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/rft/TV553.lircd.conf", "remote": "TV553", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/rft/TV553.lircd.conf", "remote": "TV553", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv"],
     "frequency": 32000,
     "dutycycle": 0.25,
     "symboldefinitions": {

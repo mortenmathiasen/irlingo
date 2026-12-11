@@ -1,6 +1,7 @@
 {
     "description": "RCV (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/pioneer/VSX9300.lircd.conf", "remote": "RCV", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/pioneer/VSX9300.lircd.conf", "remote": "RCV", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["audio"],
     "frequency": 39200,
     "dutycycle": 0.5,
     "symboldefinitions": {

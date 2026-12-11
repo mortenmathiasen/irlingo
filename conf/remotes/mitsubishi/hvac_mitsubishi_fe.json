@@ -1,5 +1,6 @@
 {
     "description": "Mitsubishi Electric FE series, as the mitsubishi_fe model of arduino-heatpumpir (the clock is sent as 00:00)",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

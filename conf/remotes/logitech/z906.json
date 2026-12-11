@@ -1,6 +1,7 @@
 {
     "description": "logitech_z906 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/logitech/z906.lircd.conf", "remote": "logitech_z906", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/logitech/z906.lircd.conf", "remote": "logitech_z906", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv", "audio"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

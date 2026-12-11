@@ -1,6 +1,7 @@
 {
     "description": "RC-TZ95ML (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/aiwa/RC-TZ95ML.lircd.conf", "remote": "RC-TZ95ML", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/aiwa/RC-TZ95ML.lircd.conf", "remote": "RC-TZ95ML", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["audio"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

@@ -1,0 +1,7 @@
+{
+  "services": {
+    "dashboard_card": {
+      "service": "mdi:view-dashboard-edit"
+    }
+  }
+}

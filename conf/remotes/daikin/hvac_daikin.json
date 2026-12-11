@@ -1,5 +1,6 @@
 {
     "description": "Daikin RXS25G2V1B / FVXS25FV1B (remote ARC452A1), as the daikin model of arduino-heatpumpir",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

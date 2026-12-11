@@ -1,6 +1,7 @@
 {
     "description": "Motorola_IRC451_0002 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/motorola/IRC451.lircd.conf", "remote": "Motorola_IRC451_0002", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/motorola/IRC451.lircd.conf", "remote": "Motorola_IRC451_0002", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["audio"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

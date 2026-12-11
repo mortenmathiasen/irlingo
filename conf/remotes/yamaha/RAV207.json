@@ -1,6 +1,7 @@
 {
     "description": "Yamaha_RAV207 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/yamaha/RAV207.lircd.conf", "remote": "Yamaha_RAV207", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/yamaha/RAV207.lircd.conf", "remote": "Yamaha_RAV207", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["other"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

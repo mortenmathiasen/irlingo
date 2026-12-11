@@ -8,13 +8,14 @@
 - [Converting a LIRC configuration](#converting-a-lirc-configuration)
 - [Deriving a remote from recorded codes](#deriving-a-remote-from-recorded-codes)
 - [Air conditioners supported by arduino-heatpumpir](#air-conditioners-supported-by-arduino-heatpumpir)
+- [Air conditioners from infrared-protocols](#air-conditioners-from-infrared-protocols)
 - [Writing a remote by hand](#writing-a-remote-by-hand)
 
 ## Where remotes come from
 
 irlingo has more than 3000 remotes from over 500 manufacturers in [conf/remotes](../conf/remotes):
 
-- **irlingo's own air conditioner remotes**, named `hvac_*`: `panasonic/hvac_panasonic`, reverse engineered from the remote, and 46 remotes for the models of [arduino-heatpumpir](#air-conditioners-supported-by-arduino-heatpumpir), listed in [Usage](usage.md#setting-an-air-conditioner).
+- **irlingo's own air conditioner remotes**, named `hvac_*`: `panasonic/hvac_panasonic`, reverse engineered from the remote, 46 remotes for the models of [arduino-heatpumpir](#air-conditioners-supported-by-arduino-heatpumpir) and 5 from [infrared-protocols](#air-conditioners-from-infrared-protocols), listed in [Usage](usage.md#setting-an-air-conditioner).
 - **Remotes converted from the [LIRC remote database](https://sourceforge.net/p/lirc-remotes/code/ci/master/tree/remotes)**, for TVs, receivers, set-top boxes, projectors and much more.
 
 The release packages contain all of them, about 21 MB installed. Each release also has them in `irlingo-remotes-<version>.tar.gz`.
@@ -112,7 +113,7 @@ tools/lirc2irlingo.py convert -o conf/remotes path/to/lirc-remotes/remotes      
 | `-o`, `--output DIR` | where to write the JSON files. A file is written as `DIR/<name>.json`; converting a directory keeps its subdirectories, so the LIRC database's `<manufacturer>/<remote>` layout is kept |
 | `--report FILE` | write the remotes and keys that were skipped, and why, to FILE |
 
-The converted remote has one feature, `key`, with a value for every button. Its encoder follows the LIRC 0.10.2 sources, so a key sends exactly what `irsend SEND_ONCE` sends, including the repeats the remote needs (`min_repeat`) and the gaps between them. `tools/lirc2irlingo.py verify PATH` compares the encoder with LIRC's own `irsimsend`, and `tools/lirc2irlingo.py simsend FILE` prints the pulses for a file as `irsimsend` would.
+The converted remote has one feature, `key`, with a value for every button, and the [types](remote-format.md#types) of device it controls, guessed from the devices the LIRC file's header says the remote controls, its name and, failing those, its keys. A universal remote gets several types and a remote with no clue `other`; check and correct them in a remote of your own. Its encoder follows the LIRC 0.10.2 sources, so a key sends exactly what `irsend SEND_ONCE` sends, including the repeats the remote needs (`min_repeat`) and the gaps between them. `tools/lirc2irlingo.py verify PATH` compares the encoder with LIRC's own `irsimsend`, and `tools/lirc2irlingo.py simsend FILE` prints the pulses for a file as `irsimsend` would.
 
 Not everything converts. [tools/lirc-remotes-report.txt](../tools/lirc-remotes-report.txt) lists what was skipped from the LIRC database, and why:
 - remotes made for IR receivers (e.g. irman) that store scan codes instead of timings, and the rarely used RCMM, XMP, Grundig, B&O and serial encodings
@@ -198,6 +199,17 @@ tools/ir2irlingo.py gree.jsonl --check gree-check.jsonl -o conf/remotes/gree/hva
 `heatpumpir_capture MODEL [COUNT [SEED]]` records the base code, every single change and COUNT random combinations; `heatpumpir_capture MODEL all` records every combination. Models that send the time of day get 00:00.
 
 ir2irlingo derives a remote that sends the same codes as the library for 44 of the models. irlingo's remotes were derived from arduino-heatpumpir 1.0.42 with 1000 random combinations (seed 1; 3000 for `hisense_aud`) and checked against 1000 others (seed 2), each with 30 test vectors. The remaining two, Nibe and Carrier NQV, are written from the library's source as `nibe/hvac_nibe` and `carrier/hvac_carrier_nqv`.
+
+## Air conditioners from infrared-protocols
+
+[infrared-protocols](https://github.com/home-assistant-libs/infrared-protocols) (MIT) is the library behind Home Assistant's infrared integrations. irlingo's LG, Haier Tundra, TCL112 and Whirlpool DG11J1 remotes are written from its source by [tools/infrared_protocols/derive.py](../tools/infrared_protocols/derive.py), which also compares the code of every combination of feature values with the library's: each must be identical, timings included. Its test vectors are the library's captures from real remotes (LG and TCL), the remote's default setting and every single change of it. CI repeats the comparison with the library version named in the remotes. To derive them again, e.g. after a change in the library:
+
+```
+git clone https://github.com/home-assistant-libs/infrared-protocols.git
+PYTHONPATH=$PWD/infrared-protocols python3 tools/infrared_protocols/derive.py
+```
+
+The library version is named in each remote's description: 10.9.0, the version Home Assistant 2026.12 uses.
 
 ## Writing a remote by hand
 

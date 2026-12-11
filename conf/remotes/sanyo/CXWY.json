@@ -1,6 +1,7 @@
 {
     "description": "plvz2000 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/sanyo/CXWY.lircd.conf", "remote": "plvz2000", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/sanyo/CXWY.lircd.conf", "remote": "plvz2000", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["projector"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

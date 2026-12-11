@@ -1,6 +1,7 @@
 {
     "description": "SAT (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/sony/RM-AV2100T.lircd.conf", "remote": "SAT", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/sony/RM-AV2100T.lircd.conf", "remote": "SAT", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["settopbox"],
     "frequency": 40000,
     "dutycycle": 0.5,
     "symboldefinitions": {

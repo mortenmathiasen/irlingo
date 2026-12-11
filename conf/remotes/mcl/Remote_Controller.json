@@ -1,6 +1,7 @@
 {
     "description": "MCL_RemoteController (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/mcl/Remote_Controller.lircd.conf", "remote": "MCL_RemoteController", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/mcl/Remote_Controller.lircd.conf", "remote": "MCL_RemoteController", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["light"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

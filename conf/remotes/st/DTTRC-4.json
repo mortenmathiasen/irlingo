@@ -1,6 +1,7 @@
 {
     "description": "ST_DTTRC-4 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/st/DTTRC-4.lircd.conf", "remote": "ST_DTTRC-4", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/st/DTTRC-4.lircd.conf", "remote": "ST_DTTRC-4", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["settopbox"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

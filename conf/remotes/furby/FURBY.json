@@ -1,6 +1,7 @@
 {
     "description": "furby (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/furby/FURBY.lircd.conf", "remote": "furby", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/furby/FURBY.lircd.conf", "remote": "furby", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["other"],
     "frequency": 39200,
     "dutycycle": 0.5,
     "symboldefinitions": {

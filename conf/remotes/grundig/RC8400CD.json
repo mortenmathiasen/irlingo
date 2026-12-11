@@ -1,6 +1,7 @@
 {
     "description": "GRUNDIG_RC8400CD (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/grundig/RC8400CD.lircd.conf", "remote": "GRUNDIG_RC8400CD", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/grundig/RC8400CD.lircd.conf", "remote": "GRUNDIG_RC8400CD", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player", "audio"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

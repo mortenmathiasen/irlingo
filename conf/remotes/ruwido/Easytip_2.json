@@ -1,6 +1,7 @@
 {
     "description": "Ruwido_Easytip_2 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/ruwido/Easytip_2.lircd.conf", "remote": "Ruwido_Easytip_2", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/ruwido/Easytip_2.lircd.conf", "remote": "Ruwido_Easytip_2", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["other"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

@@ -6,6 +6,7 @@ A remote is a JSON file. It describes the symbols a remote sends (a mark and a s
 - [How a code is built](#how-a-code-is-built)
 - [Settings](#settings)
   - [description, source](#description-source)
+  - [types](#types)
   - [frequency, dutycycle](#frequency-dutycycle)
   - [transmitter](#transmitter)
   - [symboldefinitions](#symboldefinitions)
@@ -101,6 +102,7 @@ For `mode=HEAT`, `temperature=21`:
 | Setting | Required | Meaning |
 |---------|----------|---------|
 | `description` | no | shown by `--verbose=INFO` |
+| `types` | no | the types of device the remote controls |
 | `frequency` | yes | carrier frequency in Hz, usually 38000 |
 | `dutycycle` | yes | share of the carrier period the LED is on, 0 to 1, usually 0.5 or 0.33 |
 | `symboldefinitions` | yes | the symbols and their durations |
@@ -117,6 +119,16 @@ Settings irlingo does not know, e.g. `source`, are ignored.
 ### description, source
 
 `description` is free text. Remotes converted from LIRC also have `source`, naming the LIRC file and converter version they came from; the CI check of converted remotes uses it, so do not add it to remotes of your own.
+
+### types
+
+```json
+"types": ["tv", "player"]
+```
+
+The types of device the remote controls, for choosing remotes by type, e.g. in Home Assistant: `climate` (air conditioners and heat pumps), `tv`, `settopbox` (satellite, cable and other receivers), `player` (DVD, Blu-ray, video players and recorders), `audio` (amplifiers, receivers, CD players, radios), `projector`, `computer` (PCs and media centers), `fan`, `light` and `other`. A universal remote has several. A remote without `types` counts as `other`.
+
+irlingo's own remotes have them by hand. The converter guesses them for remotes converted from LIRC, from the devices the LIRC file says the remote controls, the remote's name and, when nothing names the device, its keys; most guesses are right, but not all.
 
 ### frequency, dutycycle
 

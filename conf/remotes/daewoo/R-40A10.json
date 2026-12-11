@@ -1,6 +1,7 @@
 {
     "description": "R-40A10 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/daewoo/R-40A10.lircd.conf", "remote": "R-40A10", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/daewoo/R-40A10.lircd.conf", "remote": "R-40A10", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["other"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

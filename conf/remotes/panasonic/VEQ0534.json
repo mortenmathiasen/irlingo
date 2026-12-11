@@ -1,6 +1,7 @@
 {
     "description": "Panasonic_VEQ0534 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/panasonic/VEQ0534.lircd.conf", "remote": "Panasonic_VEQ0534", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/panasonic/VEQ0534.lircd.conf", "remote": "Panasonic_VEQ0534", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

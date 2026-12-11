@@ -1,6 +1,7 @@
 {
     "description": "RC-334E (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/nec/RC-334E.lircd.conf", "remote": "RC-334E", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/nec/RC-334E.lircd.conf", "remote": "RC-334E", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

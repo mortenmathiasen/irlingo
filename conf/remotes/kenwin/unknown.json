@@ -1,6 +1,7 @@
 {
     "description": "/home/pi/kenwin-lirc.cfg (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/kenwin/unknown.lircd.conf", "remote": "/home/pi/kenwin-lirc.cfg", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/kenwin/unknown.lircd.conf", "remote": "/home/pi/kenwin-lirc.cfg", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["other"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

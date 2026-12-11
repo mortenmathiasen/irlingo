@@ -1,6 +1,7 @@
 {
     "description": "TV (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/manhattan/TV_MT_5154.lircd.conf", "remote": "TV", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/manhattan/TV_MT_5154.lircd.conf", "remote": "TV", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv", "audio"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

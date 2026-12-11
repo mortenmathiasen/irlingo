@@ -1,6 +1,7 @@
 {
     "description": "proscan-vcr (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/proscan/PSVR72.lircd.conf", "remote": "proscan-vcr", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/proscan/PSVR72.lircd.conf", "remote": "proscan-vcr", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 57600,
     "dutycycle": 0.5,
     "symboldefinitions": {

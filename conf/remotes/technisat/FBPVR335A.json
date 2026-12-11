@@ -1,6 +1,7 @@
 {
     "description": "Technisat_FBPVR335A (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/technisat/FBPVR335A.lircd.conf", "remote": "Technisat_FBPVR335A", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/technisat/FBPVR335A.lircd.conf", "remote": "Technisat_FBPVR335A", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

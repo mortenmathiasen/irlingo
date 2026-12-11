@@ -1,6 +1,7 @@
 {
     "description": "Philips_RC_6830 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/philips/RD_6830.lircd.conf", "remote": "Philips_RC_6830", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/philips/RD_6830.lircd.conf", "remote": "Philips_RC_6830", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player", "audio"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

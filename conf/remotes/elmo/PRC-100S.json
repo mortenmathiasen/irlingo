@@ -1,6 +1,7 @@
 {
     "description": "Elmo_PRC-100S (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/elmo/PRC-100S.lircd.conf", "remote": "Elmo_PRC-100S", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/elmo/PRC-100S.lircd.conf", "remote": "Elmo_PRC-100S", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["other"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

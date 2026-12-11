@@ -1,6 +1,7 @@
 {
     "description": "cenOmax_F702 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/cenOmax/F702.lircd.conf", "remote": "cenOmax_F702", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/cenOmax/F702.lircd.conf", "remote": "cenOmax_F702", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["other"],
     "frequency": 38000,
     "dutycycle": 0.33,
     "symboldefinitions": {

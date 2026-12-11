@@ -1,6 +1,7 @@
 {
     "description": "SAT (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/supportplus/RC9.lircd.conf", "remote": "SAT", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/supportplus/RC9.lircd.conf", "remote": "SAT", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["settopbox"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

@@ -1,6 +1,7 @@
 {
     "description": "8243 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/philips/RC8243_01.lircd.conf", "remote": "8243", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/philips/RC8243_01.lircd.conf", "remote": "8243", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["settopbox"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

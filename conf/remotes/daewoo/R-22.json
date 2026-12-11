@@ -1,6 +1,7 @@
 {
     "description": "r-22 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/daewoo/R-22.lircd.conf", "remote": "r-22", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/daewoo/R-22.lircd.conf", "remote": "r-22", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

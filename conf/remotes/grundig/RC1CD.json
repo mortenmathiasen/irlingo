@@ -1,6 +1,7 @@
 {
     "description": "Grundig (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/grundig/RC1CD.lircd.conf", "remote": "Grundig", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/grundig/RC1CD.lircd.conf", "remote": "Grundig", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["audio"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

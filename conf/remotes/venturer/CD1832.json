@@ -1,6 +1,7 @@
 {
     "description": "boombox (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/venturer/CD1832.lircd.conf", "remote": "boombox", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/venturer/CD1832.lircd.conf", "remote": "boombox", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

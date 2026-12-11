@@ -1,6 +1,7 @@
 {
     "description": "MEDION (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/medion/MD_4688.lircd.conf", "remote": "MEDION", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/medion/MD_4688.lircd.conf", "remote": "MEDION", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["audio", "computer"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

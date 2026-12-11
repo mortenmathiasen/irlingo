@@ -1,6 +1,7 @@
 {
     "description": "Sanyo-JXZB (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/sanyo/JXZB.lircd.conf", "remote": "Sanyo-JXZB", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/sanyo/JXZB.lircd.conf", "remote": "Sanyo-JXZB", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

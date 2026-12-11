@@ -1,6 +1,7 @@
 {
     "description": "Streamzap_PC_Remote (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/streamzap/streamzap.lircd.conf", "remote": "Streamzap_PC_Remote", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/streamzap/streamzap.lircd.conf", "remote": "Streamzap_PC_Remote", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["computer"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

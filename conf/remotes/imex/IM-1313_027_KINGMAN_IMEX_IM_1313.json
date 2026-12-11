@@ -1,6 +1,7 @@
 {
     "description": "KINGMAN_IMEX_IM_1313 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/imex/IM-1313_027.lircd.conf", "remote": "KINGMAN_IMEX_IM_1313", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/imex/IM-1313_027.lircd.conf", "remote": "KINGMAN_IMEX_IM_1313", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

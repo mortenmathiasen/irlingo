@@ -1,6 +1,7 @@
 {
     "description": "PackBell (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/packard_bell/packard_bell.lircd.conf", "remote": "PackBell", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/packard_bell/packard_bell.lircd.conf", "remote": "PackBell", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["audio"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

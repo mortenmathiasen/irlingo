@@ -1,6 +1,7 @@
 {
     "description": "hauppauge_pvr (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/hauppauge/hauppauge.lircd.conf", "remote": "hauppauge_pvr", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/hauppauge/hauppauge.lircd.conf", "remote": "hauppauge_pvr", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player", "computer"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

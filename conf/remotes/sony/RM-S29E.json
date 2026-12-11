@@ -1,6 +1,7 @@
 {
     "description": "SONY.RM-S29E (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/sony/RM-S29E.lircd.conf", "remote": "SONY.RM-S29E", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/sony/RM-S29E.lircd.conf", "remote": "SONY.RM-S29E", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["other"],
     "frequency": 40000,
     "dutycycle": 0.5,
     "symboldefinitions": {

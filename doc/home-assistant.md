@@ -16,6 +16,7 @@ component send.
 - [Installing](#installing)
 - [Adding a remote](#adding-a-remote)
 - [Entities](#entities)
+- [A dashboard card](#a-dashboard-card)
 - [Sending from automations](#sending-from-automations)
 - [Air conditioners](#air-conditioners)
 - [Limitations](#limitations)
@@ -105,14 +106,21 @@ internet access afterwards.
 
 Settings → Devices & services → Add integration → *irlingo*:
 
-1. Choose the manufacturer of your device.
+1. Choose the manufacturer of your device. Or, to shorten the lists, filter
+   the remotes by type of device first: an air conditioner, TV, set-top box,
+   video or audio player, projector, PC, fan, light or other; the manufacturer
+   and remote lists then hold only remotes of that type. The types of remotes
+   converted from LIRC are guessed from their descriptions and keys, so if your
+   remote is missing, start again without the filter.
 2. Choose the remote, the infrared emitter that sends it, and optionally a
    name. Air conditioner remotes are named `hvac_*`, e.g. `daikin/hvac_daikin`
    (see [Setting an air conditioner](usage.md#setting-an-air-conditioner) for
    which model to choose).
 
 Add the integration again for each device. Several devices can share one
-emitter.
+emitter. To send a remote through another emitter, e.g. after replacing one,
+choose *Reconfigure* in the remote's menu on the integration's page; its
+entities keep their ids.
 
 Your own remotes (from [lirc2irlingo or ir2irlingo](remotes.md)) can be added by
 copying them into `config/custom_components/irlingo/remotes/<manufacturer>/`;
@@ -132,6 +140,22 @@ Each remote becomes a device with:
 The entities are unavailable while the emitter is. Remotes with a toggle bit
 send the other code every other press, as the real remote does; which one is
 next is kept across restarts.
+
+## A dashboard card
+
+The action `irlingo.dashboard_card` builds a card for a remote, with the ids its
+entities have:
+
+- an air conditioner gets a thermostat card with its modes and fan speeds;
+- a remote with keys gets its keys laid out as on the remote: power, mute and
+  input, volume and channel, the arrows around OK, the numbers, the play keys
+  and the colour keys, in an order fitting its [types](remote-format.md#types)
+  (a player's play keys first), and its other keys in a list below.
+
+Developer tools → Actions → *irlingo: Dashboard card*, choose the remote and
+perform the action. The response is the card: copy it with the copy button, then
+on the dashboard: Edit → Add card → Manual, and paste it. Change the card as you
+like; it is an ordinary card and does not change when the remote does.
 
 ## Sending from automations
 
@@ -219,7 +243,7 @@ remotes live:
 | Set up in | YAML, then a firmware install per change | the user interface; a new remote needs no firmware install |
 | Without Home Assistant | works: schedules, buttons, a web page, see [Without Home Assistant](esphome.md#without-home-assistant) | does not work |
 | Without a network | schedules and buttons on the ESP32 still send | does not work |
-| Air conditioners | `climate` entities, mapped without configuration for 47 air conditioner remotes | `climate` entities for remotes with a `mode` feature |
+| Air conditioners | `climate` entities, mapped without configuration for 52 air conditioner remotes | `climate` entities for remotes with a `mode` feature |
 | Other remotes | a `button` per key you configure, `irlingo.send` in automations | a `button` per key, `remote.send_command` |
 | Remotes on the device | limited by its flash, see [Memory and limits](esphome.md#memory-and-limits) | every irlingo remote, and your own |
 

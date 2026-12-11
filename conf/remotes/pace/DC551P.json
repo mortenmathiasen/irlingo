@@ -1,6 +1,7 @@
 {
     "description": "Pace_DC551P (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/pace/DC551P.lircd.conf", "remote": "Pace_DC551P", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/pace/DC551P.lircd.conf", "remote": "Pace_DC551P", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["other"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

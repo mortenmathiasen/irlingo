@@ -1,6 +1,7 @@
 {
     "description": "Philips_VR256 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/philips/VR256.lircd.conf", "remote": "Philips_VR256", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/philips/VR256.lircd.conf", "remote": "Philips_VR256", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["player"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

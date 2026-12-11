@@ -1,6 +1,7 @@
 {
     "description": "Akord_AK802HD (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/akord/AK802HD.lircd.conf", "remote": "Akord_AK802HD", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/akord/AK802HD.lircd.conf", "remote": "Akord_AK802HD", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["other"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

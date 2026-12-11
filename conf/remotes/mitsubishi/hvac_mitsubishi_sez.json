@@ -1,5 +1,6 @@
 {
     "description": "Mitsubishi Electric SEZ-KDxx ducted units, as the mitsubishi_sez model of arduino-heatpumpir",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

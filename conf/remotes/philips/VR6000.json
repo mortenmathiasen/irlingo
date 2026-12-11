@@ -1,6 +1,7 @@
 {
     "description": "vr6000 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/philips/VR6000.lircd.conf", "remote": "vr6000", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/philips/VR6000.lircd.conf", "remote": "vr6000", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["tv", "player"],
     "frequency": 36000,
     "dutycycle": 0.5,
     "symboldefinitions": {

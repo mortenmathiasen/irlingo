@@ -1,6 +1,7 @@
 {
     "description": "Radix_Alpha_10_20 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/radix/Alpha_10_20.lircd.conf", "remote": "Radix_Alpha_10_20", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/radix/Alpha_10_20.lircd.conf", "remote": "Radix_Alpha_10_20", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["other"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

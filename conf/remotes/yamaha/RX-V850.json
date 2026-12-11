@@ -1,6 +1,7 @@
 {
     "description": "RX-V850 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/yamaha/RX-V850.lircd.conf", "remote": "RX-V850", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/yamaha/RX-V850.lircd.conf", "remote": "RX-V850", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["audio"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

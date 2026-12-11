@@ -1,0 +1,591 @@
+{
+  "description": "Haier air conditioners with the Tundra protocol (112 bits). Written from infrared-protocols 10.9.0 (MIT, github.com/home-assistant-libs/infrared-protocols). The vertical louvre swings or stays in the position of the mode; QUIET and TURBO are for COOL and HEAT only. unit B is for the second unit of a paired installation.",
+  "types": [
+    "climate"
+  ],
+  "frequency": 38000,
+  "dutycycle": 0.5,
+  "symboldefinitions": {
+    "A": {
+      "mark": 3100,
+      "space": 3100
+    },
+    "B": {
+      "mark": 3100,
+      "space": 4400
+    },
+    "0": {
+      "mark": 540,
+      "space": 580
+    },
+    "1": {
+      "mark": 540,
+      "space": 1650
+    },
+    "E": {
+      "mark": 540,
+      "space": 0
+    },
+    "-": {
+      "mark": 0,
+      "space": 0
+    }
+  },
+  "template": "AB-10100110-01100010-00000000-00000000-01000000-10100000-00000000-00100000-00000000-00000000-00000000-00000000-00000101-00000000-E",
+  "features": {
+    "power": {
+      "ON": "",
+      "OFF": ""
+    },
+    "mode": {
+      "AUTO": "                0010                                              00000000",
+      "COOL": "                0010                                              00100000",
+      "DRY": "                0010                                              01000000",
+      "HEAT": "                1010                                              10000000",
+      "FAN": "                0010                                              11000000"
+    },
+    "temperature": {
+      "16": "            0000",
+      "17": "            0001",
+      "18": "            0010",
+      "19": "            0011",
+      "20": "            0100",
+      "21": "            0101",
+      "22": "            0110",
+      "23": "            0111",
+      "24": "            1000",
+      "25": "            1001",
+      "26": "            1010",
+      "27": "            1011",
+      "28": "            1100",
+      "29": "            1101",
+      "30": "            1110"
+    },
+    "fan": {
+      "AUTO": "                                                10100000",
+      "LOW": "                                                01100000",
+      "MEDIUM": "                                                01000000",
+      "HIGH": "                                                00100000"
+    },
+    "vertical": {
+      "FIXED": "",
+      "SWING": "                1100"
+    },
+    "horizontal": {
+      "FIXED": "                     00000000",
+      "SWING": "                     11100000"
+    },
+    "health": {
+      "OFF": "                              00000000",
+      "ON": "                              00000010"
+    },
+    "option": {
+      "NONE": "                                                         00000000",
+      "QUIET": "                                                         10000000",
+      "TURBO": "                                                         01000000"
+    },
+    "unit": {
+      "A": "   10100110",
+      "B": "   01011001"
+    }
+  },
+  "overrides": [
+    {
+      "when": {
+        "power": "OFF"
+      },
+      "code": "                0000                   00000000                   00000000"
+    }
+  ],
+  "checksums": [
+    {
+      "type": "sum",
+      "from": 0,
+      "to": 12,
+      "at": 13,
+      "bitorder": "msb"
+    }
+  ],
+  "tests": [
+    {
+      "description": "Default setting",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "22",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-01100010-00000000-00000000-01000000-10100000-00000000-00100000-00000000-00000000-00000000-00000000-00000101-00001101-E"
+    },
+    {
+      "description": "power OFF",
+      "features": {
+        "power": "OFF",
+        "mode": "COOL",
+        "temperature": "22",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-01100000-00000000-00000000-00000000-10100000-00000000-00000000-00000000-00000000-00000000-00000000-00000101-10101011-E"
+    },
+    {
+      "description": "mode AUTO",
+      "features": {
+        "power": "ON",
+        "mode": "AUTO",
+        "temperature": "22",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-01100010-00000000-00000000-01000000-10100000-00000000-00000000-00000000-00000000-00000000-00000000-00000101-11101101-E"
+    },
+    {
+      "description": "mode DRY",
+      "features": {
+        "power": "ON",
+        "mode": "DRY",
+        "temperature": "22",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-01100010-00000000-00000000-01000000-10100000-00000000-01000000-00000000-00000000-00000000-00000000-00000101-00101101-E"
+    },
+    {
+      "description": "mode HEAT",
+      "features": {
+        "power": "ON",
+        "mode": "HEAT",
+        "temperature": "22",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-01101010-00000000-00000000-01000000-10100000-00000000-10000000-00000000-00000000-00000000-00000000-00000101-01110101-E"
+    },
+    {
+      "description": "mode FAN",
+      "features": {
+        "power": "ON",
+        "mode": "FAN",
+        "temperature": "22",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-01100010-00000000-00000000-01000000-10100000-00000000-11000000-00000000-00000000-00000000-00000000-00000101-10101101-E"
+    },
+    {
+      "description": "temperature 16",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "16",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-00000010-00000000-00000000-01000000-10100000-00000000-00100000-00000000-00000000-00000000-00000000-00000101-10101101-E"
+    },
+    {
+      "description": "temperature 17",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "17",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-00010010-00000000-00000000-01000000-10100000-00000000-00100000-00000000-00000000-00000000-00000000-00000101-10111101-E"
+    },
+    {
+      "description": "temperature 18",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "18",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-00100010-00000000-00000000-01000000-10100000-00000000-00100000-00000000-00000000-00000000-00000000-00000101-11001101-E"
+    },
+    {
+      "description": "temperature 19",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "19",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-00110010-00000000-00000000-01000000-10100000-00000000-00100000-00000000-00000000-00000000-00000000-00000101-11011101-E"
+    },
+    {
+      "description": "temperature 20",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "20",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-01000010-00000000-00000000-01000000-10100000-00000000-00100000-00000000-00000000-00000000-00000000-00000101-11101101-E"
+    },
+    {
+      "description": "temperature 21",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "21",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-01010010-00000000-00000000-01000000-10100000-00000000-00100000-00000000-00000000-00000000-00000000-00000101-11111101-E"
+    },
+    {
+      "description": "temperature 23",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "23",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-01110010-00000000-00000000-01000000-10100000-00000000-00100000-00000000-00000000-00000000-00000000-00000101-00011101-E"
+    },
+    {
+      "description": "temperature 24",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "24",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-10000010-00000000-00000000-01000000-10100000-00000000-00100000-00000000-00000000-00000000-00000000-00000101-00101101-E"
+    },
+    {
+      "description": "temperature 25",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "25",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-10010010-00000000-00000000-01000000-10100000-00000000-00100000-00000000-00000000-00000000-00000000-00000101-00111101-E"
+    },
+    {
+      "description": "temperature 26",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "26",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-10100010-00000000-00000000-01000000-10100000-00000000-00100000-00000000-00000000-00000000-00000000-00000101-01001101-E"
+    },
+    {
+      "description": "temperature 27",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "27",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-10110010-00000000-00000000-01000000-10100000-00000000-00100000-00000000-00000000-00000000-00000000-00000101-01011101-E"
+    },
+    {
+      "description": "temperature 28",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "28",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-11000010-00000000-00000000-01000000-10100000-00000000-00100000-00000000-00000000-00000000-00000000-00000101-01101101-E"
+    },
+    {
+      "description": "temperature 29",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "29",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-11010010-00000000-00000000-01000000-10100000-00000000-00100000-00000000-00000000-00000000-00000000-00000101-01111101-E"
+    },
+    {
+      "description": "temperature 30",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "30",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-11100010-00000000-00000000-01000000-10100000-00000000-00100000-00000000-00000000-00000000-00000000-00000101-10001101-E"
+    },
+    {
+      "description": "fan LOW",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "22",
+        "fan": "LOW",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-01100010-00000000-00000000-01000000-01100000-00000000-00100000-00000000-00000000-00000000-00000000-00000101-11001101-E"
+    },
+    {
+      "description": "fan MEDIUM",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "22",
+        "fan": "MEDIUM",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-01100010-00000000-00000000-01000000-01000000-00000000-00100000-00000000-00000000-00000000-00000000-00000101-10101101-E"
+    },
+    {
+      "description": "fan HIGH",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "22",
+        "fan": "HIGH",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-01100010-00000000-00000000-01000000-00100000-00000000-00100000-00000000-00000000-00000000-00000000-00000101-10001101-E"
+    },
+    {
+      "description": "vertical SWING",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "22",
+        "fan": "AUTO",
+        "vertical": "SWING",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-01101100-00000000-00000000-01000000-10100000-00000000-00100000-00000000-00000000-00000000-00000000-00000101-00010111-E"
+    },
+    {
+      "description": "horizontal SWING",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "22",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "SWING",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-01100010-11100000-00000000-01000000-10100000-00000000-00100000-00000000-00000000-00000000-00000000-00000101-11101101-E"
+    },
+    {
+      "description": "health ON",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "22",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "ON",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-01100010-00000000-00000010-01000000-10100000-00000000-00100000-00000000-00000000-00000000-00000000-00000101-00001111-E"
+    },
+    {
+      "description": "option QUIET",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "22",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "QUIET",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-01100010-00000000-00000000-01000000-10100000-10000000-00100000-00000000-00000000-00000000-00000000-00000101-10001101-E"
+    },
+    {
+      "description": "option TURBO",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "22",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "TURBO",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-01100010-00000000-00000000-01000000-10100000-01000000-00100000-00000000-00000000-00000000-00000000-00000101-01001101-E"
+    },
+    {
+      "description": "unit B",
+      "features": {
+        "power": "ON",
+        "mode": "COOL",
+        "temperature": "22",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "B"
+      },
+      "outcome": "AB-01011001-01100010-00000000-00000000-01000000-10100000-00000000-00100000-00000000-00000000-00000000-00000000-00000101-11000000-E"
+    },
+    {
+      "description": "Heating with the vertical louvre fixed",
+      "features": {
+        "power": "ON",
+        "mode": "HEAT",
+        "temperature": "22",
+        "fan": "AUTO",
+        "vertical": "FIXED",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-01101010-00000000-00000000-01000000-10100000-00000000-10000000-00000000-00000000-00000000-00000000-00000101-01110101-E"
+    },
+    {
+      "description": "Heating with the vertical louvre swinging",
+      "features": {
+        "power": "ON",
+        "mode": "HEAT",
+        "temperature": "22",
+        "fan": "AUTO",
+        "vertical": "SWING",
+        "horizontal": "FIXED",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-01101100-00000000-00000000-01000000-10100000-00000000-10000000-00000000-00000000-00000000-00000000-00000101-01110111-E"
+    },
+    {
+      "description": "Off while swinging",
+      "features": {
+        "power": "OFF",
+        "mode": "COOL",
+        "temperature": "22",
+        "fan": "AUTO",
+        "vertical": "SWING",
+        "horizontal": "SWING",
+        "health": "OFF",
+        "option": "NONE",
+        "unit": "A"
+      },
+      "outcome": "AB-10100110-01100000-11100000-00000000-00000000-10100000-00000000-00000000-00000000-00000000-00000000-00000000-00000101-10001011-E"
+    }
+  ]
+}

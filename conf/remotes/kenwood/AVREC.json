@@ -1,6 +1,7 @@
 {
     "description": "AVREC (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/kenwood/AVREC.lircd.conf", "remote": "AVREC", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/kenwood/AVREC.lircd.conf", "remote": "AVREC", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["audio"],
     "frequency": 39200,
     "dutycycle": 0.5,
     "symboldefinitions": {

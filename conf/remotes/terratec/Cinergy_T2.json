@@ -1,6 +1,7 @@
 {
     "description": "Terratec_Cinergy_T2 (LIRC remote)",
-    "source": {"lirc-remotes": "remotes/terratec/Cinergy_T2.lircd.conf", "remote": "Terratec_Cinergy_T2", "converter": "tools/lirc2irlingo.py 1.1"},
+    "source": {"lirc-remotes": "remotes/terratec/Cinergy_T2.lircd.conf", "remote": "Terratec_Cinergy_T2", "converter": "tools/lirc2irlingo.py 1.2"},
+    "types": ["computer"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

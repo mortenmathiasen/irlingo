@@ -219,7 +219,7 @@ jobs:
           if-no-files-found: error
 
   # The API documentation (Doxygen, as ESPHome makes it), built with the
-  # code, attached to releases and, from master, published on GitHub Pages.
+  # code and attached to releases; pages.yml publishes a release's on GitHub Pages.
   # Doxygen warnings fail the build.
   docs:
     name: API documentation
@@ -250,32 +250,6 @@ jobs:
           name: irlingo-api-docs
           path: build/irlingo-api-docs-*.tar.gz
           if-no-files-found: error
-
-      # The HTML for GitHub Pages, from master only (see the pages job)
-      - uses: actions/upload-pages-artifact@v3
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-        with:
-          path: build/docs/api-docs
-
-  # Publish the API documentation of master on GitHub Pages:
-  # https://mortenmathiasen.github.io/irlingo/
-  pages:
-    name: Publish API documentation
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    needs: docs
-    runs-on: ubuntu-24.04
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    concurrency:
-      group: pages
-      cancel-in-progress: false
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
 
   # The Home Assistant integration: lint, its tests with Home Assistant's test
   # harness, and the zip HACS installs from releases
@@ -414,6 +388,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+      actions: write
     steps:
       - uses: actions/checkout@v4
 
@@ -455,3 +430,10 @@ jobs:
             --title "irlingo ${GITHUB_REF_NAME#v}" \
             --generate-notes \
             --verify-tag
+
+      # A release made with this job's token starts no workflows, so start the
+      # website's: it publishes the new release's remotes and API documentation.
+      - name: Publish the website
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref master

@@ -37,6 +37,9 @@ control or in its manual, e.g. `sony/RM-ED011`, and have the
 [types](remote-format.md#types) of device they control: air conditioner, TV,
 set-top box, player, audio, projector, PC, fan, light or other.
 
+- **On the [irlingo website](https://mortenmathiasen.github.io/irlingo/)**,
+  search by manufacturer, model or type of device; each remote has a page with
+  its keys or settings and how to send it.
 - **In Home Assistant**, adding a remote can list only the manufacturers and
   remotes of one type, see [Adding a remote](home-assistant.md#adding-a-remote).
 - **On GitHub**, open the manufacturer's folder in

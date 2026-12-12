@@ -1,0 +1,82 @@
+name: Website
+
+# Publishes https://mortenmathiasen.github.io/irlingo/ on GitHub Pages: the
+# website tools/build_site.py builds from the remotes of the latest release,
+# and in api/ that release's API documentation (its irlingo-api-docs asset).
+# On each release (CI's release job starts it), when the generator changes,
+# and by hand.
+
+on:
+  release:
+    types: [published]
+  push:
+    branches: [master]
+    paths:
+      - 'tools/build_site.py'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Latest release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          tag="${TAG:-$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.release.outputs.tag }}
+
+      # The generator of the default branch, so the site can change between
+      # releases; the remotes are the release's.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: generator
+          sparse-checkout: tools/build_site.py
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Build
+        run: python generator/tools/build_site.py --version "${{ steps.release.outputs.tag }}" --remotes conf/remotes -o _site
+
+      - name: API documentation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'irlingo-api-docs-*.tar.gz' -O - | tar xz
+          mv api-docs _site/api
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

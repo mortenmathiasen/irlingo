@@ -214,8 +214,9 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
             }
         )
 
-    async def _receive(self) -> list[int]:
-        """The durations of the next key's code the receiver gets."""
+    def _start_receiving(self) -> asyncio.Task[list[int]]:
+        """Listen to the receiver now, and return a task giving the durations of
+        the next key's code it gets."""
         assert self._receiver is not None
         received: asyncio.Future[list[int]] = self.hass.loop.create_future()
 
@@ -226,17 +227,24 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
                 received.set_result(durations)
 
         unsubscribe = async_subscribe_receiver(self.hass, self._receiver, signal)
-        try:
-            async with asyncio.timeout(RECEIVE_TIMEOUT):
-                return await received
-        finally:
-            unsubscribe()
+
+        async def wait() -> list[int]:
+            try:
+                async with asyncio.timeout(RECEIVE_TIMEOUT):
+                    return await received
+            finally:
+                unsubscribe()
+
+        return self.hass.async_create_task(wait(), eager_start=False)
 
     async def _wait_for_key(self, step_id: str, next_step_id: str) -> ConfigFlowResult:
         """Wait, showing progress, for a key pressed at the receiver; then go on
         with next_step_id, the code in self._received."""
         if self._receive_task is None:
-            self._receive_task = self.hass.async_create_task(self._receive(), eager_start=False)
+            try:
+                self._receive_task = self._start_receiving()
+            except HomeAssistantError:
+                return self.async_abort(reason="no_infrared_receivers")
         if not self._receive_task.done():
             return self.async_show_progress(
                 step_id=step_id,

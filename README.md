@@ -16,14 +16,14 @@ In Home Assistant, a heat pump becomes a thermostat and a TV a remote on the das
 
 ![A thermostat card for a heat pump, set to heat at 10 °C, and a TV card with power, volume, input, home, channel and arrow buttons, on a Home Assistant dashboard](https://github.com/mortenmathiasen/irlingo/blob/master/doc/home-assistant-cards.png?raw=true)
 
-## What's new in 3.10.0
+## What's new in 3.11.0
 
-- **LG, Haier, TCL and Whirlpool air conditioners**: five new remotes, `lg/hvac_lg`, `haier/hvac_haier_tundra`, `tcl/hvac_tcl112` (half degrees) and `whirlpool/hvac_whirlpool_dg11j1_3a` and `_91`, written from [infrared-protocols](https://github.com/home-assistant-libs/infrared-protocols), the library behind Home Assistant's infrared integrations. They send exactly what the library sends, see [Setting an air conditioner](doc/usage.md#setting-an-air-conditioner).
-- **Choosing remotes by type**: remotes have the [types](doc/remote-format.md#types) of device they control, and adding a remote in Home Assistant can filter the manufacturer and remote lists by type: air conditioner, TV, set-top box, player, audio, projector, PC, fan, light.
-- **A dashboard card for every remote**: the `irlingo.dashboard_card` action builds a card for a remote, a thermostat for an air conditioner or its keys laid out as on a remote, to paste into a manual card, see [A dashboard card](doc/home-assistant.md#a-dashboard-card).
-- **Changing a remote's emitter**: *Reconfigure* sends an existing remote through another infrared emitter; its entities keep their ids.
+- **Find your remote with a key press**: with an infrared receiver in Home Assistant, e.g. an ESPHome device with an IR receiver, adding a remote can find it from a key you press: irlingo lists its remotes that send that code, and each further key narrows the list down. Air conditioners are found from any key. See [Finding or recording a remote with a receiver](doc/home-assistant.md#finding-or-recording-a-remote-with-a-receiver).
+- **Record a remote in Home Assistant**: press and name its keys one by one; irlingo makes the remote, checks that it sends every key and adds it, with a button per key. No PC or breadboard needed. Share the recording, and the next release has the remote for everyone.
+- **Your own remotes survive updates**: they are kept in `config/irlingo/remotes/`, which updates of the integration leave alone.
+- **The irlingo website**: [mortenmathiasen.github.io/irlingo](https://mortenmathiasen.github.io/irlingo/) searches every remote by manufacturer, model or type of device, with a page per remote showing its keys and how to send it.
 
-3.9.3 made heat at 8/10 °C send the recorded Panasonic frost code and the climate entity follow every code sent.
+3.10.0 added LG, Haier, TCL and Whirlpool air conditioners, choosing remotes by type, a dashboard card for every remote, and *Reconfigure* for changing a remote's emitter.
 
 All releases and their changes: [releases](https://github.com/mortenmathiasen/irlingo/releases).
 
@@ -58,7 +58,7 @@ More in [irlingo in Home Assistant](doc/home-assistant.md).
 
    ```yaml
    external_components:
-     - source: github://mortenmathiasen/irlingo@v3.10.0
+     - source: github://mortenmathiasen/irlingo@v3.11.0
        components: [irlingo]
 
    remote_transmitter:
@@ -86,7 +86,7 @@ More in [irlingo on ESPHome](doc/esphome.md): buttons, automations and the suppo
 2. **Install the package** for your Pi from the [latest release](https://github.com/mortenmathiasen/irlingo/releases/latest), e.g. on a 64-bit Pi (see [Installation](doc/installation.md) for which one):
 
    ```
-   sudo apt install ./irlingo_3.10.0_aarch64.deb
+   sudo apt install ./irlingo_3.11.0_aarch64.deb
    ```
 
 3. **Enable the kernel IR transmitter** for the GPIO pin of the LED and reboot:

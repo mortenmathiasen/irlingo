@@ -1,6 +1,7 @@
 # Managing remotes
 
 - [Where remotes come from](#where-remotes-come-from)
+- [Finding your remote](#finding-your-remote)
 - [Remotes confirmed on devices](#remotes-confirmed-on-devices)
 - [Photos of remotes](#photos-of-remotes)
 - [Adding remotes to an installation](#adding-remotes-to-an-installation)
@@ -28,6 +29,26 @@ If your device is not among them, make a remote:
 | the remote, an ESP32 and two IR receivers | [ircapture.py](recording.md), then [ir2irlingo.py](#deriving-a-remote-from-recorded-codes) |
 | the remote and an IR receiver, or software that generates the codes | [ir2irlingo.py](#deriving-a-remote-from-recorded-codes) |
 | a description of the protocol | [write the remote file](#writing-a-remote-by-hand) |
+
+## Finding your remote
+
+Remotes are named after the manufacturer and the model printed on the remote
+control or in its manual, e.g. `sony/RM-ED011`, and have the
+[types](remote-format.md#types) of device they control: air conditioner, TV,
+set-top box, player, audio, projector, PC, fan, light or other.
+
+- **In Home Assistant**, adding a remote can list only the manufacturers and
+  remotes of one type, see [Adding a remote](home-assistant.md#adding-a-remote).
+- **On GitHub**, open the manufacturer's folder in
+  [conf/remotes](../conf/remotes), or press `t` on the repository's page and
+  type the model, e.g. `RM-ED011`.
+- **With the irlingo command**, `irlingo --remote sony/RM-ED011 --help` shows
+  a remote's keys and settings.
+
+Air conditioners are listed in [Usage](usage.md#setting-an-air-conditioner).
+Many remotes of one manufacturer send the same codes, so a remote of another
+model from the same manufacturer often works too: try its power key. When none
+fits, record yours, see [Recording a remote](recording.md).
 
 ## Remotes confirmed on devices
 

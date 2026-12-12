@@ -197,6 +197,11 @@ perform the action. The response is the card: copy it with the copy button, then
 on the dashboard: Edit → Add card → Manual, and paste it. Change the card as you
 like; it is an ordinary card and does not change when the remote does.
 
+![A thermostat card for a heat pump and a TV card with its keys](home-assistant-cards.png)
+
+*A heat pump's thermostat card as the action makes it, and a TV card whose keys were
+rearranged by hand.*
+
 ## Sending from automations
 
 `remote.send_command` sends keys by name, or any feature values of the remote

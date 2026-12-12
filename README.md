@@ -10,6 +10,10 @@ irlingo (formerly PIIR) sends infrared signals like remote controls do, to TVs, 
 
 ![A living room where an IR emitter on the coffee table controls the TV, stereo, streaming box, candles, light, curtains, fan and air conditioner, all from a tablet](https://github.com/mortenmathiasen/irlingo/blob/master/doc/irlingo-home.png?raw=true)
 
+In Home Assistant, a heat pump becomes a thermostat and a TV a remote on the dashboard, both made by the integration's [dashboard card](doc/home-assistant.md#a-dashboard-card) and sent through a Tuya IR blaster:
+
+![A thermostat card for a heat pump, set to heat at 10 °C, and a TV card with power, volume, input, home, channel and arrow buttons, on a Home Assistant dashboard](https://github.com/mortenmathiasen/irlingo/blob/master/doc/home-assistant-cards.png?raw=true)
+
 ## What's new in 3.10.0
 
 - **LG, Haier, TCL and Whirlpool air conditioners**: five new remotes, `lg/hvac_lg`, `haier/hvac_haier_tundra`, `tcl/hvac_tcl112` (half degrees) and `whirlpool/hvac_whirlpool_dg11j1_3a` and `_91`, written from [infrared-protocols](https://github.com/home-assistant-libs/infrared-protocols), the library behind Home Assistant's infrared integrations. They send exactly what the library sends, see [Setting an air conditioner](doc/usage.md#setting-an-air-conditioner).

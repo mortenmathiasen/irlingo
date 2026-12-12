@@ -2,6 +2,13 @@
 
 [tools/ircapture.py](../tools/ircapture.py) records the buttons of a remote with an ESP32 and two IR receivers, and writes them as captures for [ir2irlingo](remotes.md#deriving-a-remote-from-recorded-codes), which turns them into an irlingo remote. One recording gives everything a remote needs: the marks and spaces of each code, the carrier frequency and the duty cycle.
 
+> **Maybe you need not record at all.** irlingo has more than 3000 remotes, see
+> [Finding your remote](remotes.md#finding-your-remote). In Home Assistant,
+> adding a remote lists them by manufacturer and type of device, and any of them
+> is sent through an IR blaster without recording anything, see
+> [irlingo in Home Assistant](home-assistant.md). Record your remote when it is
+> not there, or to check that one is right.
+
 It is made for remotes with buttons, e.g. LED candles, a TV or a fan, where each button sends its own code. For air conditioners, which send all settings in every code, write the captures with the settings each code was sent for, see [Deriving a remote from recorded codes](remotes.md#1-record).
 
 ## Steps
@@ -14,7 +21,7 @@ It is made for remotes with buttons, e.g. LED candles, a TV or a fan, where each
 6. [Make the remote](#making-the-remote) and try it.
 7. [Share it](#sharing-a-recorded-remote), so that others can use it.
 
-Background and help: [Why two receivers](#why-two-receivers), [Limits](#limits), [Troubleshooting](#troubleshooting).
+Background and help: [Why two receivers](#why-two-receivers), [Limits](#limits), [Troubleshooting](#troubleshooting). Once the remote works: [What next](#what-next).
 
 ## Parts
 
@@ -211,6 +218,24 @@ cd tests && PYTHONPATH=../tools python3 -m unittest test_ircapture
 ```
 
 If you tried the remote on a device, add a line for it to [Remotes confirmed on devices](remotes.md#remotes-confirmed-on-devices).
+
+## What next
+
+With the remote made, send it the way that suits you, all with the same file:
+
+- **Home Assistant:** put the file in the integration's remotes, see
+  [Adding a remote](home-assistant.md#adding-a-remote), then add it
+  as a device: its keys become buttons, and the
+  [dashboard card](home-assistant.md#a-dashboard-card) lays them out as on the
+  remote. Your IR blaster or ESP32 is the emitter; the recording ESP32 can be
+  one too, with an IR LED added.
+- **ESPHome:** give the file to the irlingo component, see
+  [Remotes](esphome.md#configuration), so the ESP32 sends it on its own.
+- **A Raspberry Pi:** `irlingo --remote FILE --feature key=ON`, see
+  [Usage](usage.md).
+
+And [share it](#sharing-a-recorded-remote): the next release then has it for
+everyone with the same remote.
 
 ## Why two receivers
 

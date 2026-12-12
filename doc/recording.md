@@ -2,8 +2,9 @@
 
 [tools/ircapture.py](../tools/ircapture.py) records the buttons of a remote with an ESP32 and two IR receivers, and writes them as captures for [ir2irlingo](remotes.md#deriving-a-remote-from-recorded-codes), which turns them into an irlingo remote. One recording gives everything a remote needs: the marks and spaces of each code, the carrier frequency and the duty cycle.
 
-> **Maybe you need not record at all.** irlingo has more than 3000 remotes, see
-> [Finding your remote](remotes.md#finding-your-remote). In Home Assistant,
+> **Maybe you need not record at all.** irlingo has more than 3000 remotes:
+> search them on the [irlingo website](https://mortenmathiasen.github.io/irlingo/),
+> or see [Finding your remote](remotes.md#finding-your-remote). In Home Assistant,
 > adding a remote lists them by manufacturer and type of device, and any of them
 > is sent through an IR blaster without recording anything, see
 > [irlingo in Home Assistant](home-assistant.md). Record your remote when it is

@@ -159,8 +159,17 @@ cmake --build build                 # HTML in build/docs/api-docs
 
 `cmake --build build --target docs_archive` packs the HTML into
 `irlingo-api-docs-<version>.tar.gz`, which CI builds on every run and attaches
-to releases. The documentation of `master` is published on GitHub Pages:
-<https://mortenmathiasen.github.io/irlingo/>.
+to releases. The latest release's is published on GitHub Pages, with the
+website: <https://mortenmathiasen.github.io/irlingo/api/>.
+
+The website, <https://mortenmathiasen.github.io/irlingo/>, lists every remote
+with a page of its own. [tools/build_site.py](../tools/build_site.py) builds it
+from the remotes of the latest release, and the workflow `pages.yml` publishes
+it on each release:
+
+```
+tools/build_site.py --version 3.10.0 -o _site
+```
 
 ## Continuous integration
 

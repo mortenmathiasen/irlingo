@@ -1,9 +1,15 @@
-"""Fixtures for the irlingo integration's tests: a fake infrared emitter."""
+"""Fixtures for the irlingo integration's tests: fake infrared emitters and a
+fake infrared receiver."""
 
 from pathlib import Path
 import sys
 
-from homeassistant.components.infrared import InfraredCommand, InfraredEmitterEntity
+from homeassistant.components.infrared import (
+    InfraredCommand,
+    InfraredEmitterEntity,
+    InfraredReceivedSignal,
+    InfraredReceiverEntity,
+)
 from homeassistant.components.infrared.const import DATA_COMPONENT
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
@@ -54,4 +60,25 @@ async def second_emitter(hass: HomeAssistant, emitter: FakeEmitter) -> FakeEmitt
     await hass.data[DATA_COMPONENT].async_add_entities([entity])
     await hass.async_block_till_done()
     assert entity.entity_id == "infrared.other_emitter"
+    return entity
+
+
+class FakeReceiver(InfraredReceiverEntity):
+    """An infrared receiver that receives the codes a test gives it."""
+
+    _attr_name = "Fake receiver"
+    _attr_unique_id = "fake_receiver"
+
+    def receive(self, timings: list[int]) -> None:
+        """Receive a code: marks positive, spaces negative, in µs."""
+        self._handle_received_signal(InfraredReceivedSignal(timings=timings))
+
+
+@pytest.fixture
+async def receiver(hass: HomeAssistant, emitter: FakeEmitter) -> FakeReceiver:
+    """An infrared receiver, infrared.fake_receiver, next to the emitter."""
+    entity = FakeReceiver()
+    await hass.data[DATA_COMPONENT].async_add_entities([entity])
+    await hass.async_block_till_done()
+    assert entity.entity_id == "infrared.fake_receiver"
     return entity

@@ -1,13 +1,25 @@
-"""Config flow: a remote, chosen by manufacturer, optionally among those for a type
-of device, and the infrared emitter to send it through."""
+"""Config flow: a remote and the infrared emitter to send it through. The remote
+is chosen by manufacturer, optionally among those for a type of device; or
+identified from a key pressed at an infrared receiver; or recorded with one,
+key by key."""
 
 from __future__ import annotations
 
+import asyncio
+from pathlib import Path
 from typing import Any
 
-from homeassistant.components.infrared import DOMAIN as INFRARED_DOMAIN, async_get_emitters
+from homeassistant.components.infrared import (
+    DOMAIN as INFRARED_DOMAIN,
+    InfraredReceivedSignal,
+    async_get_emitters,
+    async_get_receivers,
+    async_subscribe_receiver,
+)
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_NAME
+from homeassistant.core import callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.selector import (
     EntitySelector,
     EntitySelectorConfig,
@@ -21,12 +33,52 @@ import voluptuous as vol
 from .const import (
     CONF_DEVICE_TYPE,
     CONF_INFRARED_EMITTER_ENTITY_ID,
+    CONF_INFRARED_RECEIVER_ENTITY_ID,
+    CONF_KEY,
     CONF_MANUFACTURER,
+    CONF_MODEL,
     CONF_REMOTE,
+    DEVICE_TYPES,
     DOMAIN,
+    SHARE_URL,
 )
 from .encoder import EncodeError
-from .remotes import device_types, load_remote, manufacturers, remotes_of
+from .identify import load_matcher
+from .record import RecordError, captures_text, derive_remote, received_code
+from .remotes import (
+    device_types,
+    load_remote,
+    manufacturers,
+    remote_dirs,
+    remote_path,
+    remotes_of,
+    save_own_remote,
+    set_config_dir,
+)
+
+# Seconds to wait for a key press at the receiver
+RECEIVE_TIMEOUT = 60
+# Remotes an identification offers at most
+MATCHES_SHOWN = 50
+
+
+def _matches(directories: list[Path], timings: list[int]) -> list[tuple[str, str | None]]:
+    """The remotes that send a code, and the key that sends it."""
+    found: list[tuple[str, str | None]] = []
+    for name, number in load_matcher(directories).match(timings):
+        key = None
+        if number is not None:
+            try:
+                key = list(load_remote(name).features["key"])[number]
+            except (EncodeError, KeyError, IndexError):
+                continue
+        found.append((name, key))
+    return found
+
+
+def _model_name(text: str) -> str:
+    """A name for a manufacturer's folder or a remote's file."""
+    return "_".join(text.strip().split()).replace("/", "_").replace("\\", "_")
 
 
 class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -38,12 +90,25 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
         """Start the flow."""
         self._device_type: str | None = None
         self._manufacturer: str | None = None
+        self._suggested: str | None = None
+        self._receiver: str | None = None
+        self._receive_task: asyncio.Task[list[int]] | None = None
+        self._received: list[int] | None = None
+        # identifying: the remotes (and keys) that sent every key pressed
+        self._candidates: dict[str, list[str]] | None = None
+        # recording: the remote's name, type and the codes of its keys
+        self._recording: str | None = None
+        self._recording_type = "other"
+        self._codes: list[tuple[str, list[int]]] = []
+        self._saved: tuple[Path, Path] | None = None
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Choose the manufacturer, or first filter the remotes by type of device."""
+        """Choose the manufacturer, or first filter the remotes by type of
+        device, or identify or record the remote with an infrared receiver."""
+        set_config_dir(self.hass.config.config_dir)
         if not async_get_emitters(self.hass):
             return self.async_abort(reason="no_infrared_emitters")
-        return self.async_show_menu(step_id="user", menu_options=["manufacturer", "device_type"])
+        return self.async_show_menu(step_id="user", menu_options=["manufacturer", "device_type", "identify", "record"])
 
     async def async_step_device_type(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Choose the type of device the remote is for."""
@@ -98,13 +163,23 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors[CONF_REMOTE] = "cannot_load"
             if not errors:
                 title = user_input.get(CONF_NAME) or name
-                return self.async_create_entry(
-                    title=title,
-                    data={
-                        CONF_REMOTE: name,
-                        CONF_INFRARED_EMITTER_ENTITY_ID: user_input[CONF_INFRARED_EMITTER_ENTITY_ID],
-                    },
-                )
+                data = {
+                    CONF_REMOTE: name,
+                    CONF_INFRARED_EMITTER_ENTITY_ID: user_input[CONF_INFRARED_EMITTER_ENTITY_ID],
+                }
+                if self._saved is not None and name == self._recording:
+                    remote_file, capture_file = self._saved
+                    return self.async_create_entry(
+                        title=title,
+                        data=data,
+                        description="recorded",
+                        description_placeholders={
+                            "remote_file": str(remote_file),
+                            "capture_file": str(capture_file),
+                            "share_url": SHARE_URL,
+                        },
+                    )
+                return self.async_create_entry(title=title, data=data)
         schema = vol.Schema(
             {
                 vol.Required(CONF_REMOTE): SelectSelector(
@@ -120,12 +195,215 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
                 vol.Optional(CONF_NAME): TextSelector(),
             }
         )
+        suggested = user_input or ({CONF_REMOTE: self._suggested} if self._suggested in options else {})
         return self.async_show_form(
             step_id="remote",
-            data_schema=self.add_suggested_values_to_schema(schema, user_input or {}),
+            data_schema=self.add_suggested_values_to_schema(schema, suggested),
             errors=errors,
             description_placeholders={"manufacturer": self._manufacturer},
         )
+
+    # ---------------------------------------------------- an infrared receiver
+
+    def _receiver_schema(self) -> vol.Schema:
+        return vol.Schema(
+            {
+                vol.Required(CONF_INFRARED_RECEIVER_ENTITY_ID): EntitySelector(
+                    EntitySelectorConfig(domain=INFRARED_DOMAIN, include_entities=async_get_receivers(self.hass))
+                ),
+            }
+        )
+
+    async def _receive(self) -> list[int]:
+        """The durations of the next key's code the receiver gets."""
+        assert self._receiver is not None
+        received: asyncio.Future[list[int]] = self.hass.loop.create_future()
+
+        @callback
+        def signal(value: InfraredReceivedSignal) -> None:
+            durations = received_code(value.timings)
+            if durations is not None and not received.done():
+                received.set_result(durations)
+
+        unsubscribe = async_subscribe_receiver(self.hass, self._receiver, signal)
+        try:
+            async with asyncio.timeout(RECEIVE_TIMEOUT):
+                return await received
+        finally:
+            unsubscribe()
+
+    async def _wait_for_key(self, step_id: str, next_step_id: str) -> ConfigFlowResult:
+        """Wait, showing progress, for a key pressed at the receiver; then go on
+        with next_step_id, the code in self._received."""
+        if self._receive_task is None:
+            self._receive_task = self.hass.async_create_task(self._receive(), eager_start=False)
+        if not self._receive_task.done():
+            return self.async_show_progress(
+                step_id=step_id,
+                progress_action="press_key",
+                progress_task=self._receive_task,
+                description_placeholders={"receiver": self._receiver or "", "seconds": str(RECEIVE_TIMEOUT)},
+            )
+        task, self._receive_task = self._receive_task, None
+        try:
+            self._received = task.result()
+        except (TimeoutError, HomeAssistantError):
+            return self.async_show_progress_done(next_step_id="no_code")
+        return self.async_show_progress_done(next_step_id=next_step_id)
+
+    async def async_step_no_code(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """No key was pressed, or the receiver went away."""
+        return self.async_abort(reason="no_code", description_placeholders={"seconds": str(RECEIVE_TIMEOUT)})
+
+    # ------------------------------------------------------------ identifying
+
+    async def async_step_identify(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Choose the infrared receiver to identify the remote with."""
+        if not async_get_receivers(self.hass):
+            return self.async_abort(reason="no_infrared_receivers")
+        if user_input is not None:
+            self._receiver = user_input[CONF_INFRARED_RECEIVER_ENTITY_ID]
+            self._candidates = None
+            return await self.async_step_identify_press()
+        return self.async_show_form(step_id="identify", data_schema=self._receiver_schema())
+
+    async def async_step_identify_press(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Wait for a key pressed on the remote."""
+        return await self._wait_for_key("identify_press", "identify_found")
+
+    async def async_step_identify_found(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """The remotes that send the code; each key pressed narrows them down."""
+        if self._received is not None:
+            timings, self._received = self._received, None
+            found = await self.hass.async_add_executor_job(_matches, remote_dirs(), timings)
+            keys: dict[str, list[str]] = {}
+            for name, key in found:
+                known = keys.setdefault(name, list((self._candidates or {}).get(name, [])))
+                if key is not None and key not in known:
+                    known.append(key)
+            if self._candidates is not None:
+                keys = {name: value for name, value in keys.items() if name in self._candidates}
+            if not keys:
+                return self.async_abort(reason="no_match")
+            self._candidates = keys
+        assert self._candidates is not None
+        shown = ", ".join(list(self._candidates)[:10]) + (", …" if len(self._candidates) > 10 else "")
+        return self.async_show_menu(
+            step_id="identify_found",
+            menu_options=["identify_choose", "identify_press"],
+            description_placeholders={"count": str(len(self._candidates)), "remotes": shown},
+        )
+
+    async def async_step_identify_choose(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Choose one of the remotes found."""
+        assert self._candidates is not None
+        if user_input is not None and user_input[CONF_REMOTE] in self._candidates:
+            name = user_input[CONF_REMOTE]
+            self._manufacturer = name.split("/", 1)[0]
+            self._suggested = name
+            return await self.async_step_remote()
+        options = [
+            {"value": name, "label": f"{name} ({', '.join(keys)})" if keys else name}
+            for name, keys in list(self._candidates.items())[:MATCHES_SHOWN]
+        ]
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_REMOTE): SelectSelector(
+                    SelectSelectorConfig(options=options, mode=SelectSelectorMode.LIST, sort=False)
+                )
+            }
+        )
+        return self.async_show_form(step_id="identify_choose", data_schema=schema)
+
+    # -------------------------------------------------------------- recording
+
+    async def async_step_record(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Name the remote to record, and choose the receiver."""
+        if not async_get_receivers(self.hass):
+            return self.async_abort(reason="no_infrared_receivers")
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            manufacturer = _model_name(user_input[CONF_MANUFACTURER]).lower()
+            model = _model_name(user_input[CONF_MODEL])
+            name = f"{manufacturer}/{model}"
+            if not manufacturer or not model or manufacturer in (".", "..") or model in (".", ".."):
+                errors["base"] = "invalid_name"
+            elif await self.hass.async_add_executor_job(remote_path, name) is not None:
+                errors[CONF_MODEL] = "remote_exists"
+            else:
+                self._receiver = user_input[CONF_INFRARED_RECEIVER_ENTITY_ID]
+                self._recording = name
+                self._recording_type = user_input[CONF_DEVICE_TYPE]
+                self._codes = []
+                return await self.async_step_record_press()
+        schema = self._receiver_schema().extend(
+            {
+                vol.Required(CONF_MANUFACTURER): TextSelector(),
+                vol.Required(CONF_MODEL): TextSelector(),
+                vol.Required(CONF_DEVICE_TYPE, default="other"): SelectSelector(
+                    SelectSelectorConfig(
+                        options=DEVICE_TYPES,
+                        mode=SelectSelectorMode.DROPDOWN,
+                        translation_key=CONF_DEVICE_TYPE,
+                        sort=False,
+                    )
+                ),
+            }
+        )
+        return self.async_show_form(
+            step_id="record",
+            data_schema=self.add_suggested_values_to_schema(schema, user_input or {}),
+            errors=errors,
+        )
+
+    async def async_step_record_press(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Wait for the next key pressed on the remote."""
+        return await self._wait_for_key("record_press", "record_key")
+
+    async def async_step_record_key(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Name the key just pressed."""
+        errors: dict[str, str] = {}
+        if user_input is not None and self._received is not None:
+            key = user_input[CONF_KEY].strip()
+            if not key:
+                errors[CONF_KEY] = "invalid_key"
+            elif any(key == name for name, _ in self._codes):
+                errors[CONF_KEY] = "key_exists"
+            else:
+                self._codes.append((key, self._received))
+                self._received = None
+                return self.async_show_menu(
+                    step_id="record_next",
+                    menu_options=["record_press", "record_finish"],
+                    description_placeholders={
+                        "count": str(len(self._codes)),
+                        "keys": ", ".join(k for k, _ in self._codes),
+                    },
+                )
+        return self.async_show_form(
+            step_id="record_key",
+            data_schema=vol.Schema({vol.Required(CONF_KEY): TextSelector()}),
+            errors=errors,
+            description_placeholders={"count": str(len(self._codes) + 1)},
+        )
+
+    async def async_step_record_finish(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Make the remote from the keys recorded, save it and choose the emitter."""
+        assert self._recording is not None
+        manufacturer, model = self._recording.split("/")
+        description = f"{manufacturer} {model}, recorded in Home Assistant"
+        try:
+            text = await self.hass.async_add_executor_job(
+                derive_remote, self._codes, description, [self._recording_type]
+            )
+        except RecordError as err:
+            return self.async_abort(reason="cannot_derive", description_placeholders={"error": str(err)})
+        captures = captures_text(self._codes, f"{description}, with irlingo's Home Assistant integration")
+        self._saved = await self.hass.async_add_executor_job(save_own_remote, self._recording, text, captures)
+        self._manufacturer = manufacturer
+        self._device_type = None
+        self._suggested = self._recording
+        return await self.async_step_remote()
 
     async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Change the infrared emitter a remote sends through, e.g. after replacing it."""

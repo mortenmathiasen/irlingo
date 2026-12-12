@@ -2,18 +2,34 @@
   "config": {
     "abort": {
       "no_infrared_emitters": "No infrared emitter found. Set up an integration that provides one first, e.g. an ESPHome device with an IR transmitter or a Broadlink remote.",
-      "reconfigure_successful": "The remote now sends through the new infrared emitter."
+      "reconfigure_successful": "The remote now sends through the new infrared emitter.",
+      "no_infrared_receivers": "No infrared receiver found. Set up an integration that provides one first, e.g. an ESPHome device with an IR receiver.",
+      "no_code": "No key code was received within {seconds} seconds. Point the remote at the receiver, close by, and try again.",
+      "no_match": "No irlingo remote sends this code. Record the remote instead: add a remote again and choose Record a remote.",
+      "cannot_derive": "The keys recorded make no remote: {error}. Record them again, pressing each key once, briefly, close to the receiver."
     },
     "error": {
-      "cannot_load": "This remote cannot be loaded."
+      "cannot_load": "This remote cannot be loaded.",
+      "invalid_name": "Give the manufacturer and the model a name.",
+      "remote_exists": "irlingo already has a remote with this name; choose it, or give yours another name.",
+      "invalid_key": "Give the key a name.",
+      "key_exists": "This name is taken by another key of the remote."
+    },
+    "progress": {
+      "press_key": "Point the remote at the receiver {receiver} and briefly press a key. Waiting {seconds} seconds."
+    },
+    "create_entry": {
+      "recorded": "The remote is saved as {remote_file}, and the codes it was made from as {capture_file}. Share it so that everyone with the same remote gets it in the next release: open {share_url} and paste the capture file."
     },
     "step": {
       "user": {
         "title": "Add a remote",
-        "description": "Choose the manufacturer of the device you want to control, or first filter the remotes by type of device.",
+        "description": "Choose the manufacturer of the device you want to control, or first filter the remotes by type of device. With an infrared receiver, irlingo can also find the remote from a key you press, or record a remote it does not have.",
         "menu_options": {
           "manufacturer": "Choose the manufacturer",
-          "device_type": "Filter by type of device"
+          "device_type": "Filter by type of device",
+          "identify": "Find the remote with an infrared receiver",
+          "record": "Record a remote with an infrared receiver"
         }
       },
       "device_type": {
@@ -42,6 +58,61 @@
           "remote": "Air conditioner remotes are named hvac_*.",
           "infrared_emitter_entity_id": "The infrared emitter entity that sends the codes.",
           "name": "Optional; the remote's name when left empty."
+        }
+      },
+      "identify": {
+        "title": "Find the remote",
+        "description": "Choose the infrared receiver. Then press a key on the remote, e.g. power, and irlingo lists its remotes that send that code.",
+        "data": {
+          "infrared_receiver_entity_id": "Infrared receiver"
+        },
+        "data_description": {
+          "infrared_receiver_entity_id": "The infrared receiver entity, e.g. of an ESPHome device with an IR receiver."
+        }
+      },
+      "identify_found": {
+        "title": "Remotes found",
+        "description": "{count} remotes send the codes of the keys pressed: {remotes}. Many remotes share codes; press another key to narrow the list down.",
+        "menu_options": {
+          "identify_choose": "Choose the remote",
+          "identify_press": "Press another key"
+        }
+      },
+      "identify_choose": {
+        "title": "Choose the remote",
+        "description": "The remotes that send the codes of the keys pressed, with the keys that sent them.",
+        "data": {
+          "remote": "Remote"
+        }
+      },
+      "record": {
+        "title": "Record a remote",
+        "description": "Name the remote and choose the infrared receiver. You then press its keys one by one and name each. The remote is saved in your configuration, in irlingo/remotes, where updates of the integration leave it.",
+        "data": {
+          "infrared_receiver_entity_id": "Infrared receiver",
+          "manufacturer": "Manufacturer",
+          "model": "Model",
+          "device_type": "Type of device"
+        },
+        "data_description": {
+          "infrared_receiver_entity_id": "The infrared receiver entity, e.g. of an ESPHome device with an IR receiver.",
+          "manufacturer": "The brand on the remote, e.g. Sony; generic for a remote without one.",
+          "model": "The model printed on the remote, e.g. RM-ED011, or what it is, e.g. led_candles."
+        }
+      },
+      "record_key": {
+        "title": "Name key {count}",
+        "description": "The key's code is received. Name the key, e.g. POWER, VOLUME_UP or ON.",
+        "data": {
+          "key": "Key"
+        }
+      },
+      "record_next": {
+        "title": "Key recorded",
+        "description": "{count} keys recorded: {keys}.",
+        "menu_options": {
+          "record_press": "Record another key",
+          "record_finish": "Done: make the remote"
         }
       },
       "reconfigure": {

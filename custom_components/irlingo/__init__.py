@@ -19,7 +19,7 @@ from homeassistant.helpers.typing import ConfigType
 from .const import CONF_INFRARED_EMITTER_ENTITY_ID, CONF_REMOTE, DOMAIN
 from .device import IrlingoDevice, climate_mapping
 from .encoder import EncodeError
-from .remotes import load_remote
+from .remotes import load_remote, set_config_dir
 from .services import async_setup_services
 
 type IrlingoConfigEntry = ConfigEntry[IrlingoDevice]
@@ -28,7 +28,8 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the actions."""
+    """Register the actions, and find the user's own remotes."""
+    set_config_dir(hass.config.config_dir)
     async_setup_services(hass)
     return True
 

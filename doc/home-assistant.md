@@ -16,6 +16,7 @@ component send.
 - [Setting up an infrared emitter](#setting-up-an-infrared-emitter)
 - [Installing](#installing)
 - [Adding a remote](#adding-a-remote)
+- [Finding or recording a remote with a receiver](#finding-or-recording-a-remote-with-a-receiver)
 - [Entities](#entities)
 - [A dashboard card](#a-dashboard-card)
 - [Sending from automations](#sending-from-automations)
@@ -162,10 +163,94 @@ emitter. To send a remote through another emitter, e.g. after replacing one,
 choose *Reconfigure* in the remote's menu on the integration's page; its
 entities keep their ids.
 
-Your own remotes (from [lirc2irlingo or ir2irlingo](remotes.md)) can be added by
-copying them into `config/custom_components/irlingo/remotes/<manufacturer>/`;
-they then show up in the list. An update of the integration replaces that
-directory, so keep a copy.
+Your own remotes (from [lirc2irlingo or ir2irlingo](remotes.md), or
+[recorded](#recording-a-remote) in Home Assistant) are in
+`config/irlingo/remotes/<manufacturer>/`, next to `configuration.yaml`; copy a
+remote file there and it shows up in the lists. Updates of the integration
+leave that directory alone. A remote there takes the place of one of irlingo's
+with the same name.
+
+## Finding or recording a remote with a receiver
+
+With an infrared receiver, irlingo can find your remote from a key you press,
+or record a remote it does not have. Both are in the menu of
+[Adding a remote](#adding-a-remote).
+
+### A receiver
+
+Any infrared receiver entity Home Assistant has works. With ESPHome, add an IR
+receiver module, e.g. a VS1838B or TSOP38238, to the ESP32 (OUT on a GPIO, VS on
+3.3 V, GND), and ESPHome's
+[IR/RF proxy](https://esphome.io/components/ir_rf_proxy/) receiver next to the
+emitter:
+
+```yaml
+remote_receiver:
+  id: ir_rx
+  pin:
+    number: GPIO14
+    inverted: true
+    mode:
+      input: true
+      pullup: true
+
+infrared:
+  - platform: ir_rf_proxy
+    name: IR emitter
+    remote_transmitter_id: ir_tx
+  - platform: ir_rf_proxy
+    name: IR receiver
+    receiver_frequency: 38kHz
+    remote_receiver_id: ir_rx
+```
+
+Tuya IR blasters have a receiver built in, on P24 according to their factory
+configuration (see [A Tuya IR blaster as emitter](tuya-ir-blaster.md)); it is
+not yet tested with irlingo.
+
+### Finding the remote
+
+Add integration → *irlingo* → *Find the remote with an infrared receiver*:
+
+1. Choose the receiver.
+2. Point the remote at the receiver and briefly press a key, e.g. power.
+   irlingo lists its remotes that send that code: often many, as remotes of
+   one manufacturer share codes.
+3. *Press another key* to narrow the list down: each key keeps only the
+   remotes that send it too. Two or three keys usually leave a few.
+4. *Choose the remote*: the list shows which of its keys sent the codes. Then
+   choose the emitter, as when adding a remote.
+
+An air conditioner is found by the shape of its code, which is the same for
+all its settings, so any key on its remote does. Remotes with keys are found
+by the code of the key; in tests with simulated receivers, 96 % of irlingo's
+remotes were found from one key press.
+
+### Recording a remote
+
+When irlingo does not have your remote: Add integration → *irlingo* →
+*Record a remote with an infrared receiver*:
+
+1. Choose the receiver, and name the remote: its manufacturer (`generic` for a
+   remote without a brand), the model printed on it, and the type of device.
+2. Press a key, then name it, e.g. `POWER`, `VOLUME_UP` or `ON`. Repeat for
+   every key you want: *Record another key*.
+3. *Done: make the remote*. irlingo makes the remote with
+   [ir2irlingo](remotes.md#deriving-a-remote-from-recorded-codes), checks that
+   it sends every key recorded, and saves it as
+   `config/irlingo/remotes/<manufacturer>/<model>.json`. Then choose the
+   emitter: each key becomes a button.
+
+The codes recorded are saved too, as
+`config/irlingo/captures/<manufacturer>/<model>.jsonl`, in the format of
+[ircapture](recording.md). Please
+[share them](https://github.com/mortenmathiasen/irlingo/issues/new?template=recorded_remote.yml):
+the next release then has the remote for everyone.
+
+Receivers report no carrier frequency, so a recorded remote sends at 38 kHz,
+which nearly all devices accept. For a remote at another frequency, or an air
+conditioner, whose codes carry every setting, record with
+[ircapture](recording.md), which measures the frequency.
 
 ## Entities
 
@@ -269,8 +354,11 @@ features:
 
 ## Limitations
 
-- Sending only: the integration does not learn codes. To add a remote, convert
-  or record it with irlingo's tools, see [Managing remotes](remotes.md).
+- Recording in Home Assistant records keys, one code each, at 38 kHz; it does
+  not record air conditioners or measure the carrier frequency. For those, use
+  [ircapture](recording.md) and [Managing remotes](remotes.md).
+- Remotes with a toggle bit (RC5, RC6) cannot be recorded: the code of a key
+  changes with each press.
 - The infrared emitter must send the code's carrier frequency, as most do.
   The duty cycle is the emitter's own.
 - Codes needing more than 1024 pulses and spaces, e.g. some remotes made with

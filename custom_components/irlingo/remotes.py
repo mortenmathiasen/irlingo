@@ -1,7 +1,10 @@
-"""irlingo's remotes: finding and loading them.
+"""irlingo's remotes: finding, loading and saving them.
 
 The integration released for HACS carries the remotes in its remotes/
 directory. Run from a checkout of the repository, it uses conf/remotes.
+Remotes of the user's own, e.g. recorded with a receiver, are in
+config/irlingo/remotes/, which updates of the integration leave alone; a
+remote there takes the place of a bundled one of the same name.
 These functions do file I/O: call them in an executor.
 """
 
@@ -13,6 +16,17 @@ from pathlib import Path
 from .const import DEVICE_TYPES
 from .encoder import EncodeError, Remote
 
+# Below Home Assistant's configuration directory
+OWN_DIR = "irlingo"
+
+_own_dir: Path | None = None
+
+
+def set_config_dir(config_dir: str | Path) -> None:
+    """Find the user's own remotes below Home Assistant's configuration directory."""
+    global _own_dir  # noqa: PLW0603
+    _own_dir = Path(config_dir) / OWN_DIR
+
 
 def remotes_dir() -> Path:
     """The directory with a subdirectory of remotes per manufacturer."""
@@ -20,6 +34,22 @@ def remotes_dir() -> Path:
     if bundled.is_dir():
         return bundled
     return Path(__file__).resolve().parents[2] / "conf" / "remotes"
+
+
+def own_remotes_dir() -> Path | None:
+    """The directory of the user's own remotes, if known."""
+    return None if _own_dir is None else _own_dir / "remotes"
+
+
+def own_captures_dir() -> Path | None:
+    """The directory of the captures the user's remotes were recorded from."""
+    return None if _own_dir is None else _own_dir / "captures"
+
+
+def remote_dirs() -> list[Path]:
+    """The directories to look for remotes in, the user's own first."""
+    own = own_remotes_dir()
+    return [own, remotes_dir()] if own is not None and own.is_dir() else [remotes_dir()]
 
 
 # Written into the remotes directory by tools/package_homeassistant.py: the
@@ -30,15 +60,16 @@ INDEX = "index.json"
 def remote_types() -> dict[str, list[str]]:
     """The types of device each remote controls, by "manufacturer/remote" name:
     its "types", or "other" when it has none. Taken from the index where it has
-    them; remotes added to the directory since are read."""
-    index = remotes_dir() / INDEX
+    them; remotes added to the directories since are read."""
     types: dict[str, list[str]] = {}
+    index = remotes_dir() / INDEX
     if index.is_file():
         types = json.loads(index.read_text(encoding="utf-8"))["types"]
-    for path in remotes_dir().glob("*/*.json"):
-        name = f"{path.parent.name}/{path.stem}"
-        if name not in types:
-            types[name] = _types_of(path)
+    for directory in reversed(remote_dirs()):  # the user's own last: they win
+        for path in directory.glob("*/*.json"):
+            name = f"{path.parent.name}/{path.stem}"
+            if name not in types or directory != remotes_dir():
+                types[name] = _types_of(path)
     return types
 
 
@@ -59,24 +90,41 @@ def device_types() -> list[str]:
 
 def manufacturers(device_type: str | None = None) -> list[str]:
     """The manufacturers that have remotes, of this type if given, sorted."""
-    names = (path.name for path in remotes_dir().iterdir() if path.is_dir())
+    names = {path.name for directory in remote_dirs() for path in directory.iterdir() if path.is_dir()}
     if device_type is not None:
         with_type = {name.split("/", 1)[0] for name, types in remote_types().items() if device_type in types}
-        names = (name for name in names if name in with_type)
+        names &= with_type
     return sorted(names, key=str.casefold)
 
 
 def remotes_of(manufacturer: str, device_type: str | None = None) -> list[str]:
     """A manufacturer's remotes, of this type if given, as "manufacturer/remote"
     names, sorted."""
-    directory = remotes_dir() / manufacturer
-    if not _is_safe_name(manufacturer) or not directory.is_dir():
+    if not _is_safe_name(manufacturer):
         return []
-    names = [f"{manufacturer}/{path.stem}" for path in directory.glob("*.json")]
+    names = {
+        f"{manufacturer}/{path.stem}"
+        for directory in remote_dirs()
+        if (directory / manufacturer).is_dir()
+        for path in (directory / manufacturer).glob("*.json")
+    }
     if device_type is not None:
         types = remote_types()
-        names = [name for name in names if device_type in types.get(name, ["other"])]
+        names = {name for name in names if device_type in types.get(name, ["other"])}
     return sorted(names, key=str.casefold)
+
+
+def remote_path(name: str) -> Path | None:
+    """The file of a remote by its "manufacturer/remote" name, the user's own
+    first, or None if there is none."""
+    parts = name.split("/")
+    if len(parts) != 2 or not all(_is_safe_name(part) for part in parts):
+        return None
+    for directory in remote_dirs():
+        path = directory / parts[0] / f"{parts[1]}.json"
+        if path.is_file():
+            return path
+    return None
 
 
 def load_remote(name: str) -> Remote:
@@ -84,13 +132,29 @@ def load_remote(name: str) -> Remote:
     parts = name.split("/")
     if len(parts) != 2 or not all(_is_safe_name(part) for part in parts):
         raise EncodeError(f"Invalid remote name {name}")
-    path = remotes_dir() / parts[0] / f"{parts[1]}.json"
+    path = remote_path(name) or remotes_dir() / parts[0] / f"{parts[1]}.json"
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as err:
         raise EncodeError(f"Cannot read remote {name}: {err}") from err
     data.pop("tests", None)
     return Remote(data, name)
+
+
+def save_own_remote(name: str, text: str, captures: str) -> tuple[Path, Path]:
+    """Save a remote of the user's own, and the captures it was made from, as
+    tools/ircapture.py writes them; returns both files."""
+    own, captures_dir = own_remotes_dir(), own_captures_dir()
+    manufacturer, model = name.split("/")
+    if own is None or captures_dir is None or not (_is_safe_name(manufacturer) and _is_safe_name(model)):
+        raise EncodeError(f"Cannot save remote {name}")
+    path = own / manufacturer / f"{model}.json"
+    capture_path = captures_dir / manufacturer / f"{model}.jsonl"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    capture_path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    capture_path.write_text(captures, encoding="utf-8")
+    return path, capture_path
 
 
 def _is_safe_name(part: str) -> bool:

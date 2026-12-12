@@ -50,7 +50,7 @@ async def test_flow(hass: HomeAssistant, emitter) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     assert result["type"] is FlowResultType.MENU
     assert result["step_id"] == "user"
-    assert result["menu_options"] == ["manufacturer", "device_type"]
+    assert result["menu_options"] == ["manufacturer", "device_type", "identify", "record"]
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "manufacturer"})
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "manufacturer"

@@ -276,7 +276,7 @@ jobs:
 
       - name: Lint
         run: |
-          paths="custom_components tests/homeassistant tests/test_python_encoder.py tools/package_homeassistant.py"
+          paths="custom_components tests/homeassistant tests/test_python_encoder.py tests/test_identify.py tools/package_homeassistant.py tools/build_site.py"
           ruff check $paths
           ruff format --check $paths
 

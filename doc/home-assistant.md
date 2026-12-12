@@ -2,7 +2,8 @@
 
 The irlingo integration sends irlingo's remotes from Home Assistant, through
 any infrared emitter Home Assistant has: an ESP32 with an IR LED running
-ESPHome, a Tuya IR blaster flashed with ESPHome, a Broadlink remote, an SMLIGHT device and others. Air conditioners
+ESPHome, a Tuya IR blaster flashed with ESPHome, a Broadlink remote, an SMLIGHT device and others, see
+[Other emitters](#other-emitters). Air conditioners
 become climate entities; TVs, receivers and other remotes get a button for
 each key and a remote entity for automations.
 
@@ -79,13 +80,52 @@ integration's, see
 
 ### Other emitters
 
-Other integrations with infrared emitter entities work the same way, e.g.
-[Broadlink](https://www.home-assistant.io/integrations/broadlink/) remotes.
-Set them up as their integration describes; the emitter then shows up when
-adding a remote.
+irlingo keeps no list of emitters of its own: adding a remote, and
+Reconfigure, offer every entity of Home Assistant's
+[Infrared](https://www.home-assistant.io/integrations/infrared/) platform, and
+the integration sends through the one chosen. Any emitter that Home Assistant
+knows as an `infrared` entity works, set up as its own integration describes:
+
+| Integration | Emitter |
+| --- | --- |
+| [ESPHome](https://esphome.io/components/infrared/) | An ESP32, ESP8266 or BK72xx with an IR LED, as above |
+| [Broadlink](https://www.home-assistant.io/integrations/broadlink/) | RM-series blasters |
+| [ZHA](https://www.home-assistant.io/integrations/zha/) | Zigbee IR blasters |
+| [Shelly](https://www.home-assistant.io/integrations/shelly/) | Shelly devices with an IR transmitter |
+| [SMLIGHT](https://www.home-assistant.io/integrations/smlight/) | SMLIGHT devices with an IR LED |
+| [MQTT](https://www.home-assistant.io/integrations/infrared.mqtt/) | Anything that takes the code from an MQTT topic |
+
+Only the ESPHome emitters are tested with irlingo.
 
 A Tuya Wi-Fi IR blaster ("AI Universal remote") can become an ESPHome emitter
 without soldering, see [A Tuya IR blaster as emitter](tuya-ir-blaster.md).
+
+#### A custom emitter
+
+Hardware or software of your own becomes an emitter in one of three ways:
+
+- **ESPHome:** any board with an IR LED, with
+  [`remote_transmitter`](https://esphome.io/components/remote_transmitter/)
+  and the [`infrared`](https://esphome.io/components/infrared/) emitter, as in
+  [An ESP32 with ESPHome](#an-esp32-with-esphome).
+- **MQTT:** an [MQTT infrared emitter](https://www.home-assistant.io/integrations/infrared.mqtt/)
+  publishes each code on a `command_topic`; its `command_template` has the
+  `timings` (microseconds, positive on, negative off), the `modulation`
+  (the carrier frequency) and the `repeat_count`. A program that subscribes
+  to the topic and sends the timings, e.g. on a Raspberry Pi with an IR LED,
+  is then an emitter.
+- **An integration:** a custom integration can add an `infrared` platform with
+  an [infrared entity](https://developers.home-assistant.io/docs/core/entity/infrared/),
+  the way Broadlink, ZHA and Shelly do.
+
+Whichever way, the emitter should:
+
+- send raw timings: irlingo builds each code itself and hands the emitter the
+  marks and spaces, not a protocol name;
+- send at the carrier frequency it is given: remotes use e.g. 36.7, 38 or
+  40 kHz; a fixed 38 kHz works with most devices, but not all;
+- take long codes: an air conditioner's code can be several hundred timings,
+  e.g. 439 for a Panasonic.
 
 ## Installing
 

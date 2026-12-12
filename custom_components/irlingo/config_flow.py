@@ -62,8 +62,10 @@ RECEIVE_TIMEOUT = 60
 MATCHES_SHOWN = 50
 
 
-def _matches(directories: list[Path], timings: list[int]) -> list[tuple[str, str | None]]:
-    """The remotes that send a code, and the key that sends it."""
+def _matches(directories: list[Path], durations: list[int]) -> list[tuple[str, str | None]]:
+    """The remotes that send a code, given as the durations of its marks and
+    spaces, and the key that sends it."""
+    timings = [duration if i % 2 == 0 else -duration for i, duration in enumerate(durations)]
     found: list[tuple[str, str | None]] = []
     for name, number in load_matcher(directories).match(timings):
         key = None
@@ -380,19 +382,20 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
             else:
                 self._codes.append((key, self._received))
                 self._received = None
-                return self.async_show_menu(
-                    step_id="record_next",
-                    menu_options=["record_press", "record_finish"],
-                    description_placeholders={
-                        "count": str(len(self._codes)),
-                        "keys": ", ".join(k for k, _ in self._codes),
-                    },
-                )
+                return await self.async_step_record_next()
         return self.async_show_form(
             step_id="record_key",
             data_schema=vol.Schema({vol.Required(CONF_KEY): TextSelector()}),
             errors=errors,
             description_placeholders={"count": str(len(self._codes) + 1)},
+        )
+
+    async def async_step_record_next(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Record another key, or make the remote."""
+        return self.async_show_menu(
+            step_id="record_next",
+            menu_options=["record_press", "record_finish"],
+            description_placeholders={"count": str(len(self._codes)), "keys": ", ".join(k for k, _ in self._codes)},
         )
 
     async def async_step_record_finish(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

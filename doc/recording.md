@@ -7,8 +7,12 @@
 > or see [Finding your remote](remotes.md#finding-your-remote). In Home Assistant,
 > adding a remote lists them by manufacturer and type of device, and any of them
 > is sent through an IR blaster without recording anything, see
-> [irlingo in Home Assistant](home-assistant.md). Record your remote when it is
-> not there, or to check that one is right.
+> [irlingo in Home Assistant](home-assistant.md). With an IR receiver, Home
+> Assistant can also find your remote from a key you press, or record its keys
+> without a PC, see
+> [Finding or recording a remote with a receiver](home-assistant.md#finding-or-recording-a-remote-with-a-receiver).
+> Record with this guide for an air conditioner, or to measure the carrier
+> frequency.
 
 It is made for remotes with buttons, e.g. LED candles, a TV or a fan, where each button sends its own code. For air conditioners, which send all settings in every code, write the captures with the settings each code was sent for, see [Deriving a remote from recorded codes](remotes.md#1-record).
 

@@ -8,6 +8,12 @@ CONF_REMOTE: Final = "remote"
 CONF_MANUFACTURER: Final = "manufacturer"
 CONF_DEVICE_TYPE: Final = "device_type"
 CONF_INFRARED_EMITTER_ENTITY_ID: Final = "infrared_emitter_entity_id"
+CONF_INFRARED_RECEIVER_ENTITY_ID: Final = "infrared_receiver_entity_id"
+CONF_MODEL: Final = "model"
+CONF_KEY: Final = "key"
+
+# Where a recorded remote is shared, so the next release has it for everyone
+SHARE_URL: Final = "https://github.com/mortenmathiasen/irlingo/issues/new?template=recorded_remote.yml"
 
 # The types of device a remote can control (its "types"), in the order offered;
 # remotes without types are "other"

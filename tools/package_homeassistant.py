@@ -4,21 +4,40 @@
 usage: package_homeassistant.py --version VERSION --out ZIP
 
 The zip holds custom_components/irlingo/ and, in its remotes/ directory, every
-remote in conf/remotes without its test vectors, minified, and remotes/index.json
-with the types of every remote, for choosing remotes by type. HACS installs the
+remote in conf/remotes without its test vectors, minified; remotes/index.json
+with the types of every remote, for choosing remotes by type; and
+remotes/identify.json with the fingerprints of their codes, for finding the
+remote of a key pressed at an infrared receiver. tools/ir2irlingo.py goes
+along, to make a remote recorded with a receiver. HACS installs the
 zip of a release into custom_components/irlingo/ (hacs.json: zip_release).
 The integration's manifest must have the version being released.
 """
 
 import argparse
+import importlib.util
 import json
 from pathlib import Path
 import sys
+import types as module_types
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
 INTEGRATION = ROOT / "custom_components" / "irlingo"
 REMOTES = ROOT / "conf" / "remotes"
+
+
+def integration_module(name):
+    """A module of the integration that needs no Home Assistant, e.g. identify."""
+    package = "irlingo_integration"
+    if package not in sys.modules:
+        module = module_types.ModuleType(package)
+        module.__path__ = [str(INTEGRATION)]
+        sys.modules[package] = module
+    spec = importlib.util.spec_from_file_location(f"{package}.{name}", INTEGRATION / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
 
 
 def main():
@@ -47,6 +66,11 @@ def main():
             remotes += 1
         # custom_components/irlingo/remotes.py reads it (INDEX)
         archive.writestr("remotes/index.json", json.dumps({"types": types}, separators=(",", ":")))
+        # custom_components/irlingo/identify.py reads it (INDEX)
+        identify = integration_module("identify")
+        archive.writestr(f"remotes/{identify.INDEX}", json.dumps(identify.build_index(REMOTES), separators=(",", ":")))
+        # custom_components/irlingo/record.py loads it
+        archive.write(ROOT / "tools" / "ir2irlingo.py", "ir2irlingo.py")
     print(f"{args.out}: {files} integration files, {remotes} remotes")
 
 

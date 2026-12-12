@@ -373,6 +373,11 @@ if(Python3_FOUND)
   add_test(NAME remote_photos.unit
     COMMAND ${PYTHON} -m unittest -v test_remote_photos
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+  # The Home Assistant integration finding remotes by a received code and
+  # making remotes from recorded codes
+  add_test(NAME identify.unit
+    COMMAND ${PYTHON} -m unittest -v test_identify
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
   # The Home Assistant integration's Python encoder: every test vector, and
   # the same codes and pulses as the C core (encode_reference) for every
   # feature value. A cross-compiled reference cannot run on the build host.

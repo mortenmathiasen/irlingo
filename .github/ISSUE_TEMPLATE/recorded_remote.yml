@@ -1,12 +1,12 @@
 name: Share a recorded remote
-description: A remote you recorded with tools/ircapture.py, to add to irlingo for everyone.
+description: A remote you recorded with tools/ircapture.py or in Home Assistant, to add to irlingo for everyone.
 title: "Recorded remote: "
 labels: [remote]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you! Record the remote as described in [Recording a remote](https://github.com/mortenmathiasen/irlingo/blob/master/doc/recording.md), then paste what ircapture wrote below. No git needed: the remote is made from your recording and added for you.
+        Thank you! Record the remote as described in [Recording a remote](https://github.com/mortenmathiasen/irlingo/blob/master/doc/recording.md), or [in Home Assistant](https://github.com/mortenmathiasen/irlingo/blob/master/doc/home-assistant.md#recording-a-remote), then paste the capture file below. No git needed: the remote is made from your recording and added for you.
   - type: input
     id: device
     attributes:
@@ -36,7 +36,7 @@ body:
     id: captures
     attributes:
       label: Capture file
-      description: Paste the whole capture file ircapture wrote (e.g. candles.jsonl), one line per button.
+      description: "Paste the whole capture file, one line per button: the file ircapture wrote (e.g. candles.jsonl), or from Home Assistant config/irlingo/captures/<manufacturer>/<model>.jsonl."
       render: json
     validations:
       required: true

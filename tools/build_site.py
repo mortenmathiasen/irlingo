@@ -136,12 +136,13 @@ def page(title: str, description: str, body: str, depth: int, path: str) -> str:
 <body>
 <header><a class="brand" href="{up}index.html">irlingo</a>
 <nav><a href="{up}index.html#search">Find a remote</a><a href="{up}manufacturers.html">Manufacturers</a>\
-<a href="{REPO}#getting-started">Get started</a><a href="{REPO}">GitHub</a></nav></header>
+<a href="{REPO}#getting-started">Get started</a><a href="{up}api/">API</a><a href="{REPO}">GitHub</a></nav></header>
 <main>
 {body}
 </main>
 <footer>irlingo sends infrared like a remote control, from Home Assistant, ESPHome or a
-Raspberry Pi. Open source on <a href="{REPO}">GitHub</a>, under the GPL-3.0.
+Raspberry Pi. Open source on <a href="{REPO}">GitHub</a>, under the GPL-3.0, with an
+<a href="{up}api/">API reference</a> for its C++ library.
 Remotes converted from the <a href="https://sourceforge.net/p/lirc-remotes/">LIRC remote database</a>
 keep their origin in the remote file.</footer>
 </body>

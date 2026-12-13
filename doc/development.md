@@ -164,8 +164,11 @@ website: <https://mortenmathiasen.github.io/irlingo/api/>.
 
 The website, <https://mortenmathiasen.github.io/irlingo/>, lists every remote
 with a page of its own. [tools/build_site.py](../tools/build_site.py) builds it
-from the remotes of the latest release, and the workflow `pages.yml` publishes
-it on each release:
+from the remotes of the latest release. The workflow `pages.yml` publishes the
+two together: the website at the root and the API documentation of the same
+release under `/api/`. CI's release job starts it after each release, and it
+also runs when `tools/build_site.py` or the workflow changes on `master`, or by
+hand. To build the website locally:
 
 ```
 tools/build_site.py --version 3.11.0 -o _site
@@ -173,7 +176,7 @@ tools/build_site.py --version 3.11.0 -o _site
 
 ## Continuous integration
 
-GitHub Actions runs the tests for all three backends, with AddressSanitizer and UndefinedBehaviorSanitizer, measures coverage, runs the tests of the `armv6`, `armv7` and `aarch64` builds under qemu, checks the formatting with clang-format, builds the API documentation (and publishes that of `master` on GitHub Pages), tests the Home Assistant integration and runs hassfest and HACS's checks on it, and runs
+GitHub Actions runs the tests for all three backends, with AddressSanitizer and UndefinedBehaviorSanitizer, measures coverage, runs the tests of the `armv6`, `armv7` and `aarch64` builds under qemu, checks the formatting with clang-format, builds the API documentation, tests the Home Assistant integration and runs hassfest and HACS's checks on it, and runs
 `tests/esphome/check.sh --compile` with the ESPHome version given in the
 workflow, followed by `tools/clang-tidy.py`. A separate workflow converts the LIRC database again with `tools/lirc2irlingo.py` and fails if `conf/remotes` differs from the result, and compares the converter with LIRC's own `irsimsend`.
 

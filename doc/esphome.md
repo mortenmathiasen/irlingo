@@ -134,7 +134,7 @@ Each entry under `irlingo:` is one remote:
 | Setting | Meaning |
 |---------|---------|
 | `id` | the name automations use for it |
-| `remote` | a remote in `conf/remotes`, e.g. `sony/RM-ED011`, or only its file name, e.g. `RM-ED011`, when that is unique |
+| `remote` | a remote in `conf/remotes`, e.g. `sony/RM-ED011`, or only its file name, e.g. `RM-ED011`, when that is unique. The [irlingo website](https://mortenmathiasen.github.io/irlingo/) finds it, and its page for each remote shows this YAML |
 | `file` | instead of `remote`: your own remote file, relative to the YAML file, e.g. one made with [ir2irlingo](remotes.md) |
 | `transmitter_id` | the `remote_transmitter` to send with; needed only when there are several |
 
@@ -364,7 +364,8 @@ ESPHome warns about remotes over 64 KB. Remotes with hard-coded codes from
 - **`Remote ... has no feature ...`:** use a feature and value the remote has.
   `irlingo --remote NAME --help` on Linux lists them, as does the error message.
 - **`Unknown remote ...` or `... is ambiguous`:** use the remote's full name,
-  `manufacturer/model`, as `irlingo --list` shows it.
+  `manufacturer/model`, as the [irlingo website](https://mortenmathiasen.github.io/irlingo/) or `irlingo --list`
+  shows it.
 - **`Field 'key' is being redacted`:** a warning from ESPHome 2026.11, which
   hides settings named like secrets in its output. Remotes converted from LIRC
   call their buttons `key`; the warning is harmless.

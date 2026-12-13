@@ -44,6 +44,8 @@ irlingo --remote sony/RM-ED011 --help
 sudo irlingo --remote sony/RM-ED011 --feature key=KEY_POWER
 ```
 
+The [irlingo website](https://mortenmathiasen.github.io/irlingo/) finds a remote too, and shows its keys or settings.
+
 An air conditioner takes all its settings in one command:
 
 ```

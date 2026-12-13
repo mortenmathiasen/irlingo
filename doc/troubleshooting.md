@@ -12,7 +12,7 @@ irlingo exits with status 0 once it has handed the code to the transmitter. It c
 
 1. **Does the LED light?** Look at it through a phone camera while sending: most cameras show IR as a faint purple flash (some phones filter IR on the main camera; try the front camera). No flash: check the wiring, the transistor and the GPIO pin in the `dtoverlay` line (or `--transmitter` for the `gpiod` and `pigpio` backends).
 2. **Is it pointed at the device, and close enough?** A LED driven directly from a GPIO pin reaches only a short distance; with a transistor and a proper series resistor, several metres. Try from half a metre first.
-3. **Is it the right remote?** Many models of a manufacturer share a protocol, but not all. Try other remotes of the manufacturer (`irlingo --list | grep -i brand`), or record your own remote, see [Managing remotes](remotes.md#deriving-a-remote-from-recorded-codes).
+3. **Is it the right remote?** Many models of a manufacturer share a protocol, but not all. Try other remotes of the manufacturer (on the [irlingo website](https://mortenmathiasen.github.io/irlingo/manufacturers.html) or with `irlingo --list | grep -i brand`), or record your own remote, see [Managing remotes](remotes.md#deriving-a-remote-from-recorded-codes).
 4. **Does the device expect repeats or a toggle bit?** Converted LIRC remotes include the repeats of a short press. For RC5/RC6 devices, a key sent twice in a row with the same toggle state counts as one long press; irlingo flips it automatically if the state file can be written (see [Usage](usage.md#remotes-with-a-toggle-bit)).
 5. **Air conditioners: are all settings given?** Every code carries the complete state; settings left out are taken from the remote's template, which may be something the device rejects (e.g. a temperature outside the range of the mode).
 6. **Compare with the real remote.** If you have an IR receiver, record the real remote and irlingo (e.g. with `ir-ctl --receive`) and compare the durations. `--verbose=DEBUG` shows the symbols irlingo sends.
@@ -43,7 +43,7 @@ irlingo exits with status 0 once it has handed the code to the transmitter. It c
 
 ## Remote and feature errors
 
-**`Cannot find remote 'NAME'`** — no remote of that name in `conf/remotes/` below the current directory or in the installation directory. Check `irlingo --list | grep -i NAME`. The release packages contain all remotes since 3.4.0. On an older installation, or one built from source with fewer remotes, add others with `sudo irlingo-remotes add MANUFACTURER`, see [Managing remotes](remotes.md#adding-remotes-to-an-installation).
+**`Cannot find remote 'NAME'`** — no remote of that name in `conf/remotes/` below the current directory or in the installation directory. Check `irlingo --list | grep -i NAME`, or search the [irlingo website](https://mortenmathiasen.github.io/irlingo/) for the right name. The release packages contain all remotes since 3.4.0. On an older installation, or one built from source with fewer remotes, add others with `sudo irlingo-remotes add MANUFACTURER`, see [Managing remotes](remotes.md#adding-remotes-to-an-installation).
 
 **`Cannot find remote 'hvac_daikin'`** (or another of the air conditioner remotes added in 3.3.0, see [Usage](usage.md#setting-an-air-conditioner)) — irlingo is older than 3.3.0. Install the current package, or copy the JSON file from [conf/remotes](../conf/remotes) and give its path to `--remote`.
 

@@ -14,7 +14,7 @@
 
 ## Where remotes come from
 
-irlingo has more than 3000 remotes from over 500 manufacturers in [conf/remotes](../conf/remotes):
+irlingo has more than 3000 remotes from over 500 manufacturers in [conf/remotes](../conf/remotes), searchable on the [irlingo website](https://mortenmathiasen.github.io/irlingo/):
 
 - **irlingo's own air conditioner remotes**, named `hvac_*`: `panasonic/hvac_panasonic`, reverse engineered from the remote, 46 remotes for the models of [arduino-heatpumpir](#air-conditioners-supported-by-arduino-heatpumpir) and 5 from [infrared-protocols](#air-conditioners-from-infrared-protocols), listed in [Usage](usage.md#setting-an-air-conditioner).
 - **Remotes converted from the [LIRC remote database](https://sourceforge.net/p/lirc-remotes/code/ci/master/tree/remotes)**, for TVs, receivers, set-top boxes, projectors and much more.

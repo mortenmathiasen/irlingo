@@ -65,11 +65,11 @@ Remotes are JSON files in a `conf/remotes/` directory, one subdirectory per manu
 
 | Form | Example | |
 |------|---------|--|
-| manufacturer and model | `sony/RM-ED011` | as `irlingo --list` prints it |
+| manufacturer and model | [`sony/RM-ED011`](https://mortenmathiasen.github.io/irlingo/m/sony/RM-ED011.html) | as `irlingo --list` prints it |
 | file name only | `RM-ED011`, `hvac_panasonic` | when it is unique among all remotes; otherwise irlingo lists the matching remotes |
 | path to a file | `./my-aircon.json`, `/home/pi/remotes/tv.json` | any JSON file, also outside the remote directories |
 
-Find a remote:
+Find a remote on the [irlingo website](https://mortenmathiasen.github.io/irlingo/), which searches by manufacturer, model or type of device and shows each remote's keys or settings, or with `--list`:
 ```
 irlingo --list | grep -i samsung
 irlingo --list | wc -l

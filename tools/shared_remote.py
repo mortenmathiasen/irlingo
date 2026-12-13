@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Turn a "Share a recorded remote" issue into a remote for irlingo.
+
+Reads the issue's body (the issue form's markdown), derives the remote from
+its capture file with ir2irlingo, as recording in Home Assistant does, and
+checks it. When irlingo already has a remote sending the same key codes it
+says which; otherwise it writes conf/remotes/MANUFACTURER/NAME.json and
+tests/ircapture/NAME.jsonl. Prints a markdown summary for the issue, and
+writes "name=..." and "added=true|false" to $GITHUB_OUTPUT when set.
+
+  tools/shared_remote.py --body issue.md [--number 12]
+"""
+
+import argparse
+import importlib.util
+import json
+import os
+import re
+import sys
+import tempfile
+import types
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+# The Home Assistant integration's code (ROOT is where remotes are written)
+INTEGRATION = ROOT / "custom_components" / "irlingo"
+sys.path.insert(0, str(ROOT / "tools"))
+import ir2irlingo  # noqa: E402
+
+NO_RESPONSE = "_No response_"
+
+
+def integration_module(name):
+    """A module of the Home Assistant integration that needs no Home Assistant."""
+    package = "irlingo_integration"
+    if package not in sys.modules:
+        module = types.ModuleType(package)
+        module.__path__ = [str(INTEGRATION)]
+        sys.modules[package] = module
+    spec = importlib.util.spec_from_file_location(
+        "%s.%s" % (package, name), INTEGRATION / ("%s.py" % name))
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+class SharedRemoteError(Exception):
+    pass
+
+
+def issue_fields(body):
+    """The issue form's answers by label."""
+    fields = {}
+    for match in re.finditer(r"^### (.+?)\s*$(.*?)(?=^### |\Z)", body, re.M | re.S):
+        value = match.group(2).strip()
+        fenced = re.match(r"^```[a-z]*\n(.*?)\n?```$", value, re.S)
+        if fenced:
+            value = fenced.group(1).strip()
+        fields[match.group(1).strip()] = "" if value == NO_RESPONSE else value
+    return fields
+
+
+def safe(text):
+    return "_".join(re.findall(r"[A-Za-z0-9.+-]+", text))
+
+
+def remote_name(fields, header):
+    """manufacturer/NAME: from the capture file's header when Home Assistant
+    recorded it, else from the remote control's brand and model."""
+    match = re.match(r"^(\S+) (\S+), recorded in Home Assistant", header)
+    if match:
+        manufacturer, model = safe(match.group(1)).lower(), safe(match.group(2))
+    else:
+        words = (fields.get("Remote control") or fields.get("Device") or "").split()
+        if len(words) >= 2:
+            manufacturer, model = safe(words[0]).lower(), safe(" ".join(words[1:]))
+        else:
+            manufacturer, model = "generic", safe(" ".join(words))
+    if not manufacturer or not model:
+        raise SharedRemoteError("the remote needs a name: fill in Remote control or Device")
+    return manufacturer, model
+
+
+def unique_model(model):
+    """The model, made unique among every manufacturer's remotes and the
+    recordings in tests/ircapture."""
+    taken = {p.stem.lower() for p in (ROOT / "conf" / "remotes").glob("*/*.json")}
+    taken |= {p.stem.lower() for p in (ROOT / "tests" / "ircapture").glob("*.jsonl")}
+    name, number = model, 2
+    while name.lower() in taken:
+        name, number = "%s_%d" % (model, number), number + 1
+    return name
+
+
+def already_in_irlingo(captures):
+    """irlingo's remote sending the codes of key captures, if any."""
+    if any(list(c["features"]) != ["key"] for c in captures):
+        return None
+    released = integration_module("released")
+    codes = [(c["features"]["key"], c["durations"]) for c in captures if not c.get("toggled")]
+    return released.find_released(codes)
+
+
+def derive(captures, description):
+    """The remote, as recording in Home Assistant derives it."""
+    error = "no remote"
+    for fallback in (False, True):
+        try:
+            remote, failures = ir2irlingo.build_remote(captures, description, fallback=fallback)
+        except ir2irlingo.Ir2IrlingoError as e:
+            error = str(e)
+            continue
+        if not failures:
+            missed = ir2irlingo.check_remote(remote, captures)
+            if missed:
+                raise SharedRemoteError("the remote does not send the durations of %s"
+                                        % ", ".join(dict(c["features"]).__repr__() for c in missed[:5]))
+            return remote
+        error = "%d captures are not reproduced" % len(failures)
+    raise SharedRemoteError(error)
+
+
+def run(body, number=None):
+    """(summary, name or None when nothing was added)"""
+    fields = issue_fields(body)
+    text = fields.get("Capture file", "")
+    if not text:
+        raise SharedRemoteError("the issue has no capture file")
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "captures.jsonl")
+        with open(path, "w") as f:
+            f.write(text + "\n")
+        try:
+            captures = ir2irlingo.load_captures([path])
+        except ir2irlingo.Ir2IrlingoError as e:
+            raise SharedRemoteError("the capture file cannot be read: %s" % str(e).replace(path, "line"))
+    header = next((line[1:].strip() for line in text.splitlines() if line.startswith("#")), "")
+
+    found = already_in_irlingo(captures)
+    if found is not None:
+        name, keys = found
+        mapping = ", ".join("%s → %s" % (k, v) for k, v in keys.items())
+        return ("irlingo already has a remote sending these codes: **%s** (%s). Choose it in Home "
+                "Assistant, or with `irlingo` on a Raspberry Pi, instead of the recorded one." % (name, mapping)), None
+
+    manufacturer, model = remote_name(fields, header)
+    model = unique_model(model)
+    device = fields.get("Device") or "%s %s" % (manufacturer, model)
+    description = "%s, recorded%s" % (device, " (issue #%s)" % number if number else "")
+    remote = derive(captures, description)
+    ordered = {"description": remote.pop("description"), "types": ["other"]}
+    ordered.update(remote)
+    target = ROOT / "conf" / "remotes" / manufacturer / ("%s.json" % model)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(ir2irlingo.to_json(ordered) + "\n")
+    (ROOT / "tests" / "ircapture" / ("%s.jsonl" % model)).write_text(text + "\n")
+    keys = sorted({c["features"].get("key", "") for c in captures} - {""})
+    summary = ("The remote is made from the capture file: **%s/%s**, %d captures%s. It sends every "
+               "code as recorded, within 20 %%. A pull request adds it; once released, every irlingo "
+               "installation has it." % (manufacturer, model, len(captures),
+                                          ", keys " + ", ".join(keys) if keys else ""))
+    return summary, "%s/%s" % (manufacturer, model)
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    p.add_argument("--body", required=True, help="file with the issue's body")
+    p.add_argument("--number", help="the issue's number")
+    args = p.parse_args(argv)
+    with open(args.body) as f:
+        body = f.read()
+    try:
+        summary, name = run(body, args.number)
+    except SharedRemoteError as e:
+        summary, name = "The remote could not be made: %s. Check the capture file, or record it again." % e, None
+    print(summary)
+    output = os.environ.get("GITHUB_OUTPUT")
+    if output:
+        with open(output, "a") as f:
+            f.write("name=%s\nadded=%s\n" % (name or "", "true" if name else "false"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

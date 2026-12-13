@@ -333,10 +333,24 @@ irlingo → the remote → ⚙):
   `remote.send_command`, need the new name.
 - **Delete keys**, and their buttons.
 - **Change the carrier**: frequency and duty cycle.
+- **Share the remote**: the capture file to copy, and a link to the
+  [sharing form](https://github.com/mortenmathiasen/irlingo/issues/new?template=recorded_remote.yml)
+  with the remote's name and keys filled in, and the capture file too when it
+  is short. Nothing is sent until you submit the form on GitHub. irlingo's
+  GitHub then makes the remote from it and proposes it for the next release,
+  or answers which of irlingo's remotes already sends the codes.
+- **Delete the remote**, its buttons and the entry. Its files are moved to
+  `config/irlingo/deleted/<manufacturer>`, from where they can be restored by
+  hand.
 
 The capture file is the remote's source: each change rewrites it, makes the
 remote from it again as recording does, and reloads the remote. Remotes of
 irlingo's own have no *Configure*.
+
+When irlingo has a remote sending the same codes as a recorded one, e.g. once
+a shared remote is in a release, Settings → Repairs offers to use irlingo's
+instead: the buttons keep their entity ids, and the recorded files are moved
+to `config/irlingo/deleted`.
 
 #### The carrier
 

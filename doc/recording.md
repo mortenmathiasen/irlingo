@@ -190,7 +190,7 @@ Once your remote is in irlingo, everyone with the same remote control can use it
 
 ### The easy way: an issue
 
-Open the [Share a recorded remote](https://github.com/mortenmathiasen/irlingo/issues/new?template=recorded_remote.yml) form and paste the capture file, e.g. `candles.jsonl`, as ircapture wrote it. Say which device the remote belongs to, which buttons you recorded, and drag in a photo of the remote if you have one. The remote is then made from your recording and added for you.
+Open the [Share a recorded remote](https://github.com/mortenmathiasen/irlingo/issues/new?template=recorded_remote.yml) form and paste the capture file, e.g. `candles.jsonl`, as ircapture wrote it. Say which device the remote belongs to, which buttons you recorded, and drag in a photo of the remote if you have one. The remote is then made from your recording and added for you: a GitHub Action ([tools/shared_remote.py](../tools/shared_remote.py)) derives it as recording in Home Assistant does, checks it, and opens a pull request adding it, or answers which of irlingo's remotes already sends the codes. In Home Assistant, a recorded remote's *Configure* → *Share the remote* fills the form in for you.
 
 ### A pull request from the GitHub website
 

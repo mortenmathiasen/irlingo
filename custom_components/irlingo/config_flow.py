@@ -52,6 +52,7 @@ from .record import FREQUENCY, RecordError, captures_text, derive_remote, receiv
 from .remotes import (
     device_types,
     load_remote,
+    manufacturer_frequency,
     manufacturers,
     remote_dirs,
     remote_path,
@@ -64,6 +65,7 @@ from .remotes import (
 RECEIVE_TIMEOUT = 60
 # Carrier frequencies of remotes, in Hz: receivers report none
 FREQUENCIES = ["38000", "36000", "40000", "56000"]
+MIN_FREQUENCY, MAX_FREQUENCY = 10000, 500000
 # Remotes an identification offers at most
 MATCHES_SHOWN = 50
 
@@ -363,11 +365,9 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._receiver = user_input[CONF_INFRARED_RECEIVER_ENTITY_ID]
                 self._recording = name
                 self._recording_type = user_input[CONF_DEVICE_TYPE]
-                self._frequency = int(user_input[CONF_FREQUENCY])
-                self._tester = user_input.get(CONF_INFRARED_EMITTER_ENTITY_ID) or None
                 self._codes = []
                 self._toggles = {}
-                return await self.async_step_record_press()
+                return await self.async_step_record_carrier()
         schema = self._receiver_schema().extend(
             {
                 vol.Required(CONF_MANUFACTURER): TextSelector(),
@@ -380,11 +380,42 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
                         sort=False,
                     )
                 ),
-                vol.Required(CONF_FREQUENCY, default=str(FREQUENCY)): SelectSelector(
+            }
+        )
+        return self.async_show_form(
+            step_id="record",
+            data_schema=self.add_suggested_values_to_schema(schema, user_input or {}),
+            errors=errors,
+        )
+
+    async def async_step_record_carrier(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Choose the carrier frequency, which receivers do not report: the one
+        most of irlingo's remotes of the manufacturer use, unless changed; and,
+        to test the keys, an emitter."""
+        assert self._recording is not None
+        manufacturer = self._recording.split("/")[0]
+        usual, count = await self.hass.async_add_executor_job(manufacturer_frequency, manufacturer, FREQUENCY)
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            try:
+                frequency = int(float(str(user_input[CONF_FREQUENCY]).strip()))
+            except ValueError:
+                frequency = 0
+            if not MIN_FREQUENCY <= frequency <= MAX_FREQUENCY:
+                errors[CONF_FREQUENCY] = "invalid_frequency"
+            else:
+                self._frequency = frequency
+                self._tester = user_input.get(CONF_INFRARED_EMITTER_ENTITY_ID) or None
+                return await self.async_step_record_press()
+        options = FREQUENCIES if str(usual) in FREQUENCIES else [str(usual), *FREQUENCIES]
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_FREQUENCY): SelectSelector(
                     SelectSelectorConfig(
-                        options=FREQUENCIES,
+                        options=options,
                         mode=SelectSelectorMode.DROPDOWN,
                         translation_key=CONF_FREQUENCY,
+                        custom_value=True,
                         sort=False,
                     )
                 ),
@@ -394,9 +425,10 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
             }
         )
         return self.async_show_form(
-            step_id="record",
-            data_schema=self.add_suggested_values_to_schema(schema, user_input or {}),
+            step_id="record_carrier",
+            data_schema=self.add_suggested_values_to_schema(schema, user_input or {CONF_FREQUENCY: str(usual)}),
             errors=errors,
+            description_placeholders={"manufacturer": manufacturer, "count": str(count), "frequency": str(usual)},
         )
 
     async def async_step_record_press(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

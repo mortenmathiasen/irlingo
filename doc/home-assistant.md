@@ -282,13 +282,14 @@ When irlingo does not have your remote: Add integration → *irlingo* →
 
 1. Choose the receiver, and name the remote: its manufacturer (`generic` for a
    remote without a brand), the model printed on it, and the type of device.
-   Choose the carrier frequency, 38 kHz for most remotes, and, to test the
-   keys as you go, an emitter pointed at the device.
-2. Press a key, press it again, then name it, e.g. `POWER`, `VOLUME_UP` or
+2. Check the carrier frequency, filled in with the one most of irlingo's
+   remotes of that manufacturer use, and, to test the keys as you go, choose
+   an emitter pointed at the device.
+3. Press a key, press it again, then name it, e.g. `POWER`, `VOLUME_UP` or
    `ON`. Repeat for every key you want: *Record another key*.
-3. With an emitter chosen, *Test a key* sends a key recorded to the device, as
+4. With an emitter chosen, *Test a key* sends a key recorded to the device, as
    the remote will send it.
-4. *Done: make the remote*. irlingo makes the remote with
+5. *Done: make the remote*. irlingo makes the remote with
    [ir2irlingo](remotes.md#deriving-a-remote-from-recorded-codes), checks that
    it sends every key recorded, and saves it as
    `config/irlingo/remotes/<manufacturer>/<model>.json`. Then choose the
@@ -317,10 +318,12 @@ The codes recorded are saved too, as
 [share them](https://github.com/mortenmathiasen/irlingo/issues/new?template=recorded_remote.yml):
 the next release then has the remote for everyone.
 
-Receivers report no carrier frequency, so it is chosen when recording: 38 kHz
-for most remotes, 36 kHz for Philips (RC5, RC6), 40 kHz for Sony. Devices
-accept a few kHz off, so 38 kHz nearly always works; if a key tested does not,
-record the remote again at another frequency. To measure it, or to record an
+Receivers report no carrier frequency, so it is chosen when recording. irlingo
+fills in the one most of its remotes of the manufacturer use, e.g. 36 kHz for
+Philips (RC5, RC6), 40 kHz for Sony, and 38 kHz, as most remotes, for a
+manufacturer it has no remotes of; choose another or type it in Hz. Devices
+accept a few kHz off; if a key tested does not work, record the remote again
+at another frequency. To measure it, or to record an
 air conditioner, whose codes carry every setting, use
 [ircapture](recording.md).
 

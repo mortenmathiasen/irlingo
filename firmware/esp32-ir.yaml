@@ -18,7 +18,7 @@ esphome:
   name_add_mac_suffix: true
   project:
     name: mortenmathiasen.irlingo-esp32-ir
-    version: "3.13.0"
+    version: "3.13.1"
 
 esp32:
   board: esp32dev
@@ -41,7 +41,7 @@ captive_portal:
 improv_serial:
 
 dashboard_import:
-  package_import_url: github://mortenmathiasen/irlingo/firmware/esp32-ir.yaml@v3.13.0
+  package_import_url: github://mortenmathiasen/irlingo/firmware/esp32-ir.yaml@v3.13.1
   import_full_config: false
 
 remote_transmitter:

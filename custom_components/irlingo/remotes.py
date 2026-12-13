@@ -11,6 +11,7 @@ These functions do file I/O: call them in an executor.
 from __future__ import annotations
 
 from collections import Counter
+import functools
 import json
 from pathlib import Path
 import time
@@ -211,6 +212,19 @@ def delete_own_recording(name: str) -> Path | None:
     for path in paths:
         path.rename(folder / f"{path.stem}-{stamp}{path.suffix}")
     return folder
+
+
+@functools.cache
+def has_keys(name: str) -> bool:
+    """Whether one of irlingo's remotes has keys, so it can be improved."""
+    path = bundled_remote_path(name)
+    if path is None:
+        return False
+    try:
+        features = json.loads(path.read_text(encoding="utf-8")).get("features")
+    except (OSError, ValueError, AttributeError):
+        return False
+    return isinstance(features, dict) and isinstance(features.get("key"), dict)
 
 
 def bundled_remote_path(name: str) -> Path | None:

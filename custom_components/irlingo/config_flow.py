@@ -44,6 +44,7 @@ from .record import DUTYCYCLE, FREQUENCY, RecordError, captures_text, derive_rem
 from .recording import RecordingSteps
 from .remotes import (
     device_types,
+    has_keys,
     load_remote,
     manufacturer_carrier,
     manufacturers,
@@ -98,8 +99,9 @@ class IrlingoConfigFlow(RecordingSteps, ConfigFlow, domain=DOMAIN):
         user's own, can be changed; irlingo's remotes with keys improved."""
         if own_recording(config_entry.data[CONF_REMOTE]) is not None:
             return True
-        device = getattr(config_entry, "runtime_data", None)
-        return device is not None and "key" in device.remote.features
+        # not from the loaded remote: Home Assistant asks once, maybe before
+        # the entry is set up, and keeps the answer
+        return has_keys(config_entry.data[CONF_REMOTE])
 
     def __init__(self) -> None:
         """Start the flow."""

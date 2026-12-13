@@ -138,9 +138,10 @@ All these chips have 3.3 V outputs, which switch the transistor through the
 | 5 V (transistor circuit) | `5V` or `VIN`, which carries the USB supply when the board is powered over USB |
 | GND | `GND` |
 | Transmitter | `GPIO4` (or another free output pin, see below) |
-| IR receiver module (optional), e.g. VS1838B or TSOP38238 | OUT on `GPIO14`, VS on `3V3`, GND on `GND`; for finding and recording remotes in Home Assistant |
+| IR receiver module (optional), e.g. VS1838B or TSOP38238 | OUT on `GPIO27`, VS on `3V3`, GND on `GND`; for finding and recording remotes in Home Assistant |
+| TSMP learning receiver (optional), TSMP98000 or TSMP58000 | OUT on `GPIO14`, wired as in [Recording](recording.md#wiring); measures the carrier frequency and duty cycle when recording remotes in Home Assistant |
 
-With the transmitter on GPIO4 and the receiver on GPIO14, irlingo's
+With the transmitter on GPIO4 and the receivers on GPIO27 and GPIO14, irlingo's
 ready-made firmware needs no configuration: install it from the browser on
 [Install an IR blaster or an ESP32](https://mortenmathiasen.github.io/irlingo/install.html).
 

@@ -21,8 +21,10 @@ from .identify import MIN_DURATIONS, first_frame
 # A code ends at a space this long (µs): longer than the gaps inside air
 # conditioner codes, shorter than the gap before a remote repeats its code.
 CODE_GAP = 20000
-# Receivers report no carrier; nearly all remotes use about 38 kHz.
+# Receivers report no carrier; nearly all remotes use about 38 kHz, with the
+# LED on for half of each period.
 FREQUENCY = 38000
+DUTYCYCLE = 0.5
 # Two presses of a key send the same code when each duration is within this
 # of the other's (receivers are a few percent off, and add to marks)
 SAME_CODE = 0.25
@@ -51,19 +53,21 @@ def captures_text(
     header: str,
     frequency: int = FREQUENCY,
     toggles: Mapping[str, Sequence[int]] | None = None,
+    measured: tuple[int, float] | None = None,
 ) -> str:
     """The codes as a capture file in tools/ircapture.py's format; a key's code
     on the other presses of a remote with a toggle bit follows its code, marked
-    "toggled"."""
+    "toggled". measured is the carrier frequency and duty cycle measured, if
+    any."""
+    extra: dict[str, Any] = {"frequency": frequency}
+    if measured is not None:
+        extra |= {"measured_frequency": measured[0], "measured_dutycycle": measured[1]}
     lines = [f"# {header}"]
     for key, durations in codes:
-        lines.append(json.dumps({"features": {"key": key}, "durations": list(durations), "frequency": frequency}))
+        lines.append(json.dumps({"features": {"key": key}, "durations": list(durations)} | extra))
         if toggles and key in toggles:
-            lines.append(
-                json.dumps(
-                    {"features": {"key": key}, "durations": list(toggles[key]), "frequency": frequency, "toggled": True}
-                )
-            )
+            line = {"features": {"key": key}, "durations": list(toggles[key])} | extra | {"toggled": True}
+            lines.append(json.dumps(line))
     return "\n".join(lines) + "\n"
 
 
@@ -73,6 +77,7 @@ def derive_remote(
     types: list[str],
     frequency: int = FREQUENCY,
     toggles: Mapping[str, Sequence[int]] | None = None,
+    dutycycle: float = DUTYCYCLE,
 ) -> str:
     """The remote file of the recorded codes, as ir2irlingo writes it.
 
@@ -94,7 +99,7 @@ def derive_remote(
     error = ""
     for fallback in (False, True):
         try:
-            remote, failures = ir2irlingo.build_remote(captures, description, fallback=fallback)
+            remote, failures = ir2irlingo.build_remote(captures, description, dutycycle, fallback=fallback)
         except ir2irlingo.Ir2IrlingoError as err:
             remote, error = None, str(err)
             continue

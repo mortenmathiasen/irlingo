@@ -6,8 +6,10 @@ key by key."""
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable
 import json
 from pathlib import Path
+from statistics import median
 from typing import Any
 
 from homeassistant.components.infrared import (
@@ -19,12 +21,17 @@ from homeassistant.components.infrared import (
     async_subscribe_receiver,
 )
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
-from homeassistant.const import CONF_NAME
-from homeassistant.core import callback
+from homeassistant.const import CONF_NAME, STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.core import Event, EventStateChangedData, callback
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.selector import (
     EntitySelector,
     EntitySelectorConfig,
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
@@ -34,6 +41,7 @@ import voluptuous as vol
 
 from .const import (
     CONF_DEVICE_TYPE,
+    CONF_DUTY_CYCLE,
     CONF_FREQUENCY,
     CONF_INFRARED_EMITTER_ENTITY_ID,
     CONF_INFRARED_RECEIVER_ENTITY_ID,
@@ -48,11 +56,11 @@ from .const import (
 from .device import IrlingoCommand
 from .encoder import EncodeError, Remote
 from .identify import load_matcher
-from .record import FREQUENCY, RecordError, captures_text, derive_remote, received_code, same_code
+from .record import DUTYCYCLE, FREQUENCY, RecordError, captures_text, derive_remote, received_code, same_code
 from .remotes import (
     device_types,
     load_remote,
-    manufacturer_frequency,
+    manufacturer_carrier,
     manufacturers,
     remote_dirs,
     remote_path,
@@ -116,6 +124,11 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
         # the codes received from the key being recorded, and its toggled code
         self._presses: list[list[int]] = []
         self._toggled: list[int] | None = None
+        # the carrier: irlingo's usual one for the manufacturer, and the
+        # frequencies and duty cycles a carrier sensor measured
+        self._usual: tuple[int, float, int] = (FREQUENCY, DUTYCYCLE, 0)
+        self._measured: dict[str, list[float]] = {"frequency": [], "duty": []}
+        self._unsubscribe_carrier: Callable[[], None] | None = None
         # the emitter to test the recorded keys with, if any
         self._tester: str | None = None
         self._test_toggled = False
@@ -365,9 +378,14 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._receiver = user_input[CONF_INFRARED_RECEIVER_ENTITY_ID]
                 self._recording = name
                 self._recording_type = user_input[CONF_DEVICE_TYPE]
+                self._tester = user_input.get(CONF_INFRARED_EMITTER_ENTITY_ID) or None
                 self._codes = []
                 self._toggles = {}
-                return await self.async_step_record_carrier()
+                self._usual = await self.hass.async_add_executor_job(
+                    manufacturer_carrier, manufacturer, FREQUENCY, DUTYCYCLE
+                )
+                self._measure_carrier()
+                return await self.async_step_record_press()
         schema = self._receiver_schema().extend(
             {
                 vol.Required(CONF_MANUFACTURER): TextSelector(),
@@ -380,6 +398,9 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
                         sort=False,
                     )
                 ),
+                vol.Optional(CONF_INFRARED_EMITTER_ENTITY_ID): EntitySelector(
+                    EntitySelectorConfig(domain=INFRARED_DOMAIN, include_entities=async_get_emitters(self.hass))
+                ),
             }
         )
         return self.async_show_form(
@@ -388,26 +409,84 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
+    def _measure_carrier(self) -> None:
+        """Collect what the carrier sensors of the receiver's device measure
+        while keys are recorded: the sensor of device class frequency, and
+        one in % named duty cycle, as irlingo's ready-made ESP32 firmware has
+        with a TSMP receiver."""
+        if self._unsubscribe_carrier is not None:
+            self._unsubscribe_carrier()
+            self._unsubscribe_carrier = None
+        self._measured = {"frequency": [], "duty": []}
+        registry = er.async_get(self.hass)
+        receiver = registry.async_get(self._receiver or "")
+        if receiver is None or receiver.device_id is None:
+            return
+        sensors: dict[str, str] = {}
+        for entry in er.async_entries_for_device(registry, receiver.device_id):
+            if entry.domain != "sensor":
+                continue
+            name = f"{entry.entity_id} {entry.original_name or ''} {entry.unique_id}".lower()
+            if (entry.original_device_class or entry.device_class) == "frequency":
+                sensors[entry.entity_id] = "frequency"
+            elif entry.unit_of_measurement == "%" and "duty" in name:
+                sensors[entry.entity_id] = "duty"
+        if not sensors:
+            return
+
+        @callback
+        def measured(event: Event[EventStateChangedData]) -> None:
+            state = event.data["new_state"]
+            if state is None or state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE):
+                return
+            try:
+                value = float(state.state)
+            except ValueError:
+                return
+            # kHz or MHz sensors are turned into Hz
+            unit = str(state.attributes.get("unit_of_measurement", "Hz"))
+            value *= {"kHz": 1000, "MHz": 1000000}.get(unit, 1)
+            self._measured[sensors[event.data["entity_id"]]].append(value)
+
+        self._unsubscribe_carrier = async_track_state_change_event(self.hass, list(sensors), measured)
+
+    def _carrier(self) -> tuple[int, float]:
+        """The carrier frequency, to the kHz, and the duty cycle: the median of
+        those measured, else the manufacturer's usual ones."""
+        frequencies = [f for f in self._measured["frequency"] if MIN_FREQUENCY <= f <= MAX_FREQUENCY]
+        duties = [d for d in self._measured["duty"] if 1 <= d <= 99]
+        frequency = round(median(frequencies) / 1000) * 1000 if frequencies else self._usual[0]
+        dutycycle = round(median(duties)) / 100 if duties else self._usual[1]
+        return frequency, dutycycle
+
+    @callback
+    def async_remove(self) -> None:
+        """Stop collecting carrier measurements."""
+        if self._unsubscribe_carrier is not None:
+            self._unsubscribe_carrier()
+            self._unsubscribe_carrier = None
+
     async def async_step_record_carrier(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Choose the carrier frequency, which receivers do not report: the one
-        most of irlingo's remotes of the manufacturer use, unless changed; and,
-        to test the keys, an emitter."""
+        """Check the carrier frequency and duty cycle, which demodulating
+        receivers do not report: those measured by a carrier sensor, else the
+        ones most of irlingo's remotes of the manufacturer use; then make the
+        remote."""
         assert self._recording is not None
         manufacturer = self._recording.split("/")[0]
-        usual, count = await self.hass.async_add_executor_job(manufacturer_frequency, manufacturer, FREQUENCY)
+        frequency, dutycycle = self._carrier()
         errors: dict[str, str] = {}
         if user_input is not None:
             try:
-                frequency = int(float(str(user_input[CONF_FREQUENCY]).strip()))
+                chosen = int(float(str(user_input[CONF_FREQUENCY]).strip()))
             except ValueError:
-                frequency = 0
-            if not MIN_FREQUENCY <= frequency <= MAX_FREQUENCY:
+                chosen = 0
+            if not MIN_FREQUENCY <= chosen <= MAX_FREQUENCY:
                 errors[CONF_FREQUENCY] = "invalid_frequency"
             else:
-                self._frequency = frequency
-                self._tester = user_input.get(CONF_INFRARED_EMITTER_ENTITY_ID) or None
-                return await self.async_step_record_press()
-        options = FREQUENCIES if str(usual) in FREQUENCIES else [str(usual), *FREQUENCIES]
+                self.async_remove()
+                self._frequency = chosen
+                return await self._make_remote(float(user_input[CONF_DUTY_CYCLE]) / 100)
+        options = FREQUENCIES if str(frequency) in FREQUENCIES else [str(frequency), *FREQUENCIES]
         schema = vol.Schema(
             {
                 vol.Required(CONF_FREQUENCY): SelectSelector(
@@ -419,17 +498,29 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
                         sort=False,
                     )
                 ),
-                vol.Optional(CONF_INFRARED_EMITTER_ENTITY_ID): EntitySelector(
-                    EntitySelectorConfig(domain=INFRARED_DOMAIN, include_entities=async_get_emitters(self.hass))
+                vol.Required(CONF_DUTY_CYCLE): NumberSelector(
+                    NumberSelectorConfig(min=10, max=90, step=1, unit_of_measurement="%", mode=NumberSelectorMode.BOX)
                 ),
             }
         )
+        suggested = {CONF_FREQUENCY: str(frequency), CONF_DUTY_CYCLE: round(dutycycle * 100)}
+        measured = len(self._measured["frequency"])
         return self.async_show_form(
-            step_id="record_carrier",
-            data_schema=self.add_suggested_values_to_schema(schema, user_input or {CONF_FREQUENCY: str(usual)}),
+            step_id="record_carrier_measured" if measured else "record_carrier",
+            data_schema=self.add_suggested_values_to_schema(schema, user_input or suggested),
             errors=errors,
-            description_placeholders={"manufacturer": manufacturer, "count": str(count), "frequency": str(usual)},
+            description_placeholders={
+                "manufacturer": manufacturer,
+                "count": str(self._usual[2]),
+                "frequency": str(frequency),
+                "duty_cycle": str(round(dutycycle * 100)),
+                "measured": str(measured),
+            },
         )
+
+    async def async_step_record_carrier_measured(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """The carrier form, filled in with what was measured."""
+        return await self.async_step_record_carrier(user_input)
 
     async def async_step_record_press(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Wait for the next key pressed on the remote."""
@@ -517,11 +608,11 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
             key = user_input[CONF_KEY]
             try:
                 text = await self.hass.async_add_executor_job(
-                    derive_remote, self._codes, "test", ["other"], self._frequency, self._toggles
+                    derive_remote, self._codes, "test", ["other"], self._carrier()[0], self._toggles
                 )
                 remote = Remote(json.loads(text), "test")
                 toggled = self._test_toggled and remote.has_toggle
-                command = IrlingoCommand(remote.timings(remote.encode({"key": key}, toggled)), self._frequency)
+                command = IrlingoCommand(remote.timings(remote.encode({"key": key}, toggled)), remote.frequency)
                 await async_send_command(self.hass, self._tester, command)
             except RecordError as err:
                 errors["base"] = "cannot_derive"
@@ -556,21 +647,38 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
     async def async_step_record_finish(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Check the carrier, then make the remote."""
+        return await self.async_step_record_carrier()
+
+    async def _make_remote(self, dutycycle: float) -> ConfigFlowResult:
         """Make the remote from the keys recorded, save it and choose the emitter."""
         assert self._recording is not None
         manufacturer, model = self._recording.split("/")
         description = f"{manufacturer} {model}, recorded in Home Assistant"
         try:
             text = await self.hass.async_add_executor_job(
-                derive_remote, self._codes, description, [self._recording_type], self._frequency, self._toggles
+                derive_remote,
+                self._codes,
+                description,
+                [self._recording_type],
+                self._frequency,
+                self._toggles,
+                dutycycle,
             )
         except RecordError as err:
             return self.async_abort(reason="cannot_derive", description_placeholders={"error": str(err)})
+        measured = None
+        if self._measured["frequency"]:
+            measured = (
+                round(median(self._measured["frequency"])),
+                round(median(self._measured["duty"]) / 100, 2) if self._measured["duty"] else dutycycle,
+            )
         captures = captures_text(
             self._codes,
             f"{description}, with irlingo's Home Assistant integration",
             self._frequency,
             self._toggles,
+            measured,
         )
         self._saved = await self.hass.async_add_executor_job(save_own_remote, self._recording, text, captures)
         self._manufacturer = manufacturer

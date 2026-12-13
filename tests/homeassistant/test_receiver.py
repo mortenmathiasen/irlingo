@@ -7,8 +7,9 @@ import random
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.irlingo import config_flow
 from custom_components.irlingo.const import (
@@ -56,9 +57,9 @@ async def press_key(hass: HomeAssistant, receiver, result, *codes: list[int]):
     return result
 
 
-async def start_recording(hass: HomeAssistant, tmp_path: Path, manufacturer: str = "My Brand", **carrier):
-    """Start recording <manufacturer>/LED_candles; carrier has the frequency
-    and the emitter to test with, if not the defaults."""
+async def start_recording(hass: HomeAssistant, tmp_path: Path, manufacturer: str = "My Brand", **form):
+    """Start recording <manufacturer>/LED_candles; form has more of the first
+    form's fields, e.g. the emitter to test with."""
     hass.config.config_dir = str(tmp_path)
     result = await start(hass, "record")
     form = {
@@ -66,13 +67,24 @@ async def start_recording(hass: HomeAssistant, tmp_path: Path, manufacturer: str
         "manufacturer": manufacturer,
         "model": "LED candles",
         "device_type": "light",
-    }
+    } | form
     result = await hass.config_entries.flow.async_configure(result["flow_id"], form)
-    assert result["step_id"] == "record_carrier"
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"frequency": "38000"} | carrier)
     assert result["type"] is FlowResultType.SHOW_PROGRESS
     assert result["progress_action"] == "press_key"
     return result
+
+
+def suggested_values(result) -> dict:
+    """The values a form is filled in with."""
+    return {str(key): (key.description or {}).get("suggested_value") for key in result["data_schema"].schema}
+
+
+async def finish(hass: HomeAssistant, result, step: str = "record_carrier", **carrier):
+    """Done recording: the carrier form, submitted with the values it is
+    filled in with, or those given."""
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "record_finish"})
+    assert result["step_id"] == step
+    return await hass.config_entries.flow.async_configure(result["flow_id"], suggested_values(result) | carrier)
 
 
 async def test_without_receivers(hass: HomeAssistant, emitter) -> None:
@@ -160,12 +172,8 @@ async def test_record(hass: HomeAssistant, emitter, receiver, tmp_path: Path) ->
     result = await hass.config_entries.flow.async_configure(result["flow_id"], form)
     assert result["errors"] == {"model": "remote_exists"}  # irlingo has it
 
-    form |= {"manufacturer": "My Brand", "model": "LED candles"}
+    form |= {"manufacturer": "My Brand", "model": "LED candles", CONF_INFRARED_EMITTER_ENTITY_ID: EMITTER}
     result = await hass.config_entries.flow.async_configure(result["flow_id"], form)
-    assert result["step_id"] == "record_carrier"
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"frequency": "38000", CONF_INFRARED_EMITTER_ENTITY_ID: EMITTER}
-    )
     keys = ["ON", "OFF", "TIMER"]
     for number, key in enumerate(keys):
         result = await press(hass, receiver, result, received("generic/led_candles_4", key, seed=number))
@@ -181,8 +189,9 @@ async def test_record(hass: HomeAssistant, emitter, receiver, tmp_path: Path) ->
         assert result["type"] is FlowResultType.MENU
         assert result["step_id"] == "record_next"
         assert result["menu_options"] == ["record_press", "record_test", "record_finish"]
-        step = "record_press" if number < len(keys) - 1 else "record_finish"
-        if step == "record_finish":
+        if number < len(keys) - 1:
+            result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "record_press"})
+        else:
             # The keys sent to the device before the remote is saved
             result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "record_test"})
             assert result["step_id"] == "record_test"
@@ -190,7 +199,7 @@ async def test_record(hass: HomeAssistant, emitter, receiver, tmp_path: Path) ->
             assert result["type"] is FlowResultType.MENU
             assert result["step_id"] == "record_tested"
             assert_sends(emitter.commands[-1].get_raw_timings(), "generic/led_candles_4", "OFF")
-        result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": step})
+            result = await finish(hass, result)
 
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "remote"
@@ -229,33 +238,75 @@ def assert_sends(sent: list[int], remote: str, key: str, toggled: bool = False) 
     )
 
 
+async def record_on(hass: HomeAssistant, receiver, result):
+    """Record the key ON of LED candles."""
+    result = await press_key(hass, receiver, result, *[received("generic/led_candles_4", "ON", i) for i in (1, 2)])
+    return await hass.config_entries.flow.async_configure(result["flow_id"], {"key": "ON"})
+
+
 async def test_record_carrier_of_the_manufacturer(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> None:
-    """The frequency suggested is the one most of irlingo's remotes of the
-    manufacturer use, 38 kHz for one it has none of; any other can be typed."""
-    hass.config.config_dir = str(tmp_path)
+    """Without a carrier sensor, the carrier is filled in with the one most of
+    irlingo's remotes of the manufacturer use, 38 kHz and 50 % for one it has
+    none of; any other can be given."""
     usual = {"Philips": "36000", "Sony": "40000", "Samsung": "38000", "My Brand": "38000"}
     for manufacturer, expected in usual.items():
-        result = await start(hass, "record")
-        form = {
-            CONF_INFRARED_RECEIVER_ENTITY_ID: RECEIVER,
-            "manufacturer": manufacturer,
-            "model": "Recorded",
-            "device_type": "tv",
-        }
-        result = await hass.config_entries.flow.async_configure(result["flow_id"], form)
+        result = await record_on(hass, receiver, await start_recording(hass, tmp_path, manufacturer))
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "record_finish"})
         assert result["step_id"] == "record_carrier"
-        suggested = {str(key): (key.description or {}).get("suggested_value") for key in result["data_schema"].schema}
-        assert suggested["frequency"] == expected, manufacturer
+        assert suggested_values(result) == {"frequency": expected, "duty_cycle": 50}, manufacturer
         assert result["description_placeholders"]["frequency"] == expected
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"frequency": "fast"})
+        if manufacturer != "My Brand":
+            hass.config_entries.flow.async_abort(result["flow_id"])
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"frequency": "fast", "duty_cycle": 50})
     assert result["errors"] == {"frequency": "invalid_frequency"}
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"frequency": "37000"})
-    assert result["type"] is FlowResultType.SHOW_PROGRESS
-    result = await press_key(hass, receiver, result, *[received("generic/led_candles_4", "ON", i) for i in (1, 2)])
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"key": "ON"})
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "record_finish"})
-    saved = json.loads((tmp_path / "irlingo" / "remotes" / "my_brand" / "Recorded.json").read_text())
-    assert saved["frequency"] == 37000
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"frequency": "37000", "duty_cycle": 33})
+    assert result["step_id"] == "remote"
+    saved = json.loads((tmp_path / "irlingo" / "remotes" / "my_brand" / "LED_candles.json").read_text())
+    assert (saved["frequency"], saved["dutycycle"]) == (37000, 0.33)
+
+
+async def test_record_carrier_measured(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> None:
+    """The carrier sensors of the receiver's device, as irlingo's ESP32
+    firmware has with a TSMP receiver: the carrier is filled in with the
+    median of what they measured during the presses, and kept in the
+    captures."""
+    entry = MockConfigEntry(domain="esphome")
+    entry.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={("esphome", "ir")})
+    registry = er.async_get(hass)
+    registry.async_update_entity(RECEIVER, device_id=device.id)
+    frequency = registry.async_get_or_create(
+        "sensor", "esphome", "ir_carrier_frequency", device_id=device.id, original_device_class="frequency"
+    ).entity_id
+    duty = registry.async_get_or_create(
+        "sensor",
+        "esphome",
+        "ir_carrier_duty_cycle",
+        device_id=device.id,
+        unit_of_measurement="%",
+        original_name="IR carrier duty cycle",
+    ).entity_id
+    result = await start_recording(hass, tmp_path, "Sony")
+    measured = iter((("36.12", "33.4"), ("35.88", "32.6"), ("36.05", "33.1"), ("36.2", "33")))
+    for key in ("ON", "OFF"):
+        for seed in (1, 2):
+            values = next(measured)
+            hass.states.async_set(frequency, values[0], {"unit_of_measurement": "kHz"})
+            hass.states.async_set(duty, values[1], {"unit_of_measurement": "%"})
+            result = await press(hass, receiver, result, received("generic/led_candles_4", key, seed))
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {"key": key})
+        hass.states.async_set(frequency, "unavailable")  # not a measurement
+        step = "record_press" if key == "ON" else "record_finish"
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": step})
+    assert result["step_id"] == "record_carrier_measured"  # not Sony's 40 kHz
+    assert suggested_values(result) == {"frequency": "36000", "duty_cycle": 33}
+    assert result["description_placeholders"]["measured"] == "4"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"frequency": "36000", "duty_cycle": 30})
+    saved = json.loads((tmp_path / "irlingo" / "remotes" / "sony" / "LED_candles.json").read_text())
+    assert (saved["frequency"], saved["dutycycle"]) == (36000, 0.3)
+    captures = (tmp_path / "irlingo" / "captures" / "sony" / "LED_candles.jsonl").read_text().splitlines()
+    assert json.loads(captures[1])["measured_frequency"] == 36085
+    assert json.loads(captures[1])["measured_dutycycle"] == 0.33
 
 
 async def test_record_a_key_received_in_part(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> None:
@@ -267,7 +318,7 @@ async def test_record_a_key_received_in_part(hass: HomeAssistant, emitter, recei
     assert result["step_id"] == "record_key"
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"key": "ON"})
     assert result["menu_options"] == ["record_press", "record_finish"]  # no emitter to test with
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "record_finish"})
+    result = await finish(hass, result)
     assert result["step_id"] == "remote"
     saved = json.loads((tmp_path / "irlingo" / "remotes" / "my_brand" / "LED_candles.json").read_text())
     assert "toggle" not in saved
@@ -278,7 +329,7 @@ async def test_record_a_remote_with_a_toggle_bit(hass: HomeAssistant, emitter, r
     when the keys are tested and by the remote added."""
     rc5 = "philips/28PT7207_Philips_28PT7207"
     keys = list(load_remote(rc5).features["key"])[:3]
-    result = await start_recording(hass, tmp_path, frequency="36000", **{CONF_INFRARED_EMITTER_ENTITY_ID: EMITTER})
+    result = await start_recording(hass, tmp_path, "Philips", **{CONF_INFRARED_EMITTER_ENTITY_ID: EMITTER})
     for number, key in enumerate(keys):
         codes = [received(rc5, key, number * 3 + i, toggled=i == 1) for i in range(3)]
         result = await press_key(hass, receiver, result, *codes)
@@ -294,15 +345,15 @@ async def test_record_a_remote_with_a_toggle_bit(hass: HomeAssistant, emitter, r
         assert_sends(command.get_raw_timings(), rc5, keys[0], toggled)
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "record_test"})
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"key": keys[1]})
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "record_finish"})
+    result = await finish(hass, result)
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_REMOTE: "my_brand/LED_candles", CONF_INFRARED_EMITTER_ENTITY_ID: EMITTER}
+        result["flow_id"], {CONF_REMOTE: "philips/LED_candles", CONF_INFRARED_EMITTER_ENTITY_ID: EMITTER}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    saved = json.loads((tmp_path / "irlingo" / "remotes" / "my_brand" / "LED_candles.json").read_text())
-    assert saved["frequency"] == 36000
+    saved = json.loads((tmp_path / "irlingo" / "remotes" / "philips" / "LED_candles.json").read_text())
+    assert saved["frequency"] == 36000  # Philips' usual
     assert list(saved["toggle"]["key"]) == keys
-    captures = (tmp_path / "irlingo" / "captures" / "my_brand" / "LED_candles.jsonl").read_text().splitlines()
+    captures = (tmp_path / "irlingo" / "captures" / "philips" / "LED_candles.jsonl").read_text().splitlines()
     assert [json.loads(line).get("toggled", False) for line in captures[1:]] == [False, True] * len(keys)
 
     await hass.async_block_till_done()

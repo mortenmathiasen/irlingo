@@ -495,7 +495,8 @@ see <a href="{guide}/tuya-ir-blaster.md">A Tuya IR blaster as emitter</a>.</p>
 <h2>An ESP32</h2>
 <p>An ESP32 dev board with an IR LED circuit on GPIO4 (see
 <a href="{guide}/hardware.md">Connecting an IR LED</a>) and an IR receiver module, e.g. a VS1838B or
-TSOP38238, on GPIO14 (OUT; VS on 3.3 V, GND to GND).</p>
+TSOP38238, on GPIO27 (OUT; VS on 3.3 V, GND to GND). Optionally a TSMP98000 on GPIO14 measures
+the carrier when recording remotes, wired as in <a href="{guide}/recording.md#wiring">Recording</a>.</p>
 {esp}
 {after("ir-esp32-a1b2c3", "Not needed if the install button set it up. ")}
 """

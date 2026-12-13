@@ -30,7 +30,7 @@ may differ.
 
 ## Ready-made firmware
 
-Since irlingo 3.13.2, each release has ready-made firmware for this blaster:
+Since irlingo 3.14.0, each release has ready-made firmware for this blaster:
 an infrared emitter on P7 and a receiver on P8 for the
 [Home Assistant integration](home-assistant.md), with no configuration to
 write. It is built from [firmware/tuya-ir-blaster.yaml](../firmware/tuya-ir-blaster.yaml).
@@ -277,7 +277,7 @@ wifi:
 captive_portal:
 
 external_components:
-  - source: github://mortenmathiasen/irlingo@v3.13.2
+  - source: github://mortenmathiasen/irlingo@v3.14.0
     components: [irlingo]
 
 remote_transmitter:

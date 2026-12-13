@@ -104,16 +104,33 @@ def load_captures(paths):
 
 # ---------------------------------------------------------------- symbols
 
-def cluster(values, tolerance):
-    """Group durations that are within tolerance (relative) of the smallest
-    duration of their group. Returns {value: group index} and the rounded
-    mean of each group."""
+def cluster(values, tolerance, dense=False):
+    """Group durations within tolerance (relative) of the shortest of their
+    group. Returns {value: group index} and the rounded mean of each group.
+
+    dense, for the many codes of an air conditioner: also group those at
+    most half the tolerance longer than the one before, so a noisy
+    receiver's spread of one duration stays one group, and split a group
+    spanning more than the tolerance at its widest gap, when that is over a
+    quarter of the tolerance, so two spreads touching each other stay
+    apart."""
     groups = []
     for v in sorted(set(values)):
-        if groups and v <= groups[-1][0] * (1 + tolerance):
+        if groups and (v <= groups[-1][0] * (1 + tolerance)
+                       or dense and v <= groups[-1][-1] * (1 + tolerance / 2)):
             groups[-1].append(v)
         else:
             groups.append([v])
+    split = []
+    while groups:
+        group = groups.pop(0)
+        widest = max(range(1, len(group)), key=lambda i: group[i] / group[i - 1], default=0)
+        if (dense and widest and group[-1] > group[0] * (1 + tolerance)
+                and group[widest] > group[widest - 1] * (1 + tolerance / 4)):
+            groups[:0] = [group[:widest], group[widest:]]
+        else:
+            split.append(group)
+    groups = split
     counts = Counter(values)
     index, means = {}, []
     for i, group in enumerate(groups):
@@ -129,8 +146,10 @@ def derive_symbols(captures, tolerance=0.2):
     {symbol: (mark, space)} and the codes."""
     marks = [d for c in captures for d in c["durations"][0::2]]
     spaces = [d for c in captures for d in c["durations"][1::2]]
-    mark_index, mark_means = cluster(marks, tolerance)
-    space_index, space_means = cluster(spaces, tolerance)
+    # Captures of settings, not keys: many codes of one remote
+    dense = any(list(c["features"]) != ["key"] for c in captures)
+    mark_index, mark_means = cluster(marks, tolerance, dense)
+    space_index, space_means = cluster(spaces, tolerance, dense)
 
     pair_lists = []
     for c in captures:
@@ -685,9 +704,16 @@ def _circular(code, spec, other):
     return _covers(code, spec, other) and _covers(code, other, spec)
 
 
-def find_checksums(codes):
-    """Search byte and then nibble checksums until no more are found"""
+def find_checksums(codes, changed=None):
+    """Search byte and then nibble checksums until no more are found.
+
+    changed has, for each code, the features whose values differ from the
+    first code's. A real checksum changes with every feature it covers, so
+    when the codes change more than one feature, a checksum unit changing
+    with one feature only is that feature's: with one feature changed at a
+    time, an XOR or CRC can be fitted to nearly any unit."""
     code = codes[0]   # all codes have the same structure
+    features = set().union(*changed) if changed else set()
     checksums = []
     for width in (8, 4):
         # Count units from the start of each frame when a frame ends with a
@@ -715,6 +741,10 @@ def find_checksums(codes):
                     candidates.append(spec)
             candidates = [c for c in candidates
                           if not any(_circular(code, c, other) for other in checksums)]
+            if len(features) > 1:
+                candidates = [c for c in candidates
+                              if len(_changing(c, codes, positions, width, changed)) > 1
+                              and _follows(c, codes, positions, width)]
             if not candidates:
                 break
             candidates.sort(key=_preference)   # stable: lowest bit first wins ties
@@ -728,6 +758,34 @@ def find_checksums(codes):
                 index = min(index, i)
         ordered.insert(index, spec)
     return ordered
+
+
+def _changing(spec, codes, positions, width, changed):
+    """The features whose changes change the units a checksum writes"""
+    at = _at(spec)
+    msb = spec.get("bitorder") == "msb"
+    first = read_units(codes[0], positions, width, msb)
+    found = set()
+    for c, names in zip(codes, changed):
+        units = read_units(c, positions, width, msb)
+        if any(units[u] != first[u] for u in at if u < len(units)):
+            found.update(names)
+    return found
+
+
+def _follows(spec, codes, positions, width):
+    """A checksum changes whenever the units it covers change, but for the
+    odd collision (one in ten allowed)"""
+    at, covered = _at(spec), [u for u in _covered(spec) if u not in _at(spec)]
+    msb = spec.get("bitorder") == "msb"
+    first = read_units(codes[0], positions, width, msb)
+    changed = followed = 0
+    for c in codes[1:]:
+        units = read_units(c, positions, width, msb)
+        if any(units[u] != first[u] for u in covered if u < len(units)):
+            changed += 1
+            followed += any(units[u] != first[u] for u in at if u < len(units))
+    return followed >= changed - changed // 10
 
 
 # --------------------------------------------------------------- features
@@ -1111,7 +1169,9 @@ def _derive_definition(captures, codes):
     if len(set(codes)) == 1:
         definition["template"] = codes[0]
         return definition
-    checksums = find_checksums(codes)
+    base = captures[0]["features"]
+    changed = [{n for n, v in c["features"].items() if base.get(n) != v} for c in captures]
+    checksums = find_checksums(codes, changed)
     excluded = set()
     for spec in checksums:
         excluded.update(unit_positions(codes[0], spec))

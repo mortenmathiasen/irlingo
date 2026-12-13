@@ -16,7 +16,14 @@ In Home Assistant, a heat pump becomes a thermostat and a TV a remote on the das
 
 ![A thermostat card for a heat pump, set to heat at 10 °C, and a TV card with power, volume, input, home, channel and arrow buttons, on a Home Assistant dashboard](https://github.com/mortenmathiasen/irlingo/blob/master/doc/home-assistant-cards.png?raw=true)
 
-## What's new in 3.13.0
+## What's new in 3.14.0
+
+- **Record an air conditioner in Home Assistant**: choose *Air conditioner or heat pump* in *Record a remote*, say what the remote sets, and set it to each state asked for, about 30. The remote becomes a thermostat sending what the real remote sends, also for combinations not recorded. Its *Configure* records the settings again, adds a value such as a fan speed, or shares it.
+- **Improve irlingo's air conditioner remotes**: *Configure* records states of your real remote: confirmed when irlingo's remote sends them, another of irlingo's remotes offered when it sends them all (e.g. another Panasonic variant), otherwise corrected and shared like keys.
+- **A Share button**: the sharing dialogs have less text and a blue *Share* button opening the filled-in form on GitHub.
+- The ready-made firmware receives an air conditioner's whole code (40 ms pauses, about 600 marks and spaces).
+
+### 3.13.0
 
 - **Improve irlingo's remotes**: with a receiver, *Configure* on one of irlingo's remotes records keys of your real remote: keys it lacks are added as buttons, keys it sends otherwise are corrected, keys it sends right are confirmed, and a measured carrier replaces its own. *Share the improvements* proposes them for the next release, which then has them for everyone; until then your improved remote is used.
 - **Sharing made clear**: *Share the remote* says that the form on GitHub sends the remote, fills in its manufacturer, model, type and keys, and carries the capture file in the link, compressed when it is long; the form asks for the buttons' descriptions only optionally.
@@ -58,7 +65,7 @@ The buttons open your own Home Assistant; the first time, they ask for its addre
 
    ```yaml
    external_components:
-     - source: github://mortenmathiasen/irlingo@v3.13.2
+     - source: github://mortenmathiasen/irlingo@v3.14.0
        components: [irlingo]
 
    remote_transmitter:
@@ -86,7 +93,7 @@ More in [irlingo on ESPHome](doc/esphome.md): buttons, automations and the suppo
 2. **Install the package** for your Pi from the [latest release](https://github.com/mortenmathiasen/irlingo/releases/latest), e.g. on a 64-bit Pi (see [Installation](doc/installation.md) for which one):
 
    ```
-   sudo apt install ./irlingo_3.13.2_aarch64.deb
+   sudo apt install ./irlingo_3.14.0_aarch64.deb
    ```
 
 3. **Enable the kernel IR transmitter** for the GPIO pin of the LED and reboot:

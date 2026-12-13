@@ -13,7 +13,7 @@ esphome:
   name_add_mac_suffix: true
   project:
     name: mortenmathiasen.irlingo-tuya-ir-blaster
-    version: "3.13.2"
+    version: "3.14.0"
 
 bk72xx:
   board: generic-bk7231n-qfn32-tuya
@@ -36,7 +36,7 @@ web_server:
   version: 3
 
 dashboard_import:
-  package_import_url: github://mortenmathiasen/irlingo/firmware/tuya-ir-blaster.yaml@v3.13.2
+  package_import_url: github://mortenmathiasen/irlingo/firmware/tuya-ir-blaster.yaml@v3.14.0
   import_full_config: false
 
 remote_transmitter:
@@ -53,6 +53,10 @@ remote_receiver:
       input: true
       pullup: true
   tolerance: 25%
+  # An air conditioner's code: frames up to 35 ms apart (Daikin), up to 600
+  # marks and spaces (Mitsubishi), received whole for recording it
+  idle: 40ms
+  buffer_size: 4kB
 
 infrared:
   - platform: ir_rf_proxy

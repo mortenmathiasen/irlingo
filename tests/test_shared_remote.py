@@ -164,11 +164,56 @@ class SharedRemoteTest(unittest.TestCase):
         for path in sorted((HERE / "improvements").glob("*/*.jsonl")):
             with self.subTest(path.name):
                 text = path.read_text()
-                recording = record.parse_captures(text)
+                settings = record.is_settings(text)
+                recording = record.parse_settings(text) if settings else record.parse_captures(text)
                 name = improve.improved_remote(recording.header)
                 remote = json.loads((HERE.parent / "conf" / "remotes" / ("%s.json" % name)).read_text())
-                result = improve.improve(remote, name, recording)
-                self.assertEqual([], result.added + result.corrected)
+                if settings:
+                    result = improve.improve_settings(remote, name, recording)
+                else:
+                    result = improve.improve(remote, name, recording)
+                self.assertEqual([], result.added + result.corrected + result.unmatched)
+
+    def test_air_conditioner_improvement(self):
+        """An improvement of an air conditioner's remote: a confirmed state,
+        and a fan speed the remote lacks, added."""
+        panasonic = HERE.parent / "conf" / "remotes" / "panasonic" / "hvac_panasonic.json"
+        (self.root / "conf" / "remotes" / "panasonic").mkdir()
+        shutil.copy(panasonic, self.root / "conf" / "remotes" / "panasonic")
+        data = json.loads(panasonic.read_text())
+        data.pop("tests")
+        remote = encoder.Remote(data, "x")
+        heat = {"mode": "HEAT", "temperature": "22", "fan": "AUTO"}
+        # a TURBO sending VERYFAST's code
+        turbo = remote.timings(remote.encode(dict(heat, fan="VERYFAST")))
+        recording = record.SettingsRecording(
+            "improves panasonic/hvac_panasonic, recorded in Home Assistant, with irlingo's Home Assistant integration")
+        recording.put(heat, record.received_settings(remote.timings(remote.encode(heat))))
+        recording.put(dict(heat, fan="TURBO"), record.received_settings(turbo))
+        summary, name = shared_remote.run(issue(recording.text()), "21")
+        self.assertEqual(name, "panasonic/hvac_panasonic")
+        self.assertIn("Values added: fan TURBO.", summary)
+        self.assertIn("Settings confirmed: HEAT, 22 °C, fan AUTO.", summary)
+        improved = json.loads((self.root / "conf" / "remotes" / "panasonic" / "hvac_panasonic.json").read_text())
+        self.assertIn("TURBO", improved["features"]["fan"])
+        self.assertTrue((self.root / "tests" / "improvements" / "panasonic" / "hvac_panasonic-21.jsonl").is_file())
+
+    def test_air_conditioner_irlingo_has(self):
+        """A recorded air conditioner irlingo already has, in its own names."""
+        (self.root / "conf" / "remotes" / "panasonic").mkdir()
+        for model in ("hvac_panasonic", "hvac_panasonic_dke"):
+            shutil.copy(HERE.parent / "conf" / "remotes" / "panasonic" / ("%s.json" % model),
+                        self.root / "conf" / "remotes" / "panasonic")
+        data = json.loads((HERE.parent / "conf" / "remotes" / "panasonic" / "hvac_panasonic_dke.json").read_text())
+        data.pop("tests")
+        dke = encoder.Remote(data, "x")
+        recording = record.SettingsRecording("acme AC, recorded in Home Assistant, with irlingo's Home Assistant integration")
+        for label, real in (({"mode": "HEAT", "temperature": "22", "fan": "AUTO"}, {"power": "ON", "mode": "HEAT", "temperature": "22", "fan": "AUTO"}),
+                            ({"mode": "COOL", "temperature": "25", "fan": "LOW"}, {"power": "ON", "mode": "COOL", "temperature": "25", "fan": "2"})):
+            recording.put(label, record.received_settings(dke.timings(dke.encode(real))))
+        summary, name = shared_remote.run(issue(recording.text()))
+        self.assertIsNone(name)
+        self.assertIn("**panasonic/hvac_panasonic_dke**", summary)
 
     def test_name_from_the_remote_control(self):
         summary, name = shared_remote.run(issue(ODD.replace("acme Box_5, recorded in", "made in"), "Acme RC 12"))

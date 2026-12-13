@@ -263,7 +263,7 @@ async def test_options_before_setup(hass: HomeAssistant, tmp_path: Path) -> None
     """Home Assistant asks whether an entry has options once, maybe before it
     is set up, and keeps the answer."""
     hass.config.config_dir = str(tmp_path)
-    for remote, options in ((SONY, True), ("panasonic/hvac_panasonic", False)):
+    for remote, options in ((SONY, True), ("panasonic/hvac_panasonic", True)):
         entry = MockConfigEntry(domain=DOMAIN, data={CONF_REMOTE: remote})
         entry.add_to_hass(hass)
         assert entry.supports_options is options, remote

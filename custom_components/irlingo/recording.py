@@ -1,8 +1,10 @@
-"""The steps of recording a remote's keys with an infrared receiver, shared by
-the config flow, which records a new remote, and the options flow, which
-changes a recorded one: each key pressed twice (three times when the presses
-differ), named, and optionally sent to the device to test it; then the
-carrier, measured by a carrier sensor or else the manufacturer's usual one."""
+"""The steps of recording a remote with an infrared receiver, shared by the
+config flow, which records a new remote, and the options flow, which changes
+or improves one: each key pressed twice (three times when the presses
+differ), named, and optionally sent to the device to test it; or, for an air
+conditioner, its settings one state at a time (settings.py), the code
+received last before Next counting; then the carrier, measured by a carrier
+sensor or else the manufacturer's usual one."""
 
 from __future__ import annotations
 
@@ -27,6 +29,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     EntitySelector,
     EntitySelectorConfig,
     NumberSelector,
@@ -42,10 +45,29 @@ import voluptuous as vol
 from .const import CONF_DUTY_CYCLE, CONF_FREQUENCY, CONF_INFRARED_RECEIVER_ENTITY_ID, CONF_KEY
 from .device import IrlingoCommand
 from .encoder import EncodeError, Remote
-from .record import DUTYCYCLE, FREQUENCY, RecordError, derive_remote, received_code, same_code
+from .record import (
+    DUTYCYCLE,
+    FREQUENCY,
+    SETTINGS,
+    RecordError,
+    SettingsRecording,
+    derive_remote,
+    describe,
+    received_code,
+    received_settings,
+    same_code,
+)
+from .settings import FANS, MODES, fans, plan, temperatures
 
 # Seconds to wait for a key press at the receiver
 RECEIVE_TIMEOUT = 60
+# The fields of an air conditioner remote's settings form
+CONF_MODES = "modes"
+CONF_POWER = "power"
+CONF_MIN_TEMPERATURE = "min_temperature"
+CONF_MAX_TEMPERATURE = "max_temperature"
+CONF_TEMPERATURE_STEP = "temperature_step"
+CONF_FANS = "fans"
 # Carrier frequencies of remotes, in Hz: receivers report none
 FREQUENCIES = ["38000", "36000", "40000", "56000"]
 MIN_FREQUENCY, MAX_FREQUENCY = 10000, 500000
@@ -108,6 +130,14 @@ class RecordingSteps(FlowHandler):
         self._carrier_step = 1000
         # a key named again replaces the code recorded for it (improving a remote)
         self._replace_keys = False
+        # an air conditioner's settings: the codes recorded, the states to
+        # record in turn, and the code the receiver got last
+        self._settings: SettingsRecording | None = None
+        self._plan: list[dict[str, str]] = []
+        self._plan_index = 0
+        self._last_code: list[int] | None = None
+        self._unsubscribe_codes: Callable[[], None] | None = None
+        self._warned = False
 
     def _suggest_key(self, code: list[int]) -> tuple[str | None, str]:
         """A name for a key just recorded, and a note about its code."""
@@ -241,10 +271,11 @@ class RecordingSteps(FlowHandler):
 
     @callback
     def async_remove(self) -> None:
-        """Stop collecting carrier measurements."""
+        """Stop collecting carrier measurements and codes."""
         if self._unsubscribe_carrier is not None:
             self._unsubscribe_carrier()
             self._unsubscribe_carrier = None
+        self._stop_listening()
 
     async def async_step_record_carrier(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Check the carrier frequency and duty cycle, which demodulating
@@ -428,3 +459,115 @@ class RecordingSteps(FlowHandler):
     async def async_step_record_finish(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Done recording keys."""
         return await self._async_finish_recording()
+
+    # ------------------------------------------------- an air conditioner's settings
+
+    async def _async_finish_settings(self) -> ConfigFlowResult:
+        """Done recording settings: check the carrier."""
+        return await self.async_step_record_carrier()
+
+    def _settings_schema(self) -> vol.Schema:
+        """What an air conditioner's remote can set."""
+        return vol.Schema(
+            {
+                vol.Required(CONF_MODES, default=["HEAT", "COOL"]): SelectSelector(
+                    SelectSelectorConfig(
+                        options=list(MODES),
+                        multiple=True,
+                        mode=SelectSelectorMode.LIST,
+                        translation_key=CONF_MODES,
+                        sort=False,
+                    )
+                ),
+                vol.Required(CONF_POWER, default=True): BooleanSelector(),
+                vol.Required(CONF_MIN_TEMPERATURE, default=16): NumberSelector(
+                    NumberSelectorConfig(min=0, max=40, step=0.5, unit_of_measurement="°C", mode=NumberSelectorMode.BOX)
+                ),
+                vol.Required(CONF_MAX_TEMPERATURE, default=30): NumberSelector(
+                    NumberSelectorConfig(min=0, max=40, step=0.5, unit_of_measurement="°C", mode=NumberSelectorMode.BOX)
+                ),
+                vol.Required(CONF_TEMPERATURE_STEP, default="1"): SelectSelector(
+                    SelectSelectorConfig(options=["1", "0.5"], mode=SelectSelectorMode.LIST)
+                ),
+                vol.Optional(CONF_FANS, default=FANS): TextSelector(),
+            }
+        )
+
+    def _settings_plan(self, user_input: dict[str, Any]) -> list[dict[str, str]]:
+        """The states to record for what the remote can set; empty when the
+        form is wrong."""
+        temps = temperatures(
+            float(user_input[CONF_MIN_TEMPERATURE]),
+            float(user_input[CONF_MAX_TEMPERATURE]),
+            float(user_input[CONF_TEMPERATURE_STEP]),
+        )
+        if not temps or len(temps) > 60:
+            return []
+        modes = [m for m in MODES if m in user_input[CONF_MODES]]
+        power = bool(user_input[CONF_POWER])
+        # Without an on/off button, off is one of the modes
+        return plan(modes if power else [*modes, "OFF"], temps, fans(user_input.get(CONF_FANS) or ""), power)
+
+    def _listen(self) -> None:
+        """Keep the code the receiver gets last, until _stop_listening."""
+        self._stop_listening()
+        assert self._receiver is not None
+        self._last_code = None
+
+        @callback
+        def signal(value: InfraredReceivedSignal) -> None:
+            durations = received_settings(value.timings)
+            if durations is not None:
+                self._last_code = durations
+
+        self._unsubscribe_codes = async_subscribe_receiver(self.hass, self._receiver, signal)
+
+    def _stop_listening(self) -> None:
+        if self._unsubscribe_codes is not None:
+            self._unsubscribe_codes()
+            self._unsubscribe_codes = None
+
+    def _start_settings(self, states: list[dict[str, str]]) -> None:
+        """Record these states in turn."""
+        self._plan, self._plan_index, self._warned = states, 0, False
+        self._listen()
+
+    async def async_step_record_setting(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask for the remote set to the next state; the code received last
+        when Next is selected is the state's."""
+        assert self._settings is not None
+        state = self._plan[self._plan_index]
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            code, self._last_code = self._last_code, None
+            first = self._settings.states[0][1] if self._settings.states else None
+            off = state.get("power") == "OFF" or state.get("mode") == "OFF"
+            if code is None:
+                errors["base"] = "no_setting_code"
+            elif first is not None and not off and abs(len(code) - len(first)) > 2 and not self._warned:
+                # Received in part, or a remote whose codes differ in length
+                self._warned = True
+                self._last_code = code
+                errors["base"] = "other_length"
+            else:
+                self._settings.put(state, code)
+                self._plan_index += 1
+                self._warned = False
+                if self._plan_index >= len(self._plan):
+                    self._stop_listening()
+                    return await self._async_finish_settings()
+                state = self._plan[self._plan_index]
+        previous = self._plan[self._plan_index - 1] if self._plan_index else {}
+        changed = [name for name in (*SETTINGS, *state) if state.get(name) != previous.get(name)]
+        return self.async_show_form(
+            step_id="record_setting",
+            data_schema=vol.Schema({}),
+            errors=errors,
+            description_placeholders={
+                "number": str(self._plan_index + 1),
+                "total": str(len(self._plan)),
+                "state": describe(state),
+                "changed": ", ".join(dict.fromkeys(changed)) if previous else "all",
+                "received": str(len(self._settings.states[0][1])) if self._settings.states else "-",
+            },
+        )

@@ -78,10 +78,10 @@ def capture_lines(tmp_path: Path) -> list[dict]:
 
 async def test_which_remotes_have_options(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> None:
     """A recorded remote has options, and irlingo's remotes with keys, to
-    improve them; air conditioners have none."""
+    improve them, air conditioners too."""
     entry = await record_candles(hass, receiver, tmp_path)
     assert entry.supports_options
-    for remote, options in (("sony/RM-ED011", True), ("panasonic/hvac_panasonic", False)):
+    for remote, options in (("sony/RM-ED011", True), ("panasonic/hvac_panasonic", True)):
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "manufacturer"})
         result = await hass.config_entries.flow.async_configure(

@@ -40,7 +40,15 @@ from .const import (
 from .encoder import EncodeError
 from .identify import load_matcher
 from .options_flow import IrlingoOptionsFlow
-from .record import DUTYCYCLE, FREQUENCY, RecordError, captures_text, derive_remote
+from .record import (
+    DUTYCYCLE,
+    FREQUENCY,
+    RecordError,
+    SettingsRecording,
+    captures_text,
+    derive_remote,
+    derive_settings_remote,
+)
 from .recording import RecordingSteps
 from .remotes import (
     device_types,
@@ -307,6 +315,8 @@ class IrlingoConfigFlow(RecordingSteps, ConfigFlow, domain=DOMAIN):
                     manufacturer_carrier, manufacturer, FREQUENCY, DUTYCYCLE
                 )
                 self._measure_carrier()
+                if self._recording_type == "climate":
+                    return await self.async_step_record_climate()
                 return await self.async_step_record_press()
         schema = self._receiver_schema().extend(
             {
@@ -331,11 +341,36 @@ class IrlingoConfigFlow(RecordingSteps, ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
+    async def async_step_record_climate(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """What the air conditioner's remote can set; then record its
+        settings, one state at a time."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            states = self._settings_plan(user_input)
+            if not states:
+                errors["base"] = "invalid_settings"
+            else:
+                assert self._recording is not None
+                manufacturer, model = self._recording.split("/")
+                header = (
+                    f"{manufacturer} {model}, recorded in Home Assistant, with irlingo's Home Assistant integration"
+                )
+                self._settings = SettingsRecording(header)
+                self._start_settings(states)
+                return await self.async_step_record_setting()
+        return self.async_show_form(
+            step_id="record_climate",
+            data_schema=self.add_suggested_values_to_schema(self._settings_schema(), user_input or {}),
+            errors=errors,
+        )
+
     async def _async_recorded(self, dutycycle: float) -> ConfigFlowResult:
         """Make the remote from the keys recorded, save it and choose the emitter."""
         assert self._recording is not None
         manufacturer, model = self._recording.split("/")
         description = f"{manufacturer} {model}, recorded in Home Assistant"
+        if self._settings is not None:
+            return await self._async_recorded_settings(description, dutycycle)
         try:
             text = await self.hass.async_add_executor_job(
                 derive_remote,
@@ -360,6 +395,27 @@ class IrlingoConfigFlow(RecordingSteps, ConfigFlow, domain=DOMAIN):
         self._manufacturer = manufacturer
         self._device_type = None
         self._suggested = self._recording
+        return await self.async_step_remote()
+
+    async def _async_recorded_settings(self, description: str, dutycycle: float) -> ConfigFlowResult:
+        """Make an air conditioner's remote from its recorded settings."""
+        assert self._recording is not None and self._settings is not None
+        self.async_remove()
+        try:
+            text = await self.hass.async_add_executor_job(
+                derive_settings_remote, self._settings.states, description, self._frequency, dutycycle
+            )
+        except RecordError as err:
+            return self.async_abort(reason="cannot_derive", description_placeholders={"error": str(err)})
+        self._settings.frequency = self._frequency
+        self._settings.measured = self._measured_carrier(dutycycle)
+        self._saved = await self.hass.async_add_executor_job(
+            save_own_remote, self._recording, text, self._settings.text()
+        )
+        self._manufacturer = self._recording.split("/")[0]
+        self._device_type = None
+        self._suggested = self._recording
+        self._settings = None
         return await self.async_step_remote()
 
     async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

@@ -10,6 +10,7 @@ These functions do file I/O: call them in an executor.
 
 from __future__ import annotations
 
+from collections import Counter
 import json
 from pathlib import Path
 
@@ -112,6 +113,23 @@ def remotes_of(manufacturer: str, device_type: str | None = None) -> list[str]:
         types = remote_types()
         names = {name for name in names if device_type in types.get(name, ["other"])}
     return sorted(names, key=str.casefold)
+
+
+def manufacturer_frequency(manufacturer: str, default: int) -> tuple[int, int]:
+    """The carrier frequency most of a manufacturer's remotes use, to the kHz,
+    and how many remotes it has; default when it has none."""
+    counts: Counter[int] = Counter()
+    for name in remotes_of(manufacturer):
+        path = remote_path(name)
+        try:
+            frequency = json.loads(path.read_text()).get("frequency") if path else None
+        except (OSError, ValueError):
+            continue
+        if isinstance(frequency, (int, float)) and frequency > 0:
+            counts[round(frequency / 1000) * 1000] += 1
+    if not counts:
+        return default, 0
+    return counts.most_common(1)[0][0], sum(counts.values())
 
 
 def remote_path(name: str) -> Path | None:

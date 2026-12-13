@@ -56,17 +56,20 @@ async def press_key(hass: HomeAssistant, receiver, result, *codes: list[int]):
     return result
 
 
-async def start_recording(hass: HomeAssistant, tmp_path: Path, **form):
-    """Start recording my_brand/LED_candles."""
+async def start_recording(hass: HomeAssistant, tmp_path: Path, manufacturer: str = "My Brand", **carrier):
+    """Start recording <manufacturer>/LED_candles; carrier has the frequency
+    and the emitter to test with, if not the defaults."""
     hass.config.config_dir = str(tmp_path)
     result = await start(hass, "record")
     form = {
         CONF_INFRARED_RECEIVER_ENTITY_ID: RECEIVER,
-        "manufacturer": "My Brand",
+        "manufacturer": manufacturer,
         "model": "LED candles",
         "device_type": "light",
-    } | form
+    }
     result = await hass.config_entries.flow.async_configure(result["flow_id"], form)
+    assert result["step_id"] == "record_carrier"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"frequency": "38000"} | carrier)
     assert result["type"] is FlowResultType.SHOW_PROGRESS
     assert result["progress_action"] == "press_key"
     return result
@@ -157,8 +160,12 @@ async def test_record(hass: HomeAssistant, emitter, receiver, tmp_path: Path) ->
     result = await hass.config_entries.flow.async_configure(result["flow_id"], form)
     assert result["errors"] == {"model": "remote_exists"}  # irlingo has it
 
-    form |= {"manufacturer": "My Brand", "model": "LED candles", CONF_INFRARED_EMITTER_ENTITY_ID: EMITTER}
+    form |= {"manufacturer": "My Brand", "model": "LED candles"}
     result = await hass.config_entries.flow.async_configure(result["flow_id"], form)
+    assert result["step_id"] == "record_carrier"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"frequency": "38000", CONF_INFRARED_EMITTER_ENTITY_ID: EMITTER}
+    )
     keys = ["ON", "OFF", "TIMER"]
     for number, key in enumerate(keys):
         result = await press(hass, receiver, result, received("generic/led_candles_4", key, seed=number))
@@ -220,6 +227,35 @@ def assert_sends(sent: list[int], remote: str, key: str, toggled: bool = False) 
     assert all(
         abs(abs(a) - abs(b)) <= 0.25 * abs(b) and (a > 0) == (b > 0) for a, b in zip(sent, expected, strict=True)
     )
+
+
+async def test_record_carrier_of_the_manufacturer(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> None:
+    """The frequency suggested is the one most of irlingo's remotes of the
+    manufacturer use, 38 kHz for one it has none of; any other can be typed."""
+    hass.config.config_dir = str(tmp_path)
+    usual = {"Philips": "36000", "Sony": "40000", "Samsung": "38000", "My Brand": "38000"}
+    for manufacturer, expected in usual.items():
+        result = await start(hass, "record")
+        form = {
+            CONF_INFRARED_RECEIVER_ENTITY_ID: RECEIVER,
+            "manufacturer": manufacturer,
+            "model": "Recorded",
+            "device_type": "tv",
+        }
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], form)
+        assert result["step_id"] == "record_carrier"
+        suggested = {str(key): (key.description or {}).get("suggested_value") for key in result["data_schema"].schema}
+        assert suggested["frequency"] == expected, manufacturer
+        assert result["description_placeholders"]["frequency"] == expected
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"frequency": "fast"})
+    assert result["errors"] == {"frequency": "invalid_frequency"}
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"frequency": "37000"})
+    assert result["type"] is FlowResultType.SHOW_PROGRESS
+    result = await press_key(hass, receiver, result, *[received("generic/led_candles_4", "ON", i) for i in (1, 2)])
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"key": "ON"})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "record_finish"})
+    saved = json.loads((tmp_path / "irlingo" / "remotes" / "my_brand" / "Recorded.json").read_text())
+    assert saved["frequency"] == 37000
 
 
 async def test_record_a_key_received_in_part(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> None:

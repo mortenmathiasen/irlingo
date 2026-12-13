@@ -165,7 +165,8 @@ Click this button, or go to Settings → Devices & services → Add integration 
 2. Choose the remote, the infrared emitter that sends it, and optionally a
    name. Air conditioner remotes are named `hvac_*`, e.g. `daikin/hvac_daikin`
    (see [Setting an air conditioner](usage.md#setting-an-air-conditioner) for
-   which model to choose).
+   which model to choose). To see which remote fits before adding it, search
+   the [irlingo website](https://mortenmathiasen.github.io/irlingo/), whose page for each remote lists its keys.
 
 Add the integration again for each device. Several devices can share one
 emitter. To send a remote through another emitter, e.g. after replacing one,
@@ -322,7 +323,7 @@ data:
 ```
 
 The feature names and values of a remote are listed by `irlingo --remote NAME
---help`, or in its file in
+--help`, on the remote's page on the [irlingo website](https://mortenmathiasen.github.io/irlingo/), or in its file in
 [conf/remotes](https://github.com/mortenmathiasen/irlingo/tree/master/conf/remotes).
 
 ## Air conditioners

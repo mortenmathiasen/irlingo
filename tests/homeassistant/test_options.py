@@ -1,0 +1,166 @@
+"""Changing a recorded remote in its options flow."""
+
+import json
+from pathlib import Path
+
+from homeassistant.config_entries import SOURCE_USER
+from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import entity_registry as er
+from test_receiver import EMITTER, RECEIVER, assert_sends, finish, press_key, received, start_recording
+
+from custom_components.irlingo.const import CONF_INFRARED_EMITTER_ENTITY_ID, CONF_REMOTE, DOMAIN
+
+CANDLES = "generic/led_candles_4"
+
+
+async def record_candles(hass: HomeAssistant, receiver, tmp_path: Path, keys=("ON", "OFF")):
+    """Record LED candles with these keys, and add them; the config entry."""
+    result = await start_recording(hass, tmp_path)
+    for number, key in enumerate(keys):
+        result = await press_key(hass, receiver, result, received(CANDLES, key, 1), received(CANDLES, key, 2))
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {"key": key})
+        if number < len(keys) - 1:
+            result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "record_press"})
+    result = await finish(hass, result)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_REMOTE: "my_brand/LED_candles", CONF_INFRARED_EMITTER_ENTITY_ID: EMITTER}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    return result["result"]
+
+
+def button(hass: HomeAssistant, entry, key: str) -> str | None:
+    return er.async_get(hass).async_get_entity_id("button", DOMAIN, f"{entry.entry_id}_key_{key}")
+
+
+async def push(hass: HomeAssistant, entity_id: str) -> None:
+    await hass.services.async_call("button", "press", {"entity_id": entity_id}, blocking=True)
+
+
+async def change(hass: HomeAssistant, entry, step: str):
+    """Open the options flow and choose a change."""
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["type"] is FlowResultType.MENU
+    assert result["step_id"] == "menu"
+    return await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": step})
+
+
+async def saved(hass: HomeAssistant, result) -> None:
+    """The change is saved and the remote reloaded."""
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+
+
+def remote_file(tmp_path: Path) -> dict:
+    return json.loads((tmp_path / "irlingo" / "remotes" / "my_brand" / "LED_candles.json").read_text())
+
+
+def capture_lines(tmp_path: Path) -> list[dict]:
+    text = (tmp_path / "irlingo" / "captures" / "my_brand" / "LED_candles.jsonl").read_text()
+    return [json.loads(line) for line in text.splitlines() if not line.startswith("#")]
+
+
+async def test_only_recorded_remotes(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> None:
+    """A remote of irlingo's has no options; a recorded one has."""
+    entry = await record_candles(hass, receiver, tmp_path)
+    assert entry.supports_options
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "manufacturer"})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"manufacturer": "sony"})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_REMOTE: "sony/RM-ED011", CONF_INFRARED_EMITTER_ENTITY_ID: EMITTER}
+    )
+    assert not result["result"].supports_options
+
+
+async def test_add_keys(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> None:
+    """Keys recorded later get buttons; the others stay."""
+    entry = await record_candles(hass, receiver, tmp_path)
+    on = button(hass, entry, "ON")
+    result = await change(hass, entry, "add_keys")
+    assert result["step_id"] == "add_keys"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"infrared_receiver_entity_id": RECEIVER, CONF_INFRARED_EMITTER_ENTITY_ID: EMITTER}
+    )
+    timer = (received(CANDLES, "TIMER", 1), received(CANDLES, "TIMER", 2))
+    result = await press_key(hass, receiver, result, *timer, options=True)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"key": "OFF"})
+    assert result["errors"] == {"key": "key_exists"}
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"key": "TIMER"})
+    assert result["menu_options"] == ["record_press", "record_test", "record_finish"]
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "record_test"})
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"key": "TIMER"})
+    assert_sends(emitter.commands[-1].get_raw_timings(), CANDLES, "TIMER")
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "record_finish"})
+    await saved(hass, result)
+
+    assert list(remote_file(tmp_path)["features"]["key"]) == ["ON", "OFF", "TIMER"]
+    assert [line["features"]["key"] for line in capture_lines(tmp_path)] == ["ON", "OFF", "TIMER"]
+    assert button(hass, entry, "ON") == on
+    await push(hass, button(hass, entry, "TIMER"))
+    assert_sends(emitter.commands[-1].get_raw_timings(), CANDLES, "TIMER")
+
+
+async def test_record_a_key_again(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> None:
+    """A key recorded again keeps its name and button, and sends its new code."""
+    entry = await record_candles(hass, receiver, tmp_path)
+    result = await change(hass, entry, "rerecord_key")
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"key": "ON", "infrared_receiver_entity_id": RECEIVER}
+    )
+    timer = (received(CANDLES, "TIMER", 1), received(CANDLES, "TIMER", 2))
+    result = await press_key(hass, receiver, result, *timer, options=True)
+    await saved(hass, result)
+    await push(hass, button(hass, entry, "ON"))
+    assert_sends(emitter.commands[-1].get_raw_timings(), CANDLES, "TIMER")
+
+
+async def test_rename_a_key(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> None:
+    """A key renamed keeps its button's entity id."""
+    entry = await record_candles(hass, receiver, tmp_path)
+    on = button(hass, entry, "ON")
+    result = await change(hass, entry, "rename_key")
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"key": "ON", "new_name": "OFF"})
+    assert result["errors"] == {"new_name": "key_exists"}
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"key": "ON", "new_name": "POWER"})
+    await saved(hass, result)
+    assert list(remote_file(tmp_path)["features"]["key"]) == ["POWER", "OFF"]
+    assert button(hass, entry, "POWER") == on
+    assert button(hass, entry, "ON") is None
+    await push(hass, on)
+    assert_sends(emitter.commands[-1].get_raw_timings(), CANDLES, "ON")
+
+
+async def test_delete_keys(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> None:
+    """Keys deleted lose their buttons; one key is kept."""
+    entry = await record_candles(hass, receiver, tmp_path, ("ON", "OFF", "TIMER"))
+    result = await change(hass, entry, "delete_keys")
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"keys": ["ON", "OFF", "TIMER"]})
+    assert result["errors"] == {"keys": "keep_a_key"}
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"keys": ["OFF", "TIMER"]})
+    await saved(hass, result)
+    assert list(remote_file(tmp_path)["features"]["key"]) == ["ON"]
+    assert button(hass, entry, "OFF") is None
+    assert button(hass, entry, "TIMER") is None
+    assert button(hass, entry, "ON") is not None
+
+
+async def test_change_the_carrier(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> None:
+    """The carrier form shows the remote's; the buttons send the new one."""
+    entry = await record_candles(hass, receiver, tmp_path)
+    result = await change(hass, entry, "carrier")
+    assert result["step_id"] == "carrier"
+    assert result["description_placeholders"]["frequency"] == "38000"
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"frequency": "1", "duty_cycle": 50})
+    assert result["errors"] == {"frequency": "invalid_frequency"}
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"frequency": "36000", "duty_cycle": 33}
+    )
+    await saved(hass, result)
+    data = remote_file(tmp_path)
+    assert (data["frequency"], data["dutycycle"]) == (36000, 0.33)
+    assert {line["frequency"] for line in capture_lines(tmp_path)} == {36000}
+    await push(hass, button(hass, entry, "OFF"))
+    assert emitter.commands[-1].modulation == 36000

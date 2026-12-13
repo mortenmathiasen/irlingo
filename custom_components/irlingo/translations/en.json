@@ -182,6 +182,131 @@
       }
     }
   },
+  "options": {
+    "abort": {
+      "no_infrared_receivers": "No infrared receiver found. Set up an integration that provides one first, e.g. an ESPHome device with an IR receiver.",
+      "no_code": "No key code was received within {seconds} seconds. Point the remote at the receiver, close by, and try again.",
+      "cannot_derive": "The keys recorded make no remote: {error}. Record them again, pressing each key once, briefly, close to the receiver.",
+      "not_recorded": "This remote was not recorded in Home Assistant, so it cannot be changed here: {error}."
+    },
+    "error": {
+      "invalid_key": "Give the key a name.",
+      "key_exists": "This name is taken by another key of the remote.",
+      "cannot_derive": "The keys recorded make no remote yet: {error}.",
+      "cannot_send": "The key could not be sent: {error}.",
+      "invalid_frequency": "Give the frequency in Hz, e.g. 38000.",
+      "keep_a_key": "A remote keeps at least one key; delete the remote instead."
+    },
+    "progress": {
+      "press_key": "Point the remote at the receiver {receiver} and briefly press a key. Waiting {seconds} seconds.",
+      "press_again": "Briefly press the same key again. Two presses sending the same code show that it was received whole; a remote sending two codes in turn, as RC5 and RC6 remotes do, needs a third press. Waiting {seconds} seconds."
+    },
+    "step": {
+      "menu": {
+        "title": "Change {remote}",
+        "description": "{count} keys: {keys}. The remote is made again from its recorded codes after each change, and its buttons follow.",
+        "menu_options": {
+          "add_keys": "Record more keys",
+          "rerecord_key": "Record a key again",
+          "rename_key": "Rename a key",
+          "delete_keys": "Delete keys",
+          "carrier": "Change the carrier"
+        }
+      },
+      "add_keys": {
+        "title": "Record more keys",
+        "description": "Choose the receiver. You then press each new key twice and name it; their buttons are added.",
+        "data": {
+          "infrared_receiver_entity_id": "Infrared receiver",
+          "infrared_emitter_entity_id": "Infrared emitter to test the keys with"
+        },
+        "data_description": {
+          "infrared_receiver_entity_id": "The infrared receiver entity to record with.",
+          "infrared_emitter_entity_id": "Optional: an emitter pointed at the device, to send it the keys recorded."
+        }
+      },
+      "rerecord_key": {
+        "title": "Record a key again",
+        "description": "Choose the key and the receiver, then press the key twice. It keeps its name and button.",
+        "data": {
+          "key": "Key",
+          "infrared_receiver_entity_id": "Infrared receiver",
+          "infrared_emitter_entity_id": "Infrared emitter to test the keys with"
+        },
+        "data_description": {
+          "infrared_receiver_entity_id": "The infrared receiver entity to record with.",
+          "infrared_emitter_entity_id": "Optional: an emitter pointed at the device, to send it the keys recorded."
+        }
+      },
+      "rename_key": {
+        "title": "Rename a key",
+        "description": "Its button keeps its entity id, so automations and dashboards using it keep working. Actions sending the key by name, e.g. remote.send_command, need the new name.",
+        "data": {
+          "key": "Key",
+          "new_name": "New name"
+        }
+      },
+      "delete_keys": {
+        "title": "Delete keys",
+        "description": "The keys chosen and their buttons are deleted.",
+        "data": {
+          "keys": "Keys"
+        }
+      },
+      "carrier": {
+        "title": "Carrier",
+        "description": "Now {frequency} Hz, duty cycle {duty_cycle} %. Measured when recorded: {measured}.",
+        "data": {
+          "frequency": "Carrier frequency (Hz)",
+          "duty_cycle": "Duty cycle"
+        },
+        "data_description": {
+          "frequency": "Most remotes use 38 kHz, Philips (RC5, RC6) 36 kHz, Sony 40 kHz. Choose one or type another, in Hz.",
+          "duty_cycle": "The share of each carrier period the LED is on, usually 50 % or 33 %. Emitters in Home Assistant use their own; it is kept in the remote file, for irlingo's other ways of sending."
+        }
+      },
+      "record_key": {
+        "title": "Name key {count}",
+        "description": "The key's code is received. Name the key, e.g. POWER, VOLUME_UP or ON.",
+        "data": {
+          "key": "Key"
+        }
+      },
+      "record_next": {
+        "title": "Key recorded",
+        "description": "{count} keys recorded: {keys}.",
+        "menu_options": {
+          "record_press": "Record another key",
+          "record_test": "Test a key",
+          "record_finish": "Done: save the remote"
+        }
+      },
+      "record_unclear": {
+        "title": "Press the key again",
+        "description": "The three presses sent three different codes. Record the key again: point the remote at the receiver, close by, and press the key briefly.",
+        "menu_options": {
+          "record_press": "Record the key again",
+          "record_finish": "Done: save the keys recorded"
+        }
+      },
+      "record_test": {
+        "title": "Test a key",
+        "description": "Send a recorded key through {emitter}, as the remote will send it, and check that the device reacts. A remote with a toggle bit sends its other code on every other test.",
+        "data": {
+          "key": "Key"
+        }
+      },
+      "record_tested": {
+        "title": "Key sent",
+        "description": "{key} was sent through {emitter}. If the device did not react, check that the emitter points at it; if it still does not, record the remote again with another carrier frequency.",
+        "menu_options": {
+          "record_press": "Record another key",
+          "record_test": "Test a key",
+          "record_finish": "Done: save the remote"
+        }
+      }
+    }
+  },
   "entity": {
     "remote": {
       "remote": {

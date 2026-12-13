@@ -11,7 +11,7 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.irlingo import config_flow
+from custom_components.irlingo import recording
 from custom_components.irlingo.const import (
     CONF_INFRARED_EMITTER_ENTITY_ID,
     CONF_INFRARED_RECEIVER_ENTITY_ID,
@@ -42,18 +42,19 @@ async def start(hass: HomeAssistant, step: str):
     return await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": step})
 
 
-async def press(hass: HomeAssistant, receiver, result, timings: list[int]):
-    """Press a key while the flow waits for one."""
+async def press(hass: HomeAssistant, receiver, result, timings: list[int], options: bool = False):
+    """Press a key while the flow (an options flow, if options) waits for one."""
     assert result["type"] is FlowResultType.SHOW_PROGRESS
     receiver.receive(timings)
     await hass.async_block_till_done()
-    return await hass.config_entries.flow.async_configure(result["flow_id"])
+    manager = hass.config_entries.options if options else hass.config_entries.flow
+    return await manager.async_configure(result["flow_id"])
 
 
-async def press_key(hass: HomeAssistant, receiver, result, *codes: list[int]):
+async def press_key(hass: HomeAssistant, receiver, result, *codes: list[int], options: bool = False):
     """Press a key as often as the flow asks, sending these codes in turn."""
     for code in codes:
-        result = await press(hass, receiver, result, code)
+        result = await press(hass, receiver, result, code, options)
     return result
 
 
@@ -144,7 +145,7 @@ async def test_identify_no_match(hass: HomeAssistant, emitter, receiver) -> None
 
 async def test_no_key_pressed(hass: HomeAssistant, emitter, receiver, monkeypatch: pytest.MonkeyPatch) -> None:
     """Waiting for a key ends."""
-    monkeypatch.setattr(config_flow, "RECEIVE_TIMEOUT", 0.01)
+    monkeypatch.setattr(recording, "RECEIVE_TIMEOUT", 0.01)
     result = await start(hass, "identify")
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_INFRARED_RECEIVER_ENTITY_ID: RECEIVER}

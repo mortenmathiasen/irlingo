@@ -213,5 +213,72 @@ def delete_own_recording(name: str) -> Path | None:
     return folder
 
 
+def bundled_remote_path(name: str) -> Path | None:
+    """The file of one of irlingo's remotes, not the user's own, or None."""
+    parts = name.split("/")
+    if len(parts) != 2 or not all(_is_safe_name(part) for part in parts):
+        return None
+    path = remotes_dir() / parts[0] / f"{parts[1]}.json"
+    return path if path.is_file() else None
+
+
+def _improvement_paths(name: str) -> tuple[Path, Path] | None:
+    """Where an improvement of one of irlingo's remotes is kept: the improved
+    remote among the user's own, taking the place of irlingo's, and the keys
+    recorded for it in irlingo/improvements."""
+    parts = name.split("/")
+    own = own_remotes_dir()
+    if own is None or _own_dir is None or len(parts) != 2 or not all(_is_safe_name(p) for p in parts):
+        return None
+    return own / parts[0] / f"{parts[1]}.json", _own_dir / "improvements" / parts[0] / f"{parts[1]}.jsonl"
+
+
+def improvement(name: str) -> str | None:
+    """The capture file of the keys recorded to improve one of irlingo's
+    remotes, or None if it was not improved."""
+    paths = _improvement_paths(name)
+    if paths is None or not paths[1].is_file():
+        return None
+    return paths[1].read_text(encoding="utf-8")
+
+
+def save_improvement(name: str, text: str | None, captures: str) -> None:
+    """Keep the recording improving one of irlingo's remotes, and the improved
+    remote in place of irlingo's; with no improved remote (keys confirmed
+    only), irlingo's is used."""
+    paths = _improvement_paths(name)
+    if paths is None:
+        raise EncodeError(f"Cannot save remote {name}")
+    remote_path, capture_path = paths
+    capture_path.parent.mkdir(parents=True, exist_ok=True)
+    capture_path.write_text(captures, encoding="utf-8")
+    if text is None:
+        remote_path.unlink(missing_ok=True)
+        return
+    remote_path.parent.mkdir(parents=True, exist_ok=True)
+    remote_path.write_text(text, encoding="utf-8")
+
+
+def is_improved(name: str) -> bool:
+    """Whether an improved remote takes the place of irlingo's."""
+    paths = _improvement_paths(name)
+    return paths is not None and paths[0].is_file() and paths[1].is_file()
+
+
+def undo_improvement(name: str) -> Path | None:
+    """Move an improved remote and its recording to irlingo/deleted/<manufacturer>,
+    so that irlingo's remote is used again; the folder, or None if there were none."""
+    paths = _improvement_paths(name)
+    if paths is None or _own_dir is None or not paths[1].is_file():
+        return None
+    folder = _own_dir / "deleted" / name.split("/")[0]
+    folder.mkdir(parents=True, exist_ok=True)
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    for path, kind in zip(paths, ("improved", "improvement"), strict=True):
+        if path.is_file():
+            path.rename(folder / f"{path.stem}-{kind}-{stamp}{path.suffix}")
+    return folder
+
+
 def _is_safe_name(part: str) -> bool:
     return bool(part) and part not in (".", "..") and "/" not in part and "\\" not in part

@@ -12,7 +12,9 @@ import shared_remote
 
 from test_identify import encoder, record, received
 
-CANDLES = Path(__file__).resolve().parent.parent / "conf" / "remotes" / "generic" / "led_candles_4.json"
+HERE = Path(__file__).resolve().parent
+CANDLES = HERE.parent / "conf" / "remotes" / "generic" / "led_candles_4.json"
+CALENDAR = HERE.parent / "conf" / "remotes" / "generic" / "led_calendar_candle.json"
 
 
 def issue(captures, remote="_No response_", device="LED candles"):
@@ -41,6 +43,7 @@ class SharedRemoteTest(unittest.TestCase):
         self.root = Path(self.dir)
         (self.root / "conf" / "remotes" / "generic").mkdir(parents=True)
         shutil.copy(CANDLES, self.root / "conf" / "remotes" / "generic")
+        shutil.copy(CALENDAR, self.root / "conf" / "remotes" / "generic")
         (self.root / "tests" / "ircapture").mkdir(parents=True)
         self.saved_root, shared_remote.ROOT = shared_remote.ROOT, self.root
 
@@ -112,6 +115,61 @@ class SharedRemoteTest(unittest.TestCase):
         with self.assertRaisesRegex(shared_remote.SharedRemoteError, "cannot be unpacked"):
             shared_remote.run(issue("# irlingo capture file, compressed (zlib, base64url)\nnot-zlib\n"))
 
+    def improvement(self, keys):
+        """An issue improving generic/led_calendar_candle with these keys (name,
+        remote file, key)."""
+        rng = random.Random(5)
+        codes = []
+        for name, path, key in keys:
+            remote = encoder.Remote(json.loads(path.read_text()), "x")
+            codes.append((name, record.received_code(received(remote.timings(remote.encode({"key": key})), rng))))
+        header = ("improves generic/led_calendar_candle, recorded in Home Assistant, with irlingo's Home "
+                  "Assistant integration; carrier: 36700 Hz, 33 %")
+        return issue(record.captures_text(codes, header)).replace("### Device", "### Manufacturer\n\ngeneric\n\n### Device")
+
+    def test_improvement(self):
+        target = self.root / "conf" / "remotes" / "generic" / "led_calendar_candle.json"
+        summary, name = shared_remote.run(self.improvement([("ON", CALENDAR, "ON"), ("CANDLES", CANDLES, "ON")]), "12")
+        self.assertEqual(name, "generic/led_calendar_candle")
+        self.assertIn("improves **generic/led_calendar_candle**", summary)
+        self.assertIn("Keys added: CANDLES.", summary)
+        self.assertIn("Keys confirmed: ON.", summary)
+        improved = json.loads(target.read_text())
+        self.assertIn("CANDLES", improved["features"]["key"])
+        self.assertEqual((improved["frequency"], improved["dutycycle"]), (36700, 0.33))
+        self.assertEqual(improved["description"], json.loads(CALENDAR.read_text())["description"])
+        recording = self.root / "tests" / "improvements" / "generic" / "led_calendar_candle-12.jsonl"
+        self.assertTrue(recording.read_text().startswith("# improves generic/led_calendar_candle"))
+        self.assertFalse((self.root / "conf" / "remotes" / "generic" / "LED_candles.json").exists())
+        # the title of the pull request
+        self.assertTrue(shared_remote.improved(self.improvement([("ON", CALENDAR, "ON")])))
+        self.assertFalse(shared_remote.improved(issue(ODD)))
+
+    def test_improvement_confirming_only(self):
+        before = (self.root / "conf" / "remotes" / "generic" / "led_calendar_candle.json").read_text()
+        body = self.improvement([("ON", CALENDAR, "ON")]).replace("; carrier: 36700 Hz, 33 %", "")
+        summary, name = shared_remote.run(body, "13")
+        self.assertIn("confirms keys of", summary)
+        self.assertEqual(before, (self.root / "conf" / "remotes" / "generic" / "led_calendar_candle.json").read_text())
+        self.assertTrue((self.root / "tests" / "improvements" / "generic" / "led_calendar_candle-13.jsonl").is_file())
+
+    def test_improving_an_unknown_remote(self):
+        body = self.improvement([("ON", CALENDAR, "ON")]).replace("improves generic/led_calendar_candle", "improves acme/none")
+        with self.assertRaisesRegex(shared_remote.SharedRemoteError, "no remote acme/none"):
+            shared_remote.run(body)
+
+    def test_improvements_are_in_the_remotes(self):
+        """Every shared improvement: its remote sends every key recorded."""
+        improve = shared_remote.integration_module("improve")
+        for path in sorted((HERE / "improvements").glob("*/*.jsonl")):
+            with self.subTest(path.name):
+                text = path.read_text()
+                recording = record.parse_captures(text)
+                name = improve.improved_remote(recording.header)
+                remote = json.loads((HERE.parent / "conf" / "remotes" / ("%s.json" % name)).read_text())
+                result = improve.improve(remote, name, recording)
+                self.assertEqual([], result.added + result.corrected)
+
     def test_name_from_the_remote_control(self):
         summary, name = shared_remote.run(issue(ODD.replace("acme Box_5, recorded in", "made in"), "Acme RC 12"))
         self.assertEqual(name, "acme/RC_12")
@@ -132,7 +190,7 @@ class SharedRemoteTest(unittest.TestCase):
         finally:
             del os.environ["GITHUB_OUTPUT"]
         with open(output) as f:
-            self.assertEqual(f.read(), "name=\nadded=false\n")
+            self.assertEqual(f.read(), "name=\nadded=false\ntitle=Add the shared remote \n")
 
 
 if __name__ == "__main__":

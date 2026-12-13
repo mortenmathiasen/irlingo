@@ -168,6 +168,9 @@ def run(body, number=None):
         except ir2irlingo.Ir2IrlingoError as e:
             raise SharedRemoteError("the capture file cannot be read: %s" % str(e).replace(path, "line"))
     header = next((line[1:].strip() for line in text.splitlines() if line.startswith("#")), "")
+    improving = integration_module("improve").improved_remote(header)
+    if improving is not None:
+        return improve_remote(improving, text, header, number)
 
     found = already_in_irlingo(captures)
     if found is not None:
@@ -195,6 +198,43 @@ def run(body, number=None):
     return summary, "%s/%s" % (manufacturer, model)
 
 
+def improved(body):
+    """Whether an issue's capture file improves one of irlingo's remotes."""
+    text = unpack(issue_fields(body).get("Capture file", ""))
+    header = next((line[1:].strip() for line in text.splitlines() if line.startswith("#")), "")
+    return integration_module("improve").improved_remote(header) is not None
+
+
+def improve_remote(name, text, header, number=None):
+    """A recording improving one of irlingo's remotes: the remote with the
+    keys added and corrected, and the recording in tests/improvements, where
+    tests/test_shared_remote.py checks that the remote sends every key of it."""
+    improve = integration_module("improve")
+    record = integration_module("record")
+    manufacturer, model = name.split("/")
+    if safe(manufacturer).lower() != manufacturer or safe(model) != model:
+        raise SharedRemoteError("%s is not a remote's name" % name)
+    target = ROOT / "conf" / "remotes" / manufacturer / ("%s.json" % model)
+    if not target.is_file():
+        raise SharedRemoteError("irlingo has no remote %s to improve" % name)
+    try:
+        recording = record.parse_captures(text)
+        result = improve.improve(json.loads(target.read_text()), name, recording)
+    except (record.RecordError, improve.ImproveError, ValueError) as e:
+        raise SharedRemoteError("the recording cannot improve %s: %s" % (name, e))
+    if result.changed:
+        target.write_text(ir2irlingo.to_json(result.data) + "\n")
+    folder = ROOT / "tests" / "improvements" / manufacturer
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / ("%s-%s.jsonl" % (model, number or "shared"))).write_text(text.strip() + "\n")
+    what = "improves" if result.changed else "confirms keys of"
+    summary = ("The recording %s **%s**. %s A pull request %s; once released, every irlingo installation "
+               "has it." % (what, name, improve.summary(result),
+                            "changes the remote and adds the recording as a test" if result.changed
+                            else "adds the recording as a test"))
+    return summary, name
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--body", required=True, help="file with the issue's body")
@@ -211,6 +251,7 @@ def main(argv=None):
     if output:
         with open(output, "a") as f:
             f.write("name=%s\nadded=%s\n" % (name or "", "true" if name else "false"))
+            f.write("title=%s\n" % (("Improve the remote %s" if improved(body) else "Add the shared remote %s") % (name or "")))
     return 0
 
 

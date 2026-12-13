@@ -346,8 +346,9 @@ irlingo → the remote → ⚙):
   hand.
 
 The capture file is the remote's source: each change rewrites it, makes the
-remote from it again as recording does, and reloads the remote. Remotes of
-irlingo's own have no *Configure*.
+remote from it again as recording does, and reloads the remote. irlingo's
+own remotes with keys have *Configure* too, to improve them: see
+[Improving one of irlingo's remotes](#improving-one-of-irlingos-remotes).
 
 When irlingo has a remote sending the same codes as a recorded one, e.g. once
 a shared remote is in a release, Settings → Repairs offers to use irlingo's
@@ -387,6 +388,35 @@ the `ir_carrier` receiver and the two sensors from
 class frequency on the receiver's device, and one in % named duty cycle, are
 used. The frequency is accurate to about 0.1 kHz; the duty cycle is an
 estimate. To record an air conditioner, use [ircapture](recording.md).
+
+### Improving one of irlingo's remotes
+
+Many of irlingo's remotes were converted from LIRC files: they may lack keys
+your remote has, send a key the device ignores, or have no measured carrier.
+With a receiver, *Configure* on a remote of irlingo's with keys improves it:
+
+- **Record keys**: press each key twice, as when recording a remote. A key
+  the remote already sends is suggested with its name: keep it to confirm
+  the key. Name a key the remote lacks to add it, or give a key that does
+  not work the remote's name for it to correct its code. With carrier
+  sensors ([Measuring the carrier](#measuring-the-carrier)), the carrier
+  measured is filled in, to 100 Hz, and replaces the remote's when it
+  differs by 1 kHz or 10 % duty cycle or more.
+- **Share the improvements**: as *Share the remote* above, with the issue
+  titled *Improved remote*. irlingo's GitHub then proposes the improved remote
+  for the next release, and keeps the keys recorded as a test
+  (`tests/improvements`), so later changes cannot lose them.
+- **Undo the improvements**: use irlingo's remote again. The improved remote
+  and the keys recorded are moved to `config/irlingo/deleted/<manufacturer>`.
+
+Nothing is removed from a remote: other devices may use the keys yours does
+not have. A new or corrected key is written with the remote's own symbols,
+as a variant of the remote, or as the key's code in a remote converted from
+LIRC. The improved remote is kept in `config/irlingo/remotes` and takes the
+place of irlingo's for every remote of that name, e.g. two TVs of the same
+model, and their buttons follow. Once a release's remote sends every key
+recorded, e.g. after the improvement was shared, the improved copy is
+removed and irlingo's used again.
 
 ## Entities
 

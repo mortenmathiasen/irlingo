@@ -120,7 +120,7 @@
       },
       "record_key": {
         "title": "Name key {count}",
-        "description": "The key's code is received. Name the key, e.g. POWER, VOLUME_UP or ON.",
+        "description": "The key's code is received. {note} Name the key, e.g. POWER, VOLUME_UP or ON.",
         "data": {
           "key": "Key"
         }
@@ -188,7 +188,10 @@
       "no_code": "No key code was received within {seconds} seconds. Point the remote at the receiver, close by, and try again.",
       "cannot_derive": "The keys recorded make no remote: {error}. Record them again, pressing each key once, briefly, close to the receiver.",
       "not_recorded": "This remote was not recorded in Home Assistant, so it cannot be changed here: {error}.",
-      "remote_deleted": "The remote and its buttons are deleted. Its files are in {folder}, to restore them by hand."
+      "remote_deleted": "The remote and its buttons are deleted. Its files are in {folder}, to restore them by hand.",
+      "cannot_improve": "This remote cannot be improved: {error}.",
+      "improved": "Done. {summary} The buttons follow the remote, and Share the improvements sends them to irlingo.",
+      "improvement_undone": "irlingo's remote is used again. The improvement is in {folder}, to restore it by hand."
     },
     "error": {
       "invalid_key": "Give the key a name.",
@@ -271,7 +274,7 @@
       },
       "record_key": {
         "title": "Name key {count}",
-        "description": "The key's code is received. Name the key, e.g. POWER, VOLUME_UP or ON.",
+        "description": "The key's code is received. {note} Name the key, e.g. POWER, VOLUME_UP or ON.",
         "data": {
           "key": "Key"
         }
@@ -330,6 +333,56 @@
           "captures": "Copy all of it into the form's Capture file field."
         },
         "submit": "Back to the menu"
+      },
+      "improve_menu": {
+        "title": "Improve {remote}",
+        "description": "Record keys of your real remote to improve irlingo's {remote}: keys it lacks are added, keys it sends otherwise are corrected, keys it sends right are confirmed, and a carrier measured with a carrier sensor replaces its own. Nothing is removed. Your improved remote takes the place of irlingo's here until a release has the improvement; share it so that it does.\n\nKeys recorded: {keys}.",
+        "menu_options": {
+          "improve_keys": "Record keys",
+          "share_improvement": "Share the improvements",
+          "undo_improvement": "Undo the improvements"
+        }
+      },
+      "improve_keys": {
+        "title": "Record keys",
+        "description": "Choose the receiver. You then press each key twice and name it: a key {remote} sends right is suggested with its name. Record the keys it lacks, keys that do not work, and a few that do, to confirm them.",
+        "data": {
+          "infrared_receiver_entity_id": "Infrared receiver",
+          "infrared_emitter_entity_id": "Infrared emitter to test the keys with"
+        },
+        "data_description": {
+          "infrared_receiver_entity_id": "The infrared receiver entity to record with.",
+          "infrared_emitter_entity_id": "Optional: an emitter pointed at the device, to send it the keys recorded."
+        }
+      },
+      "share_improvement": {
+        "title": "Share the improvements",
+        "description": "Home Assistant sends nothing itself: the remote is shared through a form on GitHub.\n\n1. **[Open the sharing form on GitHub]({share_url})**. It opens in a new tab, with the remote and the keys recorded filled in.\n2. Optionally, say what each key does.\n3. Submit the form on GitHub, signing in if asked. irlingo then makes a pull request improving the remote, so that a later release has it.\n\nThe button below only takes you back to the menu.",
+        "data": {
+          "captures": "Capture file"
+        },
+        "data_description": {
+          "captures": "The capture file, as the form has it."
+        },
+        "submit": "Back to the menu"
+      },
+      "share_improvement_copy": {
+        "title": "Share the improvements",
+        "description": "Home Assistant sends nothing itself: the remote is shared through a form on GitHub.\n\n1. Copy the capture file in the box below: it is too long to go along in the link.\n2. **[Open the sharing form on GitHub]({share_url})**. It opens in a new tab, with the remote and the keys recorded filled in. Paste the capture file into its *Capture file* field.\n3. Optionally, say what each key does.\n4. Submit the form on GitHub, signing in if asked. irlingo then makes a pull request improving the remote, so that a later release has it.\n\nThe button below only takes you back to the menu.",
+        "data": {
+          "captures": "Capture file"
+        },
+        "data_description": {
+          "captures": "Copy all of it into the form's Capture file field."
+        },
+        "submit": "Back to the menu"
+      },
+      "undo_improvement": {
+        "title": "Undo the improvements",
+        "description": "Use irlingo's {remote} again, without the keys recorded for it. The improved remote and the recording are moved to irlingo/deleted in your configuration, from where you can restore them by hand.",
+        "data": {
+          "confirm": "Undo the improvements"
+        }
       },
       "delete_remote": {
         "title": "Delete the remote",

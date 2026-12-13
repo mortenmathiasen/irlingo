@@ -6,6 +6,7 @@ key by key."""
 from __future__ import annotations
 
 import asyncio
+import json
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +15,7 @@ from homeassistant.components.infrared import (
     InfraredReceivedSignal,
     async_get_emitters,
     async_get_receivers,
+    async_send_command,
     async_subscribe_receiver,
 )
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
@@ -32,6 +34,7 @@ import voluptuous as vol
 
 from .const import (
     CONF_DEVICE_TYPE,
+    CONF_FREQUENCY,
     CONF_INFRARED_EMITTER_ENTITY_ID,
     CONF_INFRARED_RECEIVER_ENTITY_ID,
     CONF_KEY,
@@ -42,9 +45,10 @@ from .const import (
     DOMAIN,
     SHARE_URL,
 )
-from .encoder import EncodeError
+from .device import IrlingoCommand
+from .encoder import EncodeError, Remote
 from .identify import load_matcher
-from .record import RecordError, captures_text, derive_remote, received_code
+from .record import FREQUENCY, RecordError, captures_text, derive_remote, received_code, same_code
 from .remotes import (
     device_types,
     load_remote,
@@ -58,6 +62,8 @@ from .remotes import (
 
 # Seconds to wait for a key press at the receiver
 RECEIVE_TIMEOUT = 60
+# Carrier frequencies of remotes, in Hz: receivers report none
+FREQUENCIES = ["38000", "36000", "40000", "56000"]
 # Remotes an identification offers at most
 MATCHES_SHOWN = 50
 
@@ -102,6 +108,16 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
         self._recording: str | None = None
         self._recording_type = "other"
         self._codes: list[tuple[str, list[int]]] = []
+        self._frequency = FREQUENCY
+        # the code of every other press of keys of a remote with a toggle bit
+        self._toggles: dict[str, list[int]] = {}
+        # the codes received from the key being recorded, and its toggled code
+        self._presses: list[list[int]] = []
+        self._toggled: list[int] | None = None
+        # the emitter to test the recorded keys with, if any
+        self._tester: str | None = None
+        self._test_toggled = False
+        self._tested: str | None = None
         self._saved: tuple[Path, Path] | None = None
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -198,6 +214,8 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
             }
         )
         suggested = user_input or ({CONF_REMOTE: self._suggested} if self._suggested in options else {})
+        if not user_input and self._tester:
+            suggested[CONF_INFRARED_EMITTER_ENTITY_ID] = self._tester
         return self.async_show_form(
             step_id="remote",
             data_schema=self.add_suggested_values_to_schema(schema, suggested),
@@ -239,7 +257,7 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
 
         return self.hass.async_create_task(wait(), eager_start=False)
 
-    async def _wait_for_key(self, step_id: str, next_step_id: str) -> ConfigFlowResult:
+    async def _wait_for_key(self, step_id: str, next_step_id: str, action: str = "press_key") -> ConfigFlowResult:
         """Wait, showing progress, for a key pressed at the receiver; then go on
         with next_step_id, the code in self._received."""
         if self._receive_task is None:
@@ -250,7 +268,7 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
         if not self._receive_task.done():
             return self.async_show_progress(
                 step_id=step_id,
-                progress_action="press_key",
+                progress_action=action,
                 progress_task=self._receive_task,
                 description_placeholders={"receiver": self._receiver or "", "seconds": str(RECEIVE_TIMEOUT)},
             )
@@ -328,7 +346,8 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
     # -------------------------------------------------------------- recording
 
     async def async_step_record(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Name the remote to record, and choose the receiver."""
+        """Name the remote to record, and choose the receiver, the carrier
+        frequency and, to test the keys, an emitter."""
         if not async_get_receivers(self.hass):
             return self.async_abort(reason="no_infrared_receivers")
         errors: dict[str, str] = {}
@@ -344,7 +363,10 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._receiver = user_input[CONF_INFRARED_RECEIVER_ENTITY_ID]
                 self._recording = name
                 self._recording_type = user_input[CONF_DEVICE_TYPE]
+                self._frequency = int(user_input[CONF_FREQUENCY])
+                self._tester = user_input.get(CONF_INFRARED_EMITTER_ENTITY_ID) or None
                 self._codes = []
+                self._toggles = {}
                 return await self.async_step_record_press()
         schema = self._receiver_schema().extend(
             {
@@ -358,6 +380,17 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
                         sort=False,
                     )
                 ),
+                vol.Required(CONF_FREQUENCY, default=str(FREQUENCY)): SelectSelector(
+                    SelectSelectorConfig(
+                        options=FREQUENCIES,
+                        mode=SelectSelectorMode.DROPDOWN,
+                        translation_key=CONF_FREQUENCY,
+                        sort=False,
+                    )
+                ),
+                vol.Optional(CONF_INFRARED_EMITTER_ENTITY_ID): EntitySelector(
+                    EntitySelectorConfig(domain=INFRARED_DOMAIN, include_entities=async_get_emitters(self.hass))
+                ),
             }
         )
         return self.async_show_form(
@@ -368,20 +401,59 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def async_step_record_press(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Wait for the next key pressed on the remote."""
-        return await self._wait_for_key("record_press", "record_key")
+        if self._receive_task is None:
+            self._presses = []
+        return await self._wait_for_key("record_press", "record_pressed")
+
+    async def async_step_record_again(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Wait for the same key pressed again."""
+        return await self._wait_for_key("record_again", "record_pressed", "press_again")
+
+    async def async_step_record_pressed(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Compare the presses of a key. Two the same give its code. When they
+        differ, a third press tells: the same as the first is a remote with a
+        toggle bit (RC5, RC6) sending two codes in turn; the same as the
+        second means the first was received in part."""
+        if self._received is not None:
+            self._presses.append(self._received)
+            self._received = None
+        presses = self._presses
+        if len(presses) == 1 or (len(presses) == 2 and not same_code(presses[0], presses[1])):
+            return await self.async_step_record_again()
+        self._toggled = None
+        if len(presses) == 2:
+            code = presses[0]
+        elif same_code(presses[2], presses[0]) and not same_code(presses[2], presses[1]):
+            code, self._toggled = presses[0], presses[1]
+        elif same_code(presses[2], presses[1]):
+            code = presses[1]
+        else:
+            self._presses = []
+            return await self.async_step_record_unclear()
+        self._presses = [code]
+        return await self.async_step_record_key()
+
+    async def async_step_record_unclear(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Three presses of a key sent three codes: record it again."""
+        return self.async_show_menu(
+            step_id="record_unclear",
+            menu_options=["record_press", "record_finish"] if self._codes else ["record_press"],
+        )
 
     async def async_step_record_key(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Name the key just pressed."""
         errors: dict[str, str] = {}
-        if user_input is not None and self._received is not None:
+        if user_input is not None and self._presses:
             key = user_input[CONF_KEY].strip()
             if not key:
                 errors[CONF_KEY] = "invalid_key"
             elif any(key == name for name, _ in self._codes):
                 errors[CONF_KEY] = "key_exists"
             else:
-                self._codes.append((key, self._received))
-                self._received = None
+                self._codes.append((key, self._presses[0]))
+                if self._toggled is not None:
+                    self._toggles[key] = self._toggled
+                self._presses, self._toggled = [], None
                 return await self.async_step_record_next()
         return self.async_show_form(
             step_id="record_key",
@@ -390,12 +462,65 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
             description_placeholders={"count": str(len(self._codes) + 1)},
         )
 
+    def _record_menu(self) -> list[str]:
+        """What to do after a key is recorded."""
+        return ["record_press", "record_test", "record_finish"] if self._tester else ["record_press", "record_finish"]
+
     async def async_step_record_next(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Record another key, or make the remote."""
+        """Record another key, test the keys, or make the remote."""
         return self.async_show_menu(
             step_id="record_next",
-            menu_options=["record_press", "record_finish"],
+            menu_options=self._record_menu(),
             description_placeholders={"count": str(len(self._codes)), "keys": ", ".join(k for k, _ in self._codes)},
+        )
+
+    async def async_step_record_test(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Send a recorded key through the test emitter, as the remote made of
+        the keys recorded so far sends it."""
+        assert self._tester is not None
+        errors: dict[str, str] = {}
+        placeholders = {"error": ""}
+        keys = [key for key, _ in self._codes]
+        if user_input is not None and user_input[CONF_KEY] in keys:
+            key = user_input[CONF_KEY]
+            try:
+                text = await self.hass.async_add_executor_job(
+                    derive_remote, self._codes, "test", ["other"], self._frequency, self._toggles
+                )
+                remote = Remote(json.loads(text), "test")
+                toggled = self._test_toggled and remote.has_toggle
+                command = IrlingoCommand(remote.timings(remote.encode({"key": key}, toggled)), self._frequency)
+                await async_send_command(self.hass, self._tester, command)
+            except RecordError as err:
+                errors["base"] = "cannot_derive"
+                placeholders["error"] = str(err)
+            except (EncodeError, HomeAssistantError) as err:
+                errors["base"] = "cannot_send"
+                placeholders["error"] = str(err)
+            else:
+                self._test_toggled = not self._test_toggled
+                self._tested = key
+                return await self.async_step_record_tested()
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_KEY, default=self._tested if self._tested in keys else keys[-1]): SelectSelector(
+                    SelectSelectorConfig(options=keys, mode=SelectSelectorMode.DROPDOWN, sort=False)
+                )
+            }
+        )
+        return self.async_show_form(
+            step_id="record_test",
+            data_schema=schema,
+            errors=errors,
+            description_placeholders={**placeholders, "emitter": self._tester},
+        )
+
+    async def async_step_record_tested(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """A key was sent: test another, record more, or make the remote."""
+        return self.async_show_menu(
+            step_id="record_tested",
+            menu_options=self._record_menu(),
+            description_placeholders={"key": self._tested or "", "emitter": self._tester or ""},
         )
 
     async def async_step_record_finish(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -405,11 +530,16 @@ class IrlingoConfigFlow(ConfigFlow, domain=DOMAIN):
         description = f"{manufacturer} {model}, recorded in Home Assistant"
         try:
             text = await self.hass.async_add_executor_job(
-                derive_remote, self._codes, description, [self._recording_type]
+                derive_remote, self._codes, description, [self._recording_type], self._frequency, self._toggles
             )
         except RecordError as err:
             return self.async_abort(reason="cannot_derive", description_placeholders={"error": str(err)})
-        captures = captures_text(self._codes, f"{description}, with irlingo's Home Assistant integration")
+        captures = captures_text(
+            self._codes,
+            f"{description}, with irlingo's Home Assistant integration",
+            self._frequency,
+            self._toggles,
+        )
         self._saved = await self.hass.async_add_executor_job(save_own_remote, self._recording, text, captures)
         self._manufacturer = manufacturer
         self._device_type = None

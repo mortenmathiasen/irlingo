@@ -221,9 +221,14 @@ or record a remote it does not have. Both are in the menu of
 
 ### A receiver
 
-Any infrared receiver entity Home Assistant has works. With ESPHome, add an IR
-receiver module, e.g. a VS1838B or TSOP38238, to the ESP32 (OUT on a GPIO, VS on
-3.3 V, GND), and ESPHome's
+Any infrared receiver entity Home Assistant has works. The easiest are a Tuya
+IR blaster, which has a receiver built in, and an ESP32 with an IR receiver
+module, e.g. a VS1838B or TSOP38238 (OUT on GPIO14, VS on 3.3 V, GND), each
+with irlingo's [ready-made firmware](#ready-made-firmware-no-configuration):
+no YAML, and the same steps for both. The firmware gives the device an
+emitter and a receiver entity.
+
+With your own ESPHome configuration, add ESPHome's
 [IR/RF proxy](https://esphome.io/components/ir_rf_proxy/) receiver next to the
 emitter:
 
@@ -277,13 +282,29 @@ When irlingo does not have your remote: Add integration → *irlingo* →
 
 1. Choose the receiver, and name the remote: its manufacturer (`generic` for a
    remote without a brand), the model printed on it, and the type of device.
-2. Press a key, then name it, e.g. `POWER`, `VOLUME_UP` or `ON`. Repeat for
-   every key you want: *Record another key*.
-3. *Done: make the remote*. irlingo makes the remote with
+   Choose the carrier frequency, 38 kHz for most remotes, and, to test the
+   keys as you go, an emitter pointed at the device.
+2. Press a key, press it again, then name it, e.g. `POWER`, `VOLUME_UP` or
+   `ON`. Repeat for every key you want: *Record another key*.
+3. With an emitter chosen, *Test a key* sends a key recorded to the device, as
+   the remote will send it.
+4. *Done: make the remote*. irlingo makes the remote with
    [ir2irlingo](remotes.md#deriving-a-remote-from-recorded-codes), checks that
    it sends every key recorded, and saves it as
    `config/irlingo/remotes/<manufacturer>/<model>.json`. Then choose the
    emitter: each key becomes a button.
+
+Each key is pressed twice, so that a code received only in part, e.g. when
+the remote pointed away at first, is not recorded. When the two presses send
+different codes, irlingo asks for a third:
+
+- the same as the first: a remote with a toggle bit, as Philips RC5 and RC6
+  remotes, which send one of two codes in turn. Both are kept, the second in
+  the remote's [toggle section](remote-format.md#toggle), and the buttons send
+  them in turn, as the remote does;
+- the same as the second: the first press was received in part, and is
+  dropped;
+- a third code: the key is recorded again.
 
 Any keys make a remote, even keys of different remotes, or codes of no known
 protocol: keys whose codes ir2irlingo cannot explain by their features are
@@ -296,10 +317,12 @@ The codes recorded are saved too, as
 [share them](https://github.com/mortenmathiasen/irlingo/issues/new?template=recorded_remote.yml):
 the next release then has the remote for everyone.
 
-Receivers report no carrier frequency, so a recorded remote sends at 38 kHz,
-which nearly all devices accept. For a remote at another frequency, or an air
-conditioner, whose codes carry every setting, record with
-[ircapture](recording.md), which measures the frequency.
+Receivers report no carrier frequency, so it is chosen when recording: 38 kHz
+for most remotes, 36 kHz for Philips (RC5, RC6), 40 kHz for Sony. Devices
+accept a few kHz off, so 38 kHz nearly always works; if a key tested does not,
+record the remote again at another frequency. To measure it, or to record an
+air conditioner, whose codes carry every setting, use
+[ircapture](recording.md).
 
 ## Entities
 
@@ -403,11 +426,9 @@ features:
 
 ## Limitations
 
-- Recording in Home Assistant records keys, one code each, at 38 kHz; it does
-  not record air conditioners or measure the carrier frequency. For those, use
+- Recording in Home Assistant records keys; it does not record air
+  conditioners or measure the carrier frequency. For those, use
   [ircapture](recording.md) and [Managing remotes](remotes.md).
-- Remotes with a toggle bit (RC5, RC6) cannot be recorded: the code of a key
-  changes with each press.
 - The infrared emitter must send the code's carrier frequency, as most do.
   The duty cycle is the emitter's own.
 - Codes needing more than 1024 pulses and spaces, e.g. some remotes made with

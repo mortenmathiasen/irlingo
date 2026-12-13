@@ -8,35 +8,40 @@ body:
       value: |
         Thank you! Record the remote as described in [Recording a remote](https://github.com/mortenmathiasen/irlingo/blob/master/doc/recording.md), or [in Home Assistant](https://github.com/mortenmathiasen/irlingo/blob/master/doc/home-assistant.md#recording-a-remote), then paste the capture file below. No git needed: the remote is made from your recording and added for you.
   - type: input
-    id: device
+    id: manufacturer
     attributes:
-      label: Device
-      description: "What the remote controls: manufacturer, type and model, as far as you know."
-      placeholder: "LED calendar candle"
+      label: Manufacturer
+      description: The brand of the device or its remote, e.g. lg or sony; generic when it has none.
+      placeholder: "lg"
     validations:
       required: true
   - type: input
-    id: remote
+    id: device
     attributes:
-      label: Remote control
-      description: The brand and model printed on the remote control, if any.
-      placeholder: "no brand, 5 buttons"
+      label: Device
+      description: The model of the remote control, or of the device when the remote has none. It names the remote in irlingo.
+      placeholder: "NS77TY"
+    validations:
+      required: true
+  - type: input
+    id: type
+    attributes:
+      label: Type
+      description: "What kind of device it is: climate, tv, settopbox, player, audio, projector, computer, fan, light or other; several separated by commas."
+      placeholder: "audio"
   - type: textarea
     id: buttons
     attributes:
       label: Buttons
-      description: The buttons you recorded, with the names you gave them and what each does.
+      description: Optional. What each button does, after its name.
       placeholder: |
-        ON: candle on
-        OFF: candle off
-        TIMER: on for 6 hours
-    validations:
-      required: true
+        POWER: soundbar on and off
+        ZINEMA: sound mode for films
   - type: textarea
     id: captures
     attributes:
       label: Capture file
-      description: "Paste the whole capture file, one line per button: the file ircapture wrote (e.g. candles.jsonl), or from Home Assistant config/irlingo/captures/<manufacturer>/<model>.jsonl."
+      description: "The whole capture file, one line per key, with the keys' names: the file ircapture wrote (e.g. candles.jsonl), or from Home Assistant config/irlingo/captures/<manufacturer>/<model>.jsonl."
       render: json
     validations:
       required: true
@@ -48,8 +53,7 @@ body:
   - type: checkboxes
     id: tried
     attributes:
-      label: Checks
+      label: Licence
       options:
-        - label: I tried the remote made by ir2irlingo on the device, and the buttons work
         - label: The recording and photo may be added to irlingo under its MIT License
           required: true

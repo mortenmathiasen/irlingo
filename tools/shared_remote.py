@@ -12,6 +12,7 @@ writes "name=..." and "added=true|false" to $GITHUB_OUTPUT when set.
 """
 
 import argparse
+import base64
 import importlib.util
 import json
 import os
@@ -19,6 +20,7 @@ import re
 import sys
 import tempfile
 import types
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -66,10 +68,13 @@ def safe(text):
 
 
 def remote_name(fields, header):
-    """manufacturer/NAME: from the capture file's header when Home Assistant
-    recorded it, else from the remote control's brand and model."""
+    """manufacturer/NAME: from the form's Manufacturer and Device, else from
+    the capture file's header when Home Assistant recorded it, else (older
+    forms) from the remote control's brand and model or the device."""
     match = re.match(r"^(\S+) (\S+), recorded in Home Assistant", header)
-    if match:
+    if fields.get("Manufacturer") and fields.get("Device"):
+        manufacturer, model = safe(fields["Manufacturer"]).lower(), safe(fields["Device"])
+    elif match:
         manufacturer, model = safe(match.group(1)).lower(), safe(match.group(2))
     else:
         words = (fields.get("Remote control") or fields.get("Device") or "").split()
@@ -78,8 +83,35 @@ def remote_name(fields, header):
         else:
             manufacturer, model = "generic", safe(" ".join(words))
     if not manufacturer or not model:
-        raise SharedRemoteError("the remote needs a name: fill in Remote control or Device")
+        raise SharedRemoteError("the remote needs a name: fill in Manufacturer and Device")
     return manufacturer, model
+
+
+TYPES = ("climate", "tv", "settopbox", "player", "audio", "projector", "computer", "fan", "light", "other")
+
+
+def remote_types(fields, header):
+    """The types from the form's Type, else from the end of the capture
+    file's first line (Home Assistant puts them there), else other."""
+    text = fields.get("Type", "").lower()
+    if not text:
+        match = re.search(r"; types: ([a-z, ]+)$", header)
+        text = match.group(1) if match else ""
+    found = [t for t in re.split(r"[^a-z]+", text) if t in TYPES]
+    return list(dict.fromkeys(found)) or ["other"]
+
+
+def unpack(text):
+    """The capture file, unpacked when Home Assistant's link carried it
+    compressed: a first line saying so, then zlib in base64url."""
+    lines = text.strip().splitlines()
+    if not lines or not lines[0].startswith("# irlingo capture file, compressed"):
+        return text
+    packed = "".join(line.strip() for line in lines[1:])
+    try:
+        return zlib.decompress(base64.urlsafe_b64decode(packed + "=" * (-len(packed) % 4))).decode("utf-8").strip()
+    except (ValueError, zlib.error) as e:
+        raise SharedRemoteError("the compressed capture file cannot be unpacked: %s" % e)
 
 
 def unique_model(model):
@@ -124,7 +156,7 @@ def derive(captures, description):
 def run(body, number=None):
     """(summary, name or None when nothing was added)"""
     fields = issue_fields(body)
-    text = fields.get("Capture file", "")
+    text = unpack(fields.get("Capture file", ""))
     if not text:
         raise SharedRemoteError("the issue has no capture file")
     with tempfile.TemporaryDirectory() as tmp:
@@ -146,10 +178,10 @@ def run(body, number=None):
 
     manufacturer, model = remote_name(fields, header)
     model = unique_model(model)
-    device = fields.get("Device") or "%s %s" % (manufacturer, model)
+    device = "%s %s" % (manufacturer, model) if fields.get("Manufacturer") else fields.get("Device") or "%s %s" % (manufacturer, model)
     description = "%s, recorded%s" % (device, " (issue #%s)" % number if number else "")
     remote = derive(captures, description)
-    ordered = {"description": remote.pop("description"), "types": ["other"]}
+    ordered = {"description": remote.pop("description"), "types": remote_types(fields, header)}
     ordered.update(remote)
     target = ROOT / "conf" / "remotes" / manufacturer / ("%s.json" % model)
     target.parent.mkdir(parents=True, exist_ok=True)

@@ -90,8 +90,20 @@ class SymbolTest(unittest.TestCase):
         self.assertEqual((2000, 0), symbols["W"])
 
     def test_one_kind_of_pair(self):
+        # A plain on/off pattern: its pair is 0, and there is no 1
+        symbols, codes = ir2irlingo.derive_symbols([capture({"k": "a"}, "0000")])
+        self.assertEqual(["0000"], codes)
+        self.assertEqual(["0"], list(symbols))
+
+    def test_too_many_kinds_of_pairs(self):
+        # More kinds of pairs than there are symbol names
+        # (6 marks and 11 spaces, each twice the last, make 66 kinds)
+        pairs = [(400 << m, 400 << s) for m in range(6) for s in range(11)]
+        self.assertGreater(len(pairs), len(ir2irlingo.SYMBOL_NAMES) + 2)
+        table = {chr(0x100 + i): pair for i, pair in enumerate(pairs)}
+        code = "".join(table) + chr(0x100)
         with self.assertRaises(ir2irlingo.Ir2IrlingoError):
-            ir2irlingo.derive_symbols([capture({"k": "a"}, "000")])
+            ir2irlingo.derive_symbols([capture({"k": "a"}, code, table)])
 
     def test_separators(self):
         self.assertEqual("H-00001111-0101-W-1", ir2irlingo.add_separators("H000011110101W1"))

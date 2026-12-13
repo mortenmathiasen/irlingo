@@ -47,20 +47,33 @@ def captures_text(codes: Sequence[tuple[str, Sequence[int]]], header: str) -> st
 
 
 def derive_remote(codes: Sequence[tuple[str, Sequence[int]]], description: str, types: list[str]) -> str:
-    """The remote file of the recorded codes, as ir2irlingo writes it. Raises
-    RecordError when the codes make no remote that sends each of them."""
+    """The remote file of the recorded codes, as ir2irlingo writes it. Codes
+    ir2irlingo cannot explain by their features are sent as recorded (its
+    fallback), so nearly any keys make a remote. Raises RecordError when the
+    remote does not send each code's durations within ir2irlingo's tolerance."""
     ir2irlingo = _ir2irlingo()
     captures = [
         {"features": {"key": key}, "durations": list(durations), "frequency": FREQUENCY, "where": key}
         for key, durations in codes
     ]
-    try:
-        remote, failures = ir2irlingo.build_remote(captures, description)
-    except ir2irlingo.Ir2IrlingoError as err:
-        raise RecordError(str(err)) from err
-    if failures:
+    remote: dict[str, Any] | None = None
+    error = ""
+    for fallback in (False, True):
+        try:
+            remote, failures = ir2irlingo.build_remote(captures, description, fallback=fallback)
+        except ir2irlingo.Ir2IrlingoError as err:
+            remote, error = None, str(err)
+            continue
+        if not failures:
+            break
         keys = ", ".join(capture["where"] for capture, _, _ in failures[:5])
-        raise RecordError(f"the remote does not send the codes of {keys}")
+        remote, error = None, f"the remote does not send the codes of {keys}"
+    if remote is None:
+        raise RecordError(error)
+    missed = ir2irlingo.check_remote(remote, captures)
+    if missed:
+        keys = ", ".join(capture["where"] for capture in missed[:5])
+        raise RecordError(f"the remote does not send the durations of {keys}")
     ordered: dict[str, Any] = {"description": remote.pop("description"), "types": types}
     ordered.update(remote)
     return ir2irlingo.to_json(ordered) + "\n"

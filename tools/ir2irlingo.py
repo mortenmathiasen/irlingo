@@ -46,7 +46,7 @@ from collections import Counter, OrderedDict
 
 SEPARATOR = "-"
 # Names of symbols other than the bits, in order of first appearance
-SYMBOL_NAMES = "HWABCDEFGIJKLMNOPQRSTUVXYZ"
+SYMBOL_NAMES = "HWABCDEFGIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz23456789"
 
 
 class Ir2IrlingoError(Exception):
@@ -135,24 +135,38 @@ def derive_symbols(captures, tolerance=0.2):
         pair_lists.append(pairs)
 
     counts = Counter(p for pairs in pair_lists for p in pairs if p[1] is not None)
-    if len(counts) < 2:
-        raise Ir2IrlingoError("the codes need at least two kinds of mark/space pairs")
-    (a, _), (b, _) = counts.most_common(2)
+    if not counts:
+        raise Ir2IrlingoError("the codes have no mark followed by a space")
     duration = lambda p: (mark_means[p[0]], space_means[p[1]])
-    if a[0] == b[0]:     # pulse distance: the shorter space is 0
-        zero, one = sorted([a, b], key=lambda p: space_means[p[1]])
-    elif a[1] == b[1]:   # pulse width: the shorter mark is 0
-        zero, one = sorted([a, b], key=lambda p: mark_means[p[0]])
+    if len(counts) == 1:
+        # One kind of pair, e.g. a plain on/off pattern: it is 0, and there
+        # is no 1
+        (zero, _), = counts.most_common(1)
+        names = {zero: "0"}
+        symbols = OrderedDict([("0", duration(zero))])
     else:
-        zero, one = sorted([a, b], key=lambda p: sum(duration(p)))
-    names = {zero: "0", one: "1"}
-    symbols = OrderedDict([("0", duration(zero)), ("1", duration(one))])
+        (a, _), (b, _) = counts.most_common(2)
+        if a[0] == b[0]:     # pulse distance: the shorter space is 0
+            zero, one = sorted([a, b], key=lambda p: space_means[p[1]])
+        elif a[1] == b[1]:   # pulse width: the shorter mark is 0
+            zero, one = sorted([a, b], key=lambda p: mark_means[p[0]])
+        else:
+            zero, one = sorted([a, b], key=lambda p: sum(duration(p)))
+        names = {zero: "0", one: "1"}
+        symbols = OrderedDict([("0", duration(zero)), ("1", duration(one))])
 
-    free = iter(SYMBOL_NAMES)
+    names_left = iter(SYMBOL_NAMES)
+
+    def free_name():
+        name = next(names_left, None)
+        if name is None:
+            raise Ir2IrlingoError("the codes have more than %d kinds of mark/space pairs"
+                                  % (len(SYMBOL_NAMES) + 2))
+        return name
     for pairs in pair_lists:
         for p in pairs:
             if p[1] is not None and p not in names:
-                name = next(free)
+                name = free_name()
                 names[p] = name
                 symbols[name] = duration(p)
 
@@ -162,7 +176,7 @@ def derive_symbols(captures, tolerance=0.2):
         for p, name in names.items():
             if p[0] == mark:
                 return name
-        name = next(free)
+        name = free_name()
         names[(mark, None)] = name
         symbols[name] = (mark_means[mark], 0)
         return name

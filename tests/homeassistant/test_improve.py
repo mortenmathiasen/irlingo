@@ -202,7 +202,9 @@ async def test_improve_share_and_undo(hass: HomeAssistant, emitter, receiver, tm
     carried = unquote(url.split("&captures=")[1])
     assert carried.startswith("# improves generic/led_calendar_candle")
     assert [k for k, _ in parse_captures(carried).codes] == ["ON", "CANDLES"]
-    hass.config_entries.options.async_abort(result["flow_id"])  # the dialog closed
+    await hass.async_block_till_done()
+    done = await hass.config_entries.options.async_configure(result["flow_id"])  # as the frontend does
+    assert done["reason"] == "shared"
     result = await improve_menu(hass, entry)
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "undo_improvement"})
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"confirm": False})

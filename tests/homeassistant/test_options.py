@@ -194,7 +194,13 @@ async def share(hass: HomeAssistant, entry, step: str = "share"):
     opened = await hass.config_entries.options.async_configure(form["flow_id"], {})
     assert opened["type"] is FlowResultType.EXTERNAL_STEP
     assert opened["step_id"] == "share_open"
-    assert opened["description_placeholders"] == {"share_url": opened["url"]}
+    # the dialog goes on by itself, to a message linking to the form
+    await hass.async_block_till_done()
+    assert [flow["step_id"] for flow in hass.config_entries.options.async_progress()] == ["shared"]
+    done = await hass.config_entries.options.async_configure(form["flow_id"])  # as the frontend does
+    assert done["type"] is FlowResultType.ABORT
+    assert done["reason"] == "shared"
+    assert done["description_placeholders"] == {"share_url": opened["url"]}
     return form, opened
 
 
@@ -224,7 +230,7 @@ async def test_share(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> 
     strings = json.loads((Path(__file__).parents[2] / "custom_components/irlingo/strings.json").read_text())
     for step in ("share", "share_copy", "share_improvement", "share_improvement_copy"):
         assert strings["options"]["step"][step]["submit"] == "Share"
-    assert "({share_url})" in strings["options"]["step"]["share_open"]["description"]
+    assert "({share_url})" in strings["options"]["abort"]["shared"]
 
 
 def shared_captures(tmp_path: Path) -> str:

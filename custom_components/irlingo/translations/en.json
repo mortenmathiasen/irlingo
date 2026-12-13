@@ -191,7 +191,8 @@
       "remote_deleted": "The remote and its buttons are deleted. Its files are in {folder}, to restore them by hand.",
       "cannot_improve": "This remote cannot be improved: {error}.",
       "improved": "Done. {summary} The buttons follow the remote, and Share the improvements sends them to irlingo.",
-      "improvement_undone": "irlingo's remote is used again. The improvement is in {folder}, to restore it by hand."
+      "improvement_undone": "irlingo's remote is used again. The improvement is in {folder}, to restore it by hand.",
+      "shared": "The form is open on GitHub in a new tab: submit it there, signing in if asked. No tab? [Open the form]({share_url})."
     },
     "error": {
       "invalid_key": "Give the key a name.",
@@ -326,8 +327,8 @@
         "submit": "Share"
       },
       "share_open": {
-        "title": "Shared on GitHub",
-        "description": "The form opened in a new tab: submit it there, then close this dialog. If no tab opened, [open the form]({share_url})."
+        "title": "Share",
+        "description": "Opening the form on GitHub."
       },
       "improve_menu": {
         "title": "Improve the remote",

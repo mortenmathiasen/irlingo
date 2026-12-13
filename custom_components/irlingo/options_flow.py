@@ -14,7 +14,9 @@ the user's own, in place of irlingo's, until a release has the improvement.
 
 from __future__ import annotations
 
+import asyncio
 import base64
+import contextlib
 import json
 from typing import Any
 from urllib.parse import quote, urlencode
@@ -26,6 +28,7 @@ from homeassistant.components.infrared import (
     async_get_receivers,
 )
 from homeassistant.config_entries import ConfigEntry, ConfigFlowResult, OptionsFlow
+from homeassistant.data_entry_flow import UnknownFlow
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.selector import (
     BooleanSelector,
@@ -68,6 +71,8 @@ CONF_KEYS = "keys"
 # Links to the sharing form carry the capture file when it fits: GitHub answers
 # 414 to links of more than about 8,000 characters
 MAX_URL = 8000
+# seconds before the dialog goes on from opening the form on GitHub
+SHARE_OPEN_DELAY = 1.0
 
 
 def _quote(text: str, safe: str = "", encoding: str | None = None, errors: str | None = None) -> str:
@@ -512,14 +517,24 @@ class IrlingoOptionsFlow(RecordingSteps, OptionsFlow):
         )
 
     def _open_sharing_form(self) -> ConfigFlowResult:
-        """Open the form on GitHub in a new tab; the dialog links to it, in
-        case the browser blocked the tab."""
-        url = self._share_url or ""
-        return self.async_external_step(step_id="share_open", url=url, description_placeholders={"share_url": url})
+        """Open the form on GitHub in a new tab. The frontend shows no text on
+        this step in an options dialog, so the flow goes on by itself to a
+        message linking to the form, in case the browser blocked the tab."""
+        self.hass.async_create_task(self._async_after_opening(), eager_start=False)
+        return self.async_external_step(step_id="share_open", url=self._share_url or "")
+
+    async def _async_after_opening(self) -> None:
+        await asyncio.sleep(SHARE_OPEN_DELAY)
+        with contextlib.suppress(UnknownFlow):
+            await self.hass.config_entries.options.async_configure(self.flow_id, {})
 
     async def async_step_share_open(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Not reached: the form on GitHub reports nothing back."""
-        return self.async_external_step_done(next_step_id="menu")
+        """The form on GitHub is open."""
+        return self.async_external_step_done(next_step_id="shared")
+
+    async def async_step_shared(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Done: the form is submitted on GitHub."""
+        return self.async_abort(reason="shared", description_placeholders={"share_url": self._share_url or ""})
 
     async def async_step_delete_remote(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Delete the remote, its buttons and its files: they are moved to

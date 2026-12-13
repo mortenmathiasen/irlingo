@@ -34,7 +34,7 @@ may differ.
 - [The IR pin: P7, not P26](#the-ir-pin-p7-not-p26)
 - [Configuration](#configuration)
 - [Notes on the BK7231N](#notes-on-the-bk7231n)
-- [Finding the IR pin on another unit](#finding-the-ir-pin-on-another-unit)
+- [Finding the IR pins on another unit](#finding-the-ir-pins-on-another-unit)
 
 ## The tested device
 
@@ -45,11 +45,11 @@ may differ.
 | Factory firmware | 2.0.0, cloudcutter profile `oem_bk7231n_irbox_mol_ty` |
 | ESPHome board | `generic-bk7231n-qfn32-tuya` |
 | IR transmit pin | **P7**, active high (tested) |
-| IR receive pin | P24 according to the factory configuration, not tested and not needed for sending |
+| IR receive pin | **P8**, active low (tested); not P24 as the factory configuration says. Not needed for sending |
 
 Other BK7231N IR blasters are similar, but the pins can differ from unit to
 unit: if yours does not send, find the pin as in
-[Finding the IR pin on another unit](#finding-the-ir-pin-on-another-unit).
+[Finding the IR pin on another unit](#finding-the-ir-pins-on-another-unit).
 Blasters with a BK7231T or RTL8720CF chip need other firmware images, and
 newer factory firmware may be patched against cloudcutter.
 
@@ -266,20 +266,38 @@ climate:
     visual: {min_temperature: 16, max_temperature: 30}
 ```
 
-To learn codes with the blaster's receiver, add a `remote_receiver`; its pin
-is not tested:
+The blaster's built-in receiver is on P8. With it as an infrared receiver,
+Home Assistant can find your remote from a key you press, or record a remote
+irlingo does not have, see
+[Finding or recording a remote with a receiver](home-assistant.md#finding-or-recording-a-remote-with-a-receiver).
+Add the `remote_receiver`, and the receiver to the `infrared:` list:
 
 ```yaml
 remote_receiver:
+  id: ir_rx
   pin:
-    number: P24
+    number: P8  # the IR receiver; not P24 as the factory configuration says
     inverted: true
     mode:
       input: true
       pullup: true
-  dump: all
   tolerance: 25%
+
+infrared:
+  - platform: ir_rf_proxy
+    name: IR emitter
+    remote_transmitter_id: ir_tx
+  - platform: ir_rf_proxy
+    name: IR receiver
+    receiver_frequency: 38kHz
+    remote_receiver_id: ir_rx
 ```
+
+To see the codes in the device's log too, add `dump: all` to
+`remote_receiver`. On the tested unit, P24 received nothing; watching every
+free pin as a `gpio` binary sensor while pressing a remote showed the
+receiver's output on P8 alone, as in
+[Finding the IR pins on another unit](#finding-the-ir-pins-on-another-unit).
 
 **Check it:** point the blaster at the TV and press *TV power* in Home
 Assistant. On both tested units, switching the TV on and off with the irlingo
@@ -310,7 +328,7 @@ Terminal app is more reliable; then install from ESPHome Builder.
   camera. Test against the real device, or keep the pin on as in the next
   section.
 
-## Finding the IR pin on another unit
+## Finding the IR pins on another unit
 
 If a blaster sends nothing with a plausible configuration, find the pin of its
 IR LEDs:
@@ -332,3 +350,32 @@ IR LEDs:
 
 With many switches, ids like `a0`, `a1`, … avoid an ESPHome quirk with ids
 whose names start alike, such as `s1` and `s16`.
+
+### The receiver's pin
+
+To find the pin of the built-in receiver, install a test configuration with
+each free pin as a `gpio` binary sensor that logs its changes, leaving out the
+transmitter's pin:
+
+```yaml
+binary_sensor:
+  - platform: gpio
+    pin:
+      number: P8
+      mode:
+        input: true
+        pullup: true
+    name: Pin test P8
+    internal: true
+    on_state:
+      - logger.log:
+          level: WARN
+          format: "### PIN P8 -> %d"
+          args: [x]
+  # ... the same for P9, P10, P11, P14, P16, P17, P20, P21, P22, P23, P24, P26, P28
+```
+
+Open the log and press keys on a remote pointed at the blaster. The
+receiver's pin is the one that changes, in bursts, while a key is pressed; it
+rests at 1 and drops to 0 for a code, so use it with `inverted: true`. On the
+tested unit that was P8 alone.

@@ -215,7 +215,7 @@ def _settings_form(states: list[dict[str, str]]) -> dict[str, Any]:
     temps = sorted({float(s["temperature"]) for s in states if "temperature" in s})
     step = min((b - a for a, b in zip(temps, temps[1:], strict=False)), default=1.0)
     return {
-        CONF_MODES: list(dict.fromkeys(modes)),
+        CONF_MODES: list(dict.fromkeys(m.lower() for m in modes)),
         CONF_POWER: any("power" in s for s in states),
         CONF_MIN_TEMPERATURE: temps[0] if temps else 16,
         CONF_MAX_TEMPERATURE: temps[-1] if temps else 30,

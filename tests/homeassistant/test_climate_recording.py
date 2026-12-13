@@ -110,7 +110,7 @@ async def record_panasonic(hass: HomeAssistant, receiver, tmp_path: Path, **form
     )
     assert result["step_id"] == "record_climate"
     settings_form = {
-        "modes": ["HEAT", "COOL", "AUTO", "FAN"],
+        "modes": ["heat", "cool", "auto", "fan"],
         "power": False,
         "min_temperature": 16,
         "max_temperature": 30,
@@ -124,7 +124,7 @@ async def record_panasonic(hass: HomeAssistant, receiver, tmp_path: Path, **form
         placeholders = result["description_placeholders"]
         total = int(placeholders["total"])
         state = settings.plan(
-            [m for m in settings.MODES if m in settings_form["modes"]] + ["OFF"],
+            [m for m in settings.MODES if m.lower() in settings_form["modes"]] + ["OFF"],
             settings.temperatures(16, 30, 1),
             settings.fans(settings_form["fans"]),
             power=False,
@@ -192,7 +192,7 @@ async def test_a_code_received_in_part(hass: HomeAssistant, emitter, receiver, t
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
         {
-            "modes": ["HEAT", "COOL"],
+            "modes": ["heat", "cool"],
             "power": False,
             "min_temperature": 20,
             "max_temperature": 22,

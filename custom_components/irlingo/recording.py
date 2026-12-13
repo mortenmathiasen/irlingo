@@ -470,9 +470,9 @@ class RecordingSteps(FlowHandler):
         """What an air conditioner's remote can set."""
         return vol.Schema(
             {
-                vol.Required(CONF_MODES, default=["HEAT", "COOL"]): SelectSelector(
+                vol.Required(CONF_MODES, default=["heat", "cool"]): SelectSelector(
                     SelectSelectorConfig(
-                        options=list(MODES),
+                        options=[m.lower() for m in MODES],
                         multiple=True,
                         mode=SelectSelectorMode.LIST,
                         translation_key=CONF_MODES,
@@ -503,7 +503,8 @@ class RecordingSteps(FlowHandler):
         )
         if not temps or len(temps) > 60:
             return []
-        modes = [m for m in MODES if m in user_input[CONF_MODES]]
+        chosen = {m.upper() for m in user_input[CONF_MODES]}
+        modes = [m for m in MODES if m in chosen]
         power = bool(user_input[CONF_POWER])
         # Without an on/off button, off is one of the modes
         return plan(modes if power else [*modes, "OFF"], temps, fans(user_input.get(CONF_FANS) or ""), power)

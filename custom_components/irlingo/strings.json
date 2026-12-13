@@ -551,11 +551,11 @@
     },
     "modes": {
       "options": {
-        "HEAT": "Heat",
-        "COOL": "Cool",
-        "AUTO": "Auto",
-        "DRY": "Dry",
-        "FAN": "Fan only"
+        "heat": "Heat",
+        "cool": "Cool",
+        "auto": "Auto",
+        "dry": "Dry",
+        "fan": "Fan only"
       }
     }
   },

@@ -335,7 +335,7 @@ irlingo → the remote → ⚙):
 - **Change the carrier**: frequency and duty cycle.
 - **Share the remote**: the capture file to copy, and a link to the
   [sharing form](https://github.com/mortenmathiasen/irlingo/issues/new?template=recorded_remote.yml)
-  with the remote's manufacturer, model and keys filled in, and the capture
+  with the remote's manufacturer, model, type and keys filled in, and the capture
   file too: as it is when it fits in the link (about 15 keys), else
   compressed (about 45 keys), else the dialog says to copy it. Home Assistant sends nothing itself: open the link, and submit
   the form on GitHub; the dialog's button only goes back to the menu.

@@ -86,7 +86,7 @@ def with_types(captures: str, types: list[str]) -> str:
     return "\n".join(lines)
 
 
-def share_url(name: str, keys: list[str], captures: str) -> tuple[str, bool]:
+def share_url(name: str, keys: list[str], captures: str, types: list[str] | None = None) -> tuple[str, bool]:
     """The form sharing a recorded remote, filled in, and whether the capture
     file went along."""
     manufacturer, model = name.split("/")
@@ -94,6 +94,7 @@ def share_url(name: str, keys: list[str], captures: str) -> tuple[str, bool]:
         "title": f"Recorded remote: {manufacturer} {model}",
         "manufacturer": manufacturer,
         "device": model,
+        "type": ", ".join(types or []),
         "buttons": "\n".join(f"{key}: " for key in keys),
     }
     url = f"{SHARE_URL}&{urlencode(fields, quote_via=_quote)}"
@@ -306,8 +307,9 @@ class IrlingoOptionsFlow(RecordingSteps, OptionsFlow):
         assert self._recording is not None
         recording = Recording(self._header, self._codes, self._toggles, self._frequency, self._measured_before)
         types = self._remote.get("types")
-        text = with_types(recording.text(), [t for t in types if isinstance(t, str)] if isinstance(types, list) else [])
-        url, with_captures = share_url(self._recording, [key for key, _ in self._codes], text)
+        types = [t for t in types if isinstance(t, str)] if isinstance(types, list) else []
+        text = with_types(recording.text(), types)
+        url, with_captures = share_url(self._recording, [key for key, _ in self._codes], text, types)
         return self.async_show_form(
             # A capture file too long for the link has to be copied into the form
             step_id="share" if with_captures else "share_copy",

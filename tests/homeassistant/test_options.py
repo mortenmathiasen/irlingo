@@ -193,7 +193,7 @@ async def test_share(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> 
     url = result["description_placeholders"]["share_url"]
     assert url.startswith("https://github.com/mortenmathiasen/irlingo/issues/new?template=recorded_remote.yml&")
     assert "title=Recorded%20remote:%20my_brand%20LED_candles" in url
-    assert "&manufacturer=my_brand&device=LED_candles&buttons=ON:%20%0AOFF:%20&captures=" in url
+    assert "&manufacturer=my_brand&device=LED_candles&type=light&buttons=ON:%20%0AOFF:%20&captures=" in url
     # the capture file goes along, without spaces, its commas and colons as they are
     carried = unquote(url.split("&captures=")[1])
     assert carried.splitlines()[0] == first + "; types: light"
@@ -218,7 +218,7 @@ async def test_share_compressed(
     """A capture file too long for the link as it is goes along compressed."""
     entry = await record_candles(hass, receiver, tmp_path)
     captures = suggested_values(await change(hass, entry, "share"))["captures"]
-    plain, _ = options_flow.share_url("my_brand/LED_candles", ["ON", "OFF"], captures)
+    plain, _ = options_flow.share_url("my_brand/LED_candles", ["ON", "OFF"], captures, ["light"])
     monkeypatch.setattr(options_flow, "MAX_URL", len(plain) - 1)
     result = await change(hass, entry, "share")
     assert result["step_id"] == "share"
@@ -241,7 +241,7 @@ async def test_share_a_long_capture_file(
     assert result["step_id"] == "share_copy"
     assert "captures=" not in result["description_placeholders"]["share_url"]
     assert result["description_placeholders"]["share_url"].endswith(
-        "&manufacturer=my_brand&device=LED_candles&buttons=ON:%20%0AOFF:%20"
+        "&manufacturer=my_brand&device=LED_candles&type=light&buttons=ON:%20%0AOFF:%20"
     )
     result = await hass.config_entries.options.async_configure(result["flow_id"], {})
     assert result["step_id"] == "menu"

@@ -90,11 +90,15 @@ def remote_name(fields, header):
 TYPES = ("climate", "tv", "settopbox", "player", "audio", "projector", "computer", "fan", "light", "other")
 
 
-def remote_types(header):
-    """The types Home Assistant puts at the end of the header, else other."""
-    match = re.search(r"; types: ([a-z, ]+)$", header)
-    found = [t for t in re.split(r"[, ]+", match.group(1)) if t in TYPES] if match else []
-    return found or ["other"]
+def remote_types(fields, header):
+    """The types from the form's Type, else from the end of the capture
+    file's first line (Home Assistant puts them there), else other."""
+    text = fields.get("Type", "").lower()
+    if not text:
+        match = re.search(r"; types: ([a-z, ]+)$", header)
+        text = match.group(1) if match else ""
+    found = [t for t in re.split(r"[^a-z]+", text) if t in TYPES]
+    return list(dict.fromkeys(found)) or ["other"]
 
 
 def unpack(text):
@@ -177,7 +181,7 @@ def run(body, number=None):
     device = "%s %s" % (manufacturer, model) if fields.get("Manufacturer") else fields.get("Device") or "%s %s" % (manufacturer, model)
     description = "%s, recorded%s" % (device, " (issue #%s)" % number if number else "")
     remote = derive(captures, description)
-    ordered = {"description": remote.pop("description"), "types": remote_types(header)}
+    ordered = {"description": remote.pop("description"), "types": remote_types(fields, header)}
     ordered.update(remote)
     target = ROOT / "conf" / "remotes" / manufacturer / ("%s.json" % model)
     target.parent.mkdir(parents=True, exist_ok=True)

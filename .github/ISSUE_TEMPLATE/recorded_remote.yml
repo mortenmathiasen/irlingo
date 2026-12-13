@@ -23,6 +23,12 @@ body:
       placeholder: "NS77TY"
     validations:
       required: true
+  - type: input
+    id: type
+    attributes:
+      label: Type
+      description: "What kind of device it is: climate, tv, settopbox, player, audio, projector, computer, fan, light or other; several separated by commas."
+      placeholder: "audio"
   - type: textarea
     id: buttons
     attributes:

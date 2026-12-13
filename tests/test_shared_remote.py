@@ -86,6 +86,12 @@ class SharedRemoteTest(unittest.TestCase):
         remote = json.loads((self.root / "conf" / "remotes" / "acme" / "Box_5.json").read_text())
         self.assertEqual(remote["types"], ["audio", "tv"])
 
+    def test_types_from_the_form(self):
+        body = issue(ODD).replace("### Buttons", "### Type\n\nAudio, TV, toaster\n\n### Buttons")
+        summary, name = shared_remote.run(body)
+        remote = json.loads((self.root / "conf" / "remotes" / "acme" / "Box_5.json").read_text())
+        self.assertEqual(remote["types"], ["audio", "tv"])
+
     def test_compact_capture_file(self):
         # as Home Assistant's link carries it: without spaces
         compact = "\n".join(line if line.startswith("#") else json.dumps(json.loads(line), separators=(",", ":"))

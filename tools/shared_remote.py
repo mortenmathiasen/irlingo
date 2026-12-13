@@ -126,9 +126,17 @@ def unique_model(model):
 
 
 def already_in_irlingo(captures):
-    """irlingo's remote sending the codes of key captures, if any."""
+    """irlingo's remote sending the codes of the captures, if any: the
+    remote's key for each recorded one, or for an air conditioner's
+    settings none."""
     if any(list(c["features"]) != ["key"] for c in captures):
-        return None
+        record = integration_module("record")
+        recording = record.SettingsRecording("", [(dict(c["features"]), c["durations"]) for c in captures])
+        remotes = []
+        for path in sorted((ROOT / "conf" / "remotes").glob("*/hvac_*.json")):
+            remotes.append(("%s/%s" % (path.parent.name, path.stem), json.loads(path.read_text())))
+        found = integration_module("improve").alternatives(remotes, recording)
+        return (found[0], {}) if found else None
     released = integration_module("released")
     codes = [(c["features"]["key"], c["durations"]) for c in captures if not c.get("toggled")]
     return released.find_released(codes)
@@ -175,8 +183,8 @@ def run(body, number=None):
     found = already_in_irlingo(captures)
     if found is not None:
         name, keys = found
-        mapping = ", ".join("%s → %s" % (k, v) for k, v in keys.items())
-        return ("irlingo already has a remote sending these codes: **%s** (%s). Choose it in Home "
+        mapping = " (%s)" % ", ".join("%s → %s" % (k, v) for k, v in keys.items()) if keys else ""
+        return ("irlingo already has a remote sending these codes: **%s**%s. Choose it in Home "
                 "Assistant, or with `irlingo` on a Raspberry Pi, instead of the recorded one." % (name, mapping)), None
 
     manufacturer, model = remote_name(fields, header)
@@ -218,8 +226,12 @@ def improve_remote(name, text, header, number=None):
     if not target.is_file():
         raise SharedRemoteError("irlingo has no remote %s to improve" % name)
     try:
-        recording = record.parse_captures(text)
-        result = improve.improve(json.loads(target.read_text()), name, recording)
+        if record.is_settings(text):
+            recording = record.parse_settings(text)
+            result = improve.improve_settings(json.loads(target.read_text()), name, recording)
+        else:
+            recording = record.parse_captures(text)
+            result = improve.improve(json.loads(target.read_text()), name, recording)
     except (record.RecordError, improve.ImproveError, ValueError) as e:
         raise SharedRemoteError("the recording cannot improve %s: %s" % (name, e))
     if result.changed:
@@ -227,7 +239,7 @@ def improve_remote(name, text, header, number=None):
     folder = ROOT / "tests" / "improvements" / manufacturer
     folder.mkdir(parents=True, exist_ok=True)
     (folder / ("%s-%s.jsonl" % (model, number or "shared"))).write_text(text.strip() + "\n")
-    what = "improves" if result.changed else "confirms keys of"
+    what = "improves" if result.changed else ("confirms settings of" if result.settings else "confirms keys of")
     summary = ("The recording %s **%s**. %s A pull request %s; once released, every irlingo installation "
                "has it." % (what, name, improve.summary(result),
                             "changes the remote and adds the recording as a test" if result.changed

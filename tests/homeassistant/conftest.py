@@ -25,6 +25,14 @@ def auto_enable_custom_integrations(enable_custom_integrations):
     return
 
 
+@pytest.fixture(autouse=True)
+def no_share_delay(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The sharing dialog goes on at once after opening the form."""
+    from custom_components.irlingo import options_flow  # noqa: PLC0415
+
+    monkeypatch.setattr(options_flow, "SHARE_OPEN_DELAY", 0)
+
+
 class FakeEmitter(InfraredEmitterEntity):
     """An infrared emitter recording the commands it is asked to send."""
 

@@ -18,7 +18,7 @@ esphome:
   name_add_mac_suffix: true
   project:
     name: mortenmathiasen.irlingo-esp32-ir
-    version: "3.13.1"
+    version: "3.14.0"
 
 esp32:
   board: esp32dev
@@ -41,7 +41,7 @@ captive_portal:
 improv_serial:
 
 dashboard_import:
-  package_import_url: github://mortenmathiasen/irlingo/firmware/esp32-ir.yaml@v3.13.1
+  package_import_url: github://mortenmathiasen/irlingo/firmware/esp32-ir.yaml@v3.14.0
   import_full_config: false
 
 remote_transmitter:
@@ -58,6 +58,11 @@ remote_receiver:
         input: true
         pullup: true
     tolerance: 25%
+    # An air conditioner's code: frames up to 35 ms apart (Daikin), up to
+    # 600 marks and spaces (Mitsubishi), received whole for recording it
+    idle: 40ms
+    rmt_symbols: 320
+    receive_symbols: 320
 
   # Optional: a TSMP learning receiver, without demodulator, passing on every
   # carrier cycle of the first milliseconds of a code. Left unconnected, the
@@ -72,8 +77,8 @@ remote_receiver:
     dump: []
     filter: 1us # keep the carrier pulses, about 10 us
     idle: 20ms
-    rmt_symbols: 192 # about 190 carrier cycles
-    receive_symbols: 192
+    rmt_symbols: 128 # about 125 carrier cycles; the classic ESP32 has 512 in all
+    receive_symbols: 128
     on_raw:
       then:
         - lambda: |-

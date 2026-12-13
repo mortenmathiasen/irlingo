@@ -14,7 +14,9 @@ the user's own, in place of irlingo's, until a release has the improvement.
 
 from __future__ import annotations
 
+import asyncio
 import base64
+import contextlib
 import json
 from typing import Any
 from urllib.parse import quote, urlencode
@@ -26,6 +28,7 @@ from homeassistant.components.infrared import (
     async_get_receivers,
 )
 from homeassistant.config_entries import ConfigEntry, ConfigFlowResult, OptionsFlow
+from homeassistant.data_entry_flow import UnknownFlow
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.selector import (
     BooleanSelector,
@@ -49,11 +52,46 @@ from .const import (
     SHARE_URL,
 )
 from .encoder import EncodeError, Remote
-from .improve import CARRIER, ImproveError, improve, improvement_header, matching_key, summary
-from .record import DUTYCYCLE, FREQUENCY, RecordError, Recording, _ir2irlingo, derive_remote, parse_captures
-from .recording import MAX_FREQUENCY, MIN_FREQUENCY, RecordingSteps, carrier_schema
+from .improve import (
+    CARRIER,
+    ImproveError,
+    Improvement,
+    alternatives,
+    improve,
+    improve_settings,
+    improvement_header,
+    matching_key,
+    summary,
+)
+from .record import (
+    DUTYCYCLE,
+    FREQUENCY,
+    SETTINGS,
+    RecordError,
+    Recording,
+    SettingsRecording,
+    _ir2irlingo,
+    derive_remote,
+    derive_settings_remote,
+    is_settings,
+    parse_captures,
+    parse_settings,
+)
+from .recording import (
+    CONF_FANS,
+    CONF_MAX_TEMPERATURE,
+    CONF_MIN_TEMPERATURE,
+    CONF_MODES,
+    CONF_POWER,
+    CONF_TEMPERATURE_STEP,
+    MAX_FREQUENCY,
+    MIN_FREQUENCY,
+    RecordingSteps,
+    carrier_schema,
+)
 from .remotes import (
     bundled_remote_path,
+    climate_remotes,
     delete_own_recording,
     improvement,
     own_recording,
@@ -61,6 +99,7 @@ from .remotes import (
     save_own_remote,
     undo_improvement,
 )
+from .settings import BASE_TEMPERATURE
 
 CONF_CAPTURES = "captures"
 CONF_CONFIRM = "confirm"
@@ -68,6 +107,8 @@ CONF_KEYS = "keys"
 # Links to the sharing form carry the capture file when it fits: GitHub answers
 # 414 to links of more than about 8,000 characters
 MAX_URL = 8000
+# seconds before the dialog goes on from opening the form on GitHub
+SHARE_OPEN_DELAY = 1.0
 
 
 def _quote(text: str, safe: str = "", encoding: str | None = None, errors: str | None = None) -> str:
@@ -131,15 +172,17 @@ def share_url(
 CONF_NEW_NAME = "new_name"
 
 
-def _load(name: str) -> tuple[Recording, dict[str, Any]]:
-    """A recorded remote's captures and remote file."""
+def _load(name: str) -> tuple[Recording | SettingsRecording, dict[str, Any]]:
+    """A recorded remote's captures, of keys or of an air conditioner's
+    settings, and its remote file."""
     paths = own_recording(name)
     if paths is None:
         raise RecordError(f"{name} was not recorded")
     remote_file, capture_file = paths
     try:
         data = json.loads(remote_file.read_text(encoding="utf-8"))
-        recording = parse_captures(capture_file.read_text(encoding="utf-8"))
+        text = capture_file.read_text(encoding="utf-8")
+        recording = parse_settings(text) if is_settings(text) else parse_captures(text)
     except (OSError, ValueError) as err:
         raise RecordError(str(err)) from err
     if not isinstance(data, dict):
@@ -147,9 +190,9 @@ def _load(name: str) -> tuple[Recording, dict[str, Any]]:
     return recording, data
 
 
-def _load_improvable(name: str) -> tuple[dict[str, Any], Recording | None]:
-    """One of irlingo's remotes with keys, and the keys recorded to improve
-    it, if any."""
+def _load_improvable(name: str) -> tuple[dict[str, Any], Recording | SettingsRecording | None]:
+    """One of irlingo's remotes with keys or an air conditioner's settings,
+    and what was recorded to improve it, if any."""
     path = bundled_remote_path(name)
     if path is None:
         raise RecordError(f"irlingo has no remote {name}")
@@ -158,10 +201,37 @@ def _load_improvable(name: str) -> tuple[dict[str, Any], Recording | None]:
     except (OSError, ValueError) as err:
         raise RecordError(str(err)) from err
     features = data.get("features") if isinstance(data, dict) else None
-    if not isinstance(features, dict) or not isinstance(features.get("key"), dict):
+    if not isinstance(features, dict) or not (isinstance(features.get("key"), dict) or "mode" in features):
         raise RecordError(f"{name} has no keys")
     text = improvement(name)
-    return data, parse_captures(text) if text else None
+    if not text:
+        return data, None
+    return data, parse_settings(text) if is_settings(text) else parse_captures(text)
+
+
+def _settings_form(states: list[dict[str, str]]) -> dict[str, Any]:
+    """The settings form as an air conditioner's recorded states fill it in."""
+    modes = [s["mode"] for s in states if s.get("mode") not in (None, "OFF")]
+    temps = sorted({float(s["temperature"]) for s in states if "temperature" in s})
+    step = min((b - a for a, b in zip(temps, temps[1:], strict=False)), default=1.0)
+    return {
+        CONF_MODES: list(dict.fromkeys(m.lower() for m in modes)),
+        CONF_POWER: any("power" in s for s in states),
+        CONF_MIN_TEMPERATURE: temps[0] if temps else 16,
+        CONF_MAX_TEMPERATURE: temps[-1] if temps else 30,
+        CONF_TEMPERATURE_STEP: "0.5" if step == 0.5 else "1",
+        CONF_FANS: ", ".join(dict.fromkeys(s["fan"] for s in states if "fan" in s)),
+    }
+
+
+def _improve_settings(data: dict[str, Any], name: str, recording: SettingsRecording) -> tuple[Improvement, list[str]]:
+    """The improvement, and irlingo's other remotes sending every state as
+    recorded, when this one does not."""
+    result = improve_settings(data, name, recording)
+    found: list[str] = []
+    if result.corrected or result.unmatched:
+        found = [other for other in alternatives(climate_remotes(), recording) if other != name]
+    return result, found
 
 
 def _to_json(data: dict[str, Any]) -> str:
@@ -185,6 +255,14 @@ class IrlingoOptionsFlow(RecordingSteps, OptionsFlow):
         self._improving: str | None = None
         self._original: dict[str, Any] = {}
         self._improved_carrier: tuple[int, float] | None = None
+        # the form on GitHub sharing the remote, filled in
+        self._share_url: str | None = None
+        # an air conditioner's settings as recorded before (own remote, or
+        # improving one of irlingo's), and a remote of irlingo's sending
+        # them all, with the improvement of the remote in use
+        self._saved_settings: SettingsRecording | None = None
+        self._alternative: str | None = None
+        self._pending: tuple[Improvement, SettingsRecording] | None = None
 
     @property
     def _entry(self) -> ConfigEntry:
@@ -205,6 +283,12 @@ class IrlingoOptionsFlow(RecordingSteps, OptionsFlow):
             return self.async_abort(reason="not_recorded", description_placeholders={"error": str(err)})
         self._recording = name
         self._header = recording.header
+        if isinstance(recording, SettingsRecording):
+            self._saved_settings = recording
+            self._frequency = recording.frequency
+            self._measured_before = recording.measured
+            self._usual = (recording.frequency, self._dutycycle(), 0)
+            return await self.async_step_climate_menu()
         self._codes = recording.codes
         self._toggles = recording.toggles
         self._frequency = recording.frequency
@@ -222,8 +306,13 @@ class IrlingoOptionsFlow(RecordingSteps, OptionsFlow):
         self._remote = self._original
         self._replace_keys = True
         self._carrier_step = 100
+        if isinstance(recorded, SettingsRecording):
+            self._saved_settings = recorded
+        elif recorded is None and "mode" in (self._original.get("features") or {}):
+            self._saved_settings = SettingsRecording(improvement_header(name, None))
         if recorded is not None:
-            self._codes, self._toggles = recorded.codes, recorded.toggles
+            if isinstance(recorded, Recording):
+                self._codes, self._toggles = recorded.codes, recorded.toggles
             match = CARRIER.search(recorded.header)
             if match:
                 self._improved_carrier = (int(match.group(1)), int(match.group(2)) / 100)
@@ -234,6 +323,8 @@ class IrlingoOptionsFlow(RecordingSteps, OptionsFlow):
 
     async def async_step_improve_menu(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Improving one of irlingo's remotes: record keys, share or undo."""
+        if self._saved_settings is not None:
+            return await self.async_step_improve_climate_menu()
         options = ["improve_keys", "share_improvement", "undo_improvement"] if self._codes else ["improve_keys"]
         return self.async_show_menu(
             step_id="improve_menu",
@@ -244,6 +335,198 @@ class IrlingoOptionsFlow(RecordingSteps, OptionsFlow):
                 "keys": ", ".join(key for key, _ in self._codes) or "-",
             },
         )
+
+    # ------------------------------------------------- air conditioners
+
+    def _setting_schema(self, states: list[dict[str, str]], features: dict[str, Any]) -> vol.Schema:
+        """The receiver and a state to record: each setting chosen among the
+        remote's values, or a new one typed."""
+        schema = self._receiver_schema().extend({})
+        fields: dict[Any, Any] = {}
+        for name in SETTINGS:
+            values = list(features.get(name, {})) or list(dict.fromkeys(s[name] for s in states if name in s))
+            if not values:
+                continue
+            # the first state of a guided recording when the remote has it
+            first = {"power": "ON", "mode": "HEAT", "temperature": f"{BASE_TEMPERATURE:g}", "fan": "AUTO"}[name]
+            fields[vol.Required(name, default=first if first in values else values[0])] = SelectSelector(
+                SelectSelectorConfig(options=values, mode=SelectSelectorMode.DROPDOWN, custom_value=True, sort=False)
+            )
+        return schema.extend(fields)
+
+    def _chosen_state(self, user_input: dict[str, Any]) -> dict[str, str]:
+        """The state chosen in the form: 22 °C typed as 22."""
+        state = {name: str(user_input[name]).strip() for name in SETTINGS if name in user_input}
+        if "temperature" in state:
+            state["temperature"] = state["temperature"].removesuffix("°C").strip()
+        return {name: value if name == "temperature" else value.upper() for name, value in state.items()}
+
+    async def async_step_climate_menu(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """The changes of an air conditioner's remote recorded here."""
+        assert self._saved_settings is not None
+        return self.async_show_menu(
+            step_id="climate_menu",
+            menu_options=["record_settings", "record_one_setting", "carrier", "share", "delete_remote"],
+            description_placeholders={
+                "remote": self._recording or "",
+                "count": str(len(self._saved_settings.states)),
+            },
+        )
+
+    async def async_step_record_settings(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Record all the settings again."""
+        assert self._saved_settings is not None
+        if not async_get_receivers(self.hass):
+            return self.async_abort(reason="no_infrared_receivers")
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            states = self._settings_plan(user_input)
+            if not states:
+                errors["base"] = "invalid_settings"
+            else:
+                self._start(user_input)
+                self._settings = SettingsRecording(self._saved_settings.header, frequency=self._frequency)
+                self._start_settings(states)
+                return await self.async_step_record_setting()
+        schema = self._receiver_schema().extend(dict(self._settings_schema().schema))
+        suggested = _settings_form([state for state, _ in self._saved_settings.states])
+        return self.async_show_form(
+            step_id="record_settings",
+            data_schema=self.add_suggested_values_to_schema(schema, user_input or suggested),
+            errors=errors,
+        )
+
+    async def async_step_record_one_setting(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Record one state again, or one with a new value, e.g. a fan speed."""
+        return await self._async_one_setting("record_one_setting", user_input)
+
+    async def async_step_improve_settings(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Record a state of the real remote, as its display shows it."""
+        return await self._async_one_setting("improve_settings", user_input)
+
+    async def _async_one_setting(self, step_id: str, user_input: dict[str, Any] | None) -> ConfigFlowResult:
+        assert self._saved_settings is not None
+        if not async_get_receivers(self.hass):
+            return self.async_abort(reason="no_infrared_receivers")
+        states = [state for state, _ in self._saved_settings.states]
+        features = (self._original if self._improving else self._remote).get("features") or {}
+        if user_input is not None:
+            self._start(user_input)
+            self._settings = SettingsRecording(
+                self._saved_settings.header,
+                list(self._saved_settings.states),
+                self._saved_settings.frequency,
+                self._saved_settings.measured,
+            )
+            self._start_settings([self._chosen_state(user_input)])
+            return await self.async_step_record_setting()
+        return self.async_show_form(
+            step_id=step_id,
+            data_schema=self.add_suggested_values_to_schema(self._setting_schema(states, features), {}),
+            description_placeholders={"remote": self._recording or ""},
+        )
+
+    async def _async_finish_settings(self) -> ConfigFlowResult:
+        """Settings recorded: keep the carrier, unless one was measured now and
+        none before; improving a remote, check a carrier measured now."""
+        if self._improving is not None:
+            if self._measured["frequency"]:
+                return await self.async_step_record_carrier()
+            return await self._async_improve_settings(None)
+        frequency, dutycycle = self._frequency, self._dutycycle()
+        if self._measured["frequency"] and self._measured_before is None:
+            frequency, dutycycle = self._carrier()
+        return await self._async_save(frequency, dutycycle)
+
+    async def _async_save_settings(self, frequency: int, dutycycle: float) -> ConfigFlowResult:
+        """Make an air conditioner's remote again from its settings, save it
+        and its captures, and reload it."""
+        self.async_remove()
+        assert self._recording is not None
+        recording = self._settings or self._saved_settings
+        assert recording is not None
+        description = str(self._remote.get("description") or self._recording)
+        try:
+            text = await self.hass.async_add_executor_job(
+                derive_settings_remote, recording.states, description, frequency, dutycycle
+            )
+        except RecordError as err:
+            return self.async_abort(reason="cannot_derive", description_placeholders={"error": str(err)})
+        recording.frequency = frequency
+        recording.measured = self._measured_carrier(dutycycle) or self._measured_before
+        await self.hass.async_add_executor_job(save_own_remote, self._recording, text, recording.text())
+        self.hass.config_entries.async_schedule_reload(self._entry.entry_id)
+        return self.async_create_entry(data=dict(self._entry.options))
+
+    async def async_step_improve_climate_menu(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Improving one of irlingo's air conditioner remotes."""
+        assert self._saved_settings is not None
+        recorded = self._saved_settings.states
+        options = ["improve_settings", "share_improvement", "undo_improvement"] if recorded else ["improve_settings"]
+        return self.async_show_menu(
+            step_id="improve_climate_menu",
+            menu_options=options,
+            description_placeholders={
+                "remote": self._improving or "",
+                "count": str(len(recorded)),
+            },
+        )
+
+    async def _async_improve_settings(self, carrier: tuple[int, float] | None) -> ConfigFlowResult:
+        """Improve one of irlingo's air conditioner remotes with the states
+        recorded; offer another of irlingo's remotes sending them all."""
+        self.async_remove()
+        assert self._improving is not None and self._settings is not None
+        name = self._improving
+        if carrier is not None:
+            self._improved_carrier = carrier
+        recording = SettingsRecording(
+            improvement_header(name, self._improved_carrier),
+            self._settings.states,
+            self._improved_carrier[0] if self._improved_carrier else self._frequency,
+            self._measured_carrier(carrier[1]) if carrier is not None else self._settings.measured,
+        )
+        try:
+            result, found = await self.hass.async_add_executor_job(_improve_settings, self._original, name, recording)
+        except ImproveError as err:
+            return self.async_abort(reason="cannot_improve", description_placeholders={"error": str(err)})
+        self._pending = (result, recording)
+        if found:
+            self._alternative = found[0]
+            return await self.async_step_climate_alternative()
+        return await self.async_step_keep_improvement()
+
+    async def async_step_climate_alternative(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Another of irlingo's remotes sends every state as recorded."""
+        assert self._pending is not None
+        return self.async_show_menu(
+            step_id="climate_alternative",
+            menu_options=["use_alternative", "keep_improvement"],
+            description_placeholders={
+                "remote": self._improving or "",
+                "alternative": self._alternative or "",
+                "count": str(len(self._pending[1].states)),
+                "summary": summary(self._pending[0]),
+            },
+        )
+
+    async def async_step_use_alternative(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Use the other remote for this air conditioner."""
+        assert self._alternative is not None
+        self.hass.config_entries.async_update_entry(
+            self._entry, data={**self._entry.data, CONF_REMOTE: self._alternative}
+        )
+        self.hass.config_entries.async_schedule_reload(self._entry.entry_id)
+        return self.async_abort(reason="switched", description_placeholders={"remote": self._alternative})
+
+    async def async_step_keep_improvement(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Keep the improved remote in place of irlingo's."""
+        assert self._pending is not None and self._improving is not None
+        result, recording = self._pending
+        text = _to_json(result.data) if result.changed else None
+        await self.hass.async_add_executor_job(save_improvement, self._improving, text, recording.text())
+        self._reload_remote()
+        return self.async_abort(reason="improved", description_placeholders={"summary": summary(result)})
 
     async def async_step_improve_keys(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Record keys of the real remote."""
@@ -275,9 +558,10 @@ class IrlingoOptionsFlow(RecordingSteps, OptionsFlow):
         return key, f"The remote's key {key} sends this code: keep the name to confirm it."
 
     async def async_step_share_improvement(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """The improvement's capture file, and a link to the form sharing it."""
-        if user_input is not None:
-            return await self.async_step_improve_menu()
+        """Share the improvement: as sharing a recorded remote, titled
+        Improved remote."""
+        if user_input is not None and self._share_url:
+            return self._open_sharing_form()
         assert self._improving is not None
         text = await self.hass.async_add_executor_job(improvement, self._improving) or ""
         types = self._original.get("types")
@@ -285,17 +569,10 @@ class IrlingoOptionsFlow(RecordingSteps, OptionsFlow):
         url, with_captures = share_url(
             self._improving, [key for key, _ in self._codes], text, types, title="Improved remote"
         )
-        return self.async_show_form(
-            step_id="share_improvement" if with_captures else "share_improvement_copy",
-            data_schema=self.add_suggested_values_to_schema(
-                vol.Schema({vol.Optional(CONF_CAPTURES): TextSelector(TextSelectorConfig(multiline=True))}),
-                {CONF_CAPTURES: text},
-            ),
-            description_placeholders={"share_url": url},
-        )
+        return self._sharing_form("share_improvement", url, with_captures, text)
 
     async def async_step_share_improvement_copy(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Back from sharing an improvement copied by hand."""
+        """Share an improvement whose capture file is copied by hand."""
         return await self.async_step_share_improvement(user_input)
 
     async def async_step_undo_improvement(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -350,6 +627,8 @@ class IrlingoOptionsFlow(RecordingSteps, OptionsFlow):
         """The changes."""
         if self._improving is not None:
             return await self.async_step_improve_menu()
+        if self._saved_settings is not None:
+            return await self.async_step_climate_menu()
         return self.async_show_menu(
             step_id="menu",
             menu_options=["add_keys", "rerecord_key", "rename_key", "delete_keys", "carrier", "share", "delete_remote"],
@@ -485,29 +764,59 @@ class IrlingoOptionsFlow(RecordingSteps, OptionsFlow):
         )
 
     async def async_step_share(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """The capture file to copy, and a link to the form sharing it, with
-        the remote's name and keys filled in, and the capture file when it fits."""
-        if user_input is not None:
-            return await self.async_step_menu()
+        """Share the remote: the Share button opens the form on GitHub with
+        the remote's name, keys and capture file filled in; a capture file
+        too long for the link is shown, to be copied into the form."""
+        if user_input is not None and self._share_url:
+            return self._open_sharing_form()
         assert self._recording is not None
-        recording = Recording(self._header, self._codes, self._toggles, self._frequency, self._measured_before)
+        recording: Recording | SettingsRecording = Recording(
+            self._header, self._codes, self._toggles, self._frequency, self._measured_before
+        )
+        if self._saved_settings is not None:
+            recording = self._saved_settings
         types = self._remote.get("types")
         types = [t for t in types if isinstance(t, str)] if isinstance(types, list) else []
         text = with_types(recording.text(), types)
         url, with_captures = share_url(self._recording, [key for key, _ in self._codes], text, types)
+        return self._sharing_form("share", url, with_captures, text)
+
+    async def async_step_share_copy(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Share a remote whose capture file is copied by hand."""
+        return await self.async_step_share(user_input)
+
+    def _sharing_form(self, step_id: str, url: str, with_captures: bool, text: str) -> ConfigFlowResult:
+        """The sharing dialog; its Share button opens the form on GitHub."""
+        self._share_url = url
+        if with_captures:
+            return self.async_show_form(step_id=step_id, data_schema=vol.Schema({}))
         return self.async_show_form(
-            # A capture file too long for the link has to be copied into the form
-            step_id="share" if with_captures else "share_copy",
+            step_id=f"{step_id}_copy",
             data_schema=self.add_suggested_values_to_schema(
                 vol.Schema({vol.Optional(CONF_CAPTURES): TextSelector(TextSelectorConfig(multiline=True))}),
                 {CONF_CAPTURES: text},
             ),
-            description_placeholders={"share_url": url},
         )
 
-    async def async_step_share_copy(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Back from sharing a remote whose capture file is copied by hand."""
-        return await self.async_step_share(user_input)
+    def _open_sharing_form(self) -> ConfigFlowResult:
+        """Open the form on GitHub in a new tab. The frontend shows no text on
+        this step in an options dialog, so the flow goes on by itself to a
+        message linking to the form, in case the browser blocked the tab."""
+        self.hass.async_create_task(self._async_after_opening(), eager_start=False)
+        return self.async_external_step(step_id="share_open", url=self._share_url or "")
+
+    async def _async_after_opening(self) -> None:
+        await asyncio.sleep(SHARE_OPEN_DELAY)
+        with contextlib.suppress(UnknownFlow):
+            await self.hass.config_entries.options.async_configure(self.flow_id, {})
+
+    async def async_step_share_open(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """The form on GitHub is open."""
+        return self.async_external_step_done(next_step_id="shared")
+
+    async def async_step_shared(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Done: the form is submitted on GitHub."""
+        return self.async_abort(reason="shared", description_placeholders={"share_url": self._share_url or ""})
 
     async def async_step_delete_remote(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Delete the remote, its buttons and its files: they are moved to
@@ -544,6 +853,8 @@ class IrlingoOptionsFlow(RecordingSteps, OptionsFlow):
         return await self._async_save(frequency, dutycycle)
 
     async def _async_recorded(self, dutycycle: float) -> ConfigFlowResult:
+        if self._improving is not None and self._settings is not None:
+            return await self._async_improve_settings((self._frequency, dutycycle))
         if self._improving is not None:
             return await self._async_improve((self._frequency, dutycycle))
         return await self._async_save(self._frequency, dutycycle)
@@ -551,6 +862,8 @@ class IrlingoOptionsFlow(RecordingSteps, OptionsFlow):
     async def _async_save(self, frequency: int, dutycycle: float) -> ConfigFlowResult:
         """Make the remote of the keys again, save it and its captures, update
         the buttons of keys renamed or deleted, and reload the remote."""
+        if self._saved_settings is not None:
+            return await self._async_save_settings(frequency, dutycycle)
         self.async_remove()
         assert self._recording is not None
         description = str(self._remote.get("description") or self._recording)

@@ -319,6 +319,38 @@ The codes recorded are saved too, as
 [share them](https://github.com/mortenmathiasen/irlingo/issues/new?template=recorded_remote.yml):
 the next release then has the remote for everyone.
 
+#### Recording an air conditioner
+
+An air conditioner's remote sends all its settings with every press, so it is
+recorded one state at a time. Choose *Air conditioner or heat pump* as the
+type of device in *Record a remote*, then say what the remote sets: its modes
+(heat, cool, auto, dry, fan only), whether it has an on/off button (without
+one, off is a mode), the range of temperatures and the step, and the fan
+speeds as its display names them, e.g. `AUTO, LOW, MEDIUM, HIGH`.
+
+irlingo then asks for each state in turn, about 30 for a typical remote:
+*Set the remote to HEAT, 23 °C, fan AUTO*. Set the remote with its buttons,
+aimed at the receiver, and select *Next*: the code received last counts, so
+pressing a button a few times on the way is fine. It starts from heating at
+22 °C, changes one setting at a time (the modes, the temperatures up and
+down, the fan speeds), checks each other mode at another temperature and fan
+speed, and ends with off. A code of another length than the first, e.g.
+received in part, is asked for again. Swing, timers and other settings stay
+as they are on the remote, and the remote sends them so.
+
+ir2irlingo then makes the remote, with a feature for each setting and the
+remote's checksums, so that it sends combinations not recorded too, and checks
+that it sends each recorded code. The remote becomes a climate entity, see
+[Air conditioners](#air-conditioners). Its *Configure* records all the
+settings again, records one state again or one with a new value (e.g. a fan
+speed), changes the carrier, shares the remote or deletes it.
+
+The receiver must take an air conditioner's whole code: up to 600 marks and
+spaces, with pauses of up to 35 ms between its frames. irlingo's ready-made
+firmware does since 3.14.0; with your own ESPHome configuration, give the
+`remote_receiver` `idle: 40ms`, and on an ESP32 `rmt_symbols: 320` (on other
+chips `buffer_size: 4kB`), see [firmware/esp32-ir.yaml](../firmware/esp32-ir.yaml).
+
 #### Changing a recorded remote
 
 A recorded remote's entry has *Configure* (Settings → Devices & services →
@@ -333,21 +365,22 @@ irlingo → the remote → ⚙):
   `remote.send_command`, need the new name.
 - **Delete keys**, and their buttons.
 - **Change the carrier**: frequency and duty cycle.
-- **Share the remote**: the capture file to copy, and a link to the
+- **Share the remote**: the *Share* button opens the
   [sharing form](https://github.com/mortenmathiasen/irlingo/issues/new?template=recorded_remote.yml)
-  with the remote's manufacturer, model, type and keys filled in, and the capture
-  file too: as it is when it fits in the link (about 15 keys), else
-  compressed (about 45 keys), else the dialog says to copy it. Home Assistant sends nothing itself: open the link, and submit
-  the form on GitHub; the dialog's button only goes back to the menu.
-  irlingo's GitHub then makes the remote from the form and proposes it for the
-  next release, or answers which of irlingo's remotes already sends the codes.
+  in a new tab, with the remote's manufacturer, model, type and keys filled
+  in, and the capture file too: as it is when it fits in the link (about 15
+  keys), else compressed (about 45 keys), else the dialog shows it to copy
+  into the form. Home Assistant sends nothing itself: submit the form on
+  GitHub, signing in if asked. A GitHub Action then makes a pull request
+  adding the remote, so that it comes in a later release, or answers which
+  of irlingo's remotes already sends the codes.
 - **Delete the remote**, its buttons and the entry. Its files are moved to
   `config/irlingo/deleted/<manufacturer>`, from where they can be restored by
   hand.
 
 The capture file is the remote's source: each change rewrites it, makes the
 remote from it again as recording does, and reloads the remote. irlingo's
-own remotes with keys have *Configure* too, to improve them: see
+own remotes with keys, and its air conditioners, have *Configure* too, to improve them: see
 [Improving one of irlingo's remotes](#improving-one-of-irlingos-remotes).
 
 When irlingo has a remote sending the same codes as a recorded one, e.g. once
@@ -387,7 +420,7 @@ the `ir_carrier` receiver and the two sensors from
 [firmware/esp32-ir.yaml](../firmware/esp32-ir.yaml): any sensor of device
 class frequency on the receiver's device, and one in % named duty cycle, are
 used. The frequency is accurate to about 0.1 kHz; the duty cycle is an
-estimate. To record an air conditioner, use [ircapture](recording.md).
+estimate.
 
 ### Improving one of irlingo's remotes
 
@@ -408,6 +441,16 @@ With a receiver, *Configure* on a remote of irlingo's with keys improves it:
   (`tests/improvements`), so later changes cannot lose them.
 - **Undo the improvements**: use irlingo's remote again. The improved remote
   and the keys recorded are moved to `config/irlingo/deleted/<manufacturer>`.
+
+An air conditioner's remote of irlingo's is improved by states instead: in
+*Record a state*, choose the mode, temperature and fan speed you will set the
+remote to (type a value the lists lack, e.g. a fan speed TURBO), then set it.
+A state the remote sends right is confirmed. When another of irlingo's
+remotes sends every state recorded, in its own names, e.g. another variant of
+the manufacturer's remote, irlingo offers to use it instead. Otherwise a value
+the remote lacks is added to its setting, and a code it sends otherwise is
+corrected for the fewest settings that hold for all states recorded; its
+checksums are computed again.
 
 Nothing is removed from a remote: other devices may use the keys yours does
 not have. A new or corrected key is written with the remote's own symbols,
@@ -520,9 +563,11 @@ features:
 
 ## Limitations
 
-- Recording in Home Assistant records keys; it does not record air
-  conditioners or measure the carrier frequency. For those, use
-  [ircapture](recording.md) and [Managing remotes](remotes.md).
+- Recording an air conditioner needs a code per state in the form of one
+  setting changed from the first state; settings that change each other in
+  ways those codes do not show (e.g. Panasonic's 8/10 °C frost mode) are sent
+  as recorded only. Remotes pausing more than 100 ms within a code are not
+  recorded whole.
 - The infrared emitter must send the code's carrier frequency, as most do.
   The duty cycle is the emitter's own.
 - Codes needing more than 1024 pulses and spaces, e.g. some remotes made with

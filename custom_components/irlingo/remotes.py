@@ -15,6 +15,7 @@ import functools
 import json
 from pathlib import Path
 import time
+from typing import Any
 
 from .const import DEVICE_TYPES
 from .encoder import EncodeError, Remote
@@ -214,9 +215,29 @@ def delete_own_recording(name: str) -> Path | None:
     return folder
 
 
+def climate_remotes() -> list[tuple[str, dict[str, Any]]]:
+    """irlingo's air conditioner remotes, not the user's own: name and file."""
+    found = []
+    types = remote_types()
+    for path in sorted(remotes_dir().glob("*/*.json")):
+        name = f"{path.parent.name}/{path.stem}"
+        if "climate" not in types.get(name, []):
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(data, dict) and isinstance(data.get("features"), dict) and "mode" in data["features"]:
+            found.append((name, data))
+    return found
+
+
+@functools.cache
 @functools.cache
 def has_keys(name: str) -> bool:
-    """Whether one of irlingo's remotes has keys, so it can be improved."""
+    """Whether one of irlingo's remotes has keys or an air conditioner's
+    settings, so it can be improved. Kept: Home Assistant asks in its event
+    loop, after async_setup asked in the executor."""
     path = bundled_remote_path(name)
     if path is None:
         return False
@@ -224,7 +245,7 @@ def has_keys(name: str) -> bool:
         features = json.loads(path.read_text(encoding="utf-8")).get("features")
     except (OSError, ValueError, AttributeError):
         return False
-    return isinstance(features, dict) and isinstance(features.get("key"), dict)
+    return isinstance(features, dict) and (isinstance(features.get("key"), dict) or "mode" in features)
 
 
 def bundled_remote_path(name: str) -> Path | None:

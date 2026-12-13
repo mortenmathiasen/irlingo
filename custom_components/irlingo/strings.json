@@ -16,7 +16,10 @@
       "key_exists": "This name is taken by another key of the remote.",
       "cannot_derive": "The keys recorded make no remote yet: {error}.",
       "cannot_send": "The key could not be sent: {error}.",
-      "invalid_frequency": "Give the frequency in Hz, e.g. 38000."
+      "invalid_frequency": "Give the frequency in Hz, e.g. 38000.",
+      "invalid_settings": "Choose a mode, and a lowest temperature not above the highest (at most 60 temperatures).",
+      "no_setting_code": "Nothing received yet: set the remote to the state, aimed at the receiver, then select Next.",
+      "other_length": "This code's length differs from the first one's ({received} durations): it may have been received in part. Set the remote again, or select Next to keep it."
     },
     "progress": {
       "press_key": "Point the remote at the receiver {receiver} and briefly press a key. Waiting {seconds} seconds.",
@@ -179,6 +182,31 @@
           "frequency": "Most remotes use 38 kHz, Philips (RC5, RC6) 36 kHz, Sony 40 kHz. Choose one or type another, in Hz.",
           "duty_cycle": "The share of each carrier period the LED is on, usually 50 % or 33 %. Emitters in Home Assistant use their own; it is kept in the remote file, for irlingo's other ways of sending."
         }
+      },
+      "record_climate": {
+        "title": "What the remote sets",
+        "description": "An air conditioner's remote sends all its settings with every press, so it is recorded one state at a time: you set the remote to the state asked for and select Next, about 30 times. Swing and other settings stay as they are on the remote.",
+        "data": {
+          "modes": "Modes",
+          "power": "On/off button",
+          "min_temperature": "Lowest temperature",
+          "max_temperature": "Highest temperature",
+          "temperature_step": "Temperature step",
+          "fans": "Fan speeds"
+        },
+        "data_description": {
+          "modes": "The modes the remote can set.",
+          "power": "The remote has a button that turns the air conditioner on and off, keeping the mode. Without one, off is a mode.",
+          "min_temperature": "As the remote's display shows it.",
+          "max_temperature": "As the remote's display shows it.",
+          "temperature_step": "How much one press changes the temperature.",
+          "fans": "The fan speeds the remote's display shows, in order, separated by commas. Empty for a remote without fan speeds."
+        }
+      },
+      "record_setting": {
+        "title": "Set the remote: {number} of {total}",
+        "description": "Set the remote to **{state}** (changed: {changed}), aimed at the receiver, then select **Next**. The code received last counts, so pressing a button more than once is fine.",
+        "submit": "Next"
       }
     }
   },
@@ -191,7 +219,9 @@
       "remote_deleted": "The remote and its buttons are deleted. Its files are in {folder}, to restore them by hand.",
       "cannot_improve": "This remote cannot be improved: {error}.",
       "improved": "Done. {summary} The buttons follow the remote, and Share the improvements sends them to irlingo.",
-      "improvement_undone": "irlingo's remote is used again. The improvement is in {folder}, to restore it by hand."
+      "improvement_undone": "irlingo's remote is used again. The improvement is in {folder}, to restore it by hand.",
+      "shared": "The form is open on GitHub in a new tab: submit it there, signing in if asked. No tab? [Open the form]({share_url}).",
+      "switched": "The air conditioner now uses irlingo's {remote}."
     },
     "error": {
       "invalid_key": "Give the key a name.",
@@ -200,7 +230,10 @@
       "cannot_send": "The key could not be sent: {error}.",
       "invalid_frequency": "Give the frequency in Hz, e.g. 38000.",
       "keep_a_key": "A remote keeps at least one key; delete the remote instead.",
-      "not_confirmed": "Tick the box to delete the remote."
+      "not_confirmed": "Tick the box to delete the remote.",
+      "invalid_settings": "Choose a mode, and a lowest temperature not above the highest (at most 60 temperatures).",
+      "no_setting_code": "Nothing received yet: set the remote to the state, aimed at the receiver, then select Next.",
+      "other_length": "This code's length differs from the first one's ({received} durations): it may have been received in part. Set the remote again, or select Next to keep it."
     },
     "progress": {
       "press_key": "Point the remote at the receiver {receiver} and briefly press a key. Waiting {seconds} seconds.",
@@ -208,8 +241,8 @@
     },
     "step": {
       "menu": {
-        "title": "Change {remote}",
-        "description": "{count} keys: {keys}. The remote is made again from its recorded codes after each change, and its buttons follow.",
+        "title": "Change the remote",
+        "description": "{remote}: {count} keys: {keys}. The remote is made again from its recorded codes after each change, and its buttons follow.",
         "menu_options": {
           "add_keys": "Record more keys",
           "rerecord_key": "Record a key again",
@@ -218,6 +251,53 @@
           "carrier": "Change the carrier",
           "share": "Share the remote",
           "delete_remote": "Delete the remote"
+        }
+      },
+      "climate_menu": {
+        "title": "Change the air conditioner's remote",
+        "description": "{remote}: {count} states recorded. The remote is made again from them after each change.",
+        "menu_options": {
+          "record_settings": "Record all settings again",
+          "record_one_setting": "Record one state",
+          "carrier": "Change the carrier",
+          "share": "Share the remote",
+          "delete_remote": "Delete the remote"
+        }
+      },
+      "record_settings": {
+        "title": "Record all settings again",
+        "description": "Choose the receiver and say what the remote sets; you then set the remote to each state asked for.",
+        "data": {
+          "infrared_receiver_entity_id": "Infrared receiver",
+          "modes": "Modes",
+          "power": "On/off button",
+          "min_temperature": "Lowest temperature",
+          "max_temperature": "Highest temperature",
+          "temperature_step": "Temperature step",
+          "fans": "Fan speeds"
+        },
+        "data_description": {
+          "infrared_receiver_entity_id": "The infrared receiver entity to record with.",
+          "modes": "The modes the remote can set.",
+          "power": "The remote has a button that turns the air conditioner on and off, keeping the mode. Without one, off is a mode.",
+          "min_temperature": "As the remote's display shows it.",
+          "max_temperature": "As the remote's display shows it.",
+          "temperature_step": "How much one press changes the temperature.",
+          "fans": "The fan speeds the remote's display shows, in order, separated by commas. Empty for a remote without fan speeds."
+        }
+      },
+      "record_one_setting": {
+        "title": "Record one state",
+        "description": "Choose the receiver and the state, e.g. a fan speed to add or a state the air conditioner does not take as sent. Type a value the list lacks. You then set the remote to it.",
+        "data": {
+          "infrared_receiver_entity_id": "Infrared receiver",
+          "power": "Power",
+          "mode": "Mode",
+          "temperature": "Temperature",
+          "fan": "Fan speed"
+        },
+        "data_description": {
+          "infrared_receiver_entity_id": "The infrared receiver entity to record with."
         }
       },
       "add_keys": {
@@ -314,33 +394,59 @@
       },
       "share": {
         "title": "Share the remote",
-        "description": "Home Assistant sends nothing itself: the remote is shared through a form on GitHub.\n\n1. **[Open the sharing form on GitHub]({share_url})**. It opens in a new tab, with the remote's manufacturer, model, keys and capture file filled in.\n2. Optionally, say what each key does.\n3. Submit the form on GitHub, signing in if asked. irlingo then makes a pull request adding the remote, so that it comes in a later release.\n\nThe button below only takes you back to the menu.",
-        "data": {
-          "captures": "Capture file"
-        },
-        "data_description": {
-          "captures": "The capture file, as the form has it."
-        },
-        "submit": "Back to the menu"
+        "description": "**Share** opens a form on GitHub, filled in. Submit it there, signing in if asked. irlingo then adds the remote in a later release.",
+        "submit": "Share"
       },
       "share_copy": {
         "title": "Share the remote",
-        "description": "Home Assistant sends nothing itself: the remote is shared through a form on GitHub.\n\n1. Copy the capture file in the box below: it is too long to go along in the link.\n2. **[Open the sharing form on GitHub]({share_url})**. It opens in a new tab, with the remote's manufacturer, model and keys filled in. Paste the capture file into its *Capture file* field.\n3. Optionally, say what each key does.\n4. Submit the form on GitHub, signing in if asked. irlingo then makes a pull request adding the remote, so that it comes in a later release.\n\nThe button below only takes you back to the menu.",
+        "description": "The capture file is too long for the link: copy it below, press **Share**, and paste it into the form's *Capture file* field. irlingo then adds the remote in a later release.",
         "data": {
           "captures": "Capture file"
         },
-        "data_description": {
-          "captures": "Copy all of it into the form's Capture file field."
-        },
-        "submit": "Back to the menu"
+        "submit": "Share"
+      },
+      "share_open": {
+        "title": "Share",
+        "description": "Opening the form on GitHub."
       },
       "improve_menu": {
-        "title": "Improve {remote}",
+        "title": "Improve the remote",
         "description": "Record keys of your real remote to improve irlingo's {remote}: keys it lacks are added, keys it sends otherwise are corrected, keys it sends right are confirmed, and a carrier measured with a carrier sensor replaces its own. Nothing is removed. Your improved remote takes the place of irlingo's here until a release has the improvement; share it so that it does.\n\nKeys recorded: {keys}.",
         "menu_options": {
           "improve_keys": "Record keys",
           "share_improvement": "Share the improvements",
           "undo_improvement": "Undo the improvements"
+        }
+      },
+      "improve_climate_menu": {
+        "title": "Improve the remote",
+        "description": "Record states of your real remote to check irlingo's {remote}: states it sends right are confirmed; if another of irlingo's remotes sends them all, you can switch to it; otherwise states it sends otherwise are corrected and values it lacks added. Your improved remote takes the place of irlingo's here until a release has the improvement; share it so that it does.\n\nStates recorded: {count}.",
+        "menu_options": {
+          "improve_settings": "Record a state",
+          "share_improvement": "Share the improvements",
+          "undo_improvement": "Undo the improvements"
+        }
+      },
+      "improve_settings": {
+        "title": "Record a state",
+        "description": "Choose the receiver and the state you will set the remote to, as its display shows it. Type a value the list lacks.",
+        "data": {
+          "infrared_receiver_entity_id": "Infrared receiver",
+          "power": "Power",
+          "mode": "Mode",
+          "temperature": "Temperature",
+          "fan": "Fan speed"
+        },
+        "data_description": {
+          "infrared_receiver_entity_id": "The infrared receiver entity to record with."
+        }
+      },
+      "climate_alternative": {
+        "title": "Another remote fits",
+        "description": "irlingo's **{alternative}** sends all {count} states you recorded, as recorded; {remote} does not. {summary}",
+        "menu_options": {
+          "use_alternative": "Use the other remote",
+          "keep_improvement": "Keep this remote, improved"
         }
       },
       "improve_keys": {
@@ -357,25 +463,16 @@
       },
       "share_improvement": {
         "title": "Share the improvements",
-        "description": "Home Assistant sends nothing itself: the remote is shared through a form on GitHub.\n\n1. **[Open the sharing form on GitHub]({share_url})**. It opens in a new tab, with the remote and the keys recorded filled in.\n2. Optionally, say what each key does.\n3. Submit the form on GitHub, signing in if asked. irlingo then makes a pull request improving the remote, so that a later release has it.\n\nThe button below only takes you back to the menu.",
-        "data": {
-          "captures": "Capture file"
-        },
-        "data_description": {
-          "captures": "The capture file, as the form has it."
-        },
-        "submit": "Back to the menu"
+        "description": "**Share** opens a form on GitHub, filled in. Submit it there, signing in if asked. irlingo then improves the remote in a later release.",
+        "submit": "Share"
       },
       "share_improvement_copy": {
         "title": "Share the improvements",
-        "description": "Home Assistant sends nothing itself: the remote is shared through a form on GitHub.\n\n1. Copy the capture file in the box below: it is too long to go along in the link.\n2. **[Open the sharing form on GitHub]({share_url})**. It opens in a new tab, with the remote and the keys recorded filled in. Paste the capture file into its *Capture file* field.\n3. Optionally, say what each key does.\n4. Submit the form on GitHub, signing in if asked. irlingo then makes a pull request improving the remote, so that a later release has it.\n\nThe button below only takes you back to the menu.",
+        "description": "The capture file is too long for the link: copy it below, press **Share**, and paste it into the form's *Capture file* field. irlingo then improves the remote in a later release.",
         "data": {
           "captures": "Capture file"
         },
-        "data_description": {
-          "captures": "Copy all of it into the form's Capture file field."
-        },
-        "submit": "Back to the menu"
+        "submit": "Share"
       },
       "undo_improvement": {
         "title": "Undo the improvements",
@@ -390,6 +487,35 @@
         "data": {
           "confirm": "Delete the remote"
         }
+      },
+      "record_carrier": {
+        "title": "Carrier",
+        "description": "The receiver does not measure the carrier, so it is filled in with what most of irlingo's {count} remotes of {manufacturer} use: {frequency} Hz, {duty_cycle} %; 38 kHz and 50 % when it has none. Change them if you know your remote's. A TSMP receiver on irlingo's ESP32 firmware measures them, see the documentation.",
+        "data": {
+          "frequency": "Carrier frequency (Hz)",
+          "duty_cycle": "Duty cycle"
+        },
+        "data_description": {
+          "frequency": "Most remotes use 38 kHz, Philips (RC5, RC6) 36 kHz, Sony 40 kHz. Choose one or type another, in Hz.",
+          "duty_cycle": "The share of each carrier period the LED is on, usually 50 % or 33 %. Emitters in Home Assistant use their own; it is kept in the remote file, for irlingo's other ways of sending."
+        }
+      },
+      "record_carrier_measured": {
+        "title": "Carrier",
+        "description": "The carrier was measured during {measured} key presses: {frequency} Hz, duty cycle {duty_cycle} %. The frequency is accurate to about 0.1 kHz, the duty cycle an estimate. Change them if you know better.",
+        "data": {
+          "frequency": "Carrier frequency (Hz)",
+          "duty_cycle": "Duty cycle"
+        },
+        "data_description": {
+          "frequency": "Most remotes use 38 kHz, Philips (RC5, RC6) 36 kHz, Sony 40 kHz. Choose one or type another, in Hz.",
+          "duty_cycle": "The share of each carrier period the LED is on, usually 50 % or 33 %. Emitters in Home Assistant use their own; it is kept in the remote file, for irlingo's other ways of sending."
+        }
+      },
+      "record_setting": {
+        "title": "Set the remote: {number} of {total}",
+        "description": "Set the remote to **{state}** (changed: {changed}), aimed at the receiver, then select **Next**. The code received last counts, so pressing a button more than once is fine.",
+        "submit": "Next"
       }
     }
   },
@@ -421,6 +547,15 @@
         "36000": "36 kHz (Philips: RC5, RC6)",
         "40000": "40 kHz (Sony)",
         "56000": "56 kHz"
+      }
+    },
+    "modes": {
+      "options": {
+        "heat": "Heat",
+        "cool": "Cool",
+        "auto": "Auto",
+        "dry": "Dry",
+        "fan": "Fan only"
       }
     }
   },

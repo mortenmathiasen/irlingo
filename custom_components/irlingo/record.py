@@ -42,6 +42,18 @@ def received_code(timings: Sequence[int]) -> list[int] | None:
     return durations if len(durations) >= MIN_DURATIONS else None
 
 
+# An air conditioner's code may have pauses this long (µs) between its
+# frames, e.g. Daikin's 35 ms; it sends one code per press, without repeats.
+SETTINGS_GAP = 100000
+
+
+def received_settings(timings: Sequence[int]) -> list[int] | None:
+    """The durations of a code an air conditioner's remote sent, frames and
+    pauses between them, or None when it is too short."""
+    durations = first_frame(timings, SETTINGS_GAP, None)
+    return durations if len(durations) >= MIN_DURATIONS else None
+
+
 def same_code(first: Sequence[int], second: Sequence[int]) -> bool:
     """Whether two received codes are the same code."""
     return len(first) == len(second) and all(
@@ -121,6 +133,139 @@ def parse_captures(text: str) -> Recording:
     if not recording.codes:
         raise RecordError("the captures have no keys")
     return recording
+
+
+# The features of an air conditioner's settings, in the order recorded
+SETTINGS = ("power", "mode", "temperature", "fan")
+
+
+@dataclass
+class SettingsRecording:
+    """An air conditioner's remote recorded setting by setting: each code
+    with the settings its remote showed (power, mode, temperature, fan)."""
+
+    header: str
+    states: list[tuple[dict[str, str], list[int]]] = field(default_factory=list)
+    frequency: int = FREQUENCY
+    measured: tuple[int, float] | None = None
+
+    def text(self) -> str:
+        """The capture file."""
+        extra: dict[str, Any] = {"frequency": self.frequency}
+        if self.measured is not None:
+            extra |= {"measured_frequency": self.measured[0], "measured_dutycycle": self.measured[1]}
+        lines = [f"# {self.header}"]
+        lines += [json.dumps({"features": state, "durations": list(code)} | extra) for state, code in self.states]
+        return "\n".join(lines) + "\n"
+
+    def put(self, state: dict[str, str], code: list[int]) -> None:
+        """Keep the code of these settings, in place of one recorded before."""
+        self.states = [(s, c) for s, c in self.states if s != state]
+        self.states.append((dict(state), list(code)))
+
+
+def is_settings(text: str) -> bool:
+    """Whether a capture file has an air conditioner's settings, not keys."""
+    for line in text.splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            try:
+                features = json.loads(line).get("features")
+            except (ValueError, AttributeError):
+                return False
+            return isinstance(features, dict) and list(features) != ["key"]
+    return False
+
+
+def parse_settings(text: str) -> SettingsRecording:
+    """A capture file of an air conditioner's settings, as
+    SettingsRecording.text writes it."""
+    recording = SettingsRecording(header="")
+    for line in text.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if line.startswith("#"):
+            recording.header = recording.header or line[1:].strip()
+            continue
+        try:
+            data = json.loads(line)
+            features = {str(k): str(v) for k, v in data["features"].items()}
+            durations = [int(d) for d in data["durations"]]
+        except (ValueError, KeyError, TypeError, AttributeError) as err:
+            raise RecordError(f"a line of the captures cannot be read: {err}") from err
+        if "key" in features:
+            raise RecordError("the captures are of keys, not settings")
+        recording.frequency = int(data.get("frequency", recording.frequency))
+        if "measured_frequency" in data:
+            recording.measured = (int(data["measured_frequency"]), float(data.get("measured_dutycycle", DUTYCYCLE)))
+        recording.put(features, durations)
+    if not recording.states:
+        raise RecordError("the captures have no settings")
+    return recording
+
+
+def describe(state: Mapping[str, str]) -> str:
+    """Settings as a remote's display shows them, e.g. HEAT, 22 °C, fan AUTO."""
+    if state.get("power") == "OFF":
+        return "off"
+    parts = []
+    if "mode" in state:
+        parts.append(state["mode"])
+    if "temperature" in state:
+        parts.append(f"{state['temperature']} °C")
+    if "fan" in state:
+        parts.append(f"fan {state['fan']}")
+    parts += [f"{name} {value}" for name, value in state.items() if name not in SETTINGS]
+    return ", ".join(parts)
+
+
+def derive_settings_remote(
+    states: Sequence[tuple[Mapping[str, str], Sequence[int]]],
+    description: str,
+    frequency: int = FREQUENCY,
+    dutycycle: float = DUTYCYCLE,
+) -> str:
+    """The remote file of an air conditioner's recorded settings, as
+    ir2irlingo writes it: one feature per setting, each code the overlay of
+    the settings' values, as the climate entity sends them. Codes it cannot
+    explain are sent as recorded. Raises RecordError when the remote does
+    not send each code's durations within ir2irlingo's tolerance."""
+    ir2irlingo = _ir2irlingo()
+    captures = [
+        {
+            "features": {name: state[name] for name in sorted(state, key=_setting_order)},
+            "durations": list(durations),
+            "frequency": frequency,
+            "where": describe(state),
+        }
+        for state, durations in states
+    ]
+    remote: dict[str, Any] | None = None
+    error = ""
+    for fallback in (False, True):
+        try:
+            remote, failures = ir2irlingo.build_remote(captures, description, dutycycle, fallback=fallback)
+        except ir2irlingo.Ir2IrlingoError as err:
+            remote, error = None, str(err)
+            continue
+        if not failures:
+            break
+        settings = "; ".join(capture["where"] for capture, _, _ in failures[:5])
+        remote, error = None, f"the remote does not send the codes of {settings}"
+    if remote is None:
+        raise RecordError(error)
+    missed = ir2irlingo.check_remote(remote, captures)
+    if missed:
+        settings = "; ".join(capture["where"] for capture in missed[:5])
+        raise RecordError(f"the remote does not send the durations of {settings}")
+    ordered: dict[str, Any] = {"description": remote.pop("description"), "types": ["climate"]}
+    ordered.update(remote)
+    return ir2irlingo.to_json(ordered) + "\n"
+
+
+def _setting_order(name: str) -> tuple[int, str]:
+    return (SETTINGS.index(name) if name in SETTINGS else len(SETTINGS), name)
 
 
 def derive_remote(

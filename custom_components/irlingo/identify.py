@@ -47,11 +47,11 @@ LONGEST = 512
 INDEX = "identify.json"
 
 
-def first_frame(timings: Iterable[int], gap: int = FRAME_GAPS[0]) -> list[int]:
+def first_frame(timings: Iterable[int], gap: int = FRAME_GAPS[0], longest: int | None = LONGEST) -> list[int]:
     """The durations of the first frame of a code given as timings (marks
     positive, spaces negative, in µs): from a mark to the last mark before a
     long space. A frame too short to identify anything, such as a lone pulse
-    before the code, is skipped."""
+    before the code, is skipped. At most longest durations are kept."""
     frames: list[list[int]] = [[]]
     for value in timings:
         frame = frames[-1]
@@ -69,7 +69,7 @@ def first_frame(timings: Iterable[int], gap: int = FRAME_GAPS[0]) -> list[int]:
         if len(frame) % 2 == 0 and frame:
             frame.pop()  # a trailing space
     first = next((frame for frame in frames if len(frame) >= MIN_DURATIONS), frames[0])
-    return first[:LONGEST]
+    return first[:longest]
 
 
 def _groups(values: Sequence[int]) -> dict[int, int]:

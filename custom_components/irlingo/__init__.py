@@ -22,11 +22,13 @@ from homeassistant.helpers.typing import ConfigType
 from .const import CONF_INFRARED_EMITTER_ENTITY_ID, CONF_REMOTE, DOMAIN
 from .device import IrlingoDevice, climate_mapping
 from .encoder import EncodeError
-from .improve import ImproveError, improve as improve_remote
-from .record import RecordError, parse_captures
+from .improve import ImproveError, alternatives, improve as improve_remote, improve_settings
+from .record import RecordError, is_settings, parse_captures, parse_settings
 from .released import find_released
 from .remotes import (
     bundled_remote_path,
+    climate_remotes,
+    has_keys,
     improvement,
     is_improved,
     load_remote,
@@ -47,6 +49,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the actions, and find the user's own remotes."""
     set_config_dir(hass.config.config_dir)
     async_setup_services(hass)
+    # Whether each remote has options, read here, out of the event loop
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        if CONF_REMOTE in entry.data:
+            await hass.async_add_executor_job(has_keys, entry.data[CONF_REMOTE])
     return True
 
 
@@ -91,15 +97,19 @@ async def _async_check_improved(hass: HomeAssistant, entry: IrlingoConfigEntry) 
 
 
 def _improvement_released(name: str) -> bool:
-    """Whether irlingo's remote sends every key recorded to improve it."""
+    """Whether irlingo's remote sends every key or state recorded to improve it."""
     path, text = bundled_remote_path(name), improvement(name)
     if path is None or text is None:
         return False
     try:
-        result = improve_remote(json.loads(path.read_text(encoding="utf-8")), name, parse_captures(text))
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if is_settings(text):
+            result = improve_settings(data, name, parse_settings(text))
+        else:
+            result = improve_remote(data, name, parse_captures(text))
     except (OSError, ValueError, RecordError, ImproveError):
         return False
-    return not result.changed and not result.same_as
+    return not result.changed and not result.same_as and not result.unmatched
 
 
 async def _async_check_released(hass: HomeAssistant, entry: IrlingoConfigEntry) -> None:
@@ -129,7 +139,11 @@ def _released(name: str) -> tuple[str, dict[str, str]] | None:
     if paths is None:
         return None
     try:
-        recording = parse_captures(paths[1].read_text(encoding="utf-8"))
+        text = paths[1].read_text(encoding="utf-8")
+        if is_settings(text):
+            found = alternatives(climate_remotes(), parse_settings(text))
+            return (found[0], {}) if found else None
+        recording = parse_captures(text)
     except (OSError, RecordError):
         return None
     return find_released(recording.codes)

@@ -76,17 +76,22 @@ def capture_lines(tmp_path: Path) -> list[dict]:
     return [json.loads(line) for line in text.splitlines() if not line.startswith("#")]
 
 
-async def test_only_recorded_remotes(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> None:
-    """A remote of irlingo's has no options; a recorded one has."""
+async def test_which_remotes_have_options(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> None:
+    """A recorded remote has options, and irlingo's remotes with keys, to
+    improve them; air conditioners have none."""
     entry = await record_candles(hass, receiver, tmp_path)
     assert entry.supports_options
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "manufacturer"})
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"manufacturer": "sony"})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_REMOTE: "sony/RM-ED011", CONF_INFRARED_EMITTER_ENTITY_ID: EMITTER}
-    )
-    assert not result["result"].supports_options
+    for remote, options in (("sony/RM-ED011", True), ("panasonic/hvac_panasonic", False)):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "manufacturer"})
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"manufacturer": remote.split("/")[0]}
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_REMOTE: remote, CONF_INFRARED_EMITTER_ENTITY_ID: EMITTER}
+        )
+        await hass.async_block_till_done()
+        assert result["result"].supports_options is options, remote
 
 
 async def test_add_keys(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> None:
@@ -287,4 +292,6 @@ async def test_released_remote(hass: HomeAssistant, emitter, receiver, tmp_path:
     assert button(hass, entry, "ON") == on
     await push(hass, on)
     assert_sends(emitter.commands[-1].get_raw_timings(), CANDLES, "ON")
-    assert not entry.supports_options  # irlingo's remote now
+    # irlingo's remote now: it can be improved, no longer changed
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["step_id"] == "improve_menu"

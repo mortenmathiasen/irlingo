@@ -175,7 +175,7 @@ also runs when `tools/build_site.py` or the workflow changes on `master`, or by
 hand. To build the website locally:
 
 ```
-tools/build_site.py --version 3.12.0 -o _site
+tools/build_site.py --version 3.13.0 -o _site
 ```
 
 Its `install.html` installs the release's ready-made ESP32 firmware from the
@@ -223,9 +223,9 @@ The 44 air conditioner remotes for arduino-heatpumpir's models were derived with
 
 Update `VERSION` in `CMakeLists.txt` and `version` in `custom_components/irlingo/manifest.json` (CI fails when they differ), and in `firmware/*.yaml` the `project:` `version` and the `@v<version>` of `package_import_url` (the release's `firmware` job fails when they differ), commit, and push a matching signed tag:
 ```
-git commit -S -m "Release 3.12.0"
-git tag -s v3.12.0 -m "irlingo 3.12.0"
-git push origin master v3.12.0
+git commit -S -m "Release 3.13.0"
+git tag -s v3.13.0 -m "irlingo 3.13.0"
+git push origin master v3.13.0
 ```
 
 GitHub Actions then runs all tests, builds the packages for every Raspberry Pi architecture, the archive of all remotes (`irlingo-remotes-<version>.tar.gz`), the API documentation (`irlingo-api-docs-<version>.tar.gz`), the Home Assistant integration (`irlingo-homeassistant.zip`) and the ready-made firmware (see [Ready-made firmware](#ready-made-firmware)), and publishes them with checksums as a GitHub release.
@@ -245,4 +245,4 @@ and add the same public key to your GitHub account as a **signing key**
 `gh ssh-key add ~/.ssh/id_ed25519.pub --type signing`). To check a signature
 locally, list your key in an allowed signers file
 (`git config --global gpg.ssh.allowedSignersFile ~/.ssh/allowed_signers`) and
-run `git verify-tag v3.12.0`.
+run `git verify-tag v3.13.0`.

@@ -16,14 +16,12 @@ In Home Assistant, a heat pump becomes a thermostat and a TV a remote on the das
 
 ![A thermostat card for a heat pump, set to heat at 10 °C, and a TV card with power, volume, input, home, channel and arrow buttons, on a Home Assistant dashboard](https://github.com/mortenmathiasen/irlingo/blob/master/doc/home-assistant-cards.png?raw=true)
 
-## What's new in 3.12.0
+## What's new in 3.13.0
 
-- **An IR blaster without YAML**: irlingo's ready-made firmware turns a Tuya IR blaster or an ESP32 into an infrared emitter and receiver for Home Assistant: flash it, enter your Wi-Fi, and Home Assistant finds it. The ESP32 installs from the browser on [Install an IR blaster or an ESP32](https://mortenmathiasen.github.io/irlingo/install.html). The blue LED shows the Wi-Fi and Home Assistant state.
-- **Recording a remote always works**: each key is pressed twice, so a code received in part is not kept; RC5 and RC6 remotes, which send two codes in turn, are recorded with both; keys whose codes ir2irlingo cannot explain are kept as recorded. *Test a key* sends a key to the device before the remote is saved.
-- **The carrier**: filled in with the frequency and duty cycle most of irlingo's remotes of the manufacturer use, or measured by a TSMP receiver on the ESP32 firmware; both can be changed.
-- **Change and share recorded remotes**: *Configure* records more keys or a key again, renames or deletes keys (buttons keep their entity ids), changes the carrier, deletes the remote, and *Share the remote* fills in the sharing form. Shared recordings become pull requests by themselves, and a repair offers irlingo's own remote once a release has it.
+- **Improve irlingo's remotes**: with a receiver, *Configure* on one of irlingo's remotes records keys of your real remote: keys it lacks are added as buttons, keys it sends otherwise are corrected, keys it sends right are confirmed, and a measured carrier replaces its own. *Share the improvements* proposes them for the next release, which then has them for everyone; until then your improved remote is used.
+- **Sharing made clear**: *Share the remote* says that the form on GitHub sends the remote, fills in its manufacturer, model, type and keys, and carries the capture file in the link, compressed when it is long; the form asks for the buttons' descriptions only optionally.
 
-3.11.0 added finding a remote with a key press, recording remotes in Home Assistant, your own remotes in `config/irlingo/remotes/` and the irlingo website.
+3.12.0 brought the ready-made IR blaster firmware, recording that always works, the carrier measured or the manufacturer's, and changing and sharing recorded remotes. 3.11.0 added finding a remote with a key press and recording remotes in Home Assistant.
 
 All releases and their changes: [releases](https://github.com/mortenmathiasen/irlingo/releases).
 
@@ -60,7 +58,7 @@ The buttons open your own Home Assistant; the first time, they ask for its addre
 
    ```yaml
    external_components:
-     - source: github://mortenmathiasen/irlingo@v3.12.0
+     - source: github://mortenmathiasen/irlingo@v3.13.0
        components: [irlingo]
 
    remote_transmitter:
@@ -88,7 +86,7 @@ More in [irlingo on ESPHome](doc/esphome.md): buttons, automations and the suppo
 2. **Install the package** for your Pi from the [latest release](https://github.com/mortenmathiasen/irlingo/releases/latest), e.g. on a 64-bit Pi (see [Installation](doc/installation.md) for which one):
 
    ```
-   sudo apt install ./irlingo_3.12.0_aarch64.deb
+   sudo apt install ./irlingo_3.13.0_aarch64.deb
    ```
 
 3. **Enable the kernel IR transmitter** for the GPIO pin of the LED and reboot:

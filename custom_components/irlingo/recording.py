@@ -104,6 +104,14 @@ class RecordingSteps(FlowHandler):
         self._tester: str | None = None
         self._test_toggled = False
         self._tested: str | None = None
+        # the measured carrier frequency is rounded to this many Hz
+        self._carrier_step = 1000
+        # a key named again replaces the code recorded for it (improving a remote)
+        self._replace_keys = False
+
+    def _suggest_key(self, code: list[int]) -> tuple[str | None, str]:
+        """A name for a key just recorded, and a note about its code."""
+        return None, ""
 
     async def _async_recorded(self, dutycycle: float) -> ConfigFlowResult:
         """Make the remote of the keys recorded, at self._frequency and this
@@ -218,7 +226,8 @@ class RecordingSteps(FlowHandler):
         those measured, else the manufacturer's usual ones."""
         frequencies = [f for f in self._measured["frequency"] if MIN_FREQUENCY <= f <= MAX_FREQUENCY]
         duties = [d for d in self._measured["duty"] if 1 <= d <= 99]
-        frequency = round(median(frequencies) / 1000) * 1000 if frequencies else self._usual[0]
+        step = self._carrier_step
+        frequency = round(median(frequencies) / step) * step if frequencies else self._usual[0]
         dutycycle = round(median(duties)) / 100 if duties else self._usual[1]
         return frequency, dutycycle
 
@@ -334,19 +343,25 @@ class RecordingSteps(FlowHandler):
             key = user_input[CONF_KEY].strip()
             if not key:
                 errors[CONF_KEY] = "invalid_key"
-            elif any(key == name for name, _ in self._codes):
+            elif any(key == name for name, _ in self._codes) and not self._replace_keys:
                 errors[CONF_KEY] = "key_exists"
             else:
+                self._codes = [(name, code) for name, code in self._codes if name != key]
                 self._codes.append((key, self._presses[0]))
+                self._toggles.pop(key, None)
                 if self._toggled is not None:
                     self._toggles[key] = self._toggled
                 self._presses, self._toggled = [], None
                 return await self.async_step_record_next()
+        suggestion, note = self._suggest_key(self._presses[0]) if self._presses else (None, "")
         return self.async_show_form(
             step_id="record_key",
-            data_schema=vol.Schema({vol.Required(CONF_KEY): TextSelector()}),
+            data_schema=self.add_suggested_values_to_schema(
+                vol.Schema({vol.Required(CONF_KEY): TextSelector()}),
+                user_input or ({CONF_KEY: suggestion} if suggestion else {}),
+            ),
             errors=errors,
-            description_placeholders={"count": str(len(self._codes) + 1)},
+            description_placeholders={"count": str(len(self._codes) + 1), "note": note},
         )
 
     def _record_menu(self) -> list[str]:

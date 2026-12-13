@@ -9,6 +9,9 @@ gives a dashboard card for a remote.
 
 from __future__ import annotations
 
+import json
+import logging
+
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
@@ -19,14 +22,25 @@ from homeassistant.helpers.typing import ConfigType
 from .const import CONF_INFRARED_EMITTER_ENTITY_ID, CONF_REMOTE, DOMAIN
 from .device import IrlingoDevice, climate_mapping
 from .encoder import EncodeError
+from .improve import ImproveError, improve as improve_remote
 from .record import RecordError, parse_captures
 from .released import find_released
-from .remotes import load_remote, own_recording, set_config_dir
+from .remotes import (
+    bundled_remote_path,
+    improvement,
+    is_improved,
+    load_remote,
+    own_recording,
+    set_config_dir,
+    undo_improvement,
+)
 from .services import async_setup_services
 
 type IrlingoConfigEntry = ConfigEntry[IrlingoDevice]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+_LOGGER = logging.getLogger(__name__)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -58,7 +72,34 @@ async def async_setup_entry(hass: HomeAssistant, entry: IrlingoConfigEntry) -> b
     await hass.config_entries.async_forward_entry_setups(entry, platforms_for(device))
     if await hass.async_add_executor_job(own_recording, entry.data[CONF_REMOTE]) is not None:
         entry.async_create_background_task(hass, _async_check_released(hass, entry), "irlingo released remote")
+    elif await hass.async_add_executor_job(is_improved, entry.data[CONF_REMOTE]):
+        entry.async_create_background_task(hass, _async_check_improved(hass, entry), "irlingo improved remote")
     return True
+
+
+async def _async_check_improved(hass: HomeAssistant, entry: IrlingoConfigEntry) -> None:
+    """Use irlingo's remote again once it has the improvement, e.g. after a
+    release with the shared improvement."""
+    name = entry.data[CONF_REMOTE]
+    if not await hass.async_add_executor_job(_improvement_released, name):
+        return
+    await hass.async_add_executor_job(undo_improvement, name)
+    _LOGGER.info("irlingo's %s now has the improvement recorded for it: using it again", name)
+    for other in hass.config_entries.async_entries(DOMAIN):
+        if other.data.get(CONF_REMOTE) == name:
+            hass.config_entries.async_schedule_reload(other.entry_id)
+
+
+def _improvement_released(name: str) -> bool:
+    """Whether irlingo's remote sends every key recorded to improve it."""
+    path, text = bundled_remote_path(name), improvement(name)
+    if path is None or text is None:
+        return False
+    try:
+        result = improve_remote(json.loads(path.read_text(encoding="utf-8")), name, parse_captures(text))
+    except (OSError, ValueError, RecordError, ImproveError):
+        return False
+    return not result.changed and not result.same_as
 
 
 async def _async_check_released(hass: HomeAssistant, entry: IrlingoConfigEntry) -> None:

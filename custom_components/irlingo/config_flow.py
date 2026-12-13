@@ -94,9 +94,12 @@ class IrlingoConfigFlow(RecordingSteps, ConfigFlow, domain=DOMAIN):
     @classmethod
     @callback
     def async_supports_options_flow(cls, config_entry: ConfigEntry) -> bool:
-        """Only remotes recorded in Home Assistant, or made from captures of the
-        user's own, can be changed."""
-        return own_recording(config_entry.data[CONF_REMOTE]) is not None
+        """Remotes recorded in Home Assistant, or made from captures of the
+        user's own, can be changed; irlingo's remotes with keys improved."""
+        if own_recording(config_entry.data[CONF_REMOTE]) is not None:
+            return True
+        device = getattr(config_entry, "runtime_data", None)
+        return device is not None and "key" in device.remote.features
 
     def __init__(self) -> None:
         """Start the flow."""

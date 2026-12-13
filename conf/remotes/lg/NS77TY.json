@@ -1,0 +1,124 @@
+{
+    "description": "lg NS77TY, recorded (issue #86)",
+    "types": ["audio"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 529, "space": 585},
+        "1": {"mark": 529, "space": 1701},
+        "H": {"mark": 4481, "space": 4519},
+        "W": {"mark": 571, "space": 585},
+        "A": {"mark": 571, "space": 1701}
+    },
+    "checksums": [
+        {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+    ],
+    "template": "H-00110100-00110100-00110010-11001101-0",
+    "features": {
+        "key": {"BLUETOOTH": "                    00110010           ", "...": "                    11000101           ", "UP": "                    11100101           ", "DOWN": "                    01100101           ", "LEFT": "                    00010101           ", "RIGHT": "                    10010101           ", "OK": "                    01010101           ", "SUBWOOFER": "                    00011001           ", "AUTOPAIR": "                    10100101           ", "POWER": "", "PLUS": "", "MINUS": "", "MUTE": "", "INPUT": "", "ZINEMA": ""}
+    },
+    "variants": [
+        {
+            "when": {"key": "POWER"},
+            "template": "H-0-WA-101-WW-0-WA-1-W-1-WWW-1-11-AWW-010000-1-A-1-W"
+        },
+        {
+            "when": {"key": "PLUS"},
+            "template": "H-00110-AW-0-W-01-1010-W-11-A-01-W-00-WWWAW-1-A-1-W"
+        },
+        {
+            "when": {"key": "MINUS"},
+            "template": "HWWAAWAWWW-0-AAWAWWWAAWAWWWAWWAW-11-AW"
+        },
+        {
+            "when": {"key": "MUTE"},
+            "template": "HW-01-A-01-WWWWA-1-WAW-0-AAAAAWWWW-0-WW-0-AAAW"
+        },
+        {
+            "when": {"key": "INPUT"},
+            "template": "H-001-A-01-W-00-W-1-AWAW-00-AWAW-0-W-1101-WA-1-AW-0"
+        },
+        {
+            "when": {"key": "ZINEMA"},
+            "template": "H-0011-W-1-W-000-11010011-11010-W-000-010-A-10"
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "POWER"},
+            "outcome": "H-0-WA-101-WW-0-WA-1-W-1-WWW-1-11-AWW-010000-1-A-1-W"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "PLUS"},
+            "outcome": "H-00110-AW-0-W-01-1010-W-11-A-01-W-00-WWWAW-1-A-1-W"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"key": "MINUS"},
+            "outcome": "HWWAAWAWWW-0-AAWAWWWAAWAWWWAWWAW-11-AW"
+        },
+        {
+            "description": "Capture 4",
+            "features": {"key": "MUTE"},
+            "outcome": "HW-01-A-01-WWWWA-1-WAW-0-AAAAAWWWW-0-WW-0-AAAW"
+        },
+        {
+            "description": "Capture 5",
+            "features": {"key": "INPUT"},
+            "outcome": "H-001-A-01-W-00-W-1-AWAW-00-AWAW-0-W-1101-WA-1-AW-0"
+        },
+        {
+            "description": "Capture 6",
+            "features": {"key": "ZINEMA"},
+            "outcome": "H-0011-W-1-W-000-11010011-11010-W-000-010-A-10"
+        },
+        {
+            "description": "Capture 7",
+            "features": {"key": "BLUETOOTH"},
+            "outcome": "H-00110100-00110100-00110010-11001101-0"
+        },
+        {
+            "description": "Capture 8",
+            "features": {"key": "..."},
+            "outcome": "H-00110100-00110100-11000101-00111010-0"
+        },
+        {
+            "description": "Capture 9",
+            "features": {"key": "UP"},
+            "outcome": "H-00110100-00110100-11100101-00011010-0"
+        },
+        {
+            "description": "Capture 10",
+            "features": {"key": "DOWN"},
+            "outcome": "H-00110100-00110100-01100101-10011010-0"
+        },
+        {
+            "description": "Capture 11",
+            "features": {"key": "LEFT"},
+            "outcome": "H-00110100-00110100-00010101-11101010-0"
+        },
+        {
+            "description": "Capture 12",
+            "features": {"key": "RIGHT"},
+            "outcome": "H-00110100-00110100-10010101-01101010-0"
+        },
+        {
+            "description": "Capture 13",
+            "features": {"key": "OK"},
+            "outcome": "H-00110100-00110100-01010101-10101010-0"
+        },
+        {
+            "description": "Capture 14",
+            "features": {"key": "SUBWOOFER"},
+            "outcome": "H-00110100-00110100-00011001-11100110-0"
+        },
+        {
+            "description": "Capture 15",
+            "features": {"key": "AUTOPAIR"},
+            "outcome": "H-00110100-00110100-10100101-01011010-0"
+        }
+    ]
+}

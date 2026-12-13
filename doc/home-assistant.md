@@ -130,22 +130,31 @@ Whichever way, the emitter should:
 
 ## Installing
 
-With [HACS](https://hacs.xyz/), which Home Assistant 2026.11 and newer have
-built in as the Marketplace:
+irlingo is in the default catalog of [HACS](https://hacs.xyz/), which Home
+Assistant 2026.11 and newer have built in as the Marketplace. The easiest way:
 
-1. Search for *irlingo* in HACS and download it.
-2. Restart Home Assistant.
+1. Click this button. It opens irlingo in HACS in your own Home Assistant; the
+   first time, it asks for your Home Assistant's address.
+
+   [![Open your Home Assistant instance and open irlingo in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mortenmathiasen&repository=irlingo&category=integration)
+
+   Or open HACS yourself and search for *irlingo*.
+2. Click *Download*, and download the latest version.
+3. Restart Home Assistant: Settings → System → the power button → Restart.
 
 Without HACS, download `irlingo-homeassistant.zip` from the
 [latest release](https://github.com/mortenmathiasen/irlingo/releases/latest),
 extract it into `config/custom_components/irlingo/` and restart Home Assistant.
 
-The integration carries every irlingo remote (about 2.7 MB), so it needs no
+The integration carries every irlingo remote (about 3.3 MB), so it needs no
 internet access afterwards.
 
 ## Adding a remote
 
-Settings → Devices & services → Add integration → *irlingo*:
+Click this button, or go to Settings → Devices & services → Add integration →
+*irlingo*:
+
+[![Open your Home Assistant instance and add irlingo.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=irlingo)
 
 1. Choose the manufacturer of your device. Or, to shorten the lists, filter
    the remotes by type of device first: an air conditioner, TV, set-top box,

@@ -149,6 +149,47 @@ class Recording(unittest.TestCase):
             json.loads(lines[1]), {"features": {"key": "ON"}, "durations": [9000, 4500, 560], "frequency": 38000}
         )
 
+    def test_keys_of_any_shape_are_sent_as_recorded(self):
+        """Keys ir2irlingo cannot explain by their features, a plain on/off
+        pattern and random pulses, make a remote too, which sends each key's
+        durations as recorded."""
+        rng = random.Random(5)
+        sony = [2400, 600, 1200, 600, 600, 600, 1200, 600, 600, 600, 600, 600, 1200]
+        codes = [
+            ("PATTERN", [500, 500] * 15 + [500]),
+            ("RANDOM", [rng.randint(300, 3000) for _ in range(31)]),
+            ("SONY", sony),
+            ("OTHER", [rng.randint(300, 3000) for _ in range(25)]),
+        ]
+        self.assert_sent_as_recorded(codes[:1])  # one kind of mark/space pair only
+        self.assert_sent_as_recorded(codes)
+
+    def assert_sent_as_recorded(self, codes):
+        made = encoder.Remote(json.loads(record.derive_remote(codes, "Odd keys", ["other"])), "my/odd")
+        for key, durations in codes:
+            sent = [abs(t) for t in made.timings(made.encode({"key": key}))]
+            self.assertEqual(len(sent), len(durations), key)
+            for a, b in zip(sent, durations, strict=True):
+                self.assertLessEqual(abs(a - b), 0.2 * max(a, b), key)
+
+    def test_keys_of_many_remotes_in_one_recording(self):
+        """Keys of different remotes, as a receiver reports them, recorded as
+        one remote: each is sent as recorded, also those ir2irlingo cannot
+        explain by its features."""
+        rng = random.Random(1)  # two of these need ir2irlingo's fallback
+        names = sorted(f"{p.parent.name}/{p.stem}" for p in REMOTES.glob("*/*.json"))
+        for _ in range(40):
+            codes = []
+            while len(codes) < rng.randint(2, 6):
+                remote = load(rng.choice(names))
+                if "key" not in remote.features:
+                    continue
+                key = rng.choice(list(remote.features["key"]))
+                durations = record.received_code(received(remote.timings(remote.encode({"key": key})), rng))
+                if durations and len(durations) <= 400:
+                    codes.append((f"K{len(codes)}", durations))
+            self.assert_sent_as_recorded(codes)
+
     def test_codes_making_no_remote(self):
         with self.assertRaises(record.RecordError):
             record.derive_remote([("A", [500] * 20), ("A", [900] * 21)], "Broken", ["other"])

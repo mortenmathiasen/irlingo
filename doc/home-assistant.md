@@ -252,6 +252,11 @@ When irlingo does not have your remote: Add integration → *irlingo* →
    `config/irlingo/remotes/<manufacturer>/<model>.json`. Then choose the
    emitter: each key becomes a button.
 
+Any keys make a remote, even keys of different remotes, or codes of no known
+protocol: keys whose codes ir2irlingo cannot explain by their features are
+kept as recorded, as with its `--fallback`. Each key is checked to send its
+recorded marks and spaces within 20 %.
+
 The codes recorded are saved too, as
 `config/irlingo/captures/<manufacturer>/<model>.jsonl`, in the format of
 [ircapture](recording.md). Please

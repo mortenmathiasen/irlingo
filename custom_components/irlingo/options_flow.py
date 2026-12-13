@@ -185,6 +185,8 @@ class IrlingoOptionsFlow(RecordingSteps, OptionsFlow):
         self._improving: str | None = None
         self._original: dict[str, Any] = {}
         self._improved_carrier: tuple[int, float] | None = None
+        # the form on GitHub sharing the remote, filled in
+        self._share_url: str | None = None
 
     @property
     def _entry(self) -> ConfigEntry:
@@ -275,9 +277,10 @@ class IrlingoOptionsFlow(RecordingSteps, OptionsFlow):
         return key, f"The remote's key {key} sends this code: keep the name to confirm it."
 
     async def async_step_share_improvement(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """The improvement's capture file, and a link to the form sharing it."""
-        if user_input is not None:
-            return await self.async_step_improve_menu()
+        """Share the improvement: as sharing a recorded remote, titled
+        Improved remote."""
+        if user_input is not None and self._share_url:
+            return self._open_sharing_form()
         assert self._improving is not None
         text = await self.hass.async_add_executor_job(improvement, self._improving) or ""
         types = self._original.get("types")
@@ -285,17 +288,10 @@ class IrlingoOptionsFlow(RecordingSteps, OptionsFlow):
         url, with_captures = share_url(
             self._improving, [key for key, _ in self._codes], text, types, title="Improved remote"
         )
-        return self.async_show_form(
-            step_id="share_improvement" if with_captures else "share_improvement_copy",
-            data_schema=self.add_suggested_values_to_schema(
-                vol.Schema({vol.Optional(CONF_CAPTURES): TextSelector(TextSelectorConfig(multiline=True))}),
-                {CONF_CAPTURES: text},
-            ),
-            description_placeholders={"share_url": url},
-        )
+        return self._sharing_form("share_improvement", url, with_captures, text)
 
     async def async_step_share_improvement_copy(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Back from sharing an improvement copied by hand."""
+        """Share an improvement whose capture file is copied by hand."""
         return await self.async_step_share_improvement(user_input)
 
     async def async_step_undo_improvement(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -485,29 +481,45 @@ class IrlingoOptionsFlow(RecordingSteps, OptionsFlow):
         )
 
     async def async_step_share(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """The capture file to copy, and a link to the form sharing it, with
-        the remote's name and keys filled in, and the capture file when it fits."""
-        if user_input is not None:
-            return await self.async_step_menu()
+        """Share the remote: the Share button opens the form on GitHub with
+        the remote's name, keys and capture file filled in; a capture file
+        too long for the link is shown, to be copied into the form."""
+        if user_input is not None and self._share_url:
+            return self._open_sharing_form()
         assert self._recording is not None
         recording = Recording(self._header, self._codes, self._toggles, self._frequency, self._measured_before)
         types = self._remote.get("types")
         types = [t for t in types if isinstance(t, str)] if isinstance(types, list) else []
         text = with_types(recording.text(), types)
         url, with_captures = share_url(self._recording, [key for key, _ in self._codes], text, types)
+        return self._sharing_form("share", url, with_captures, text)
+
+    async def async_step_share_copy(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Share a remote whose capture file is copied by hand."""
+        return await self.async_step_share(user_input)
+
+    def _sharing_form(self, step_id: str, url: str, with_captures: bool, text: str) -> ConfigFlowResult:
+        """The sharing dialog; its Share button opens the form on GitHub."""
+        self._share_url = url
+        if with_captures:
+            return self.async_show_form(step_id=step_id, data_schema=vol.Schema({}))
         return self.async_show_form(
-            # A capture file too long for the link has to be copied into the form
-            step_id="share" if with_captures else "share_copy",
+            step_id=f"{step_id}_copy",
             data_schema=self.add_suggested_values_to_schema(
                 vol.Schema({vol.Optional(CONF_CAPTURES): TextSelector(TextSelectorConfig(multiline=True))}),
                 {CONF_CAPTURES: text},
             ),
-            description_placeholders={"share_url": url},
         )
 
-    async def async_step_share_copy(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Back from sharing a remote whose capture file is copied by hand."""
-        return await self.async_step_share(user_input)
+    def _open_sharing_form(self) -> ConfigFlowResult:
+        """Open the form on GitHub in a new tab; the dialog links to it, in
+        case the browser blocked the tab."""
+        url = self._share_url or ""
+        return self.async_external_step(step_id="share_open", url=url, description_placeholders={"share_url": url})
+
+    async def async_step_share_open(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Not reached: the form on GitHub reports nothing back."""
+        return self.async_external_step_done(next_step_id="menu")
 
     async def async_step_delete_remote(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Delete the remote, its buttons and its files: they are moved to

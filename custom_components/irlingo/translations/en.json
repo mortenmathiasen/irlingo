@@ -208,8 +208,8 @@
     },
     "step": {
       "menu": {
-        "title": "Change {remote}",
-        "description": "{count} keys: {keys}. The remote is made again from its recorded codes after each change, and its buttons follow.",
+        "title": "Change the remote",
+        "description": "{remote}: {count} keys: {keys}. The remote is made again from its recorded codes after each change, and its buttons follow.",
         "menu_options": {
           "add_keys": "Record more keys",
           "rerecord_key": "Record a key again",
@@ -314,28 +314,23 @@
       },
       "share": {
         "title": "Share the remote",
-        "description": "Home Assistant sends nothing itself: the remote is shared through a form on GitHub.\n\n1. **[Open the sharing form on GitHub]({share_url})**. It opens in a new tab, with the remote's manufacturer, model, keys and capture file filled in.\n2. Optionally, say what each key does.\n3. Submit the form on GitHub, signing in if asked. irlingo then makes a pull request adding the remote, so that it comes in a later release.\n\nThe button below only takes you back to the menu.",
-        "data": {
-          "captures": "Capture file"
-        },
-        "data_description": {
-          "captures": "The capture file, as the form has it."
-        },
-        "submit": "Back to the menu"
+        "description": "**Share** opens a form on GitHub, filled in. Submit it there, signing in if asked. irlingo then adds the remote in a later release.",
+        "submit": "Share"
       },
       "share_copy": {
         "title": "Share the remote",
-        "description": "Home Assistant sends nothing itself: the remote is shared through a form on GitHub.\n\n1. Copy the capture file in the box below: it is too long to go along in the link.\n2. **[Open the sharing form on GitHub]({share_url})**. It opens in a new tab, with the remote's manufacturer, model and keys filled in. Paste the capture file into its *Capture file* field.\n3. Optionally, say what each key does.\n4. Submit the form on GitHub, signing in if asked. irlingo then makes a pull request adding the remote, so that it comes in a later release.\n\nThe button below only takes you back to the menu.",
+        "description": "The capture file is too long for the link: copy it below, press **Share**, and paste it into the form's *Capture file* field. irlingo then adds the remote in a later release.",
         "data": {
           "captures": "Capture file"
         },
-        "data_description": {
-          "captures": "Copy all of it into the form's Capture file field."
-        },
-        "submit": "Back to the menu"
+        "submit": "Share"
+      },
+      "share_open": {
+        "title": "Shared on GitHub",
+        "description": "The form opened in a new tab: submit it there, then close this dialog. If no tab opened, [open the form]({share_url})."
       },
       "improve_menu": {
-        "title": "Improve {remote}",
+        "title": "Improve the remote",
         "description": "Record keys of your real remote to improve irlingo's {remote}: keys it lacks are added, keys it sends otherwise are corrected, keys it sends right are confirmed, and a carrier measured with a carrier sensor replaces its own. Nothing is removed. Your improved remote takes the place of irlingo's here until a release has the improvement; share it so that it does.\n\nKeys recorded: {keys}.",
         "menu_options": {
           "improve_keys": "Record keys",
@@ -357,25 +352,16 @@
       },
       "share_improvement": {
         "title": "Share the improvements",
-        "description": "Home Assistant sends nothing itself: the remote is shared through a form on GitHub.\n\n1. **[Open the sharing form on GitHub]({share_url})**. It opens in a new tab, with the remote and the keys recorded filled in.\n2. Optionally, say what each key does.\n3. Submit the form on GitHub, signing in if asked. irlingo then makes a pull request improving the remote, so that a later release has it.\n\nThe button below only takes you back to the menu.",
-        "data": {
-          "captures": "Capture file"
-        },
-        "data_description": {
-          "captures": "The capture file, as the form has it."
-        },
-        "submit": "Back to the menu"
+        "description": "**Share** opens a form on GitHub, filled in. Submit it there, signing in if asked. irlingo then improves the remote in a later release.",
+        "submit": "Share"
       },
       "share_improvement_copy": {
         "title": "Share the improvements",
-        "description": "Home Assistant sends nothing itself: the remote is shared through a form on GitHub.\n\n1. Copy the capture file in the box below: it is too long to go along in the link.\n2. **[Open the sharing form on GitHub]({share_url})**. It opens in a new tab, with the remote and the keys recorded filled in. Paste the capture file into its *Capture file* field.\n3. Optionally, say what each key does.\n4. Submit the form on GitHub, signing in if asked. irlingo then makes a pull request improving the remote, so that a later release has it.\n\nThe button below only takes you back to the menu.",
+        "description": "The capture file is too long for the link: copy it below, press **Share**, and paste it into the form's *Capture file* field. irlingo then improves the remote in a later release.",
         "data": {
           "captures": "Capture file"
         },
-        "data_description": {
-          "captures": "Copy all of it into the form's Capture file field."
-        },
-        "submit": "Back to the menu"
+        "submit": "Share"
       },
       "undo_improvement": {
         "title": "Undo the improvements",

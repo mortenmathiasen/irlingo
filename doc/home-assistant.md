@@ -333,14 +333,14 @@ irlingo → the remote → ⚙):
   `remote.send_command`, need the new name.
 - **Delete keys**, and their buttons.
 - **Change the carrier**: frequency and duty cycle.
-- **Share the remote**: the capture file to copy, and a link to the
+- **Share the remote**: the *Share* button opens the
   [sharing form](https://github.com/mortenmathiasen/irlingo/issues/new?template=recorded_remote.yml)
-  with the remote's manufacturer, model, type and keys filled in, and the capture
-  file too: as it is when it fits in the link (about 15 keys), else
-  compressed (about 45 keys), else the dialog says to copy it. Home Assistant sends nothing itself: open the link, and submit
-  the form on GitHub; the dialog's button only goes back to the menu.
-  irlingo's GitHub then makes the remote from the form and proposes it for the
-  next release, or answers which of irlingo's remotes already sends the codes.
+  in a new tab, with the remote's manufacturer, model, type and keys filled
+  in, and the capture file too: as it is when it fits in the link (about 15
+  keys), else compressed (about 45 keys), else the dialog shows it to copy
+  into the form. Home Assistant sends nothing itself: submit the form on
+  GitHub, signing in if asked. A GitHub Action then makes a pull request
+  adding the remote, so that it comes in a later release.
 - **Delete the remote**, its buttons and the entry. Its files are moved to
   `config/irlingo/deleted/<manufacturer>`, from where they can be restored by
   hand.

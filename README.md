@@ -58,7 +58,7 @@ The buttons open your own Home Assistant; the first time, they ask for its addre
 
    ```yaml
    external_components:
-     - source: github://mortenmathiasen/irlingo@v3.13.1
+     - source: github://mortenmathiasen/irlingo@v3.13.2
        components: [irlingo]
 
    remote_transmitter:
@@ -86,7 +86,7 @@ More in [irlingo on ESPHome](doc/esphome.md): buttons, automations and the suppo
 2. **Install the package** for your Pi from the [latest release](https://github.com/mortenmathiasen/irlingo/releases/latest), e.g. on a 64-bit Pi (see [Installation](doc/installation.md) for which one):
 
    ```
-   sudo apt install ./irlingo_3.13.1_aarch64.deb
+   sudo apt install ./irlingo_3.13.2_aarch64.deb
    ```
 
 3. **Enable the kernel IR transmitter** for the GPIO pin of the LED and reboot:

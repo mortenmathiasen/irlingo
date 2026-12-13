@@ -13,7 +13,7 @@ esphome:
   name_add_mac_suffix: true
   project:
     name: mortenmathiasen.irlingo-tuya-ir-blaster
-    version: "3.13.1"
+    version: "3.13.2"
 
 bk72xx:
   board: generic-bk7231n-qfn32-tuya
@@ -36,7 +36,7 @@ web_server:
   version: 3
 
 dashboard_import:
-  package_import_url: github://mortenmathiasen/irlingo/firmware/tuya-ir-blaster.yaml@v3.13.1
+  package_import_url: github://mortenmathiasen/irlingo/firmware/tuya-ir-blaster.yaml@v3.13.2
   import_full_config: false
 
 remote_transmitter:

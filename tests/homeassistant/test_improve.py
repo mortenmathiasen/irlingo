@@ -195,13 +195,15 @@ async def test_improve_share_and_undo(hass: HomeAssistant, emitter, receiver, tm
     assert result["description_placeholders"]["keys"] == "ON, CANDLES"
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "share_improvement"})
     assert result["step_id"] == "share_improvement"
-    url = result["description_placeholders"]["share_url"]
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {})
+    assert result["type"] is FlowResultType.EXTERNAL_STEP
+    url = result["url"]
     assert "title=Improved%20remote:%20generic%20led_calendar_candle" in url
     carried = unquote(url.split("&captures=")[1])
     assert carried.startswith("# improves generic/led_calendar_candle")
     assert [k for k, _ in parse_captures(carried).codes] == ["ON", "CANDLES"]
-    result = await hass.config_entries.options.async_configure(result["flow_id"], {})
-    assert result["step_id"] == "improve_menu"
+    hass.config_entries.options.async_abort(result["flow_id"])  # the dialog closed
+    result = await improve_menu(hass, entry)
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "undo_improvement"})
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"confirm": False})
     assert result["errors"] == {"confirm": "not_confirmed"}
@@ -263,3 +265,12 @@ async def test_options_before_setup(hass: HomeAssistant, tmp_path: Path) -> None
         entry = MockConfigEntry(domain=DOMAIN, data={CONF_REMOTE: remote})
         entry.add_to_hass(hass)
         assert entry.supports_options is options, remote
+
+
+def test_menu_titles_without_placeholders() -> None:
+    """The frontend fills in no placeholders in a menu's title."""
+    strings = json.loads((Path(remotes.__file__).parent / "strings.json").read_text())
+    for section in ("config", "options"):
+        for step, texts in strings[section]["step"].items():
+            if "menu_options" in texts:
+                assert "{" not in texts.get("title", ""), step

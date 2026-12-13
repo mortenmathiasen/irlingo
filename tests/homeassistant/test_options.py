@@ -185,17 +185,30 @@ async def test_change_the_carrier(hass: HomeAssistant, emitter, receiver, tmp_pa
     assert emitter.commands[-1].modulation == 36000
 
 
+async def share(hass: HomeAssistant, entry, step: str = "share"):
+    """Open the sharing dialog and press Share: the dialog, and the step
+    opening the form on GitHub."""
+    form = await change(hass, entry, step)
+    assert form["type"] is FlowResultType.FORM
+    assert form["step_id"].startswith(step)
+    opened = await hass.config_entries.options.async_configure(form["flow_id"], {})
+    assert opened["type"] is FlowResultType.EXTERNAL_STEP
+    assert opened["step_id"] == "share_open"
+    assert opened["description_placeholders"] == {"share_url": opened["url"]}
+    return form, opened
+
+
 async def test_share(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> None:
-    """The capture file to copy, and the sharing form filled in."""
+    """Share opens the sharing form on GitHub, filled in."""
     entry = await record_candles(hass, receiver, tmp_path)
-    result = await change(hass, entry, "share")
-    assert result["step_id"] == "share"
+    form, opened = await share(hass, entry)
+    assert form["step_id"] == "share"
+    assert form["data_schema"].schema == {}  # nothing to copy
     saved = (tmp_path / "irlingo" / "captures" / "my_brand" / "LED_candles.jsonl").read_text()
     # the remote's types go along at the end of the first line
     first, rest = saved.split("\n", 1)
     captures = f"{first}; types: light\n{rest}"
-    assert suggested_values(result) == {"captures": captures}
-    url = result["description_placeholders"]["share_url"]
+    url = opened["url"]
     assert url.startswith("https://github.com/mortenmathiasen/irlingo/issues/new?template=recorded_remote.yml&")
     assert "title=Recorded%20remote:%20my_brand%20LED_candles" in url
     assert "&manufacturer=my_brand&device=LED_candles&type=light&buttons=ON:%20%0AOFF:%20&captures=" in url
@@ -207,14 +220,16 @@ async def test_share(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> 
     ]
     assert '"durations":[' in carried
     assert ",%22durations%22:[" not in url and "%2C" not in url
-    result = await hass.config_entries.options.async_configure(result["flow_id"], {"captures": captures})
-    assert result["step_id"] == "menu"
-    # The form is the way to share: the dialog says so, and its button only goes back
+    # The dialog's button is Share
     strings = json.loads((Path(__file__).parents[2] / "custom_components/irlingo/strings.json").read_text())
-    for step in ("share", "share_copy"):
-        share = strings["options"]["step"][step]
-        assert "**[Open the sharing form on GitHub]({share_url})**" in share["description"]
-        assert share["submit"] == "Back to the menu"
+    for step in ("share", "share_copy", "share_improvement", "share_improvement_copy"):
+        assert strings["options"]["step"][step]["submit"] == "Share"
+    assert "({share_url})" in strings["options"]["step"]["share_open"]["description"]
+
+
+def shared_captures(tmp_path: Path) -> str:
+    first, rest = (tmp_path / "irlingo" / "captures" / "my_brand" / "LED_candles.jsonl").read_text().split("\n", 1)
+    return f"{first}; types: light\n{rest}"
 
 
 async def test_share_compressed(
@@ -222,12 +237,12 @@ async def test_share_compressed(
 ) -> None:
     """A capture file too long for the link as it is goes along compressed."""
     entry = await record_candles(hass, receiver, tmp_path)
-    captures = suggested_values(await change(hass, entry, "share"))["captures"]
+    captures = shared_captures(tmp_path)
     plain, _ = options_flow.share_url("my_brand/LED_candles", ["ON", "OFF"], captures, ["light"])
     monkeypatch.setattr(options_flow, "MAX_URL", len(plain) - 1)
-    result = await change(hass, entry, "share")
-    assert result["step_id"] == "share"
-    url = result["description_placeholders"]["share_url"]
+    form, opened = await share(hass, entry)
+    assert form["step_id"] == "share"
+    url = opened["url"]
     assert len(url) < len(plain)
     carried = unquote(url.split("&captures=")[1]).splitlines()
     assert carried[0] == options_flow.COMPRESSED
@@ -239,17 +254,13 @@ async def test_share_compressed(
 async def test_share_a_long_capture_file(
     hass: HomeAssistant, emitter, receiver, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A capture file too long for the link is copied into the form by hand."""
+    """A capture file too long for the link is shown, to copy into the form."""
     entry = await record_candles(hass, receiver, tmp_path)
     monkeypatch.setattr(options_flow, "MAX_URL", 500)
-    result = await change(hass, entry, "share")
-    assert result["step_id"] == "share_copy"
-    assert "captures=" not in result["description_placeholders"]["share_url"]
-    assert result["description_placeholders"]["share_url"].endswith(
-        "&manufacturer=my_brand&device=LED_candles&type=light&buttons=ON:%20%0AOFF:%20"
-    )
-    result = await hass.config_entries.options.async_configure(result["flow_id"], {})
-    assert result["step_id"] == "menu"
+    form, opened = await share(hass, entry)
+    assert form["step_id"] == "share_copy"
+    assert suggested_values(form) == {"captures": shared_captures(tmp_path)}
+    assert opened["url"].endswith("&manufacturer=my_brand&device=LED_candles&type=light&buttons=ON:%20%0AOFF:%20")
 
 
 async def test_delete_the_remote(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> None:

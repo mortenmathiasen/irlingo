@@ -340,7 +340,8 @@ irlingo → the remote → ⚙):
   keys), else compressed (about 45 keys), else the dialog shows it to copy
   into the form. Home Assistant sends nothing itself: submit the form on
   GitHub, signing in if asked. A GitHub Action then makes a pull request
-  adding the remote, so that it comes in a later release.
+  adding the remote, so that it comes in a later release, or answers which
+  of irlingo's remotes already sends the codes.
 - **Delete the remote**, its buttons and the entry. Its files are moved to
   `config/irlingo/deleted/<manufacturer>`, from where they can be restored by
   hand.

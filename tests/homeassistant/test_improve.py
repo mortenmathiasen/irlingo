@@ -11,6 +11,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
 import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 from test_receiver import EMITTER, RECEIVER, assert_sends, press_key, received
 
 from custom_components.irlingo import improve, options_flow, remotes
@@ -252,3 +253,13 @@ async def test_released_improvement(hass: HomeAssistant, emitter, receiver, tmp_
     await hass.async_block_till_done()
     assert not improved.exists()
     assert "CANDLES" in entry.runtime_data.remote.features["key"]
+
+
+async def test_options_before_setup(hass: HomeAssistant, tmp_path: Path) -> None:
+    """Home Assistant asks whether an entry has options once, maybe before it
+    is set up, and keeps the answer."""
+    hass.config.config_dir = str(tmp_path)
+    for remote, options in ((SONY, True), ("panasonic/hvac_panasonic", False)):
+        entry = MockConfigEntry(domain=DOMAIN, data={CONF_REMOTE: remote})
+        entry.add_to_hass(hass)
+        assert entry.supports_options is options, remote

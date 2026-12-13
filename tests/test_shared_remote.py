@@ -93,6 +93,19 @@ class SharedRemoteTest(unittest.TestCase):
         summary, name = shared_remote.run(issue(compact))
         self.assertEqual(name, "acme/Box_5")
 
+    def test_compressed_capture_file(self):
+        # as Home Assistant's link carries a long one: compressed
+        import base64
+        import zlib
+        packed = base64.urlsafe_b64encode(zlib.compress(ODD.encode())).decode().rstrip("=")
+        body = issue("# irlingo capture file, compressed (zlib, base64url): the GitHub Action unpacks it\n"
+                     + "\n".join(packed[i:i + 76] for i in range(0, len(packed), 76)) + "\n")
+        summary, name = shared_remote.run(body)
+        self.assertEqual(name, "acme/Box_5")
+        self.assertEqual((self.root / "tests" / "ircapture" / "Box_5.jsonl").read_text(), ODD.strip() + "\n")
+        with self.assertRaisesRegex(shared_remote.SharedRemoteError, "cannot be unpacked"):
+            shared_remote.run(issue("# irlingo capture file, compressed (zlib, base64url)\nnot-zlib\n"))
+
     def test_name_from_the_remote_control(self):
         summary, name = shared_remote.run(issue(ODD.replace("acme Box_5, recorded in", "made in"), "Acme RC 12"))
         self.assertEqual(name, "acme/RC_12")

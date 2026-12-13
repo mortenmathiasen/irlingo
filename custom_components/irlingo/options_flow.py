@@ -5,9 +5,11 @@ rewrites it and makes the remote from it again, as recording does."""
 
 from __future__ import annotations
 
+import base64
 import json
 from typing import Any
 from urllib.parse import quote, urlencode
+import zlib
 
 from homeassistant.components.infrared import (
     DOMAIN as INFRARED_DOMAIN,
@@ -64,6 +66,17 @@ def _compact(captures: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+# The first line of a compressed capture file, which the GitHub Action unpacks
+COMPRESSED = "# irlingo capture file, compressed (zlib, base64url): the GitHub Action unpacks it"
+
+
+def compress(captures: str) -> str:
+    """The capture file compressed, in lines of 76 characters that links
+    carry as they are: less than half as long."""
+    packed = base64.urlsafe_b64encode(zlib.compress(captures.encode("utf-8"), 9)).decode("ascii").rstrip("=")
+    return "\n".join([COMPRESSED, *(packed[i : i + 76] for i in range(0, len(packed), 76))]) + "\n"
+
+
 def with_types(captures: str, types: list[str]) -> str:
     """The capture file with the remote's types at the end of its first
     line, for the remote made from the shared file."""
@@ -84,8 +97,13 @@ def share_url(name: str, keys: list[str], captures: str) -> tuple[str, bool]:
         "buttons": "\n".join(f"{key}: " for key in keys),
     }
     url = f"{SHARE_URL}&{urlencode(fields, quote_via=_quote)}"
-    with_captures = f"{url}&{urlencode({'captures': _compact(captures)}, quote_via=_quote)}"
-    return (with_captures, True) if len(with_captures) <= MAX_URL else (url, False)
+    # Readable when it fits, else compressed, else copied by hand
+    compact = _compact(captures)
+    for text in (compact, compress(compact)):
+        with_captures = f"{url}&{urlencode({'captures': text}, quote_via=_quote)}"
+        if len(with_captures) <= MAX_URL:
+            return with_captures, True
+    return url, False
 
 
 CONF_NEW_NAME = "new_name"

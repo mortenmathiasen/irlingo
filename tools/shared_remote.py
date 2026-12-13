@@ -12,6 +12,7 @@ writes "name=..." and "added=true|false" to $GITHUB_OUTPUT when set.
 """
 
 import argparse
+import base64
 import importlib.util
 import json
 import os
@@ -19,6 +20,7 @@ import re
 import sys
 import tempfile
 import types
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -95,6 +97,19 @@ def remote_types(header):
     return found or ["other"]
 
 
+def unpack(text):
+    """The capture file, unpacked when Home Assistant's link carried it
+    compressed: a first line saying so, then zlib in base64url."""
+    lines = text.strip().splitlines()
+    if not lines or not lines[0].startswith("# irlingo capture file, compressed"):
+        return text
+    packed = "".join(line.strip() for line in lines[1:])
+    try:
+        return zlib.decompress(base64.urlsafe_b64decode(packed + "=" * (-len(packed) % 4))).decode("utf-8").strip()
+    except (ValueError, zlib.error) as e:
+        raise SharedRemoteError("the compressed capture file cannot be unpacked: %s" % e)
+
+
 def unique_model(model):
     """The model, made unique among every manufacturer's remotes and the
     recordings in tests/ircapture."""
@@ -137,7 +152,7 @@ def derive(captures, description):
 def run(body, number=None):
     """(summary, name or None when nothing was added)"""
     fields = issue_fields(body)
-    text = fields.get("Capture file", "")
+    text = unpack(fields.get("Capture file", ""))
     if not text:
         raise SharedRemoteError("the issue has no capture file")
     with tempfile.TemporaryDirectory() as tmp:

@@ -1,8 +1,10 @@
 """Changing a recorded remote in its options flow."""
 
+import base64
 import json
 from pathlib import Path
 from urllib.parse import unquote
+import zlib
 
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
@@ -208,6 +210,25 @@ async def test_share(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> 
         share = strings["options"]["step"][step]
         assert "**[Open the sharing form on GitHub]({share_url})**" in share["description"]
         assert share["submit"] == "Back to the menu"
+
+
+async def test_share_compressed(
+    hass: HomeAssistant, emitter, receiver, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A capture file too long for the link as it is goes along compressed."""
+    entry = await record_candles(hass, receiver, tmp_path)
+    captures = suggested_values(await change(hass, entry, "share"))["captures"]
+    plain, _ = options_flow.share_url("my_brand/LED_candles", ["ON", "OFF"], captures)
+    monkeypatch.setattr(options_flow, "MAX_URL", len(plain) - 1)
+    result = await change(hass, entry, "share")
+    assert result["step_id"] == "share"
+    url = result["description_placeholders"]["share_url"]
+    assert len(url) < len(plain)
+    carried = unquote(url.split("&captures=")[1]).splitlines()
+    assert carried[0] == options_flow.COMPRESSED
+    packed = "".join(carried[1:])
+    unpacked = zlib.decompress(base64.urlsafe_b64decode(packed + "=" * (-len(packed) % 4))).decode()
+    assert unpacked == options_flow._compact(captures)
 
 
 async def test_share_a_long_capture_file(

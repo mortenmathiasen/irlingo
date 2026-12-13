@@ -188,6 +188,11 @@ async def test_share(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> 
     assert "title=Recorded%20remote%3A%20my_brand%20LED_candles" in url
     assert "buttons=ON%3A%20%0AOFF%3A%20" in url
     assert "captures=" in url  # short enough to go along
+    # The form is the way to share: the dialog says so, and its button only goes back
+    strings = json.loads((Path(__file__).parents[2] / "custom_components/irlingo/strings.json").read_text())
+    share = strings["options"]["step"]["share"]
+    assert "**[Open the sharing form on GitHub]({share_url})**" in share["description"]
+    assert share["submit"] == "Back to the menu"
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"captures": captures})
     assert result["step_id"] == "menu"
 

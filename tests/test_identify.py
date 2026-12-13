@@ -211,6 +211,21 @@ class Recording(unittest.TestCase):
                 sent = [abs(t) for t in made.timings(made.encode({"key": key}, toggled))]
                 self.assertTrue(record.same_code(sent, durations), (key, toggled))
 
+    def test_captures_read_back(self):
+        """A capture file written by recording reads back the same, toggled
+        codes and the carrier measured included."""
+        codes = [("ON", [9000, 4500, 560, 560, 560]), ("OFF", [9000, 4500, 560, 1690, 560])]
+        toggles = {"OFF": [9000, 4500, 1690, 560, 560]}
+        text = record.captures_text(codes, "My candles", 36000, toggles, (36085, 0.33))
+        recording = record.parse_captures(text)
+        self.assertEqual(recording.header, "My candles")
+        self.assertEqual(recording.codes, codes)
+        self.assertEqual(recording.toggles, toggles)
+        self.assertEqual((recording.frequency, recording.measured), (36000, (36085, 0.33)))
+        self.assertEqual(recording.text(), text)
+        with self.assertRaisesRegex(record.RecordError, "not of keys"):
+            record.parse_captures('{"features": {"mode": "HEAT"}, "durations": [1, 2]}\n')
+
     def test_same_code(self):
         code = [9000, 4500, 560, 560, 560, 1690, 560]
         self.assertTrue(record.same_code(code, [9300, 4300, 620, 500, 620, 1600, 610]))

@@ -185,5 +185,17 @@ def save_own_remote(name: str, text: str, captures: str) -> tuple[Path, Path]:
     return path, capture_path
 
 
+def own_recording(name: str) -> tuple[Path, Path] | None:
+    """The files of a remote of the user's own made from captures, e.g.
+    recorded in Home Assistant: the remote and its captures; None for others."""
+    own, captures_dir = own_remotes_dir(), own_captures_dir()
+    parts = name.split("/")
+    if own is None or captures_dir is None or len(parts) != 2 or not all(_is_safe_name(p) for p in parts):
+        return None
+    path = own / parts[0] / f"{parts[1]}.json"
+    capture_path = captures_dir / parts[0] / f"{parts[1]}.jsonl"
+    return (path, capture_path) if path.is_file() and capture_path.is_file() else None
+
+
 def _is_safe_name(part: str) -> bool:
     return bool(part) and part not in (".", "..") and "/" not in part and "\\" not in part

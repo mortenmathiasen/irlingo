@@ -319,6 +319,25 @@ The codes recorded are saved too, as
 [share them](https://github.com/mortenmathiasen/irlingo/issues/new?template=recorded_remote.yml):
 the next release then has the remote for everyone.
 
+#### Changing a recorded remote
+
+A recorded remote's entry has *Configure* (Settings → Devices & services →
+irlingo → the remote → ⚙):
+
+- **Record more keys**, with the same steps as recording: their buttons are
+  added.
+- **Record a key again**, e.g. one received badly: it keeps its name and
+  button.
+- **Rename a key**: its button keeps its entity id, so automations and
+  dashboards using it keep working; actions sending the key by name, as
+  `remote.send_command`, need the new name.
+- **Delete keys**, and their buttons.
+- **Change the carrier**: frequency and duty cycle.
+
+The capture file is the remote's source: each change rewrites it, makes the
+remote from it again as recording does, and reloads the remote. Remotes of
+irlingo's own have no *Configure*.
+
 #### The carrier
 
 The IR LED blinks at the carrier frequency during each mark, on for the duty

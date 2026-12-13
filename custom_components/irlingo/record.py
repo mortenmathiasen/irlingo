@@ -10,6 +10,7 @@ loaded from tools/.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
 import importlib.util
 import json
 from pathlib import Path
@@ -69,6 +70,57 @@ def captures_text(
             line = {"features": {"key": key}, "durations": list(toggles[key])} | extra | {"toggled": True}
             lines.append(json.dumps(line))
     return "\n".join(lines) + "\n"
+
+
+@dataclass
+class Recording:
+    """A remote recorded key by key, as its capture file has it."""
+
+    header: str
+    codes: list[tuple[str, list[int]]] = field(default_factory=list)
+    toggles: dict[str, list[int]] = field(default_factory=dict)
+    frequency: int = FREQUENCY
+    measured: tuple[int, float] | None = None
+
+    def key_names(self) -> list[str]:
+        """The keys, in their order."""
+        return [key for key, _ in self.codes]
+
+    def text(self) -> str:
+        """The capture file."""
+        return captures_text(self.codes, self.header, self.frequency, self.toggles, self.measured)
+
+
+def parse_captures(text: str) -> Recording:
+    """A capture file of keys, as captures_text writes it; raises RecordError
+    when it has captures of other features, e.g. of an air conditioner."""
+    recording = Recording(header="")
+    for line in text.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if line.startswith("#"):
+            recording.header = recording.header or line[1:].strip()
+            continue
+        try:
+            data = json.loads(line)
+            features = data["features"]
+            durations = [int(d) for d in data["durations"]]
+        except (ValueError, KeyError, TypeError) as err:
+            raise RecordError(f"a line of the captures cannot be read: {err}") from err
+        if not isinstance(features, dict) or list(features) != ["key"]:
+            raise RecordError("the captures are not of keys")
+        key = str(features["key"])
+        recording.frequency = int(data.get("frequency", recording.frequency))
+        if "measured_frequency" in data:
+            recording.measured = (int(data["measured_frequency"]), float(data.get("measured_dutycycle", DUTYCYCLE)))
+        if data.get("toggled") is True:
+            recording.toggles[key] = durations
+        elif key not in recording.key_names():
+            recording.codes.append((key, durations))
+    if not recording.codes:
+        raise RecordError("the captures have no keys")
+    return recording
 
 
 def derive_remote(

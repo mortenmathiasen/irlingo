@@ -57,6 +57,15 @@ The steps are also on [Install an IR blaster or an ESP32]({W}).
    [integration](home-assistant.md#adding-a-remote), or find and record them
    with the receiver.
 
+The blue LED shows how far the blaster has come:
+
+| LED | Meaning |
+|-----|---------|
+| fast blink | the setup hotspot is open, waiting for Wi-Fi settings |
+| slow blink | connecting to Wi-Fi, or Wi-Fi lost |
+| steady | on Wi-Fi, but Home Assistant is not connected yet |
+| off | connected to Home Assistant |
+
 ESPHome Builder then offers to *adopt* the blaster. Adopt it only to change
 its configuration, e.g. to put remotes on the blaster itself with the irlingo
 ESPHome component: the adopted configuration includes irlingo's, so it keeps
@@ -86,6 +95,7 @@ your own.
 | ESPHome board | `generic-bk7231n-qfn32-tuya` |
 | IR transmit pin | **P7**, active high (tested) |
 | IR receive pin | **P8**, active low (tested); not P24 as the factory configuration says. Not needed for sending |
+| Blue LED | **P24**, active high (tested); the factory configuration's `infrr=24` is the LED, not the receiver |
 
 Other BK7231N IR blasters are similar, but the pins can differ from unit to
 unit: if yours does not send, find the pin as in

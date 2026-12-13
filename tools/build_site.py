@@ -450,6 +450,8 @@ Join it with a phone; a page asks for your Wi-Fi network and its password.</li>
 <li><b>Remotes.</b> <a href="{HACS_URL}">Install irlingo from HACS</a>, then
 <a href="{ADD_URL}">add a remote</a>: choose it from the list, find it with a key press, or record it.</li>
 </ol>
+<p>The blue LED tells how far it has come: a fast blink while the hotspot is open, a slow blink while it
+connects to Wi-Fi, steady until Home Assistant connects, then off.</p>
 <p class="muted">ESPHome Builder shows the device as ready to <i>adopt</i>. That is only needed to change
 its configuration later; the adopted configuration keeps using irlingo's, so it stays up to date.</p>"""
 

@@ -62,3 +62,27 @@ infrared:
     name: IR receiver
     receiver_frequency: 38kHz
     remote_receiver_id: ir_rx
+
+# The status LED (blue on most ESP32 dev boards): fast blink while the setup hotspot is open,
+# slow blink while connecting to Wi-Fi, steady while Home Assistant is not
+# connected, off when all is well
+output:
+  - platform: gpio
+    id: status_led_output
+    pin: GPIO2
+
+interval:
+  - interval: 125ms
+    then:
+      - lambda: |-
+          static uint8_t tick = 0;
+          tick++;
+          bool on;
+          if (wifi::global_wifi_component->is_ap_active() && !wifi::global_wifi_component->is_connected()) {
+            on = tick % 2 == 0;
+          } else if (!wifi::global_wifi_component->is_connected()) {
+            on = tick / 4 % 2 == 0;
+          } else {
+            on = !api::global_api_server->is_connected();
+          }
+          id(status_led_output).set_state(on);

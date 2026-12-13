@@ -62,6 +62,10 @@ browser over USB:
    [Adding a remote](#adding-a-remote) and
    [Finding or recording a remote with a receiver](#finding-or-recording-a-remote-with-a-receiver).
 
+The blue LED, on the blaster and on most ESP32 boards (GPIO2), blinks fast
+while the hotspot is open, slowly while it connects to Wi-Fi, lights while
+Home Assistant is not connected yet, and goes off once it is.
+
 ESPHome Builder then offers to *adopt* the device. That is only needed to
 change its configuration, e.g. to put remotes on the device itself: the
 adopted configuration includes irlingo's from

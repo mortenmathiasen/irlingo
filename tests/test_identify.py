@@ -190,6 +190,33 @@ class Recording(unittest.TestCase):
                     codes.append((f"K{len(codes)}", durations))
             self.assert_sent_as_recorded(codes)
 
+    def test_a_remote_with_a_toggle_bit(self):
+        """An RC5 remote: each key's code on the other presses, often of
+        another length, is kept in the toggle section, and sent every other
+        press."""
+        remote = load("philips/28PT7207_Philips_28PT7207")
+        rng = random.Random(4)
+        keys = list(remote.features["key"])[:8]
+        codes, toggles = [], {}
+        for key in keys:
+            codes.append((key, record.received_code(received(remote.timings(remote.encode({"key": key})), rng))))
+            toggles[key] = record.received_code(received(remote.timings(remote.encode({"key": key}, True)), rng))
+        self.assertTrue(any(len(toggles[key]) != len(code) for key, code in codes))
+        data = json.loads(record.derive_remote(codes, "RC5", ["tv"], 36000, toggles))
+        self.assertEqual(data["frequency"], 36000)
+        self.assertEqual(list(data["toggle"]["key"]), keys)
+        made = encoder.Remote(data, "my/rc5")
+        for key, code in codes:
+            for toggled, durations in ((False, code), (True, toggles[key])):
+                sent = [abs(t) for t in made.timings(made.encode({"key": key}, toggled))]
+                self.assertTrue(record.same_code(sent, durations), (key, toggled))
+
+    def test_same_code(self):
+        code = [9000, 4500, 560, 560, 560, 1690, 560]
+        self.assertTrue(record.same_code(code, [9300, 4300, 620, 500, 620, 1600, 610]))
+        self.assertFalse(record.same_code(code, code[:-2]))
+        self.assertFalse(record.same_code(code, [9000, 4500, 560, 1690, 560, 1690, 560]))
+
     def test_codes_making_no_remote(self):
         with self.assertRaises(record.RecordError):
             record.derive_remote([("A", [500] * 20), ("A", [900] * 21)], "Broken", ["other"])

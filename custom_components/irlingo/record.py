@@ -9,7 +9,7 @@ loaded from tools/.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 import importlib.util
 import json
 from pathlib import Path
@@ -23,6 +23,9 @@ from .identify import MIN_DURATIONS, first_frame
 CODE_GAP = 20000
 # Receivers report no carrier; nearly all remotes use about 38 kHz.
 FREQUENCY = 38000
+# Two presses of a key send the same code when each duration is within this
+# of the other's (receivers are a few percent off, and add to marks)
+SAME_CODE = 0.25
 
 
 class RecordError(Exception):
@@ -36,25 +39,56 @@ def received_code(timings: Sequence[int]) -> list[int] | None:
     return durations if len(durations) >= MIN_DURATIONS else None
 
 
-def captures_text(codes: Sequence[tuple[str, Sequence[int]]], header: str) -> str:
-    """The codes as a capture file in tools/ircapture.py's format."""
-    lines = [f"# {header}"]
-    lines.extend(
-        json.dumps({"features": {"key": key}, "durations": list(durations), "frequency": FREQUENCY})
-        for key, durations in codes
+def same_code(first: Sequence[int], second: Sequence[int]) -> bool:
+    """Whether two received codes are the same code."""
+    return len(first) == len(second) and all(
+        abs(a - b) <= SAME_CODE * max(a, b) for a, b in zip(first, second, strict=True)
     )
+
+
+def captures_text(
+    codes: Sequence[tuple[str, Sequence[int]]],
+    header: str,
+    frequency: int = FREQUENCY,
+    toggles: Mapping[str, Sequence[int]] | None = None,
+) -> str:
+    """The codes as a capture file in tools/ircapture.py's format; a key's code
+    on the other presses of a remote with a toggle bit follows its code, marked
+    "toggled"."""
+    lines = [f"# {header}"]
+    for key, durations in codes:
+        lines.append(json.dumps({"features": {"key": key}, "durations": list(durations), "frequency": frequency}))
+        if toggles and key in toggles:
+            lines.append(
+                json.dumps(
+                    {"features": {"key": key}, "durations": list(toggles[key]), "frequency": frequency, "toggled": True}
+                )
+            )
     return "\n".join(lines) + "\n"
 
 
-def derive_remote(codes: Sequence[tuple[str, Sequence[int]]], description: str, types: list[str]) -> str:
-    """The remote file of the recorded codes, as ir2irlingo writes it. Codes
-    ir2irlingo cannot explain by their features are sent as recorded (its
-    fallback), so nearly any keys make a remote. Raises RecordError when the
-    remote does not send each code's durations within ir2irlingo's tolerance."""
+def derive_remote(
+    codes: Sequence[tuple[str, Sequence[int]]],
+    description: str,
+    types: list[str],
+    frequency: int = FREQUENCY,
+    toggles: Mapping[str, Sequence[int]] | None = None,
+) -> str:
+    """The remote file of the recorded codes, as ir2irlingo writes it.
+
+    Codes ir2irlingo cannot explain by their features are sent as recorded (its
+    fallback), so nearly any keys make a remote. toggles has, for the keys of a
+    remote with a toggle bit (RC5, RC6), the code of every other press: they go
+    in the remote's toggle section. Raises RecordError when the remote does not
+    send each code's durations within ir2irlingo's tolerance."""
     ir2irlingo = _ir2irlingo()
     captures = [
-        {"features": {"key": key}, "durations": list(durations), "frequency": FREQUENCY, "where": key}
+        {"features": {"key": key}, "durations": list(durations), "frequency": frequency, "where": key}
         for key, durations in codes
+    ]
+    captures += [
+        {"features": {"key": key}, "durations": list(durations), "frequency": frequency, "where": key, "toggled": True}
+        for key, durations in (toggles or {}).items()
     ]
     remote: dict[str, Any] | None = None
     error = ""

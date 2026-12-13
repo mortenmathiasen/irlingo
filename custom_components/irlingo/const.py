@@ -10,6 +10,7 @@ CONF_DEVICE_TYPE: Final = "device_type"
 CONF_INFRARED_EMITTER_ENTITY_ID: Final = "infrared_emitter_entity_id"
 CONF_INFRARED_RECEIVER_ENTITY_ID: Final = "infrared_receiver_entity_id"
 CONF_MODEL: Final = "model"
+CONF_FREQUENCY: Final = "frequency"
 CONF_KEY: Final = "key"
 
 # Where a recorded remote is shared, so the next release has it for everyone

@@ -204,6 +204,13 @@ ir2irlingo clusters the durations into symbols (`0`, `1`, headers, gaps), finds 
 
 It cannot handle: RC5/RC6 style (Manchester) coding, codes without a final stop mark, CRCs wider than one byte, and checksums or settings it cannot describe. For those, `--fallback` hard-codes the recorded codes it does not reproduce: record every combination, because only recorded combinations are then sent exactly. That can be tens of thousands of codes and a remote of several megabytes.
 
+A remote with a toggle bit (RC5, RC6) sends one of two codes in turn for each key. Mark the capture of a key's other code with `"toggled": true`, after its normal capture:
+```
+{"features": {"key": "POWER"}, "durations": [889, 889, 1778, ...]}
+{"features": {"key": "POWER"}, "durations": [889, 1778, 889, ...], "toggled": true}
+```
+The remote, of keys only, then sends every code as recorded, the toggled codes in its [toggle](remote-format.md#toggle) section. [Recording in Home Assistant](home-assistant.md#recording-a-remote) writes such captures for these remotes.
+
 ## Air conditioners supported by arduino-heatpumpir
 
 The [arduino-heatpumpir](https://github.com/ToniA/arduino-heatpumpir) library knows the protocols of 46 air conditioner and heat pump models, and irlingo has a remote for each of them, e.g. `daikin/hvac_daikin` or `mitsubishi/hvac_mitsubishi_fd` (the list is in [Usage](usage.md#setting-an-air-conditioner)). Each remote's description names the library's model. The 44 derived remotes ship with irlingo since 3.3.0; before that, only `hvac_nibe` and `hvac_carrier_nqv` did.

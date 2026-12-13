@@ -9,6 +9,10 @@ code per line, with the features (settings) the code was sent for:
 
 "durations" alternate mark and space in microseconds, starting with a mark;
 a trailing space may be left out. "frequency" is optional (default 38000).
+A remote with a toggle bit (RC5, RC6) sends another code on every other press
+of a key: a capture of that code has "toggled": true. Such a remote, of one
+feature (the keys), sends every code as recorded, the toggled codes in its
+toggle section.
 Blank lines and lines starting with # are skipped. Every capture names the
 same features.
 
@@ -85,6 +89,7 @@ def load_captures(paths):
                 "features": OrderedDict((str(k), str(v)) for k, v in features.items()),
                 "durations": [int(round(d)) for d in durations],
                 "frequency": int(data.get("frequency", 38000)),
+                "toggled": data.get("toggled") is True,
                 "where": where,
             })
     if not captures:
@@ -1009,11 +1014,14 @@ def _cycle(names, after):
         placed.update(ready)
 
 
-def encode(template, features, checksums, wanted, overrides=()):
-    """Encode like irlingo: overlay the features in their order, then the
+def encode(template, features, checksums, wanted, overrides=(), toggles=None):
+    """Encode like irlingo: overlay the features in their order (a value's
+    toggle code instead, if toggles are given and it has one), then the
     overrides whose features are all wanted, then checksums"""
     code = list(template)
-    overlays = [values.get(wanted.get(name)) for name, values in features.items()]
+    toggles = toggles or {}
+    overlays = [toggles.get(name, {}).get(wanted.get(name)) or values.get(wanted.get(name))
+                for name, values in features.items()]
     overlays += [o["code"] for o in overrides
                  if all(wanted.get(n) == v for n, v in o["when"].items())]
     for overlay in overlays:
@@ -1048,7 +1056,8 @@ def check_remote(remote, captures, tolerance=0.2):
     failures = []
     for c in captures:
         unknown = [n for n, v in c["features"].items() if v not in features.get(n, {})]
-        sent = pulses(encode_remote(remote, c["features"]), remote["symboldefinitions"])
+        sent = pulses(encode_remote(remote, c["features"], c.get("toggled", False)),
+                      remote["symboldefinitions"])
         recorded = c["durations"][:len(c["durations"]) // 2 * 2 + 1]  # without a final space
         if unknown or len(sent) != len(recorded) or any(
                 abs(a - b) > tolerance * max(a, b) for a, b in zip(sent, recorded)):
@@ -1187,11 +1196,53 @@ def select_definition(remote, wanted):
     return remote
 
 
-def encode_remote(remote, wanted):
-    """Encode like irlingo, including variants"""
+def build_toggle_remote(captures, description, dutycycle=0.5, tolerance=0.2):
+    """A remote with a toggle bit, sending every code as recorded: the
+    features' codes from the captures, the toggled codes in the toggle section.
+    Toggled codes are often longer or shorter (RC5 and RC6 send bits as
+    halves that merge), so the template is separators as long as the longest
+    code, and each code is padded with them."""
+    names = list(captures[0]["features"])
+    if len(names) != 1:
+        raise Ir2IrlingoError("a remote with a toggle bit is made of captures of one feature, "
+                              "e.g. key, not %s" % ", ".join(names))
+    name = names[0]
+    normal = OrderedDict()
+    for c in captures:
+        if not c.get("toggled"):
+            normal.setdefault(c["features"][name], c)
+    for c in captures:
+        if c.get("toggled") and c["features"][name] not in normal:
+            raise Ir2IrlingoError("%s: a toggled code of %s=%s, which has no other code"
+                               % (c["where"], name, c["features"][name]))
+    symbols, codes = derive_symbols(captures, tolerance)
+    length = max(len(code) for code in codes)
+    features, toggle = OrderedDict(), OrderedDict()
+    for c, code in zip(captures, codes):
+        target = toggle if c.get("toggled") else features
+        target.setdefault(c["features"][name], code.ljust(length, SEPARATOR))
+    definitions = OrderedDict([(SEPARATOR, {"mark": 0, "space": 0})])
+    definitions.update((n, {"mark": m, "space": sp}) for n, (m, sp) in symbols.items())
+    frequency = Counter(c["frequency"] for c in captures).most_common(1)[0][0]
+    return OrderedDict([
+        ("description", description),
+        ("frequency", frequency),
+        ("dutycycle", dutycycle),
+        ("symboldefinitions", definitions),
+        ("template", SEPARATOR * length),
+        ("features", {name: features}),
+        ("toggle", {name: toggle}),
+    ])
+
+
+def encode_remote(remote, wanted, toggled=False):
+    """Encode like irlingo, including variants and, on a toggled press, the
+    toggle section"""
     definition = select_definition(remote, wanted)
+    toggles = remote.get("toggle") if toggled and definition is remote else None
     return encode(definition["template"], definition.get("features", {}),
-                  definition.get("checksums", []), wanted, definition.get("overrides", []))
+                  definition.get("checksums", []), wanted, definition.get("overrides", []),
+                  toggles)
 
 
 def build_remote(captures, description, dutycycle=0.5, tolerance=0.2,
@@ -1199,7 +1250,11 @@ def build_remote(captures, description, dutycycle=0.5, tolerance=0.2,
     """Returns the remote and the captures it does not reproduce. Codes of
     different structures (e.g. a short power off code) become variants,
     selected by the feature values only their captures have. With fallback,
-    the codes of captures the remote does not reproduce are hard-coded."""
+    the codes of captures the remote does not reproduce are hard-coded.
+    Captures of toggled codes make a toggle remote."""
+    if any(c.get("toggled") for c in captures):
+        remote = build_toggle_remote(captures, description, dutycycle, tolerance)
+        return remote, [(c, "", "") for c in check_remote(remote, captures, tolerance)]
     symbols, codes = derive_symbols(captures, tolerance)
     if separators:
         codes = [add_separators(code) for code in codes]

@@ -13,10 +13,13 @@
       "invalid_name": "Give the manufacturer and the model a name.",
       "remote_exists": "irlingo already has a remote with this name; choose it, or give yours another name.",
       "invalid_key": "Give the key a name.",
-      "key_exists": "This name is taken by another key of the remote."
+      "key_exists": "This name is taken by another key of the remote.",
+      "cannot_derive": "The keys recorded make no remote yet: {error}.",
+      "cannot_send": "The key could not be sent: {error}."
     },
     "progress": {
-      "press_key": "Point the remote at the receiver {receiver} and briefly press a key. Waiting {seconds} seconds."
+      "press_key": "Point the remote at the receiver {receiver} and briefly press a key. Waiting {seconds} seconds.",
+      "press_again": "Briefly press the same key again. Two presses sending the same code show that it was received whole; a remote sending two codes in turn, as RC5 and RC6 remotes do, needs a third press. Waiting {seconds} seconds."
     },
     "create_entry": {
       "recorded": "The remote is saved as {remote_file}, and the codes it was made from as {capture_file}. Share it so that everyone with the same remote gets it in the next release: open {share_url} and paste the capture file."
@@ -87,17 +90,21 @@
       },
       "record": {
         "title": "Record a remote",
-        "description": "Name the remote and choose the infrared receiver. You then press its keys one by one and name each. The remote is saved in your configuration, in irlingo/remotes, where updates of the integration leave it.",
+        "description": "Name the remote and choose the infrared receiver. You then press each key twice and name it. With an emitter chosen here you can send the keys recorded to the device, to test them. The remote is saved in your configuration, in irlingo/remotes, where updates of the integration leave it.",
         "data": {
           "infrared_receiver_entity_id": "Infrared receiver",
           "manufacturer": "Manufacturer",
           "model": "Model",
-          "device_type": "Type of device"
+          "device_type": "Type of device",
+          "frequency": "Carrier frequency",
+          "infrared_emitter_entity_id": "Infrared emitter to test the keys with"
         },
         "data_description": {
           "infrared_receiver_entity_id": "The infrared receiver entity, e.g. of an ESPHome device with an IR receiver.",
           "manufacturer": "The brand on the remote, e.g. Sony; generic for a remote without one.",
-          "model": "The model printed on the remote, e.g. RM-ED011, or what it is, e.g. led_candles."
+          "model": "The model printed on the remote, e.g. RM-ED011, or what it is, e.g. led_candles.",
+          "frequency": "Receivers do not measure it. Most remotes use 38 kHz; Philips remotes (RC5, RC6) 36 kHz. If the device does not react to a key tested, try another.",
+          "infrared_emitter_entity_id": "Optional: an emitter pointed at the device, to send it the keys recorded before the remote is saved."
         }
       },
       "record_key": {
@@ -112,6 +119,31 @@
         "description": "{count} keys recorded: {keys}.",
         "menu_options": {
           "record_press": "Record another key",
+          "record_test": "Test a key",
+          "record_finish": "Done: make the remote"
+        }
+      },
+      "record_unclear": {
+        "title": "Press the key again",
+        "description": "The three presses sent three different codes. Record the key again: point the remote at the receiver, close by, and press the key briefly.",
+        "menu_options": {
+          "record_press": "Record the key again",
+          "record_finish": "Done: make the remote of the keys recorded"
+        }
+      },
+      "record_test": {
+        "title": "Test a key",
+        "description": "Send a recorded key through {emitter}, as the remote will send it, and check that the device reacts. A remote with a toggle bit sends its other code on every other test.",
+        "data": {
+          "key": "Key"
+        }
+      },
+      "record_tested": {
+        "title": "Key sent",
+        "description": "{key} was sent through {emitter}. If the device did not react, check that the emitter points at it; if it still does not, record the remote again with another carrier frequency.",
+        "menu_options": {
+          "record_press": "Record another key",
+          "record_test": "Test a key",
           "record_finish": "Done: make the remote"
         }
       },
@@ -147,6 +179,14 @@
         "fan": "Fan",
         "light": "Light",
         "other": "Other"
+      }
+    },
+    "frequency": {
+      "options": {
+        "38000": "38 kHz (most remotes)",
+        "36000": "36 kHz (Philips: RC5, RC6)",
+        "40000": "40 kHz (Sony)",
+        "56000": "56 kHz"
       }
     }
   },

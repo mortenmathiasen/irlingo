@@ -594,6 +594,36 @@ class MainTest(unittest.TestCase):
             remote = json.load(f)
         self.assertEqual("Test aircon", remote["description"])
 
+    def test_toggle_bit(self):
+        """Toggled codes, here a bit longer, go in the toggle section, and
+        both codes of every key are sent as recorded."""
+        rc5 = {"0": (900, 900), "1": (1800, 900), "A": (900, 1800)}
+        keys = {"POWER": ("1010010", "10A10A10"), "MUTE": ("1001100", "1A001A00")}
+        with open(self.captures, "w") as f:
+            for key, (code, toggled) in keys.items():
+                f.write(json.dumps({"features": {"key": key}, "durations": durations(code, rc5)}) + "\n")
+                f.write(json.dumps({"features": {"key": key}, "durations": durations(toggled, rc5),
+                                    "toggled": True}) + "\n")
+        result, out, err = self.run_main(self.captures, "-o", self.output)
+        self.assertEqual(0, result, err)
+        with open(self.output) as f:
+            remote = json.load(f)
+        self.assertEqual(["POWER", "MUTE"], list(remote["features"]["key"]))
+        self.assertEqual(["POWER", "MUTE"], list(remote["toggle"]["key"]))
+        for key, (code, toggled) in keys.items():
+            for on, recorded in ((False, code), (True, toggled)):
+                sent = ir2irlingo.pulses(ir2irlingo.encode_remote(remote, {"key": key}, on),
+                                         remote["symboldefinitions"])
+                self.assertEqual(durations(recorded, rc5), sent)
+
+    def test_toggled_code_alone(self):
+        with open(self.captures, "w") as f:
+            f.write(json.dumps({"features": {"key": "POWER"}, "durations": [900, 900, 1800],
+                                "toggled": True}) + "\n")
+        result, out, err = self.run_main(self.captures)
+        self.assertEqual(2, result)
+        self.assertIn("which has no other code", err)
+
     def test_standard_output(self):
         write_captures(self.captures, aircon_captures())
         result, out, err = self.run_main(self.captures, "--no-separators", "--tests", "0")

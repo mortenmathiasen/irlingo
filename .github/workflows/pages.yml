@@ -2,7 +2,8 @@ name: Website
 
 # Publishes https://mortenmathiasen.github.io/irlingo/ on GitHub Pages: the
 # website tools/build_site.py builds from the remotes of the latest release,
-# and in api/ that release's API documentation (its irlingo-api-docs asset).
+# in api/ that release's API documentation (its irlingo-api-docs asset), and
+# in firmware/ its ready-made ESP32 firmware for install.html.
 # On each release (CI's release job starts it), when the generator changes,
 # and by hand.
 
@@ -53,8 +54,22 @@ jobs:
         with:
           python-version: '3.13'
 
+      # The ready-made firmware, which install.html installs on an ESP32 from
+      # the browser; releases before 3.12.0 have none, and the page says so
+      - name: Ready-made firmware
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          mkdir firmware-images
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir firmware-images \
+            --pattern 'irlingo-tuya-ir-blaster-*' --pattern 'irlingo-esp32-ir-*' || true
+          ls -l firmware-images
+
       - name: Build
-        run: python generator/tools/build_site.py --version "${{ steps.release.outputs.tag }}" --remotes conf/remotes -o _site
+        run: >
+          python generator/tools/build_site.py --version "${{ steps.release.outputs.tag }}"
+          --remotes conf/remotes --firmware firmware-images -o _site
 
       - name: API documentation
         env:

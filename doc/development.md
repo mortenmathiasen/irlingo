@@ -3,6 +3,7 @@
 - [Source layout](#source-layout)
 - [Building and testing](#building-and-testing)
 - [Coverage](#coverage)
+- [Ready-made firmware](#ready-made-firmware)
 - [Continuous integration](#continuous-integration)
 - [Adding a remote to irlingo](#adding-a-remote-to-irlingo)
 - [Releases](#releases)
@@ -33,6 +34,8 @@ builds them as the libraries `irlingo_core` and `irlingo_linux`, with `src/log.c
 | `tools/lirc2irlingo.py` | the LIRC converter |
 | `tools/ir2irlingo.py` | derives remotes from recorded codes |
 | `tools/heatpumpir/` | records arduino-heatpumpir codes as captures |
+| `firmware/` | ready-made ESPHome firmware for the Tuya IR blaster and an ESP32, see [Ready-made firmware](#ready-made-firmware) |
+| `tools/build_firmware.sh` | builds it |
 | `tools/irlingo-remotes.in` | the `irlingo-remotes` command |
 | `cmake/` | toolchain files, remote selection, packaging |
 | `tests/` | unit and command line tests |
@@ -174,6 +177,31 @@ hand. To build the website locally:
 tools/build_site.py --version 3.11.0 -o _site
 ```
 
+Its `install.html` installs the release's ready-made ESP32 firmware from the
+browser with [ESP Web Tools](https://esphome.github.io/esp-web-tools/):
+`pages.yml` downloads the release's firmware images, and `--firmware DIR`
+puts the ESP32's on the site with a manifest. Without them the page tells how
+to set the devices up by hand.
+
+## Ready-made firmware
+
+[firmware/](../firmware) holds ESPHome configurations that make a device an
+infrared emitter and receiver for the Home Assistant integration, with no
+configuration of the user's own: `tuya-ir-blaster.yaml` (the Tuya BK7231N
+blaster, P7 and P8) and `esp32-ir.yaml` (an ESP32, GPIO4 and GPIO14). Their
+`dashboard_import` lets ESPHome Builder adopt a device running them; the
+adopted configuration includes the file at the release's tag.
+`tools/build_firmware.sh DIR` compiles them and copies the images to DIR:
+
+| File | Used for |
+|------|----------|
+| `irlingo-tuya-ir-blaster-<version>.ug.bin` | tuya-cloudcutter's custom firmware |
+| `irlingo-tuya-ir-blaster-<version>.uf2` | uploading on ESPHome Kickstart's or the blaster's web page |
+| `irlingo-esp32-ir-<version>.factory.bin` | a first install over USB, e.g. from the website |
+| `irlingo-esp32-ir-<version>.ota.bin` | updates over Wi-Fi |
+
+CI's `firmware` job builds them on every run, and releases attach them.
+
 ## Continuous integration
 
 GitHub Actions runs the tests for all three backends, with AddressSanitizer and UndefinedBehaviorSanitizer, measures coverage, runs the tests of the `armv6`, `armv7` and `aarch64` builds under qemu, checks the formatting with clang-format, builds the API documentation, tests the Home Assistant integration and runs hassfest and HACS's checks on it, and runs
@@ -192,14 +220,14 @@ The 44 air conditioner remotes for arduino-heatpumpir's models were derived with
 
 ## Releases
 
-Update `VERSION` in `CMakeLists.txt` and `version` in `custom_components/irlingo/manifest.json` (CI fails when they differ), commit, and push a matching signed tag:
+Update `VERSION` in `CMakeLists.txt` and `version` in `custom_components/irlingo/manifest.json` (CI fails when they differ), and in `firmware/*.yaml` the `project:` `version` and the `@v<version>` of `package_import_url` (the release's `firmware` job fails when they differ), commit, and push a matching signed tag:
 ```
 git commit -S -m "Release 3.11.0"
 git tag -s v3.11.0 -m "irlingo 3.11.0"
 git push origin master v3.11.0
 ```
 
-GitHub Actions then runs all tests, builds the packages for every Raspberry Pi architecture, the archive of all remotes (`irlingo-remotes-<version>.tar.gz`), the API documentation (`irlingo-api-docs-<version>.tar.gz`) and the Home Assistant integration (`irlingo-homeassistant.zip`), and publishes them with checksums as a GitHub release.
+GitHub Actions then runs all tests, builds the packages for every Raspberry Pi architecture, the archive of all remotes (`irlingo-remotes-<version>.tar.gz`), the API documentation (`irlingo-api-docs-<version>.tar.gz`), the Home Assistant integration (`irlingo-homeassistant.zip`) and the ready-made firmware (see [Ready-made firmware](#ready-made-firmware)), and publishes them with checksums as a GitHub release.
 
 The release commit and tag are signed, so GitHub shows them as verified. This
 needs a signing key: with an SSH key, set git up once

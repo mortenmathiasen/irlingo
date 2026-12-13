@@ -1,0 +1,88 @@
+# irlingo's ready-made firmware for the Tuya IR blaster: a BK7231N (CB3S)
+# "irbox" blaster as infrared emitter and receiver for Home Assistant.
+# Releases attach it ready-built (irlingo-tuya-ir-blaster-<version>.uf2 and
+# .ug.bin); ESPHome Device Builder adopts a blaster running it, so it needs no
+# YAML. See doc/tuya-ir-blaster.md.
+substitutions:
+  name: ir-blaster
+  friendly_name: IR blaster
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  name_add_mac_suffix: true
+  project:
+    name: mortenmathiasen.irlingo-tuya-ir-blaster
+    version: "3.12.0"
+
+bk72xx:
+  board: generic-bk7231n-qfn32-tuya
+
+logger:
+
+api:
+
+ota:
+  - platform: esphome
+  - platform: web_server
+
+wifi:
+  ap: {}
+
+captive_portal:
+
+# Firmware updates from the browser, e.g. a newer release's .uf2
+web_server:
+  version: 3
+
+dashboard_import:
+  package_import_url: github://mortenmathiasen/irlingo/firmware/tuya-ir-blaster.yaml@v3.12.0
+  import_full_config: false
+
+remote_transmitter:
+  id: ir_tx
+  pin: P7  # the IR LEDs; not P26 as the factory configuration says
+  carrier_duty_percent: 50%
+
+remote_receiver:
+  id: ir_rx
+  pin:
+    number: P8  # the IR receiver; not P24 as the factory configuration says
+    inverted: true
+    mode:
+      input: true
+      pullup: true
+  tolerance: 25%
+
+infrared:
+  - platform: ir_rf_proxy
+    name: IR emitter
+    remote_transmitter_id: ir_tx
+  - platform: ir_rf_proxy
+    name: IR receiver
+    receiver_frequency: 38kHz
+    remote_receiver_id: ir_rx
+
+# The status LED (blue, on P24): fast blink while the setup hotspot is open,
+# slow blink while connecting to Wi-Fi, steady while Home Assistant is not
+# connected, off when all is well
+output:
+  - platform: gpio
+    id: status_led_output
+    pin: P24
+
+interval:
+  - interval: 125ms
+    then:
+      - lambda: |-
+          static uint8_t tick = 0;
+          tick++;
+          bool on;
+          if (wifi::global_wifi_component->is_ap_active() && !wifi::global_wifi_component->is_connected()) {
+            on = tick % 2 == 0;
+          } else if (!wifi::global_wifi_component->is_connected()) {
+            on = tick / 4 % 2 == 0;
+          } else {
+            on = !api::global_api_server->is_connected();
+          }
+          id(status_led_output).set_state(on);

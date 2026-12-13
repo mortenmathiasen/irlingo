@@ -23,10 +23,59 @@ or soldering, using [tuya-cloudcutter](https://github.com/tuya-cloudcutter/tuya-
 It was tested on two units of the same model, described below; other units
 may differ.
 
-> **The pin that matters:** on both tested units the IR LEDs are driven by
+> **The pins that matter:** on both tested units the IR LEDs are driven by
 > **P7**, not P26 as the factory configuration and the cloudcutter profile
-> say. See [The IR pin: P7, not P26](#the-ir-pin-p7-not-p26).
+> say, and the IR receiver is on **P8**, not P24. See
+> [The IR pin: P7, not P26](#the-ir-pin-p7-not-p26).
 
+## Ready-made firmware
+
+Since irlingo 3.12.0, each release has ready-made firmware for this blaster:
+an infrared emitter on P7 and a receiver on P8 for the
+[Home Assistant integration](home-assistant.md), with no configuration to
+write. It is built from [firmware/tuya-ir-blaster.yaml](../firmware/tuya-ir-blaster.yaml).
+The steps are also on [Install an IR blaster or an ESP32]({W}).
+
+1. **Flash it**, in one of two ways:
+   - **With cloudcutter, instead of Kickstart:** download
+     `irlingo-tuya-ir-blaster-<version>.ug.bin` from the
+     [latest release](https://github.com/mortenmathiasen/irlingo/releases/latest)
+     into cloudcutter's `custom-firmware` folder. In
+     [2. Factory firmware to ESPHome Kickstart](#2-factory-firmware-to-esphome-kickstart),
+     choose to flash custom firmware and pick that file.
+   - **From Kickstart:** on a blaster that already runs ESPHome Kickstart,
+     open its web page, e.g. `http://kickstart-bk7231n-tuya.local`, and upload
+     `irlingo-tuya-ir-blaster-<version>.uf2` as a firmware update.
+2. **Wi-Fi:** after Kickstart, nothing to do: the blaster keeps the network
+   you gave Kickstart and joins it by itself. Firmware without networks of
+   its own, as Kickstart and this one, shares the Wi-Fi saved on the device.
+   Flashed straight from cloudcutter, the blaster knows no network yet: it
+   opens a hotspot named after itself, e.g. `ir-blaster-a1b2c3`. Join it with
+   a phone; a page asks for your 2.4 GHz network and its password.
+3. **Home Assistant** discovers it: Settings → Devices & services → *Add*.
+   Its *IR emitter* and *IR receiver* show up; add remotes with the
+   [integration](home-assistant.md#adding-a-remote), or find and record them
+   with the receiver.
+
+The blue LED shows how far the blaster has come:
+
+| LED | Meaning |
+|-----|---------|
+| fast blink | the setup hotspot is open, waiting for Wi-Fi settings |
+| slow blink | connecting to Wi-Fi, or Wi-Fi lost |
+| steady | on Wi-Fi, but Home Assistant is not connected yet |
+| off | connected to Home Assistant |
+
+ESPHome Builder then offers to *adopt* the blaster. Adopt it only to change
+its configuration, e.g. to put remotes on the blaster itself with the irlingo
+ESPHome component: the adopted configuration includes irlingo's, so it keeps
+following irlingo's releases. Later firmware updates go over Wi-Fi from
+ESPHome Builder, or by uploading a newer `.uf2` on the blaster's web page.
+
+The rest of this guide sets the blaster up by hand, with a configuration of
+your own.
+
+- [Ready-made firmware](#ready-made-firmware)
 - [The tested device](#the-tested-device)
 - [1. Check that the device can be flashed](#1-check-that-the-device-can-be-flashed)
 - [2. Factory firmware to ESPHome Kickstart](#2-factory-firmware-to-esphome-kickstart)
@@ -46,6 +95,7 @@ may differ.
 | ESPHome board | `generic-bk7231n-qfn32-tuya` |
 | IR transmit pin | **P7**, active high (tested) |
 | IR receive pin | **P8**, active low (tested); not P24 as the factory configuration says. Not needed for sending |
+| Blue LED | **P24**, active high (tested); the factory configuration's `infrr=24` is the LED, not the receiver |
 
 Other BK7231N IR blasters are similar, but the pins can differ from unit to
 unit: if yours does not send, find the pin as in

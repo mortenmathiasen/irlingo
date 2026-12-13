@@ -99,6 +99,7 @@ from .remotes import (
     save_own_remote,
     undo_improvement,
 )
+from .settings import BASE_TEMPERATURE
 
 CONF_CAPTURES = "captures"
 CONF_CONFIRM = "confirm"
@@ -346,7 +347,9 @@ class IrlingoOptionsFlow(RecordingSteps, OptionsFlow):
             values = list(features.get(name, {})) or list(dict.fromkeys(s[name] for s in states if name in s))
             if not values:
                 continue
-            fields[vol.Required(name, default=values[0])] = SelectSelector(
+            # the first state of a guided recording when the remote has it
+            first = {"power": "ON", "mode": "HEAT", "temperature": f"{BASE_TEMPERATURE:g}", "fan": "AUTO"}[name]
+            fields[vol.Required(name, default=first if first in values else values[0])] = SelectSelector(
                 SelectSelectorConfig(options=values, mode=SelectSelectorMode.DROPDOWN, custom_value=True, sort=False)
             )
         return schema.extend(fields)

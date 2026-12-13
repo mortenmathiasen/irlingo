@@ -28,6 +28,7 @@ from .released import find_released
 from .remotes import (
     bundled_remote_path,
     climate_remotes,
+    has_keys,
     improvement,
     is_improved,
     load_remote,
@@ -48,6 +49,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the actions, and find the user's own remotes."""
     set_config_dir(hass.config.config_dir)
     async_setup_services(hass)
+    # Whether each remote has options, read here, out of the event loop
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        if CONF_REMOTE in entry.data:
+            await hass.async_add_executor_job(has_keys, entry.data[CONF_REMOTE])
     return True
 
 

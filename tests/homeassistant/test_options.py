@@ -2,11 +2,13 @@
 
 import json
 from pathlib import Path
+from urllib.parse import unquote
 
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
+import pytest
 from test_receiver import (
     EMITTER,
     RECEIVER,
@@ -18,7 +20,7 @@ from test_receiver import (
     suggested_values,
 )
 
-from custom_components.irlingo import repairs
+from custom_components.irlingo import options_flow, repairs
 from custom_components.irlingo.const import CONF_INFRARED_EMITTER_ENTITY_ID, CONF_REMOTE, DOMAIN
 
 CANDLES = "generic/led_candles_4"
@@ -181,19 +183,46 @@ async def test_share(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> 
     entry = await record_candles(hass, receiver, tmp_path)
     result = await change(hass, entry, "share")
     assert result["step_id"] == "share"
-    captures = (tmp_path / "irlingo" / "captures" / "my_brand" / "LED_candles.jsonl").read_text()
+    saved = (tmp_path / "irlingo" / "captures" / "my_brand" / "LED_candles.jsonl").read_text()
+    # the remote's types go along at the end of the first line
+    first, rest = saved.split("\n", 1)
+    captures = f"{first}; types: light\n{rest}"
     assert suggested_values(result) == {"captures": captures}
     url = result["description_placeholders"]["share_url"]
     assert url.startswith("https://github.com/mortenmathiasen/irlingo/issues/new?template=recorded_remote.yml&")
-    assert "title=Recorded%20remote%3A%20my_brand%20LED_candles" in url
-    assert "buttons=ON%3A%20%0AOFF%3A%20" in url
-    assert "captures=" in url  # short enough to go along
+    assert "title=Recorded%20remote:%20my_brand%20LED_candles" in url
+    assert "&manufacturer=my_brand&device=LED_candles&buttons=ON:%20%0AOFF:%20&captures=" in url
+    # the capture file goes along, without spaces, its commas and colons as they are
+    carried = unquote(url.split("&captures=")[1])
+    assert carried.splitlines()[0] == first + "; types: light"
+    assert [json.loads(line) for line in carried.splitlines()[1:]] == [
+        json.loads(line) for line in captures.splitlines()[1:]
+    ]
+    assert '"durations":[' in carried
+    assert ",%22durations%22:[" not in url and "%2C" not in url
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"captures": captures})
+    assert result["step_id"] == "menu"
     # The form is the way to share: the dialog says so, and its button only goes back
     strings = json.loads((Path(__file__).parents[2] / "custom_components/irlingo/strings.json").read_text())
-    share = strings["options"]["step"]["share"]
-    assert "**[Open the sharing form on GitHub]({share_url})**" in share["description"]
-    assert share["submit"] == "Back to the menu"
-    result = await hass.config_entries.options.async_configure(result["flow_id"], {"captures": captures})
+    for step in ("share", "share_copy"):
+        share = strings["options"]["step"][step]
+        assert "**[Open the sharing form on GitHub]({share_url})**" in share["description"]
+        assert share["submit"] == "Back to the menu"
+
+
+async def test_share_a_long_capture_file(
+    hass: HomeAssistant, emitter, receiver, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A capture file too long for the link is copied into the form by hand."""
+    entry = await record_candles(hass, receiver, tmp_path)
+    monkeypatch.setattr(options_flow, "MAX_URL", 500)
+    result = await change(hass, entry, "share")
+    assert result["step_id"] == "share_copy"
+    assert "captures=" not in result["description_placeholders"]["share_url"]
+    assert result["description_placeholders"]["share_url"].endswith(
+        "&manufacturer=my_brand&device=LED_candles&buttons=ON:%20%0AOFF:%20"
+    )
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {})
     assert result["step_id"] == "menu"
 
 

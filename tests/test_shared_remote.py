@@ -71,6 +71,28 @@ class SharedRemoteTest(unittest.TestCase):
         summary, name = shared_remote.run(issue(ODD), "8")
         self.assertEqual(name, "acme/Box_5_2")
 
+    def test_name_from_manufacturer_and_device(self):
+        body = ("### Manufacturer\n\nLG\n\n### Device\n\nNS77TY\n\n### Capture file\n\n```json\n%s```\n\n"
+                "### Photo of the remote\n\n_No response_\n\n### Licence\n\n- [X] The recording\n" % ODD)
+        summary, name = shared_remote.run(body, "9")
+        self.assertEqual(name, "lg/NS77TY")  # the form wins over the capture file's header
+        remote = json.loads((self.root / "conf" / "remotes" / "lg" / "NS77TY.json").read_text())
+        self.assertEqual(remote["description"], "lg NS77TY, recorded (issue #9)")
+        self.assertEqual(remote["types"], ["other"])
+
+    def test_types_from_the_header(self):
+        typed = ODD.replace("Home Assistant integration", "Home Assistant integration; types: audio, tv", 1)
+        summary, name = shared_remote.run(issue(typed))
+        remote = json.loads((self.root / "conf" / "remotes" / "acme" / "Box_5.json").read_text())
+        self.assertEqual(remote["types"], ["audio", "tv"])
+
+    def test_compact_capture_file(self):
+        # as Home Assistant's link carries it: without spaces
+        compact = "\n".join(line if line.startswith("#") else json.dumps(json.loads(line), separators=(",", ":"))
+                            for line in ODD.strip().splitlines()) + "\n"
+        summary, name = shared_remote.run(issue(compact))
+        self.assertEqual(name, "acme/Box_5")
+
     def test_name_from_the_remote_control(self):
         summary, name = shared_remote.run(issue(ODD.replace("acme Box_5, recorded in", "made in"), "Acme RC 12"))
         self.assertEqual(name, "acme/RC_12")

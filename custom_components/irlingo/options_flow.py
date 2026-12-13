@@ -44,22 +44,48 @@ from .remotes import delete_own_recording, own_recording, save_own_remote
 CONF_CAPTURES = "captures"
 CONF_CONFIRM = "confirm"
 CONF_KEYS = "keys"
-# Links to the sharing form carry the capture file when it is short enough
-MAX_URL = 7000
+# Links to the sharing form carry the capture file when it fits: GitHub answers
+# 414 to links of more than about 8,000 characters
+MAX_URL = 8000
 
 
-def share_url(name: str, codes: list[tuple[str, list[int]]], captures: str) -> str:
-    """The form sharing a recorded remote, filled in."""
+def _quote(text: str, safe: str = "", encoding: str | None = None, errors: str | None = None) -> str:
+    """Commas and colons, the most of a capture file, stay as they are."""
+    return quote(text, safe=",:", encoding=encoding, errors=errors)
+
+
+def _compact(captures: str) -> str:
+    """The capture file without the spaces in its JSON lines."""
+    lines = []
+    for line in captures.strip().splitlines():
+        if line.strip() and not line.startswith("#"):
+            line = json.dumps(json.loads(line), separators=(",", ":"))
+        lines.append(line)
+    return "\n".join(lines) + "\n"
+
+
+def with_types(captures: str, types: list[str]) -> str:
+    """The capture file with the remote's types at the end of its first
+    line, for the remote made from the shared file."""
+    lines = captures.split("\n")
+    if types and lines and lines[0].startswith("#") and "; types: " not in lines[0]:
+        lines[0] += "; types: " + ", ".join(types)
+    return "\n".join(lines)
+
+
+def share_url(name: str, keys: list[str], captures: str) -> tuple[str, bool]:
+    """The form sharing a recorded remote, filled in, and whether the capture
+    file went along."""
     manufacturer, model = name.split("/")
     fields = {
         "title": f"Recorded remote: {manufacturer} {model}",
-        "device": model.replace("_", " "),
-        "remote": f"{manufacturer} {model}".replace("_", " "),
-        "buttons": "\n".join(f"{key}: " for key, _ in codes),
+        "manufacturer": manufacturer,
+        "device": model,
+        "buttons": "\n".join(f"{key}: " for key in keys),
     }
-    url = f"{SHARE_URL}&{urlencode(fields, quote_via=quote)}"
-    with_captures = f"{url}&{urlencode({'captures': captures}, quote_via=quote)}"
-    return with_captures if len(with_captures) <= MAX_URL else url
+    url = f"{SHARE_URL}&{urlencode(fields, quote_via=_quote)}"
+    with_captures = f"{url}&{urlencode({'captures': _compact(captures)}, quote_via=_quote)}"
+    return (with_captures, True) if len(with_captures) <= MAX_URL else (url, False)
 
 
 CONF_NEW_NAME = "new_name"
@@ -256,20 +282,27 @@ class IrlingoOptionsFlow(RecordingSteps, OptionsFlow):
 
     async def async_step_share(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """The capture file to copy, and a link to the form sharing it, with
-        the remote's name and keys filled in."""
+        the remote's name and keys filled in, and the capture file when it fits."""
         if user_input is not None:
             return await self.async_step_menu()
         assert self._recording is not None
         recording = Recording(self._header, self._codes, self._toggles, self._frequency, self._measured_before)
-        text = recording.text()
+        types = self._remote.get("types")
+        text = with_types(recording.text(), [t for t in types if isinstance(t, str)] if isinstance(types, list) else [])
+        url, with_captures = share_url(self._recording, [key for key, _ in self._codes], text)
         return self.async_show_form(
-            step_id="share",
+            # A capture file too long for the link has to be copied into the form
+            step_id="share" if with_captures else "share_copy",
             data_schema=self.add_suggested_values_to_schema(
                 vol.Schema({vol.Optional(CONF_CAPTURES): TextSelector(TextSelectorConfig(multiline=True))}),
                 {CONF_CAPTURES: text},
             ),
-            description_placeholders={"share_url": share_url(self._recording, self._codes, text)},
+            description_placeholders={"share_url": url},
         )
+
+    async def async_step_share_copy(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Back from sharing a remote whose capture file is copied by hand."""
+        return await self.async_step_share(user_input)
 
     async def async_step_delete_remote(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Delete the remote, its buttons and its files: they are moved to

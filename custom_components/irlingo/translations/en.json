@@ -311,12 +311,23 @@
       },
       "share": {
         "title": "Share the remote",
-        "description": "Home Assistant sends nothing itself: the remote is shared through a form on GitHub.\n\n1. **[Open the sharing form on GitHub]({share_url})**. It opens in a new tab, with the remote's name and keys filled in.\n2. Say what each key does. If the form's capture file field is empty, copy the capture file below into it.\n3. Submit the form on GitHub, signing in if asked. irlingo then makes a pull request adding the remote, so that it comes in a later release.\n\nThe button below only takes you back to the menu.",
+        "description": "Home Assistant sends nothing itself: the remote is shared through a form on GitHub.\n\n1. **[Open the sharing form on GitHub]({share_url})**. It opens in a new tab, with the remote's manufacturer, model, keys and capture file filled in.\n2. Optionally, say what each key does.\n3. Submit the form on GitHub, signing in if asked. irlingo then makes a pull request adding the remote, so that it comes in a later release.\n\nThe button below only takes you back to the menu.",
         "data": {
           "captures": "Capture file"
         },
         "data_description": {
-          "captures": "For the form's capture file field, if the link could not take it along."
+          "captures": "The capture file, as the form has it."
+        },
+        "submit": "Back to the menu"
+      },
+      "share_copy": {
+        "title": "Share the remote",
+        "description": "Home Assistant sends nothing itself: the remote is shared through a form on GitHub.\n\n1. Copy the capture file in the box below: it is too long to go along in the link.\n2. **[Open the sharing form on GitHub]({share_url})**. It opens in a new tab, with the remote's manufacturer, model and keys filled in. Paste the capture file into its *Capture file* field.\n3. Optionally, say what each key does.\n4. Submit the form on GitHub, signing in if asked. irlingo then makes a pull request adding the remote, so that it comes in a later release.\n\nThe button below only takes you back to the menu.",
+        "data": {
+          "captures": "Capture file"
+        },
+        "data_description": {
+          "captures": "Copy all of it into the form's Capture file field."
         },
         "submit": "Back to the menu"
       },

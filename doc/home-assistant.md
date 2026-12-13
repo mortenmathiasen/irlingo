@@ -214,9 +214,10 @@ infrared:
     remote_receiver_id: ir_rx
 ```
 
-Tuya IR blasters have a receiver built in, on P24 according to their factory
-configuration (see [A Tuya IR blaster as emitter](tuya-ir-blaster.md)); it is
-not yet tested with irlingo.
+Tuya IR blasters have a receiver built in: on the tested blaster it is on
+P8, not P24 as its factory configuration says, see
+[A Tuya IR blaster as emitter](tuya-ir-blaster.md#configuration). The blaster
+then both sends and receives.
 
 ### Finding the remote
 

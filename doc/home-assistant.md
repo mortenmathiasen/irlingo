@@ -55,7 +55,8 @@ browser over USB:
    GPIO14 from the website's install button.
 2. **Wi-Fi.** The device opens a hotspot named after itself, e.g.
    `ir-blaster-a1b2c3`; join it with a phone and enter your Wi-Fi network.
-   The ESP32's install button asks for it instead.
+   The ESP32's install button asks for it instead, and a blaster flashed
+   from Kickstart keeps the network Kickstart had and joins by itself.
 3. **Add it.** Home Assistant discovers it: Settings → Devices & services →
    *Add*. Its emitter and receiver show up, ready for
    [Adding a remote](#adding-a-remote) and

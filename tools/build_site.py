@@ -488,7 +488,7 @@ receiver on P8. Its factory firmware is replaced over Wi-Fi with
 <a href="https://github.com/tuya-cloudcutter/tuya-cloudcutter">tuya-cloudcutter</a>, without opening it,
 see <a href="{guide}/tuya-ir-blaster.md">A Tuya IR blaster as emitter</a>.</p>
 {blaster}
-{after("ir-blaster-a1b2c3", "")}
+{after("ir-blaster-a1b2c3", "Not needed after Kickstart: the blaster keeps the network Kickstart had. ")}
 
 <h2>An ESP32</h2>
 <p>An ESP32 dev board with an IR LED circuit on GPIO4 (see

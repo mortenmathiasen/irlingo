@@ -46,9 +46,12 @@ The steps are also on [Install an IR blaster or an ESP32]({W}).
    - **From Kickstart:** on a blaster that already runs ESPHome Kickstart,
      open its web page, e.g. `http://kickstart-bk7231n-tuya.local`, and upload
      `irlingo-tuya-ir-blaster-<version>.uf2` as a firmware update.
-2. **Wi-Fi:** the blaster opens a hotspot named after itself, e.g.
-   `ir-blaster-a1b2c3`. Join it with a phone; a page asks for your 2.4 GHz
-   network and its password.
+2. **Wi-Fi:** after Kickstart, nothing to do: the blaster keeps the network
+   you gave Kickstart and joins it by itself. Firmware without networks of
+   its own, as Kickstart and this one, shares the Wi-Fi saved on the device.
+   Flashed straight from cloudcutter, the blaster knows no network yet: it
+   opens a hotspot named after itself, e.g. `ir-blaster-a1b2c3`. Join it with
+   a phone; a page asks for your 2.4 GHz network and its password.
 3. **Home Assistant** discovers it: Settings → Devices & services → *Add*.
    Its *IR emitter* and *IR receiver* show up; add remotes with the
    [integration](home-assistant.md#adding-a-remote), or find and record them

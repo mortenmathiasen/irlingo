@@ -19,6 +19,11 @@ from urllib.parse import quote
 
 REPO = "https://github.com/mortenmathiasen/irlingo"
 SITE = "https://mortenmathiasen.github.io/irlingo"
+HACS_URL = (
+    "https://my.home-assistant.io/redirect/hacs_repository/"
+    "?owner=mortenmathiasen&amp;repository=irlingo&amp;category=integration"
+)
+ADD_URL = "https://my.home-assistant.io/redirect/config_flow_start/?domain=irlingo"
 ROOT = Path(__file__).resolve().parents[1]
 
 TYPE_NAMES = {
@@ -239,8 +244,9 @@ def remote_page(manufacturer: str, name: str, data: dict, photo: str | None, ver
 
     parts.append("<h2>Home Assistant</h2>")
     parts.append(
-        "<p>Install irlingo from HACS, then Settings → Devices &amp; services → Add integration → "
-        f"<i>irlingo</i>, and choose <b>{e(manufacturer)}</b>, <b>{e(full)}</b> and your infrared "
+        f'<p><a href="{HACS_URL}">Install irlingo from HACS</a>, restart Home Assistant, then '
+        f'<a href="{ADD_URL}">add the irlingo integration</a> and choose '
+        f"<b>{e(manufacturer)}</b>, <b>{e(full)}</b> and your infrared "
         "emitter, e.g. an IR blaster or ESP32 running ESPHome. "
         + (
             "It becomes a climate entity with its modes, temperatures and fan speeds."
@@ -380,7 +386,7 @@ def build(remotes_dir: Path, out: Path, version: str) -> int:
 {climate} of them for air conditioners and heat pumps, and sends them from Home Assistant,
 ESPHome or a Raspberry Pi.</p>
 <div class="ways">
-<div><b>Home Assistant</b>Install from HACS, add a remote, and send through an IR blaster,
+<div><b>Home Assistant</b><a href="{HACS_URL}">Install from HACS</a>, add a remote, and send through an IR blaster,
 an ESP32 or a Broadlink. Air conditioners become thermostats.
 <a href="{REPO}/blob/master/doc/home-assistant.md">How</a></div>
 <div><b>ESPHome</b>Put remotes on an ESP32 or a Tuya IR blaster, which then works with or

@@ -46,10 +46,12 @@ Choose how to send. Each way needs something with an IR LED within sight of the 
 irlingo is in the default catalog of [HACS](https://hacs.xyz/), which Home Assistant 2026.11 and newer have built in as the Marketplace.
 
 1. **An infrared emitter.** Use one Home Assistant already has, e.g. a Broadlink; flash a Tuya IR blaster with ESPHome, no soldering, see [A Tuya IR blaster as emitter](doc/tuya-ir-blaster.md); or set up an ESP32 with an IR LED: [Connecting an IR LED](doc/hardware.md#esp32-and-other-esphome-chips), then [Setting up an infrared emitter](doc/home-assistant.md#setting-up-an-infrared-emitter).
-2. **Install irlingo.** Search for *irlingo* in HACS, download it and restart Home Assistant.
-3. **Add your remotes.** Settings → Devices & services → Add integration → *irlingo*, then choose the manufacturer, the remote and the emitter. Air conditioners become climate entities, other remotes get a button per key.
+2. **Install irlingo.** Click the *Open in HACS* button above, or search for *irlingo* in HACS; then *Download*, and restart Home Assistant.
+3. **Add your remotes.** Click the button below, or go to Settings → Devices & services → Add integration → *irlingo*; then choose the manufacturer, the remote and the emitter. Air conditioners become climate entities, other remotes get a button per key.
 
-More in [irlingo in Home Assistant](doc/home-assistant.md).
+   [![Open your Home Assistant instance and add irlingo.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=irlingo)
+
+The buttons open your own Home Assistant; the first time, they ask for its address. More in [irlingo in Home Assistant](doc/home-assistant.md).
 
 ### ESPHome: remotes on the ESP32 itself
 

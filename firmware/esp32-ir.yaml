@@ -1,7 +1,12 @@
 # irlingo's ready-made firmware for an ESP32 with an IR LED circuit on GPIO4
-# and an IR receiver module (e.g. VS1838B, TSOP38238) on GPIO14: an infrared
-# emitter and receiver for Home Assistant. The website installs it from the
-# browser over USB, and ESPHome Device Builder adopts it, so it needs no YAML.
+# and an IR receiver module (e.g. VS1838B, TSOP38238) on GPIO27: an infrared
+# emitter and receiver for Home Assistant. Optionally, a TSMP98000 or
+# TSMP58000 learning receiver on GPIO14 measures the carrier frequency and
+# duty cycle of the codes received, for recording remotes. The pins are those
+# of tools/ircapture.py's recorder (doc/recording.md), so one board serves
+# both. The website
+# installs it from the browser over USB, and ESPHome Device Builder adopts
+# it, so it needs no YAML.
 # See doc/hardware.md and doc/home-assistant.md.
 substitutions:
   name: ir-esp32
@@ -45,14 +50,67 @@ remote_transmitter:
   carrier_duty_percent: 50%
 
 remote_receiver:
-  id: ir_rx
-  pin:
-    number: GPIO14
-    inverted: true
-    mode:
-      input: true
-      pullup: true
-  tolerance: 25%
+  - id: ir_rx
+    pin:
+      number: GPIO27
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+    tolerance: 25%
+
+  # Optional: a TSMP learning receiver, without demodulator, passing on every
+  # carrier cycle of the first milliseconds of a code. Left unconnected, the
+  # pull-up keeps it quiet and the carrier sensors report nothing.
+  - id: ir_carrier
+    pin:
+      number: GPIO14
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+    dump: []
+    filter: 1us # keep the carrier pulses, about 10 us
+    idle: 20ms
+    rmt_symbols: 192 # about 190 carrier cycles
+    receive_symbols: 192
+    on_raw:
+      then:
+        - lambda: |-
+            int64_t period = 0, mark = 0;
+            int cycles = 0;
+            for (size_t i = 0; i + 1 < x.size(); i += 2) {
+              int32_t on = x[i], off = -x[i + 1];
+              if (on > 0 && off > 0 && on + off < 100) {
+                period += on + off;
+                mark += on;
+                cycles++;
+              }
+            }
+            if (cycles >= 20) {
+              id(ir_carrier_frequency).publish_state(1000000.0 * cycles / period);
+              id(ir_carrier_duty_cycle).publish_state(100.0 * mark / period);
+            }
+
+# The carrier of the last code received, from the TSMP receiver: Home
+# Assistant's irlingo integration uses them when recording a remote
+sensor:
+  - platform: template
+    id: ir_carrier_frequency
+    name: IR carrier frequency
+    unit_of_measurement: Hz
+    device_class: frequency
+    accuracy_decimals: 0
+    force_update: true
+    update_interval: never
+  - platform: template
+    id: ir_carrier_duty_cycle
+    name: IR carrier duty cycle
+    unit_of_measurement: "%"
+    icon: mdi:sine-wave
+    accuracy_decimals: 0
+    force_update: true
+    update_interval: never
 
 infrared:
   - platform: ir_rf_proxy

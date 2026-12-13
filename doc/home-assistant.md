@@ -52,7 +52,9 @@ browser over USB:
    uploading `irlingo-tuya-ir-blaster-<version>.uf2` on ESPHome Kickstart's web
    page, see [Ready-made firmware](tuya-ir-blaster.md#ready-made-firmware).
    An ESP32 with an IR LED circuit on GPIO4 and an IR receiver module on
-   GPIO14 from the website's install button.
+   GPIO27 (optionally a TSMP receiver on GPIO14, see
+   [Measuring the carrier](#measuring-the-carrier)) from the website's
+   install button.
 2. **Wi-Fi.** The device opens a hotspot named after itself, e.g.
    `ir-blaster-a1b2c3`; join it with a phone and enter your Wi-Fi network.
    The ESP32's install button asks for it instead, and a blaster flashed
@@ -223,7 +225,7 @@ or record a remote it does not have. Both are in the menu of
 
 Any infrared receiver entity Home Assistant has works. The easiest are a Tuya
 IR blaster, which has a receiver built in, and an ESP32 with an IR receiver
-module, e.g. a VS1838B or TSOP38238 (OUT on GPIO14, VS on 3.3 V, GND), each
+module, e.g. a VS1838B or TSOP38238 (OUT on GPIO27, VS on 3.3 V, GND), each
 with irlingo's [ready-made firmware](#ready-made-firmware-no-configuration):
 no YAML, and the same steps for both. The firmware gives the device an
 emitter and a receiver entity.
@@ -236,7 +238,7 @@ emitter:
 remote_receiver:
   id: ir_rx
   pin:
-    number: GPIO14
+    number: GPIO27
     inverted: true
     mode:
       input: true
@@ -282,14 +284,13 @@ When irlingo does not have your remote: Add integration → *irlingo* →
 
 1. Choose the receiver, and name the remote: its manufacturer (`generic` for a
    remote without a brand), the model printed on it, and the type of device.
-2. Check the carrier frequency, filled in with the one most of irlingo's
-   remotes of that manufacturer use, and, to test the keys as you go, choose
-   an emitter pointed at the device.
-3. Press a key, press it again, then name it, e.g. `POWER`, `VOLUME_UP` or
+   To test the keys as you go, also choose an emitter pointed at the device.
+2. Press a key, press it again, then name it, e.g. `POWER`, `VOLUME_UP` or
    `ON`. Repeat for every key you want: *Record another key*.
-4. With an emitter chosen, *Test a key* sends a key recorded to the device, as
+3. With an emitter chosen, *Test a key* sends a key recorded to the device, as
    the remote will send it.
-5. *Done: make the remote*. irlingo makes the remote with
+4. *Done: make the remote*. Check the carrier frequency and duty cycle, see
+   [The carrier](#the-carrier). irlingo then makes the remote with
    [ir2irlingo](remotes.md#deriving-a-remote-from-recorded-codes), checks that
    it sends every key recorded, and saves it as
    `config/irlingo/remotes/<manufacturer>/<model>.json`. Then choose the
@@ -318,14 +319,39 @@ The codes recorded are saved too, as
 [share them](https://github.com/mortenmathiasen/irlingo/issues/new?template=recorded_remote.yml):
 the next release then has the remote for everyone.
 
-Receivers report no carrier frequency, so it is chosen when recording. irlingo
-fills in the one most of its remotes of the manufacturer use, e.g. 36 kHz for
-Philips (RC5, RC6), 40 kHz for Sony, and 38 kHz, as most remotes, for a
-manufacturer it has no remotes of; choose another or type it in Hz. Devices
-accept a few kHz off; if a key tested does not work, record the remote again
-at another frequency. To measure it, or to record an
-air conditioner, whose codes carry every setting, use
-[ircapture](recording.md).
+#### The carrier
+
+The IR LED blinks at the carrier frequency during each mark, on for the duty
+cycle's share of each period. The receivers above remove the carrier, so
+irlingo fills the two in, and you can change them before the remote is made:
+
+- **Measured**, when the receiver's device has carrier sensors: irlingo's
+  ready-made ESP32 firmware with a TSMP receiver, see
+  [Measuring the carrier](#measuring-the-carrier). The values are the median
+  of all key presses, the frequency to the kHz.
+- **Otherwise the manufacturer's**: the frequency and duty cycle most of
+  irlingo's remotes of the manufacturer use, e.g. 36 kHz for Philips (RC5,
+  RC6) and 40 kHz for Sony, and 38 kHz and 50 % for a manufacturer it has no
+  remotes of.
+
+Devices accept a few kHz off; if a key tested does not work, record the
+remote again at another frequency. Emitters in Home Assistant send their own
+duty cycle; the remote file keeps the remote's, for irlingo's other ways of
+sending.
+
+#### Measuring the carrier
+
+A TSMP98000 (or TSMP58000) learning receiver passes the carrier on, one pulse
+per cycle. On GPIO14 of an ESP32 with irlingo's ready-made firmware, next to
+the IR receiver module on GPIO27, it measures every code received; the wiring
+is that of the [ircapture recorder](recording.md#wiring), so one board serves
+both. The device then has two sensors, *IR carrier frequency* and *IR carrier
+duty cycle*, which recording reads. With your own ESPHome configuration, copy
+the `ir_carrier` receiver and the two sensors from
+[firmware/esp32-ir.yaml](../firmware/esp32-ir.yaml): any sensor of device
+class frequency on the receiver's device, and one in % named duty cycle, are
+used. The frequency is accurate to about 0.1 kHz; the duty cycle is an
+estimate. To record an air conditioner, use [ircapture](recording.md).
 
 ## Entities
 

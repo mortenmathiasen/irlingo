@@ -188,7 +188,7 @@ to set the devices up by hand.
 [firmware/](../firmware) holds ESPHome configurations that make a device an
 infrared emitter and receiver for the Home Assistant integration, with no
 configuration of the user's own: `tuya-ir-blaster.yaml` (the Tuya BK7231N
-blaster, P7 and P8) and `esp32-ir.yaml` (an ESP32, GPIO4 and GPIO14). Their
+blaster, P7 and P8) and `esp32-ir.yaml` (an ESP32, GPIO4, GPIO27 and GPIO14). Their
 `dashboard_import` lets ESPHome Builder adopt a device running them; the
 adopted configuration includes the file at the release's tag.
 `tools/build_firmware.sh DIR` compiles them and copies the images to DIR:

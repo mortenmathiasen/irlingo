@@ -115,21 +115,31 @@ def remotes_of(manufacturer: str, device_type: str | None = None) -> list[str]:
     return sorted(names, key=str.casefold)
 
 
-def manufacturer_frequency(manufacturer: str, default: int) -> tuple[int, int]:
-    """The carrier frequency most of a manufacturer's remotes use, to the kHz,
-    and how many remotes it has; default when it has none."""
-    counts: Counter[int] = Counter()
+def manufacturer_carrier(manufacturer: str, frequency: int, dutycycle: float) -> tuple[int, float, int]:
+    """The carrier frequency, to the kHz, and the duty cycle most of a
+    manufacturer's remotes use, and how many remotes it has; the values
+    given when it has none."""
+    frequencies: Counter[int] = Counter()
+    dutycycles: Counter[float] = Counter()
     for name in remotes_of(manufacturer):
         path = remote_path(name)
         try:
-            frequency = json.loads(path.read_text()).get("frequency") if path else None
+            data = json.loads(path.read_text()) if path else None
         except (OSError, ValueError):
             continue
-        if isinstance(frequency, (int, float)) and frequency > 0:
-            counts[round(frequency / 1000) * 1000] += 1
-    if not counts:
-        return default, 0
-    return counts.most_common(1)[0][0], sum(counts.values())
+        if not isinstance(data, dict):
+            continue
+        value = data.get("frequency")
+        if isinstance(value, (int, float)) and value > 0:
+            frequencies[round(value / 1000) * 1000] += 1
+        value = data.get("dutycycle")
+        if isinstance(value, (int, float)) and 0 < value < 1:
+            dutycycles[round(value, 2)] += 1
+    if frequencies:
+        frequency = frequencies.most_common(1)[0][0]
+    if dutycycles:
+        dutycycle = dutycycles.most_common(1)[0][0]
+    return frequency, dutycycle, sum(frequencies.values())
 
 
 def remote_path(name: str) -> Path | None:

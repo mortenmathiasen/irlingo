@@ -91,29 +91,31 @@
       },
       "record": {
         "title": "Record a remote",
-        "description": "Name the remote and choose the infrared receiver. You then choose the carrier frequency, press each key twice and name it. The remote is saved in your configuration, in irlingo/remotes, where updates of the integration leave it.",
+        "description": "Name the remote and choose the infrared receiver. You then press each key twice and name it; at the end you check the carrier frequency and duty cycle. With an emitter chosen here you can send the keys recorded to the device, to test them. The remote is saved in your configuration, in irlingo/remotes, where updates of the integration leave it.",
         "data": {
           "infrared_receiver_entity_id": "Infrared receiver",
           "manufacturer": "Manufacturer",
           "model": "Model",
-          "device_type": "Type of device"
+          "device_type": "Type of device",
+          "infrared_emitter_entity_id": "Infrared emitter to test the keys with"
         },
         "data_description": {
           "infrared_receiver_entity_id": "The infrared receiver entity, e.g. of an ESPHome device with an IR receiver.",
           "manufacturer": "The brand on the remote, e.g. Sony; generic for a remote without one.",
-          "model": "The model printed on the remote, e.g. RM-ED011, or what it is, e.g. led_candles."
+          "model": "The model printed on the remote, e.g. RM-ED011, or what it is, e.g. led_candles.",
+          "infrared_emitter_entity_id": "Optional: an emitter pointed at the device, to send it the keys recorded before the remote is saved."
         }
       },
       "record_carrier": {
-        "title": "Carrier frequency",
-        "description": "Receivers do not measure the carrier frequency. It is set to the one most of irlingo's {count} remotes of {manufacturer} use, {frequency} Hz, or 38 kHz when irlingo has none; change it if you know your remote's. With an emitter chosen here, pointed at the device, you can send it the keys recorded, to test them.",
+        "title": "Carrier",
+        "description": "The receiver does not measure the carrier, so it is filled in with what most of irlingo's {count} remotes of {manufacturer} use: {frequency} Hz, {duty_cycle} %; 38 kHz and 50 % when it has none. Change them if you know your remote's. A TSMP receiver on irlingo's ESP32 firmware measures them, see the documentation.",
         "data": {
           "frequency": "Carrier frequency (Hz)",
-          "infrared_emitter_entity_id": "Infrared emitter to test the keys with"
+          "duty_cycle": "Duty cycle"
         },
         "data_description": {
-          "frequency": "Most remotes use 38 kHz, Philips (RC5, RC6) 36 kHz, Sony 40 kHz. Choose one or type another. If the device does not react to a key tested, try another.",
-          "infrared_emitter_entity_id": "Optional: an emitter pointed at the device, to send it the keys recorded before the remote is saved."
+          "frequency": "Most remotes use 38 kHz, Philips (RC5, RC6) 36 kHz, Sony 40 kHz. Choose one or type another, in Hz.",
+          "duty_cycle": "The share of each carrier period the LED is on, usually 50 % or 33 %. Emitters in Home Assistant use their own; it is kept in the remote file, for irlingo's other ways of sending."
         }
       },
       "record_key": {
@@ -164,6 +166,18 @@
         },
         "data_description": {
           "infrared_emitter_entity_id": "The infrared emitter entity that sends the codes."
+        }
+      },
+      "record_carrier_measured": {
+        "title": "Carrier",
+        "description": "The carrier was measured during {measured} key presses: {frequency} Hz, duty cycle {duty_cycle} %. The frequency is accurate to about 0.1 kHz, the duty cycle an estimate. Change them if you know better.",
+        "data": {
+          "frequency": "Carrier frequency (Hz)",
+          "duty_cycle": "Duty cycle"
+        },
+        "data_description": {
+          "frequency": "Most remotes use 38 kHz, Philips (RC5, RC6) 36 kHz, Sony 40 kHz. Choose one or type another, in Hz.",
+          "duty_cycle": "The share of each carrier period the LED is on, usually 50 % or 33 %. Emitters in Home Assistant use their own; it is kept in the remote file, for irlingo's other ways of sending."
         }
       }
     }

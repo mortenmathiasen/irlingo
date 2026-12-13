@@ -141,7 +141,7 @@ def page(title: str, description: str, body: str, depth: int, path: str) -> str:
 <body>
 <header><a class="brand" href="{up}index.html">irlingo</a>
 <nav><a href="{up}index.html#search">Find a remote</a><a href="{up}manufacturers.html">Manufacturers</a>\
-<a href="{REPO}#getting-started">Get started</a><a href="{up}api/">API</a><a href="{REPO}">GitHub</a></nav></header>
+<a href="{up}install.html">Install</a><a href="{up}api/">API</a><a href="{REPO}">GitHub</a></nav></header>
 <main>
 {body}
 </main>
@@ -315,7 +315,7 @@ def build(remotes_dir: Path, out: Path, version: str) -> int:
         data = json.loads(path.read_text())
         by_manufacturer.setdefault(path.parent.name, []).append((path.stem, data))
 
-    urls = ["index.html", "manufacturers.html"]
+    urls = ["index.html", "manufacturers.html", "install.html"]
     for manufacturer, remotes in by_manufacturer.items():
         folder = out / "m" / manufacturer
         folder.mkdir()
@@ -387,7 +387,8 @@ def build(remotes_dir: Path, out: Path, version: str) -> int:
 ESPHome or a Raspberry Pi.</p>
 <div class="ways">
 <div><b>Home Assistant</b><a href="{HACS_URL}">Install from HACS</a>, add a remote, and send through an IR blaster,
-an ESP32 or a Broadlink. Air conditioners become thermostats.
+an ESP32 or a Broadlink. Air conditioners become thermostats. No emitter yet?
+<a href="install.html">Install a ready-made one</a>.
 <a href="{REPO}/blob/master/doc/home-assistant.md">How</a></div>
 <div><b>ESPHome</b>Put remotes on an ESP32 or a Tuya IR blaster, which then works with or
 without Home Assistant. <a href="{REPO}/blob/master/doc/esphome.md">How</a></div>
@@ -425,13 +426,99 @@ with an ESP32 and two IR receivers, and share it for everyone.</p>
     return len(index)
 
 
+def install_page(out: Path, version: str, firmware: Path | None) -> None:
+    """install.html: irlingo's ready-made firmware for an IR blaster or an ESP32.
+
+    With the release's firmware images in FIRMWARE, the ESP32's is copied to
+    firmware/ with an ESP Web Tools manifest, so the page installs it from the
+    browser; without them the page tells how to set the devices up by hand.
+    """
+    files = f"{REPO}/releases/download/v{version}"
+    tuya_ug = f"irlingo-tuya-ir-blaster-{version}.ug.bin"
+    tuya_uf2 = f"irlingo-tuya-ir-blaster-{version}.uf2"
+    esp32 = f"irlingo-esp32-ir-{version}.factory.bin"
+    ready = firmware is not None and all((firmware / f).exists() for f in (tuya_ug, tuya_uf2, esp32))
+    guide = f"{REPO}/blob/master/doc"
+
+    def after(hotspot: str, wifi: str) -> str:
+        return f"""<p>Then:</p>
+<ol>
+<li><b>Wi-Fi.</b> {wifi}The device opens a hotspot named after itself, e.g. <code>{hotspot}</code>.
+Join it with a phone; a page asks for your Wi-Fi network and its password.</li>
+<li><b>Home Assistant</b> finds it: Settings → Devices &amp; services shows it as discovered. Click
+<i>Add</i>; its infrared emitter and receiver show up.</li>
+<li><b>Remotes.</b> <a href="{HACS_URL}">Install irlingo from HACS</a>, then
+<a href="{ADD_URL}">add a remote</a>: choose it from the list, find it with a key press, or record it.</li>
+</ol>
+<p class="muted">ESPHome Builder shows the device as ready to <i>adopt</i>. That is only needed to change
+its configuration later; the adopted configuration keeps using irlingo's, so it stays up to date.</p>"""
+
+    if ready:
+        (out / "firmware").mkdir()
+        shutil.copy(firmware / esp32, out / "firmware" / esp32)
+        manifest = {
+            "name": "irlingo ESP32 IR",
+            "version": version,
+            "new_install_prompt_erase": True,
+            "builds": [{"chipFamily": "ESP32", "parts": [{"path": esp32, "offset": 0}]}],
+        }
+        (out / "firmware" / "esp32-ir.json").write_text(json.dumps(manifest, indent=2) + "\n")
+        blaster = f"""<p>Download <a href="{files}/{tuya_ug}">{tuya_ug}</a> into tuya-cloudcutter's
+<code>custom-firmware</code> folder, run cloudcutter and choose that file instead of Kickstart.
+Or, on a blaster that already runs
+ESPHome Kickstart, open its web page and upload <a href="{files}/{tuya_uf2}">{tuya_uf2}</a>.</p>"""
+        esp = """<p><script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module">\
+</script><esp-web-install-button manifest="firmware/esp32-ir.json"></esp-web-install-button></p>
+<p class="muted">Installing from the browser needs Chrome or Edge on a computer, and the ESP32 on USB.
+The button also sets up its Wi-Fi.</p>"""
+    else:
+        blaster = f"""<p>Release {e(version)} has no ready-made firmware yet: set the blaster up with
+ESPHome and a configuration, see <a href="{guide}/tuya-ir-blaster.md">the guide</a>.</p>"""
+        esp = f"""<p>Release {e(version)} has no ready-made firmware yet: set the ESP32 up with ESPHome,
+see <a href="{guide}/home-assistant.md#setting-up-an-infrared-emitter">Setting up an infrared emitter</a>.</p>"""
+
+    body = f"""<h1>Install an IR blaster or an ESP32</h1>
+<p class="lead">irlingo's ready-made firmware turns a cheap Tuya IR blaster or an ESP32 into an infrared
+emitter and receiver for Home Assistant, without writing any configuration. Home Assistant then sends
+irlingo's remotes through it, and finds or records yours with its receiver.</p>
+
+<h2>A Tuya IR blaster</h2>
+<p>The round Tuya Wi-Fi blaster with a BK7231N chip (CB3S module, "irbox"): its IR LEDs on P7, its
+receiver on P8. Its factory firmware is replaced over Wi-Fi with
+<a href="https://github.com/tuya-cloudcutter/tuya-cloudcutter">tuya-cloudcutter</a>, without opening it,
+see <a href="{guide}/tuya-ir-blaster.md">A Tuya IR blaster as emitter</a>.</p>
+{blaster}
+{after("ir-blaster-a1b2c3", "")}
+
+<h2>An ESP32</h2>
+<p>An ESP32 dev board with an IR LED circuit on GPIO4 (see
+<a href="{guide}/hardware.md">Connecting an IR LED</a>) and an IR receiver module, e.g. a VS1838B or
+TSOP38238, on GPIO14 (OUT; VS on 3.3 V, GND to GND).</p>
+{esp}
+{after("ir-esp32-a1b2c3", "Not needed if the install button set it up. ")}
+"""
+    (out / "install.html").write_text(
+        page(
+            "Install an IR blaster or ESP32 for Home Assistant – irlingo",
+            "Ready-made firmware that turns a Tuya IR blaster or an ESP32 into an infrared emitter and "
+            "receiver for Home Assistant, without any configuration.",
+            body,
+            0,
+            "install.html",
+        )
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--version", required=True, help="the irlingo release, e.g. 3.10.0")
     parser.add_argument("--remotes", type=Path, default=ROOT / "conf" / "remotes")
     parser.add_argument("-o", "--output", type=Path, default=Path("_site"))
+    parser.add_argument("--firmware", type=Path, help="the release's ready-made firmware images, if any")
     args = parser.parse_args()
-    count = build(args.remotes, args.output, args.version.removeprefix("v"))
+    version = args.version.removeprefix("v")
+    count = build(args.remotes, args.output, version)
+    install_page(args.output, version, args.firmware)
     print(f"{count} remotes written to {args.output}", file=sys.stderr)
     return 0
 

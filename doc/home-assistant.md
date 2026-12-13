@@ -38,6 +38,34 @@ component send.
 
 The integration builds the codes; an infrared emitter entity sends them.
 
+### Ready-made firmware: no configuration
+
+Since irlingo 3.12.0, a Tuya IR blaster or an ESP32 needs no YAML: irlingo's
+ready-made firmware makes it an infrared emitter and receiver for Home
+Assistant. [Install an IR blaster or an ESP32](https://mortenmathiasen.github.io/irlingo/install.html) on irlingo's website has
+the steps and, for an ESP32, an install button that flashes it from the
+browser over USB:
+
+1. **Flash it.** The Tuya blaster with
+   [tuya-cloudcutter](https://github.com/tuya-cloudcutter/tuya-cloudcutter) and
+   `irlingo-tuya-ir-blaster-<version>.ug.bin` from the release, or by
+   uploading `irlingo-tuya-ir-blaster-<version>.uf2` on ESPHome Kickstart's web
+   page, see [Ready-made firmware](tuya-ir-blaster.md#ready-made-firmware).
+   An ESP32 with an IR LED circuit on GPIO4 and an IR receiver module on
+   GPIO14 from the website's install button.
+2. **Wi-Fi.** The device opens a hotspot named after itself, e.g.
+   `ir-blaster-a1b2c3`; join it with a phone and enter your Wi-Fi network.
+   The ESP32's install button asks for it instead.
+3. **Add it.** Home Assistant discovers it: Settings → Devices & services →
+   *Add*. Its emitter and receiver show up, ready for
+   [Adding a remote](#adding-a-remote) and
+   [Finding or recording a remote with a receiver](#finding-or-recording-a-remote-with-a-receiver).
+
+ESPHome Builder then offers to *adopt* the device. That is only needed to
+change its configuration, e.g. to put remotes on the device itself: the
+adopted configuration includes irlingo's from
+[firmware/](../firmware), so it keeps following irlingo's releases.
+
 ### An ESP32 with ESPHome
 
 A Tuya Wi-Fi IR blaster ("AI Universal remote") flashed with ESPHome is a good

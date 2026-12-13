@@ -1,0 +1,64 @@
+# irlingo's ready-made firmware for an ESP32 with an IR LED circuit on GPIO4
+# and an IR receiver module (e.g. VS1838B, TSOP38238) on GPIO14: an infrared
+# emitter and receiver for Home Assistant. The website installs it from the
+# browser over USB, and ESPHome Device Builder adopts it, so it needs no YAML.
+# See doc/hardware.md and doc/home-assistant.md.
+substitutions:
+  name: ir-esp32
+  friendly_name: IR ESP32
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  name_add_mac_suffix: true
+  project:
+    name: mortenmathiasen.irlingo-esp32-ir
+    version: "3.12.0"
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+
+ota:
+  - platform: esphome
+
+wifi:
+  ap: {}
+
+captive_portal:
+
+# Wi-Fi set up over USB from the browser, when it is installed from the website
+improv_serial:
+
+dashboard_import:
+  package_import_url: github://mortenmathiasen/irlingo/firmware/esp32-ir.yaml@v3.12.0
+  import_full_config: false
+
+remote_transmitter:
+  id: ir_tx
+  pin: GPIO4
+  carrier_duty_percent: 50%
+
+remote_receiver:
+  id: ir_rx
+  pin:
+    number: GPIO14
+    inverted: true
+    mode:
+      input: true
+      pullup: true
+  tolerance: 25%
+
+infrared:
+  - platform: ir_rf_proxy
+    name: IR emitter
+    remote_transmitter_id: ir_tx
+  - platform: ir_rf_proxy
+    name: IR receiver
+    receiver_frequency: 38kHz
+    remote_receiver_id: ir_rx

@@ -370,6 +370,11 @@ if(Python3_FOUND)
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
   set_tests_properties(ircapture.unit PROPERTIES
     ENVIRONMENT PYTHONPATH=${PROJECT_SOURCE_DIR}/tools)
+  add_test(NAME shared_remote.unit
+    COMMAND ${PYTHON} -m unittest -v test_shared_remote
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+  set_tests_properties(shared_remote.unit PROPERTIES
+    ENVIRONMENT PYTHONPATH=${PROJECT_SOURCE_DIR}/tools)
   add_test(NAME remote_photos.unit
     COMMAND ${PYTHON} -m unittest -v test_remote_photos
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})

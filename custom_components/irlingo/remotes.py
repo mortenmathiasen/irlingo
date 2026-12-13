@@ -13,6 +13,7 @@ from __future__ import annotations
 from collections import Counter
 import json
 from pathlib import Path
+import time
 
 from .const import DEVICE_TYPES
 from .encoder import EncodeError, Remote
@@ -195,6 +196,21 @@ def own_recording(name: str) -> tuple[Path, Path] | None:
     path = own / parts[0] / f"{parts[1]}.json"
     capture_path = captures_dir / parts[0] / f"{parts[1]}.jsonl"
     return (path, capture_path) if path.is_file() and capture_path.is_file() else None
+
+
+def delete_own_recording(name: str) -> Path | None:
+    """Move a recorded remote's files to irlingo/deleted/<manufacturer>, where
+    they can be restored by hand; the folder, or None if there were none."""
+    paths = own_recording(name)
+    if paths is None or _own_dir is None:
+        return None
+    manufacturer = name.split("/")[0]
+    folder = _own_dir / "deleted" / manufacturer
+    folder.mkdir(parents=True, exist_ok=True)
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    for path in paths:
+        path.rename(folder / f"{path.stem}-{stamp}{path.suffix}")
+    return folder
 
 
 def _is_safe_name(part: str) -> bool:

@@ -6,9 +6,19 @@ from pathlib import Path
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-from homeassistant.helpers import entity_registry as er
-from test_receiver import EMITTER, RECEIVER, assert_sends, finish, press_key, received, start_recording
+from homeassistant.helpers import entity_registry as er, issue_registry as ir
+from test_receiver import (
+    EMITTER,
+    RECEIVER,
+    assert_sends,
+    finish,
+    press_key,
+    received,
+    start_recording,
+    suggested_values,
+)
 
+from custom_components.irlingo import repairs
 from custom_components.irlingo.const import CONF_INFRARED_EMITTER_ENTITY_ID, CONF_REMOTE, DOMAIN
 
 CANDLES = "generic/led_candles_4"
@@ -164,3 +174,62 @@ async def test_change_the_carrier(hass: HomeAssistant, emitter, receiver, tmp_pa
     assert {line["frequency"] for line in capture_lines(tmp_path)} == {36000}
     await push(hass, button(hass, entry, "OFF"))
     assert emitter.commands[-1].modulation == 36000
+
+
+async def test_share(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> None:
+    """The capture file to copy, and the sharing form filled in."""
+    entry = await record_candles(hass, receiver, tmp_path)
+    result = await change(hass, entry, "share")
+    assert result["step_id"] == "share"
+    captures = (tmp_path / "irlingo" / "captures" / "my_brand" / "LED_candles.jsonl").read_text()
+    assert suggested_values(result) == {"captures": captures}
+    url = result["description_placeholders"]["share_url"]
+    assert url.startswith("https://github.com/mortenmathiasen/irlingo/issues/new?template=recorded_remote.yml&")
+    assert "title=Recorded%20remote%3A%20my_brand%20LED_candles" in url
+    assert "buttons=ON%3A%20%0AOFF%3A%20" in url
+    assert "captures=" in url  # short enough to go along
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"captures": captures})
+    assert result["step_id"] == "menu"
+
+
+async def test_delete_the_remote(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> None:
+    """Deleting asks first, removes the entry and moves the files away."""
+    entry = await record_candles(hass, receiver, tmp_path)
+    result = await change(hass, entry, "delete_remote")
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"confirm": False})
+    assert result["errors"] == {"confirm": "not_confirmed"}
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"confirm": True})
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "remote_deleted"
+    await hass.async_block_till_done()
+    assert hass.config_entries.async_get_entry(entry.entry_id) is None
+    assert not (tmp_path / "irlingo" / "remotes" / "my_brand" / "LED_candles.json").exists()
+    moved = sorted(p.suffix for p in (tmp_path / "irlingo" / "deleted" / "my_brand").iterdir())
+    assert moved == [".json", ".jsonl"]
+
+
+async def test_released_remote(hass: HomeAssistant, emitter, receiver, tmp_path: Path) -> None:
+    """A recorded remote irlingo has itself raises a repair; fixing it
+    switches to irlingo's, keeping the buttons' entity ids."""
+    entry = await record_candles(hass, receiver, tmp_path)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, f"released_{entry.entry_id}")
+    assert issue is not None
+    assert issue.data["remote"] == "generic/led_candles_4"
+    assert issue.data["keys"] == {"ON": "ON", "OFF": "OFF"}
+    on = button(hass, entry, "ON")
+
+    flow = await repairs.async_create_fix_flow(hass, issue.issue_id, issue.data)
+    flow.hass, flow.handler, flow.flow_id = hass, DOMAIN, "fix"
+    result = await flow.async_step_init()
+    assert result["step_id"] == "confirm"
+    result = await flow.async_step_confirm({})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert entry.data[CONF_REMOTE] == "generic/led_candles_4"
+    assert ir.async_get(hass).async_get_issue(DOMAIN, f"released_{entry.entry_id}") is None
+    assert not (tmp_path / "irlingo" / "remotes" / "my_brand" / "LED_candles.json").exists()
+    assert button(hass, entry, "ON") == on
+    await push(hass, on)
+    assert_sends(emitter.commands[-1].get_raw_timings(), CANDLES, "ON")
+    assert not entry.supports_options  # irlingo's remote now

@@ -189,7 +189,16 @@ class RecordedRemotesTest(unittest.TestCase):
                 with open(remotes[0]) as f:
                     stored = json.load(f)
                 captures = ir2irlingo.load_captures([recording])
-                remote, failures = ir2irlingo.build_remote(captures, "", dutycycle=stored.get("dutycycle"))
+                # as recording does: hard-coding the codes ir2irlingo cannot
+                # explain only when needed
+                for fallback in (False, True):
+                    try:
+                        remote, failures = ir2irlingo.build_remote(
+                            captures, "", dutycycle=stored.get("dutycycle"), fallback=fallback)
+                    except ir2irlingo.Ir2IrlingoError:
+                        continue
+                    if not failures:
+                        break
                 self.assertEqual([], failures)
                 for setting in ("frequency", "dutycycle", "symboldefinitions", "checksums", "template", "features"):
                     self.assertEqual(stored.get(setting), remote.get(setting), setting)

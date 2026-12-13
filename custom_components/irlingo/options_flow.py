@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 from typing import Any
+from urllib.parse import quote, urlencode
 
 from homeassistant.components.infrared import (
     DOMAIN as INFRARED_DOMAIN,
@@ -16,21 +17,51 @@ from homeassistant.components.infrared import (
 from homeassistant.config_entries import ConfigEntry, ConfigFlowResult, OptionsFlow
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     EntitySelector,
     EntitySelectorConfig,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
     TextSelector,
+    TextSelectorConfig,
 )
 import voluptuous as vol
 
-from .const import CONF_DUTY_CYCLE, CONF_FREQUENCY, CONF_INFRARED_EMITTER_ENTITY_ID, CONF_KEY, CONF_REMOTE, DOMAIN
+from .const import (
+    CONF_DUTY_CYCLE,
+    CONF_FREQUENCY,
+    CONF_INFRARED_EMITTER_ENTITY_ID,
+    CONF_KEY,
+    CONF_REMOTE,
+    DOMAIN,
+    SHARE_URL,
+)
 from .record import DUTYCYCLE, RecordError, Recording, derive_remote, parse_captures
 from .recording import MAX_FREQUENCY, MIN_FREQUENCY, RecordingSteps, carrier_schema
-from .remotes import own_recording, save_own_remote
+from .remotes import delete_own_recording, own_recording, save_own_remote
 
+CONF_CAPTURES = "captures"
+CONF_CONFIRM = "confirm"
 CONF_KEYS = "keys"
+# Links to the sharing form carry the capture file when it is short enough
+MAX_URL = 7000
+
+
+def share_url(name: str, codes: list[tuple[str, list[int]]], captures: str) -> str:
+    """The form sharing a recorded remote, filled in."""
+    manufacturer, model = name.split("/")
+    fields = {
+        "title": f"Recorded remote: {manufacturer} {model}",
+        "device": model.replace("_", " "),
+        "remote": f"{manufacturer} {model}".replace("_", " "),
+        "buttons": "\n".join(f"{key}: " for key, _ in codes),
+    }
+    url = f"{SHARE_URL}&{urlencode(fields, quote_via=quote)}"
+    with_captures = f"{url}&{urlencode({'captures': captures}, quote_via=quote)}"
+    return with_captures if len(with_captures) <= MAX_URL else url
+
+
 CONF_NEW_NAME = "new_name"
 
 
@@ -91,7 +122,7 @@ class IrlingoOptionsFlow(RecordingSteps, OptionsFlow):
         """The changes."""
         return self.async_show_menu(
             step_id="menu",
-            menu_options=["add_keys", "rerecord_key", "rename_key", "delete_keys", "carrier"],
+            menu_options=["add_keys", "rerecord_key", "rename_key", "delete_keys", "carrier", "share", "delete_remote"],
             description_placeholders={
                 "remote": self._recording or "",
                 "count": str(len(self._codes)),
@@ -221,6 +252,44 @@ class IrlingoOptionsFlow(RecordingSteps, OptionsFlow):
                 "duty_cycle": str(round(dutycycle * 100)),
                 "measured": f"{measured[0]} Hz, {round(measured[1] * 100)} %" if measured else "-",
             },
+        )
+
+    async def async_step_share(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """The capture file to copy, and a link to the form sharing it, with
+        the remote's name and keys filled in."""
+        if user_input is not None:
+            return await self.async_step_menu()
+        assert self._recording is not None
+        recording = Recording(self._header, self._codes, self._toggles, self._frequency, self._measured_before)
+        text = recording.text()
+        return self.async_show_form(
+            step_id="share",
+            data_schema=self.add_suggested_values_to_schema(
+                vol.Schema({vol.Optional(CONF_CAPTURES): TextSelector(TextSelectorConfig(multiline=True))}),
+                {CONF_CAPTURES: text},
+            ),
+            description_placeholders={"share_url": share_url(self._recording, self._codes, text)},
+        )
+
+    async def async_step_delete_remote(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Delete the remote, its buttons and its files: they are moved to
+        irlingo/deleted, to be restored by hand."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if not user_input.get(CONF_CONFIRM):
+                errors[CONF_CONFIRM] = "not_confirmed"
+            else:
+                assert self._recording is not None
+                moved = await self.hass.async_add_executor_job(delete_own_recording, self._recording)
+                self.hass.async_create_task(self.hass.config_entries.async_remove(self._entry.entry_id))
+                return self.async_abort(
+                    reason="remote_deleted", description_placeholders={"folder": str(moved) if moved else "-"}
+                )
+        return self.async_show_form(
+            step_id="delete_remote",
+            data_schema=vol.Schema({vol.Required(CONF_CONFIRM, default=False): BooleanSelector()}),
+            errors=errors,
+            description_placeholders={"remote": self._recording or ""},
         )
 
     async def _async_finish_recording(self) -> ConfigFlowResult:

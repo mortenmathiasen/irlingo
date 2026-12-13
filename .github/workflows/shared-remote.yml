@@ -1,0 +1,65 @@
+# A "Share a recorded remote" issue: make the remote from its capture file
+# (tools/shared_remote.py) and open a pull request adding it, or say which of
+# irlingo's remotes already sends the codes. The issue's text is untrusted: it
+# reaches the tool only through a file, never the shell.
+name: Shared remote
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: shared-remote-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  remote:
+    if: startsWith(github.event.issue.title, 'Recorded remote:')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Make the remote
+        id: remote
+        env:
+          BODY: ${{ github.event.issue.body }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          printf '%s' "$BODY" > "$RUNNER_TEMP/issue.md"
+          python tools/shared_remote.py --body "$RUNNER_TEMP/issue.md" --number "$NUMBER" > "$RUNNER_TEMP/summary.md"
+          cat "$RUNNER_TEMP/summary.md"
+
+      - name: Open a pull request
+        if: steps.remote.outputs.added == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+          NAME: ${{ steps.remote.outputs.name }}
+        run: |
+          branch="shared-remote-$NUMBER"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add conf/remotes tests/ircapture
+          git commit -m "Add the shared remote $NAME (#$NUMBER)"
+          git push --force origin "$branch"
+          if ! gh pr view "$branch" > /dev/null 2>&1; then
+            gh pr create --head "$branch" --title "Add the shared remote $NAME" \
+              --body "Made by tools/shared_remote.py from the capture file shared in #$NUMBER. Check the remote's name and types, then merge. Closes #$NUMBER"
+          fi
+          printf '\n\n%s\n' "Pull request: $(gh pr view "$branch" --json url --jq .url)" >> "$RUNNER_TEMP/summary.md"
+
+      - name: Answer the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: gh issue comment "$NUMBER" --body-file "$RUNNER_TEMP/summary.md"

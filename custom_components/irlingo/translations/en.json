@@ -187,7 +187,8 @@
       "no_infrared_receivers": "No infrared receiver found. Set up an integration that provides one first, e.g. an ESPHome device with an IR receiver.",
       "no_code": "No key code was received within {seconds} seconds. Point the remote at the receiver, close by, and try again.",
       "cannot_derive": "The keys recorded make no remote: {error}. Record them again, pressing each key once, briefly, close to the receiver.",
-      "not_recorded": "This remote was not recorded in Home Assistant, so it cannot be changed here: {error}."
+      "not_recorded": "This remote was not recorded in Home Assistant, so it cannot be changed here: {error}.",
+      "remote_deleted": "The remote and its buttons are deleted. Its files are in {folder}, to restore them by hand."
     },
     "error": {
       "invalid_key": "Give the key a name.",
@@ -195,7 +196,8 @@
       "cannot_derive": "The keys recorded make no remote yet: {error}.",
       "cannot_send": "The key could not be sent: {error}.",
       "invalid_frequency": "Give the frequency in Hz, e.g. 38000.",
-      "keep_a_key": "A remote keeps at least one key; delete the remote instead."
+      "keep_a_key": "A remote keeps at least one key; delete the remote instead.",
+      "not_confirmed": "Tick the box to delete the remote."
     },
     "progress": {
       "press_key": "Point the remote at the receiver {receiver} and briefly press a key. Waiting {seconds} seconds.",
@@ -210,7 +212,9 @@
           "rerecord_key": "Record a key again",
           "rename_key": "Rename a key",
           "delete_keys": "Delete keys",
-          "carrier": "Change the carrier"
+          "carrier": "Change the carrier",
+          "share": "Share the remote",
+          "delete_remote": "Delete the remote"
         }
       },
       "add_keys": {
@@ -304,6 +308,20 @@
           "record_test": "Test a key",
           "record_finish": "Done: save the remote"
         }
+      },
+      "share": {
+        "title": "Share the remote",
+        "description": "Share it so that everyone with the same remote gets it in irlingo's next release: open [the sharing form]({share_url}), which has the remote's name and keys filled in. Say what each key does, and paste the capture file below unless the form has it already. Nothing is sent until you submit the form on GitHub.",
+        "data": {
+          "captures": "Capture file"
+        }
+      },
+      "delete_remote": {
+        "title": "Delete the remote",
+        "description": "Delete {remote}, its buttons and the remote entry. Its remote and capture files are moved to irlingo/deleted in your configuration, from where you can restore them by hand.",
+        "data": {
+          "confirm": "Delete the remote"
+        }
       }
     }
   },
@@ -354,6 +372,22 @@
         "config_entry_id": {
           "name": "Remote",
           "description": "The remote to build the card for."
+        }
+      }
+    }
+  },
+  "issues": {
+    "released_remote": {
+      "title": "irlingo has the remote {title} was recorded from",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Use irlingo's remote",
+            "description": "irlingo's {remote} sends the same codes as the recorded {title}, e.g. because it was shared and is now in a release. Use it instead: the buttons keep their entity ids, and the recorded files are moved to irlingo/deleted. Ignore this if you prefer the recorded remote."
+          }
+        },
+        "abort": {
+          "entry_gone": "The remote is no longer set up."
         }
       }
     }

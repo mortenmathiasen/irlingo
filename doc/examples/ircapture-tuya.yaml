@@ -1,0 +1,61 @@
+# An IR recorder for tools/ircapture.py on a Tuya IR blaster (BK7231N),
+# with ESPHome on its own: no Home Assistant, no wiring.
+#
+# The blaster's built-in receiver (P8) records the marks and spaces of the
+# whole code. It does not see the carrier: the captures have no measured
+# frequency, and ir2irlingo assumes 38 kHz unless you give another.
+#
+# Wiring: none. Flash the blaster with ESPHome first, see
+# doc/tuya-ir-blaster.md, then install this configuration over Wi-Fi and
+# record from a PC on the same network, from the irlingo folder:
+#   esphome run doc/examples/ircapture-tuya.yaml
+#   tools/ircapture.py --config doc/examples/ircapture-tuya.yaml -o captures.jsonl
+# Put your Wi-Fi in secrets.yaml next to this file (wifi_ssid, wifi_password).
+
+esphome:
+  name: ircapture-tuya
+
+bk72xx:
+  board: generic-bk7231n-qfn32-tuya
+
+logger:
+
+api:
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+# Each press is logged under the tag "ircapture", for tools/ircapture.py:
+#   code begin count=68 / code 0: 9036,-4522,578,... / code end
+remote_receiver:
+  id: code
+  pin:
+    number: P8  # the IR receiver; not P24 as the factory configuration says
+    inverted: true
+    mode: {input: true, pullup: true}
+  dump: all     # also the protocol, when ESPHome knows it
+  filter: 50us
+  tolerance: 25%
+  idle: 40ms    # longer than the gaps inside a code, e.g. an air conditioner's
+  buffer_size: 4kB
+  on_raw:
+    then:
+      - lambda: |-
+          if (x.size() < 8)
+            return;           // e.g. an NEC repeat code
+          ESP_LOGI("ircapture", "code begin count=%u", (unsigned) x.size());
+          std::string line;
+          for (size_t i = 0; i < x.size(); i++) {
+            line += std::to_string(x[i]);
+            if ((i + 1) % 40 == 0 || i + 1 == x.size()) {
+              ESP_LOGI("ircapture", "code %u: %s", (unsigned) (i / 40 * 40), line.c_str());
+              line.clear();
+            } else {
+              line += ",";
+            }
+          }
+          ESP_LOGI("ircapture", "code end");

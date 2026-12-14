@@ -1,9 +1,10 @@
 # Recording a remote
 
-When irlingo does not have your remote, record it: press each key of the
-remote at an infrared receiver, and irlingo makes a remote from the codes.
-Ready-made hardware does it in Home Assistant without writing any
-configuration; a self-built recorder on a PC is one of several options.
+This guide takes you from a remote that irlingo does not have to a remote
+that works, in your own setup and, once shared, for everyone with the same
+remote. Follow the tour: look for the remote, choose your path, then follow that
+path's steps from the hardware to using the remote. Each step says how you
+know you are ready for the next.
 
 > **Maybe you need not record at all.** irlingo has more than 3000 remotes:
 > search them on the [irlingo website](https://mortenmathiasen.github.io/irlingo/),
@@ -12,84 +13,423 @@ configuration; a self-built recorder on a PC is one of several options.
 > and with a receiver, irlingo can
 > [find your remote from a key you press](home-assistant.md#finding-the-remote).
 
-- [Step by step](#step-by-step)
-- [Choosing the hardware](#choosing-the-hardware)
-- [Examples](#examples)
-- [A self-built recorder with ircapture](#a-self-built-recorder-with-ircapture)
-- [Sharing a recorded remote](#sharing-a-recorded-remote)
-- [What next](#what-next)
+**The tour**
 
-## Step by step
+1. [Look for the remote](#1-look-for-the-remote)
+2. [Choose your path](#2-choose-your-path)
+3. Follow your path, step by step: get the hardware, install the firmware,
+   record the keys, check the carrier and try the remote, share it, use it.
+   - [Path 1: Home Assistant](#path-1-home-assistant)
+   - [Path 2: Raspberry Pi](#path-2-raspberry-pi)
+   - [Path 3: ESPHome and a PC](#path-3-esphome-and-a-pc)
 
-1. **Look for the remote first**, on the
-   [irlingo website](https://mortenmathiasen.github.io/irlingo/) or in Home
-   Assistant with [Find the remote](home-assistant.md#finding-the-remote).
-2. **Choose the hardware** that receives the remote: a ready-made IR blaster
-   or ESP32, a Raspberry Pi, or a recorder you build, see
-   [Choosing the hardware](#choosing-the-hardware).
-3. **Set it up**:
-   - a Tuya IR blaster: [Ready-made firmware](tuya-ir-blaster.md#ready-made-firmware),
-     flashed over Wi-Fi, no soldering;
-   - an ESP32: [Ready-made firmware: no configuration](home-assistant.md#ready-made-firmware-no-configuration),
-     installed from the browser;
-   - your own ESPHome device: add a receiver, see [A receiver](home-assistant.md#a-receiver);
-   - a Raspberry Pi: an IR receiver with the `gpio-ir` overlay, see
-     [Raspberry Pi](#a-raspberry-pi-with-a-receiver);
-   - a self-built recorder: [A self-built recorder with ircapture](#a-self-built-recorder-with-ircapture).
-4. **Record the keys**:
-   - in Home Assistant: Add integration → *irlingo* → *Record a remote with
-     an infrared receiver*, see [Recording a remote](home-assistant.md#recording-a-remote);
-     for an air conditioner, see [Recording an air conditioner](home-assistant.md#recording-an-air-conditioner);
-   - on a PC: [Recording](#recording) with ircapture;
-   - on a Raspberry Pi: [Record](remotes.md#1-record) with `ir-ctl --receive`.
-5. **Check the carrier**: the frequency and duty cycle, measured or the
-   manufacturer's, see [The carrier](home-assistant.md#the-carrier).
-6. **Try it**: send a key to the device through an emitter. In Home
-   Assistant, *Test a key* does it while recording; elsewhere, see
-   [Making the remote](#making-the-remote).
-7. **Share it**, so that everyone with the same remote gets it in the next
-   release, see [Sharing a recorded remote](#sharing-a-recorded-remote).
+**Reference:** [A self-built recorder with ircapture](#a-self-built-recorder-with-ircapture),
+[Sharing a recorded remote](#sharing-a-recorded-remote),
+[What next](#what-next).
 
-## Choosing the hardware
+## 1. Look for the remote
 
-Any of these records a remote. The ready-made ones need no soldering and no
-configuration, and they send too, so the same device records the remote and
-then controls the device with it.
+Recording takes from ten minutes to an hour, so check first that irlingo
+does not already have the remote:
 
-| Hardware | Ready-made | Records in | Carrier frequency | Setup |
-|----------|------------|------------|-------------------|-------|
-| **Tuya IR blaster** ("AI Universal remote"), a few euros, IR LEDs and receiver built in | yes | Home Assistant | the manufacturer's, see [The carrier](home-assistant.md#the-carrier) | [Ready-made firmware](tuya-ir-blaster.md#ready-made-firmware) |
-| **ESP32** with an IR receiver module, e.g. VS1838B, and an IR LED | firmware ready-made, installed from the browser | Home Assistant | measured, with a TSMP receiver added | [Ready-made firmware: no configuration](home-assistant.md#ready-made-firmware-no-configuration) |
-| **Another receiver in Home Assistant**, e.g. an ESPHome device of your own | your configuration | Home Assistant | the manufacturer's, or measured, see [Measuring the carrier](home-assistant.md#measuring-the-carrier) | [A receiver](home-assistant.md#a-receiver) |
-| **Raspberry Pi** with an IR receiver, e.g. the [ANAVI Infrared pHAT](https://anavi.technology/) or a VS1838B | the pHAT: yes | the Pi's command line | 38 kHz assumed | [A Raspberry Pi with a receiver](#a-raspberry-pi-with-a-receiver) |
-| **Self-built recorder**: an ESP32 with two receivers on a breadboard | no | a PC, with ircapture | measured, with the duty cycle | [A self-built recorder with ircapture](#a-self-built-recorder-with-ircapture) |
+- Search the manufacturer and the model printed on the remote on the
+  [irlingo website](https://mortenmathiasen.github.io/irlingo/).
+- With a receiver in Home Assistant, let irlingo
+  [find the remote](home-assistant.md#finding-the-remote) from a key you press.
+- A `lircd.conf` file for the remote, e.g. from the
+  [LIRC remote database](https://sourceforge.net/p/lirc-remotes/code/ci/master/tree/remotes),
+  needs no recording: [convert it](remotes.md#converting-a-lirc-configuration).
 
-Choose the **Tuya IR blaster** for the quickest start, the **ESP32** to
-measure the carrier in Home Assistant too, the **Raspberry Pi** when a Pi is
-what you have, and the **self-built recorder** without Home Assistant. Home
-Assistant and ircapture write the same capture files, and a remote is shared
-the same way from either.
+**Ready for the next step** when none of these has your remote, or one has
+it but lacks keys: then record the missing keys, see
+[Improving one of irlingo's remotes](home-assistant.md#improving-one-of-irlingos-remotes).
 
-### A Raspberry Pi with a receiver
+## 2. Choose your path
 
-A Pi records with the kernel's IR receiver driver: enable it on the
-receiver's pin, e.g. `dtoverlay=gpio-ir,gpio_pin=18` in the boot
-configuration, and reboot. Then record each key with `ir-ctl --receive` from
-the `v4l-utils` package, and write its marks and spaces as a line of a
-capture file, see [Deriving a remote from recorded codes](remotes.md#1-record).
-With LIRC installed instead, `irrecord` writes a `lircd.conf`, which
-[lirc2irlingo](remotes.md#converting-a-lirc-configuration) converts. Neither
-measures the carrier: irlingo assumes 38 kHz unless you give another. With a
-transmitter on the same Pi, it may be `/dev/lirc1`, see
-[Installation](installation.md#enabling-the-kernel-ir-transmitter).
+Two questions choose the path: whether you want a graphical user
+interface, and if not, which controller records on the command line. Each
+path then works with or without wiring.
 
-## Examples
+```mermaid
+flowchart TD
+  G{Graphical user interface?}
+  G -->|yes| P1([Path 1<br>Home Assistant])
+  G -->|no| C{Raspberry Pi or ESPHome?}
+  C -->|Raspberry Pi| P2([Path 2<br>Raspberry Pi])
+  C -->|ESPHome| P3([Path 3<br>ESPHome and a PC])
+```
 
-- **An LG soundbar, recorded in Home Assistant:** `lg/NS77TY`, 15 keys,
-  recorded with an ESP32 and shared from Home Assistant, with no PC, git or
-  configuration, see [Recording a remote](home-assistant.md#recording-a-remote).
-- **LED candles, recorded with ircapture:** `generic/led_candles_4` and
-  `generic/led_calendar_candle`, see [Making the remote](#making-the-remote).
+1. **Do you want a graphical user interface?** Yes: [**path 1**](#path-1-home-assistant), Home
+   Assistant. It records with a few clicks, tests keys as you go, records
+   air conditioners and improves irlingo's remotes, and the device that
+   records then sends the remote too. No: go to 2.
+2. **On the command line: a Raspberry Pi or ESPHome?**
+   - **Raspberry Pi:** [**path 2**](#path-2-raspberry-pi), recording on the Pi itself, with the
+     kernel's IR driver.
+   - **ESPHome:** [**path 3**](#path-3-esphome-and-a-pc), without Home Assistant: an ESPHome device
+     receives, and ircapture on a PC writes down the keys.
+
+## Path 1: Home Assistant
+
+- **Interface:** Home Assistant, in a browser or the Home Assistant app; no
+  PC and no command line.
+- **Software:** irlingo's Home Assistant integration, *Record a remote with
+  an infrared receiver*: each key pressed twice, toggle bits, testing a key
+  as you go, [air conditioners](home-assistant.md#recording-an-air-conditioner),
+  [improving irlingo's remotes](home-assistant.md#improving-one-of-irlingos-remotes),
+  and *Share the remote*. It needs a receiver entity of Home Assistant's
+  [Infrared](https://www.home-assistant.io/integrations/infrared/) platform.
+- **Without wiring:** a [ready-made receiver](#ready-made-receivers), e.g. a
+  Tuya IR blaster ("AI Universal remote", BK7231N): a finished case for a
+  few euros, IR LEDs and receiver (on P8) built in, flashed over Wi-Fi
+  without opening it with irlingo's
+  [ready-made firmware](tuya-ir-blaster.md#ready-made-firmware), which gives
+  Home Assistant its emitter and receiver.
+- **With wiring:** an ESP32, a dev board for a few euros, USB powered, with
+  a demodulating [TSOP receiver](#tsop-receiver) module, e.g. a VS1838B or
+  TSOP38238, on jumper wires, no soldering. irlingo's ready-made ESP32
+  firmware is installed from the browser on
+  [Install an IR blaster or an ESP32](https://mortenmathiasen.github.io/irlingo/install.html).
+  With an IR LED it sends too, see
+  [Connecting an IR LED](hardware.md#esp32-and-other-esphome-chips). The
+  classic ESP32 records codes of up to about 600 marks and spaces, an
+  ESP32-S3 more. An ESPHome device of your own works the same way, with
+  [remote_receiver](https://esphome.io/components/remote_receiver/) and the
+  [IR/RF proxy](https://esphome.io/components/ir_rf_proxy/) receiver, see
+  [A receiver](home-assistant.md#a-receiver).
+- **Carrier:** measured by a [TSMP receiver](#tsmp-receiver), Vishay's
+  [TSMP98000](https://www.vishay.com/docs/82908/tsmp98000.pdf), added on
+  GPIO14 of the ESP32 with its supply filter and pull-up, see
+  [Wiring](#wiring): the firmware then has two carrier sensors, see
+  [Measuring the carrier](home-assistant.md#measuring-the-carrier). With your
+  own configuration, copy the `ir_carrier` receiver and its sensors from
+  [firmware/esp32-ir.yaml](../firmware/esp32-ir.yaml). Worth it for a
+  `generic` remote, a brand that does not use 38 kHz (Sony 40 kHz, Philips
+  36 kHz), or a remote you will share. Without it, irlingo uses the
+  manufacturer's carrier, see [The carrier](home-assistant.md#the-carrier).
+- **Example:** the [LG soundbar](#example-an-lg-soundbar),
+  recorded with an ESP32 and a TSMP receiver.
+
+### Ready-made receivers
+
+Recording in Home Assistant works with any device that Home Assistant has as
+an infrared **receiver** entity, a part of its
+[Infrared](https://www.home-assistant.io/integrations/infrared/) platform:
+
+| Device | Integration | Notes |
+|--------|-------------|-------|
+| Tuya IR blaster with irlingo's firmware | [ESPHome](https://www.home-assistant.io/integrations/esphome/) | emitter and receiver, see [Ready-made firmware](tuya-ir-blaster.md#ready-made-firmware); tested with irlingo |
+| ESP32 with irlingo's firmware | ESPHome | emitter, receiver and, with a TSMP receiver, the carrier; tested with irlingo |
+| Other ready-made ESPHome IR devices | ESPHome | devices with ESPHome's [IR/RF proxy](https://esphome.io/components/ir_rf_proxy/) receiver, see ESPHome's [IR/RF projects](https://esphome.io/projects/?type=irrf) |
+| SMLIGHT SLZB-Ultima | [SMLIGHT SLZB](https://www.home-assistant.io/integrations/smlight/) | a Zigbee coordinator with an infrared emitter and receiver |
+
+A Broadlink remote is an emitter in Home Assistant, but not a receiver: it
+learns codes through its own `remote` entity, which irlingo does not record
+from. Only the ESPHome devices are tested with irlingo. Any receiver that
+does not measure the carrier gets the manufacturer's frequency, see
+[The carrier](home-assistant.md#the-carrier).
+
+### Get the hardware
+
+- **Without wiring:** a Tuya Wi-Fi IR blaster, e.g. the one in
+  [The tested device](tuya-ir-blaster.md#the-tested-device); check first
+  that it can be flashed, see
+  [1. Check that the device can be flashed](tuya-ir-blaster.md#1-check-that-the-device-can-be-flashed).
+  Or another of the [ready-made receivers](#ready-made-receivers).
+- **With wiring:** an ESP32 board and an IR receiver module: OUT on GPIO27,
+  VS on 3.3 V, GND to GND. To send as well, an IR LED circuit on GPIO4, see
+  [Connecting an IR LED](hardware.md#esp32-and-other-esphome-chips). For the
+  carrier, a TSMP receiver on GPIO14, wired as in [Wiring](#wiring). With an
+  ESPHome device of your own, a receiver module on a free input pin.
+
+**Ready for the next step** when the receiver is in place, its dome
+unobstructed, within sight of where you will hold the remote.
+
+### Install the firmware
+
+- **Without wiring:** flash irlingo's firmware on the Tuya IR blaster with
+  [tuya-cloudcutter](https://github.com/tuya-cloudcutter/tuya-cloudcutter)
+  or from ESPHome Kickstart, give it your Wi-Fi, and add it in Home
+  Assistant, see [Ready-made firmware](tuya-ir-blaster.md#ready-made-firmware).
+  Another ready-made receiver: set it up with its own integration.
+- **With wiring:** connect the ESP32 over USB and use the install button on
+  [Install an IR blaster or an ESP32](https://mortenmathiasen.github.io/irlingo/install.html);
+  it asks for your Wi-Fi. Then add the device in Home Assistant: Settings →
+  Devices & services → *Add*, see
+  [Ready-made firmware: no configuration](home-assistant.md#ready-made-firmware-no-configuration).
+  With an ESPHome device of your own, add the receiver to its configuration
+  and install it, see [A receiver](home-assistant.md#a-receiver).
+- Install the irlingo integration too, if you have not, see
+  [Installing](home-assistant.md#installing).
+
+**Ready for the next step** when the device's *IR receiver* entity changes
+its state, the time of the last code, as you press a key at it (Developer
+tools → States). With a TSMP receiver, *IR carrier frequency* shows the
+frequency too.
+
+### Record the keys
+
+Settings → Devices & services → *Add integration* → *irlingo* → *Record a
+remote with an infrared receiver*:
+
+1. Choose the receiver, and name the remote: the manufacturer (`generic`
+   without a brand), the model printed on the remote, and the type of device.
+   Choose an emitter pointed at the device too, to test keys as you go.
+2. Point the remote at the receiver from 10 to 30 cm. Press a key, press it
+   again, and name it as the remote labels it, in capitals, e.g. `POWER`,
+   `VOLUME_UP`, `ON`. *Record another key* for the next.
+3. *Test a key* sends one to the device, as the remote will.
+4. *Done: make the remote* when every key is recorded.
+
+All the details are in [Recording a remote](home-assistant.md#recording-a-remote);
+an air conditioner is recorded setting by setting, see
+[Recording an air conditioner](home-assistant.md#recording-an-air-conditioner).
+
+**Ready for the next step** when every key you want is recorded.
+
+### Check the carrier and try the remote
+
+*Done: make the remote* shows the carrier frequency and duty cycle, measured
+by the TSMP receiver or the manufacturer's; change them if you know better,
+see [The carrier](home-assistant.md#the-carrier). irlingo then makes the
+remote, checks that it sends every key recorded, and saves it in
+`config/irlingo/remotes`. Choose the emitter: each key becomes a button.
+Press a few.
+
+**Ready for the next step** when the device reacts to every key. If a key
+does not work: record it again, move the emitter closer, or record the
+remote again at another carrier frequency, e.g. 36, 38 or 40 kHz.
+
+### Share the remote
+
+The recorded remote's *Configure* → *Share the remote* opens the
+[Share a recorded remote](#the-easy-way-an-issue) form, filled in for you,
+the capture file included. Submit it: a GitHub Action makes the remote from
+your recording and adds it to irlingo, and the next release has it for
+everyone. Keys added to one of irlingo's remotes are shared from *Configure*
+→ *Share the improvements*.
+
+### Use it
+
+The remote is already a device in Home Assistant, its keys buttons:
+
+- put them on a dashboard with the
+  [dashboard card](home-assistant.md#a-dashboard-card), laid out as on the
+  remote;
+- send them from automations and scripts, see
+  [Sending from automations](home-assistant.md#sending-from-automations);
+- an air conditioner becomes a climate entity, see
+  [Air conditioners](home-assistant.md#air-conditioners).
+
+### Example: an LG soundbar
+
+[conf/remotes/lg/NS77TY.json](../conf/remotes/lg/NS77TY.json), for an LG
+soundbar, was recorded on this path with wiring: an ESP32 with irlingo's
+ready-made firmware and a TSMP receiver, which measured the carrier at
+37.8 kHz. Its 15 keys, from `POWER`, `PLUS`, `MINUS` and `MUTE` to `INPUT`,
+`BLUETOOTH` and `SUBWOOFER`, were recorded one by one with *Record another
+key*, then shared with *Configure* → *Share the remote*
+([issue #86](https://github.com/mortenmathiasen/irlingo/issues/86)): a GitHub
+Action made the remote from the [captures](../tests/ircapture/NS77TY.jsonl)
+and added it. No PC, no git and no configuration were needed.
+
+## Path 2: Raspberry Pi
+
+- **Interface:** a shell on the Pi.
+- **Software:** [ir-ctl](https://manpages.debian.org/ir-ctl) `--receive`,
+  which prints the codes for you to write into a capture file, then
+  [ir2irlingo](remotes.md#deriving-a-remote-from-recorded-codes); or LIRC's
+  [irrecord](https://www.lirc.org/html/irrecord.html), which writes a
+  `lircd.conf`, then [lirc2irlingo](remotes.md#converting-a-lirc-configuration).
+- **Firmware:** Raspberry Pi OS with the
+  [`gpio-ir` overlay](https://github.com/raspberrypi/firmware/blob/master/boot/overlays/README),
+  the kernel's IR receiver driver, on any Pi model; the codes come from the
+  `/dev/lirc` device.
+- **Without wiring:** the [ANAVI Infrared pHAT](https://anavi.technology/),
+  a board with an IR receiver that plugs onto the Pi's header.
+- **With wiring:** a TSOP receiver module, e.g. a VS1838B, on jumper wires:
+  OUT on a free GPIO pin, VS on 3.3 V, GND to GND, no soldering.
+- **Carrier:** not measured; the remote gets 38 kHz unless you give another.
+
+### Get the hardware
+
+- **Without wiring:** the ANAVI Infrared pHAT on the Pi's header.
+- **With wiring:** an IR receiver module, e.g. a VS1838B: OUT on a free GPIO
+  pin, VS on 3.3 V, GND to GND, see
+  [Finding the right pins](hardware.md#on-a-raspberry-pi).
+
+**Ready for the next step** when the receiver is on the Pi, its dome
+unobstructed.
+
+### Install the firmware
+
+Enable the kernel's IR receiver driver: add the `gpio-ir` overlay for the
+receiver's pin to the boot configuration, `/boot/firmware/config.txt`
+(`/boot/config.txt` before Bookworm), e.g. for GPIO 18:
+
+```
+dtoverlay=gpio-ir,gpio_pin=18
+```
+
+and reboot. Install `v4l-utils` for ir-ctl, and LIRC if you will use
+irrecord. With a transmitter enabled too, the receiver may be `/dev/lirc1`
+instead of `/dev/lirc0`: `ir-ctl --features --device=/dev/lirc0` says
+whether a device receives, see
+[Enabling the kernel IR transmitter](installation.md#enabling-the-kernel-ir-transmitter).
+
+**Ready for the next step** when `ir-ctl --receive --device=/dev/lirc0`
+prints marks and spaces as you press a key at the receiver; stop it with
+Ctrl+C.
+
+### Record the keys
+
+Point the remote at the receiver from 10 to 30 cm. Then record in one of
+two ways:
+
+- **ir-ctl, then a capture file:** run `ir-ctl --receive --device=/dev/lirc0`,
+  press a key, and stop it with Ctrl+C. It prints the marks and spaces of
+  the press in microseconds. Write them, without signs, as a line of a
+  capture file with the key's name, e.g.
+  `{"features": {"key": "POWER"}, "durations": [9000, 4500, 560, ...]}`,
+  one line per key, see [Record](remotes.md#1-record). An air conditioner is
+  recorded the same way, with its settings as the features.
+- **irrecord:** with [LIRC](https://www.lirc.org/) installed,
+  [irrecord](https://www.lirc.org/html/irrecord.html) asks for each key and
+  writes a `lircd.conf`.
+
+**Ready for the next step** when every key you want is in the capture file
+or the `lircd.conf`.
+
+### Check the carrier and try the remote
+
+The Pi does not see the carrier: the remote gets 38 kHz, unless a capture
+gives another `frequency`. Make the remote:
+
+```
+tools/ir2irlingo.py captures.jsonl -o conf/remotes/mybrand/NAME.json --description "My remote"
+tools/lirc2irlingo.py convert -o conf/remotes my-remote.lircd.conf
+```
+
+ir2irlingo checks that the remote sends every code recorded, see
+[Deriving a remote from recorded codes](remotes.md#deriving-a-remote-from-recorded-codes).
+Try it with the `irlingo` command, through an IR LED on the Pi, e.g. the
+pHAT's:
+
+```
+irlingo --remote conf/remotes/mybrand/NAME.json --feature key=POWER
+```
+
+**Ready for the next step** when the device reacts to every key. If a key
+does not work: record it again, or try another carrier frequency, e.g. 36 or
+40 kHz.
+
+### Share the remote
+
+Share the capture file from ir-ctl with the
+[Share a recorded remote](#the-easy-way-an-issue) form: a GitHub Action
+makes the remote from it and adds it to irlingo. A remote from irrecord is
+shared as a [pull request](#a-pull-request-with-git) with the converted
+remote. See [Sharing a recorded remote](#sharing-a-recorded-remote).
+
+### Use it
+
+Send it with the `irlingo` command, from scripts, cron or Node-RED, see
+[Usage](usage.md); or copy the file to Home Assistant or an ESP32, see
+[What next](#what-next).
+
+## Path 3: ESPHome and a PC
+
+- **Interface:** the command line on a PC, Linux, macOS or Windows, with
+  Python 3 and [ESPHome](https://esphome.io/guides/installing_esphome/).
+- **Software:** [ircapture](../tools/ircapture.py), which records each
+  button twice, then [ir2irlingo](remotes.md#deriving-a-remote-from-recorded-codes),
+  which derives the remote and checks it.
+- **Firmware:** an ircapture configuration, which writes every code into the
+  device's log.
+- **Without wiring:** a Tuya IR blaster with ESPHome and
+  [doc/examples/ircapture-tuya.yaml](examples/ircapture-tuya.yaml), using
+  its built-in receiver, see [A Tuya IR blaster instead](#a-tuya-ir-blaster-instead).
+- **With wiring:** the [self-built recorder](#a-self-built-recorder-with-ircapture),
+  an ESP32 with a TSOP module and a TSMP receiver on a breadboard, with
+  [doc/examples/ircapture-esphome.yaml](examples/ircapture-esphome.yaml).
+- **Carrier:** the self-built recorder measures the frequency and duty
+  cycle; from a Tuya blaster, ir2irlingo assumes 38 kHz.
+- **Example:** the [LED candles](#example-led-candles),
+  recorded with the self-built recorder.
+
+**Ready for the next step** with a path chosen.
+
+### Get the hardware
+
+- **Without wiring:** a Tuya Wi-Fi IR blaster, see
+  [The tested device](tuya-ir-blaster.md#the-tested-device).
+- **With wiring:** the [parts](#parts) of the self-built recorder, wired as
+  in [Wiring](#wiring).
+- On the PC: Python 3, ESPHome (`pip install esphome`) and irlingo itself,
+  see [Software](#software).
+
+**Ready for the next step** when the receivers are in place, their domes
+unobstructed.
+
+### Install the firmware
+
+- **Without wiring:** flash the blaster with ESPHome, see
+  [A Tuya IR blaster as emitter](tuya-ir-blaster.md), then install
+  [doc/examples/ircapture-tuya.yaml](examples/ircapture-tuya.yaml) over
+  Wi-Fi, see [A Tuya IR blaster instead](#a-tuya-ir-blaster-instead).
+- **With wiring:** flash
+  [doc/examples/ircapture-esphome.yaml](examples/ircapture-esphome.yaml) over
+  USB, see [Flashing the ESP32](#flashing-the-esp32).
+
+**Ready for the next step** when `esphome logs` shows `ircapture` lines as
+you press a key, see [Checking the receivers](#checking-the-receivers): a
+`code` line, and on the self-built recorder a `carrier` line too.
+
+### Record the keys
+
+```
+tools/ircapture.py --config doc/examples/ircapture-esphome.yaml --device /dev/ttyUSB0 -o candles.jsonl
+```
+
+With the blaster, give `doc/examples/ircapture-tuya.yaml` and leave out
+`--device`. ircapture asks for each button's name, then for two presses of
+it, from 10 to 30 cm; an empty name ends the recording. See
+[Recording](#recording) for the options. An air conditioner is recorded with
+its settings as the features, see [Record](remotes.md#1-record).
+
+**Ready for the next step** when every button is in the capture file.
+
+### Check the carrier and try the remote
+
+ircapture prints the carrier measured by the self-built recorder, and the
+ir2irlingo command to make the remote with it; from the blaster, ir2irlingo
+assumes 38 kHz. Make the remote and try it, see
+[Making the remote](#making-the-remote).
+
+**Ready for the next step** when the device reacts to every key. If a key
+does not work: record it again, or move the emitter closer; see also
+[Troubleshooting](#troubleshooting).
+
+### Share the remote
+
+Share the capture file with the
+[Share a recorded remote](#the-easy-way-an-issue) form, or as a pull
+request, see [Sharing a recorded remote](#sharing-a-recorded-remote).
+
+### Use it
+
+Send it from Home Assistant, an ESP32 with the irlingo component, or a
+Raspberry Pi, see [What next](#what-next).
+
+### Example: LED candles
+
+[conf/remotes/generic/led_candles_4.json](../conf/remotes/generic/led_candles_4.json) was recorded with the self-built recorder, from [these captures](../tests/ircapture/led_candles_4.jsonl): a remote for four LED candles, with on and off for each candle, for all of them, and a timer.
+
+![The LED candle remote](recording-candle-remote.jpg)
+
+*The candle remote: ON, OFF and Timer for all candles on the left, ON and OFF for each of the candles 1 to 4. It sends NEC codes, address 0x00, at 37.8 kHz.*
+
+[conf/remotes/generic/led_calendar_candle.json](../conf/remotes/generic/led_calendar_candle.json), for an LED calendar candle with ON, OFF, +, − and TIMER, was recorded the same way ([captures](../tests/ircapture/led_calendar_candle.jsonl)). Its keys are `ON`, `OFF`, `PLUS`, `MINUS` and `TIMER`. Cheap LED remotes often share the NEC address 0x00 and some commands: its + and − send the same codes as OFF 2 and OFF 3 of the four-candle remote, so with both kinds of candles in one room, one button can reach both.
 
 ## A self-built recorder with ircapture
 
@@ -177,6 +517,24 @@ The first build takes a few minutes. The serial port is `/dev/ttyUSB0` or `/dev/
 
 To record over Wi-Fi, add `wifi:` and `api:` as for any ESPHome device, and give the device's address instead of the serial port; in ESPHome Builder (Home Assistant), copy the `remote_receiver:` section into a new device, and give its YAML file to the commands below.
 
+### A Tuya IR blaster instead
+
+A Tuya IR blaster records with ircapture too, without wiring, through its
+built-in receiver on P8. Flash it with ESPHome first, see
+[A Tuya IR blaster as emitter](tuya-ir-blaster.md), put your Wi-Fi in a
+`secrets.yaml` next to
+[doc/examples/ircapture-tuya.yaml](examples/ircapture-tuya.yaml)
+(`wifi_ssid`, `wifi_password`), and install it over Wi-Fi:
+
+```
+esphome run doc/examples/ircapture-tuya.yaml
+```
+
+Then give that file to the commands below, without `--device`, or with the
+blaster's address. Its log has `code` lines only: the blaster does not see
+the carrier, so ircapture says *no carrier measured*, and ir2irlingo assumes
+38 kHz, unless the capture file gives another `frequency`.
+
 ### Checking the receivers
 
 Before recording, check that both receivers see the remote:
@@ -257,13 +615,7 @@ Add a photo of the remote next to it, e.g. `conf/remotes/mybrand/candles.jpg`, s
 
 On ESPHome, use the file with `file:`, see [Remotes](esphome.md#configuration). Quote names that YAML reads as true or false, such as `ON` and `OFF`: `features: {key: "ON"}`.
 
-[conf/remotes/generic/led_candles_4.json](../conf/remotes/generic/led_candles_4.json) was recorded this way, from [these captures](../tests/ircapture/led_candles_4.jsonl): a remote for four LED candles, with on and off for each candle, for all of them, and a timer.
-
-![The LED candle remote](recording-candle-remote.jpg)
-
-*The candle remote: ON, OFF and Timer for all candles on the left, ON and OFF for each of the candles 1 to 4. It sends NEC codes, address 0x00, at 37.8 kHz.*
-
-[conf/remotes/generic/led_calendar_candle.json](../conf/remotes/generic/led_calendar_candle.json), for an LED calendar candle with ON, OFF, +, − and TIMER, was recorded the same way ([captures](../tests/ircapture/led_calendar_candle.jsonl)). Its keys are `ON`, `OFF`, `PLUS`, `MINUS` and `TIMER`. Cheap LED remotes often share the NEC address 0x00 and some commands: its + and − send the same codes as OFF 2 and OFF 3 of the four-candle remote, so with both kinds of candles in one room, one button can reach both.
+The [LED candles](#example-led-candles) were made this way.
 
 ### Why two receivers
 
@@ -336,7 +688,8 @@ If you tried the remote on a device, add a line for it to [Remotes confirmed on 
 
 With the remote made, send it the way that suits you, all with the same file:
 
-- **Home Assistant:** put the file in the integration's remotes, see
+- **Home Assistant:** a remote recorded there is already added, its keys
+  buttons. A remote made elsewhere: put the file in the integration's remotes, see
   [Adding a remote](home-assistant.md#adding-a-remote), then add it
   as a device: its keys become buttons, and the
   [dashboard card](home-assistant.md#a-dashboard-card) lays them out as on the

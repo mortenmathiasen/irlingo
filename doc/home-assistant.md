@@ -319,6 +319,15 @@ The codes recorded are saved too, as
 [share them](https://github.com/mortenmathiasen/irlingo/issues/new?template=recorded_remote.yml):
 the next release then has the remote for everyone.
 
+[conf/remotes/lg/NS77TY.json](../conf/remotes/lg/NS77TY.json), for an LG
+soundbar, was recorded this way, with an ESP32 running irlingo's ready-made
+firmware and a TSMP receiver, which measured the carrier at 37.8 kHz. Its 15
+keys, from `POWER`, `PLUS`, `MINUS` and `MUTE` to `INPUT`, `BLUETOOTH` and
+`SUBWOOFER`, were recorded one by one with *Record another key*, then shared
+with *Configure* → *Share the remote*
+([issue #86](https://github.com/mortenmathiasen/irlingo/issues/86)), which
+added the remote from [these captures](../tests/ircapture/NS77TY.jsonl).
+
 #### Recording an air conditioner
 
 An air conditioner's remote sends all its settings with every press, so it is

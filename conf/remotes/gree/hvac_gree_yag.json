@@ -1,5 +1,6 @@
 {
     "description": "Gree air conditioners with the YAG remote, as the gree_yag platform of ESPHome 2026.12.1",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

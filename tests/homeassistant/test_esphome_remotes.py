@@ -3,10 +3,12 @@ climate entity gets the modes, temperatures and fan speeds of each. That they
 send what ESPHome sends was checked when deriving them with
 tools/esphome_climate_ir."""
 
+from pathlib import Path
+
 import pytest
 
 from custom_components.irlingo.device import climate_mapping
-from custom_components.irlingo.remotes import load_remote
+from custom_components.irlingo.remotes import load_remote, remote_types
 
 
 @pytest.mark.parametrize(
@@ -211,3 +213,12 @@ def test_climate_mapping(name: str, modes: set[str], temperatures: tuple[float, 
     numbers = [number for number, _ in mapping.temperatures]
     assert (numbers[0], numbers[-1]) == temperatures
     assert list(mapping.fan_values) == fans
+
+
+def test_air_conditioners_listed() -> None:
+    """Every air conditioner remote is offered when adding an air conditioner:
+    it has the climate type."""
+    remotes = Path(__file__).resolve().parents[2] / "conf" / "remotes"
+    names = sorted(f"{path.parent.name}/{path.stem}" for path in remotes.glob("*/hvac_*.json"))
+    listed = {name for name, types in remote_types().items() if "climate" in types}
+    assert [name for name in names if name not in listed] == []

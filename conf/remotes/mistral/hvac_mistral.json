@@ -1,5 +1,6 @@
 {
     "description": "Mistral split air conditioners, e.g. MHFE1126A with the MR112C remote. ESPHome sends this without a carrier; irlingo uses 38 kHz, as the mistral_ir platform of ESPHome 2026.12.1",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

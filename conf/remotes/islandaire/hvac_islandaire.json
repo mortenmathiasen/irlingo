@@ -1,5 +1,6 @@
 {
     "description": "Islandaire packaged terminal air conditioners. The unit counts in Fahrenheit, 61-88 \u00b0F; temperatures are named in Celsius, as the islandaire platform of ESPHome 2026.12.1",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

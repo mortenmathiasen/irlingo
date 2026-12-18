@@ -1,5 +1,6 @@
 {
     "description": "Gree air conditioners with the YX1FF remote, as the gree_yx1ff platform of ESPHome 2026.12.1. Sends the codes of gree/hvac_gree_yb1fa, plus QUIET and SLEEP",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

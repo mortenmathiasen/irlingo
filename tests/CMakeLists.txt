@@ -378,6 +378,11 @@ if(Python3_FOUND)
   add_test(NAME remote_photos.unit
     COMMAND ${PYTHON} -m unittest -v test_remote_photos
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+  # Every remote has types Home Assistant knows, air conditioners the climate
+  # type, and the website builds from all remotes
+  add_test(NAME remote_types.unit
+    COMMAND ${PYTHON} -m unittest -v test_remote_types
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
   # The Home Assistant integration finding remotes by a received code and
   # making remotes from recorded codes
   add_test(NAME identify.unit

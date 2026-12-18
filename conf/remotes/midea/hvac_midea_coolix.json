@@ -1,5 +1,6 @@
 {
     "description": "Air conditioners with the Coolix protocol, which many Midea-made units understand, as the coolix platform of ESPHome 2026.12.1. swing TOGGLE sends the remote's swing button, which switches the swing on or off, instead of the settings. Sends the codes of carrier/hvac_carrier_mca, plus the swing button; shares most codes with midea/hvac_midea",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

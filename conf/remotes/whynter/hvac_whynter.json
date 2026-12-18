@@ -1,5 +1,6 @@
 {
     "description": "Whynter portable air conditioners, as the whynter platform of ESPHome 2026.12.1",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

@@ -1,5 +1,6 @@
 {
     "description": "Panasonic air conditioners with the CKP remote, whose power button toggles, as the panasonic_ir_ckp platform of ESPHome 2026.12.1. Other codes than panasonic/hvac_panasonic_ckp (arduino-heatpumpir's); if one does not work, try the other",
+    "types": ["climate"],
     "frequency": 36700,
     "dutycycle": 0.5,
     "symboldefinitions": {

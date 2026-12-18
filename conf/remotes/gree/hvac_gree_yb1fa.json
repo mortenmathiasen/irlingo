@@ -1,5 +1,6 @@
 {
     "description": "Gree air conditioners with the YB1FA remote, as the gree_yb1fa platform of ESPHome 2026.12.1. Shares half its codes with gree/hvac_gree_yx1ff",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

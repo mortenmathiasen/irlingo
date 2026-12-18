@@ -1,5 +1,6 @@
 {
     "description": "Toshiba air conditioners with the RAS-2819T remote, as the toshiba_ras_2819t platform of ESPHome 2026.12.1",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

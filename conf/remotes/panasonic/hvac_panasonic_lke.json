@@ -1,5 +1,5 @@
 {
-    "description": "Panasonic LKE air conditioners, as the panasonic_lke model of arduino-heatpumpir",
+    "description": "Panasonic LKE air conditioners, as the panasonic_lke model of arduino-heatpumpir. Other codes than panasonic/hvac_panasonic_lke_esphome (ESPHome's); if one does not work, try the other",
     "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,

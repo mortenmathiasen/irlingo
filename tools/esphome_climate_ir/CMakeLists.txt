@@ -6,32 +6,40 @@
 #   cmake -S tools/esphome_climate_ir -B build/esphome_climate_ir -DESPHOME_DIR=$PWD/esphome
 #   cmake --build build/esphome_climate_ir
 #
-# The platforms' own sources are compiled unchanged, against the stub headers
-# in stub/, which stand in for ESPHome's core, climate and remote_base: a
-# transmitter there records the marks and spaces instead of sending them.
-cmake_minimum_required(VERSION 3.13)
-project(esphome_climate_ir_capture LANGUAGES CXX)
+# ESPHome's own sources are compiled unchanged for its host platform: its
+# core, the climate, remote_base and climate_ir components and the platforms.
+# Only defines.h, which ESPHome generates for a device, is irlingo's; the
+# sources are copied so that it replaces theirs.
+cmake_minimum_required(VERSION 3.16)
+project(esphome_climate_ir_capture LANGUAGES C CXX)
 
 set(ESPHOME_DIR "" CACHE PATH "ESPHome checkout")
-set(components "${ESPHOME_DIR}/esphome/components")
-if(NOT EXISTS "${components}/climate_ir/climate_ir.h")
+if(NOT EXISTS "${ESPHOME_DIR}/esphome/components/climate_ir/climate_ir.h")
   message(FATAL_ERROR "Set ESPHOME_DIR to an ESPHome checkout")
 endif()
 
-# The protocol sources include their header from their own directory, so they
-# are copied next to the stubs, where that header is the stub's.
-set(protocols "${CMAKE_CURRENT_BINARY_DIR}/protocols")
-configure_file("${components}/remote_base/coolix_protocol.cpp" "${protocols}/coolix_protocol.cpp" COPYONLY)
+set(tree "${CMAKE_CURRENT_BINARY_DIR}/esphome-src")
+file(REMOVE_RECURSE "${tree}")
+file(COPY "${ESPHOME_DIR}/esphome" DESTINATION "${tree}" FILES_MATCHING PATTERN "*.h" PATTERN "*.cpp")
+configure_file(defines.h "${tree}/esphome/core/defines.h" COPYONLY)
+set(components "${tree}/esphome/components")
 
-add_executable(esphome_climate_ir_capture
-  capture.cpp
-  "${protocols}/coolix_protocol.cpp"
-  "${components}/coolix/coolix.cpp"
-  "${components}/delonghi/delonghi.cpp"
-  "${components}/remko_ar715/remko_ar715.cpp")
-set_target_properties(esphome_climate_ir_capture PROPERTIES CXX_STANDARD 20)
-target_include_directories(esphome_climate_ir_capture PRIVATE
-  "${CMAKE_CURRENT_SOURCE_DIR}/stub"
-  "${CMAKE_CURRENT_SOURCE_DIR}/stub/esphome/components/remote_base"
-  "${components}")
+# The IR climate platforms, and the components they use
+set(PLATFORMS
+  airton ballu coolix daikin daikin_arc daikin_brc delonghi emmeti fujitsu_general friedrich gree
+  hitachi_ac344 hitachi_ac424 islandaire midea_ir mistral_ir mitsubishi noblex panasonic_ir
+  pd_pioneer_ir remko_ar715 samsung siemens_ira211 toshiba whynter)
+file(GLOB sources "${tree}/esphome/core/*.cpp")
+foreach(component binary_sensor climate climate_ir remote_base sensor switch select ${PLATFORMS})
+  file(GLOB component_sources "${components}/${component}/*.cpp")
+  list(APPEND sources ${component_sources})
+endforeach()
+# The host platform, without its main()
+list(APPEND sources "${tree}/esphome/core/wake/wake_host.cpp" "${components}/host/hal.cpp" "${components}/host/helpers.cpp" "${components}/host/preferences.cpp")
+
+add_executable(esphome_climate_ir_capture capture.cpp ${sources})
+set_target_properties(esphome_climate_ir_capture PROPERTIES CXX_STANDARD 20 CXX_EXTENSIONS ON)
+target_include_directories(esphome_climate_ir_capture PRIVATE "${tree}" "${components}")
+# ESPHome sets the platform on the command line
+target_compile_definitions(esphome_climate_ir_capture PRIVATE USE_HOST)
 target_compile_options(esphome_climate_ir_capture PRIVATE -w)

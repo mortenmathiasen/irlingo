@@ -1,7 +1,7 @@
 """The air conditioner remotes derived from ESPHome's IR climate platforms: the
-climate entity gets the modes and temperatures of each. That they send what
-ESPHome sends was checked when deriving them with tools/esphome_climate_ir, for
-every combination of their features."""
+climate entity gets the modes, temperatures and fan speeds of each. That they
+send what ESPHome sends was checked when deriving them with
+tools/esphome_climate_ir."""
 
 import pytest
 
@@ -14,20 +14,191 @@ from custom_components.irlingo.remotes import load_remote
     [
         (
             "midea/hvac_midea_coolix",
-            {"heat_cool", "heat", "cool", "dry", "fan_only", "off"},
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
             (17, 30),
             ["AUTO", "LOW", "MEDIUM", "HIGH"],
         ),
         (
             "delonghi/hvac_delonghi",
-            {"heat_cool", "heat", "cool", "dry", "fan_only", "off"},
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
             (13, 32),
             ["AUTO", "LOW", "MEDIUM", "HIGH"],
         ),
+        ("remko/hvac_remko_ar715", {"cool", "dry", "fan_only", "off"}, (16, 30), ["AUTO", "LOW", "MEDIUM", "HIGH"]),
         (
-            "remko/hvac_remko_ar715",
-            {"cool", "dry", "fan_only", "off"},
+            "ballu/hvac_ballu_ykr",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (16, 32),
+            ["AUTO", "LOW", "MEDIUM", "HIGH"],
+        ),
+        (
+            "daikin/hvac_daikin_esphome",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (10, 30),
+            ["AUTO", "QUIET", "LOW", "MEDIUM", "HIGH"],
+        ),
+        (
+            "daikin/hvac_daikin_brc",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (15.6, 32.1),
+            ["LOW", "MEDIUM", "HIGH"],
+        ),
+        (
+            "emmeti/hvac_emmeti",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
             (16, 30),
+            ["AUTO", "LOW", "MEDIUM", "HIGH"],
+        ),
+        (
+            "fujitsu/hvac_fujitsu_arrew4e",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (16, 30),
+            ["AUTO", "QUIET", "LOW", "MEDIUM", "HIGH"],
+        ),
+        (
+            "gree/hvac_gree_esphome",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (16, 30),
+            ["AUTO", "LOW", "MEDIUM", "HIGH"],
+        ),
+        (
+            "gree/hvac_gree_yan_esphome",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (16, 30),
+            ["AUTO", "LOW", "MEDIUM", "HIGH"],
+        ),
+        (
+            "gree/hvac_gree_yaa_esphome",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (16, 30),
+            ["AUTO", "LOW", "MEDIUM", "HIGH"],
+        ),
+        (
+            "gree/hvac_gree_yac_esphome",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (16, 30),
+            ["AUTO", "LOW", "MEDIUM", "HIGH"],
+        ),
+        (
+            "gree/hvac_gree_yac1fb9",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (16, 30),
+            ["AUTO", "LOW", "MEDIUM", "HIGH"],
+        ),
+        (
+            "gree/hvac_gree_yb1fa",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (16, 30),
+            ["AUTO", "LOW", "MEDIUM", "HIGH"],
+        ),
+        (
+            "gree/hvac_gree_yx1ff",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (16, 30),
+            ["AUTO", "QUIET", "LOW", "MEDIUM", "HIGH"],
+        ),
+        (
+            "gree/hvac_gree_yag",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (16, 30),
+            ["AUTO", "LOW", "MEDIUM", "HIGH"],
+        ),
+        (
+            "gree/hvac_gree_yaw1f",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (16, 30),
+            ["AUTO", "LOW", "MEDIUM", "HIGH"],
+        ),
+        (
+            "gree/hvac_gree_yaa1fb8",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (16, 30),
+            ["AUTO", "LOW", "MEDIUM", "HIGH"],
+        ),
+        (
+            "hitachi/hvac_hitachi_ac424",
+            {"cool", "dry", "fan_only", "heat", "off"},
+            (16, 32),
+            ["AUTO", "LOW", "MEDIUM", "HIGH"],
+        ),
+        ("islandaire/hvac_islandaire", {"cool", "fan_only", "heat", "off"}, (16.1, 31.1), ["AUTO", "LOW", "HIGH"]),
+        (
+            "mistral/hvac_mistral",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (16, 30),
+            ["AUTO", "LOW", "MEDIUM", "HIGH"],
+        ),
+        (
+            "noblex/hvac_noblex",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (16, 30),
+            ["AUTO", "LOW", "MEDIUM", "HIGH"],
+        ),
+        (
+            "panasonic/hvac_panasonic_dke_esphome",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (16, 30),
+            ["AUTO", "LOW", "MEDIUM", "HIGH", "MINIMUM", "MAXIMUM"],
+        ),
+        (
+            "panasonic/hvac_panasonic_jke_esphome",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (16, 30),
+            ["AUTO", "LOW", "MEDIUM", "HIGH", "MINIMUM", "MAXIMUM"],
+        ),
+        (
+            "panasonic/hvac_panasonic_lke_esphome",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (16, 30),
+            ["AUTO", "LOW", "MEDIUM", "HIGH", "MINIMUM", "MAXIMUM"],
+        ),
+        (
+            "panasonic/hvac_panasonic_nke_esphome",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (16, 30),
+            ["AUTO", "LOW", "MEDIUM", "HIGH", "MINIMUM", "MAXIMUM"],
+        ),
+        (
+            "panasonic/hvac_panasonic_ckp_esphome",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (16, 30),
+            ["AUTO", "LOW", "MEDIUM", "HIGH", "MINIMUM", "MAXIMUM"],
+        ),
+        (
+            "panasonic/hvac_panasonic_rkr",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (16, 30),
+            ["AUTO", "LOW", "MEDIUM", "HIGH", "MINIMUM", "MAXIMUM"],
+        ),
+        (
+            "pioneer/hvac_pd_pioneer",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (16, 31),
+            ["AUTO", "LOW", "MEDIUM", "HIGH"],
+        ),
+        (
+            "toshiba/hvac_toshiba_esphome",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (17, 30),
+            ["AUTO", "QUIET", "LOW", "MEDIUM", "HIGH"],
+        ),
+        (
+            "toshiba/hvac_toshiba_ras_2819t",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (18, 30),
+            ["AUTO", "QUIET", "LOW", "MEDIUM", "HIGH"],
+        ),
+        (
+            "toshiba/hvac_toshiba_seiya",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (17, 30),
+            ["AUTO", "QUIET", "LOW", "MEDIUM", "HIGH"],
+        ),
+        ("whynter/hvac_whynter", {"cool", "dry", "fan_only", "heat", "off"}, (16, 32), ["LOW", "MEDIUM", "HIGH"]),
+        (
+            "mitsubishi/hvac_mitsubishi_esphome",
+            {"cool", "dry", "fan_only", "heat", "heat_cool", "off"},
+            (16, 31),
             ["AUTO", "LOW", "MEDIUM", "HIGH"],
         ),
     ],
@@ -39,5 +210,4 @@ def test_climate_mapping(name: str, modes: set[str], temperatures: tuple[float, 
     assert set(mapping.modes) == modes
     numbers = [number for number, _ in mapping.temperatures]
     assert (numbers[0], numbers[-1]) == temperatures
-    assert numbers[1] - numbers[0] == 1
     assert list(mapping.fan_values) == fans

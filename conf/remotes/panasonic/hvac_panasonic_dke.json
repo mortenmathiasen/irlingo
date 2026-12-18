@@ -1,5 +1,5 @@
 {
-    "description": "Panasonic E9/E12-DKE (remote A75C2616), as the panasonic_dke model of arduino-heatpumpir",
+    "description": "Panasonic E9/E12-DKE (remote A75C2616), as the panasonic_dke model of arduino-heatpumpir. Other codes than panasonic/hvac_panasonic_dke_esphome (ESPHome's); if one does not work, try the other",
     "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,

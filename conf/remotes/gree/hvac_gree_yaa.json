@@ -1,5 +1,5 @@
 {
-    "description": "Gree YAA, e.g. Tosot T18H-SN/I and Tadiran (remote YAA1FB), as the greeyaa model of arduino-heatpumpir",
+    "description": "Gree YAA, e.g. Tosot T18H-SN/I and Tadiran (remote YAA1FB), as the greeyaa model of arduino-heatpumpir. Other codes than gree/hvac_gree_yaa_esphome (ESPHome's); if one does not work, try the other",
     "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,

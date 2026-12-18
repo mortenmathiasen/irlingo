@@ -217,7 +217,7 @@ workflow, followed by `tools/clang-tidy.py`. A separate workflow converts the LI
 4. A remote recorded with `tools/ircapture.py` or in Home Assistant: put the capture file in `tests/ircapture/<name>.jsonl`, with the remote's name; `tests/test_ircapture.py` derives the remote from it again, with ir2irlingo's fallback when it needs it. A *Share a recorded remote* issue does this by itself: the Shared remote workflow opens the pull request. GitHub does not run CI for pull requests the workflow opens: close and reopen it to run it. See [Sharing a recorded remote](recording.md#sharing-a-recorded-remote).
 5. Run the tests.
 
-The 44 air conditioner remotes for arduino-heatpumpir's models were derived with `tools/heatpumpir` and `ir2irlingo`; to derive one again, e.g. after a change in the library, see [Air conditioners supported by arduino-heatpumpir](remotes.md#air-conditioners-supported-by-arduino-heatpumpir). The three from ESPHome's IR climate platforms were derived the same way with `tools/esphome_climate_ir`, see [Air conditioners from ESPHome](remotes.md#air-conditioners-from-esphome).
+The 44 air conditioner remotes for arduino-heatpumpir's models were derived with `tools/heatpumpir` and `ir2irlingo`; to derive one again, e.g. after a change in the library, see [Air conditioners supported by arduino-heatpumpir](remotes.md#air-conditioners-supported-by-arduino-heatpumpir). The 34 from ESPHome's IR climate platforms were derived the same way with `tools/esphome_climate_ir`, see [Air conditioners from ESPHome](remotes.md#air-conditioners-from-esphome).
 
 ## Releases
 

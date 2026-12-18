@@ -1,5 +1,5 @@
 {
-    "description": "Gree air conditioners with remote YAC, as the greeyac model of arduino-heatpumpir",
+    "description": "Gree air conditioners with remote YAC, as the greeyac model of arduino-heatpumpir. Other codes than gree/hvac_gree_yac_esphome (ESPHome's); if one does not work, try the other",
     "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,

@@ -1,5 +1,5 @@
 {
-    "description": "Daikin RXS25G2V1B / FVXS25FV1B (remote ARC452A1), as the daikin model of arduino-heatpumpir",
+    "description": "Daikin RXS25G2V1B / FVXS25FV1B (remote ARC452A1), as the daikin model of arduino-heatpumpir. Shares some codes with daikin/hvac_daikin_esphome",
     "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,

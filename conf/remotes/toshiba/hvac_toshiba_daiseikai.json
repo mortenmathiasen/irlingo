@@ -1,5 +1,5 @@
 {
-    "description": "Toshiba Daiseikai, e.g. RAS-10G2KVP-E / RAS-13G2KVP-E (remote WH-TA01EE), as the toshiba_daiseikai model of arduino-heatpumpir",
+    "description": "Toshiba Daiseikai, e.g. RAS-10G2KVP-E / RAS-13G2KVP-E (remote WH-TA01EE), as the toshiba_daiseikai model of arduino-heatpumpir. Shares most codes with toshiba/hvac_toshiba_esphome",
     "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,

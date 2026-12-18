@@ -1,5 +1,5 @@
 {
-    "description": "Electrolux air conditioners with remote YAL, as the electroluxyal model of arduino-heatpumpir",
+    "description": "Electrolux air conditioners with remote YAL, as the electroluxyal model of arduino-heatpumpir. Shares some codes with gree/hvac_gree_yan_esphome",
     "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,

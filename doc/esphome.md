@@ -62,8 +62,8 @@ entity, a button and the `irlingo.send` action
 
 The RAM figures are static use when compiling. Each remote also takes about
 1.4 times its file size from the heap at start-up (see
-[Memory and limits](#memory-and-limits)): 16 KB for `hvac_panasonic`, 15 to
-55 KB for the other air conditioner remotes. The ESP32 family has room for
+[Memory and limits](#memory-and-limits)): 16 KB for `hvac_panasonic`, 11 to
+56 KB for the other air conditioner remotes. The ESP32 family has room for
 several remotes. The ESP8266 has about 80 KB in all, of which Wi-Fi takes a
 good part, so use one small remote there, or prefer an ESP32. If you try a
 chip marked "not yet tested", please

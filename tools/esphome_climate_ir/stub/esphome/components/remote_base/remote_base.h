@@ -34,19 +34,22 @@ class RemoteTransmitData {
     this->space(space);
   }
   void reserve(uint32_t len) { this->data_.reserve(len); }
+  /// Each bit of the bytes as a mark and a space of the timings, in the bit
+  /// order of the timings
   template<BitTimings T> void item_bytes(const uint8_t *bytes, size_t len) {
-    for (size_t i = 0; i < len; i++) {
-      for (uint8_t bit = 0; bit < 8; bit++) {
-        const uint8_t mask = T.bit_order == BitOrder::BIT_ORDER_MSB_FIRST ? (0x80 >> bit) : (1 << bit);
-        const bool one = (bytes[i] & mask) != 0;
-        if constexpr (T.space_first) {
-          this->space(one ? T.one_space : T.zero_space);
-          this->mark(one ? T.one_mark : T.zero_mark);
+    const bool msb = T.bit_order == BitOrder::BIT_ORDER_MSB_FIRST;
+    for (const uint8_t *byte = bytes; byte != bytes + len; byte++)
+      for (int n = 0; n < 8; n++) {
+        const bool set = (*byte >> (msb ? 7 - n : n)) & 1;
+        const uint32_t mark = set ? T.one_mark : T.zero_mark;
+        const uint32_t space = set ? T.one_space : T.zero_space;
+        if (T.space_first) {
+          this->space(space);
+          this->mark(mark);
         } else {
-          this->item(one ? T.one_mark : T.zero_mark, one ? T.one_space : T.zero_space);
+          this->item(mark, space);
         }
       }
-    }
   }
   void set_carrier_frequency(uint32_t carrier_frequency) { this->carrier_frequency_ = carrier_frequency; }
   uint32_t get_carrier_frequency() const { return this->carrier_frequency_; }

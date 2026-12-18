@@ -1,5 +1,5 @@
 {
-    "description": "Carrier MCA air conditioners, as the carrier_mca model of arduino-heatpumpir",
+    "description": "Carrier MCA air conditioners, as the carrier_mca model of arduino-heatpumpir. Sends Coolix codes, as midea/hvac_midea_coolix, which also has the swing button",
     "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,

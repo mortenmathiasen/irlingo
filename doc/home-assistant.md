@@ -594,7 +594,7 @@ remotes live:
 | Set up in | YAML, then a firmware install per change | the user interface; a new remote needs no firmware install |
 | Without Home Assistant | works: schedules, buttons, a web page, see [Without Home Assistant](esphome.md#without-home-assistant) | does not work |
 | Without a network | schedules and buttons on the ESP32 still send | does not work |
-| Air conditioners | `climate` entities, mapped without configuration for 52 air conditioner remotes | `climate` entities for remotes with a `mode` feature |
+| Air conditioners | `climate` entities, mapped without configuration for 86 air conditioner remotes | `climate` entities for remotes with a `mode` feature |
 | Other remotes | a `button` per key you configure, `irlingo.send` in automations | a `button` per key, `remote.send_command` |
 | Remotes on the device | limited by its flash, see [Memory and limits](esphome.md#memory-and-limits) | every irlingo remote, and your own |
 

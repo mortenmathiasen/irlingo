@@ -146,7 +146,7 @@ A feature you leave out keeps the value in the remote's template, which is the r
 
 Features are applied in the order they appear in the remote file, not the order on the command line, so where two features set the same bits the one later in the file wins. Remotes use this to copy the real remote's behaviour, e.g. for `hvac_panasonic` `mode=FAN` always sends 27 degrees and `option=QUIET` sets the fan speed. Some remotes also have *overrides* that apply only to combinations, e.g. a fan mode that is forced only while the power is on. Giving the same feature twice uses the last value.
 
-irlingo has 52 air conditioner and heat pump remotes, named `hvac_*`. The release packages contain all of them.
+irlingo has 86 air conditioner and heat pump remotes, named `hvac_*`. The release packages contain all of them.
 
 Since irlingo 3.3.0: the 44 remotes for arduino-heatpumpir's models besides `hvac_nibe` and `hvac_carrier_nqv`. With an older version, copy the JSON file from [conf/remotes](../conf/remotes) and give its path to `--remote`.
 
@@ -164,24 +164,65 @@ Since irlingo 3.10.0: five remotes written from [infrared-protocols](https://git
 
 The Whirlpool remote's power and swing buttons toggle, so a code does not say whether the unit is on: `power=TOGGLE` and `swing=TOGGLE` press them along with the settings, `power=OFF` sends the remote's off code, and without them (`KEEP`, the default) a code only changes the settings of a running unit. Home Assistant's climate entity for these remotes therefore has no off mode; switch the unit with `remote.send_command` and `power=TOGGLE` or `power=OFF`.
 
+Since irlingo 3.15.0: 34 remotes send what [ESPHome](https://esphome.io/components/climate/climate_ir/)'s IR climate platforms send, see [Managing remotes](remotes.md#air-conditioners-from-esphome). They have `power`, `mode`, `temperature` and `fan` (AUTO, LOW, MEDIUM, HIGH unless listed), and the swing and presets of the platform. They match ESPHome's codes, but have not been tried on the air conditioners themselves; please report what works. A name ending in `_esphome` sends other codes than the irlingo remote without it, e.g. `gree/hvac_gree_yan_esphome` and `gree/hvac_gree_yan`: if one does not work, try the other. The table, and the description in each remote's file, name the remotes that send the same or some of the same codes.
+
+| Remote | Devices |
+|--------|---------|
+| `ballu/hvac_ballu_ykr` | Ballu air conditioners with the YKR-K/002E remote; 16 to 32 degrees; also `swing` (OFF, VERTICAL, HORIZONTAL, BOTH) |
+| `daikin/hvac_daikin_brc` | Daikin air conditioners with BRC4C IR controllers; 60 to 90 °F as 15.6 to 32.1 degrees in half degrees; also `fan` (LOW, MEDIUM, HIGH), `swing` (OFF, BOTH) |
+| `daikin/hvac_daikin_esphome` | Daikin air conditioners; 10 to 30 degrees in half degrees; also `fan` (AUTO, QUIET, LOW, MEDIUM, HIGH), `swing` (OFF, VERTICAL, HORIZONTAL, BOTH), `preset` (NONE, BOOST, COMFORT, ECO, SLEEP, ACTIVITY). Shares some codes with `daikin/hvac_daikin` (arduino-heatpumpir's), which has other presets and vane positions |
+| `delonghi/hvac_delonghi` | De'Longhi portable air conditioners, e.g. PAC WE 120HP; 17 to 32 degrees, in HEAT 13 to 27 |
+| `emmeti/hvac_emmeti` | Emmeti air conditioners; 16 to 30 degrees; also `vertical` (FIXED, SWING) |
+| `fujitsu/hvac_fujitsu_arrew4e` | Fujitsu General air conditioners with the AR-REW4E remote; 16 to 30 degrees in half degrees; also `fan` (AUTO, QUIET, LOW, MEDIUM, HIGH), `swing` (OFF, VERTICAL, HORIZONTAL, BOTH) |
+| `gree/hvac_gree_esphome` | Gree air conditioners, generic model; 16 to 30 degrees. Other codes than `gree/hvac_gree` (arduino-heatpumpir's); if one does not work, try the other |
+| `gree/hvac_gree_yaa1fb8` | Gree air conditioners with the YAA1FB8 remote; 16 to 30 degrees; also `vertical` (FIXED, SWING), `preset` (NONE, SLEEP) |
+| `gree/hvac_gree_yaa_esphome` | Gree air conditioners with the YAA remote; 16 to 30 degrees; also `swing` (OFF, VERTICAL, BOTH). Other codes than `gree/hvac_gree_yaa` (arduino-heatpumpir's); shares half its codes with `gree/hvac_gree_yac_esphome` |
+| `gree/hvac_gree_yac1fb9` | Gree air conditioners with the YAC1FB9 remote; 16 to 30 degrees; also `swing` (OFF, VERTICAL, BOTH), `preset` (NONE, SLEEP) |
+| `gree/hvac_gree_yac_esphome` | Gree air conditioners with the YAC remote; 16 to 30 degrees; also `swing` (OFF, VERTICAL, HORIZONTAL, BOTH). Other codes than `gree/hvac_gree_yac` (arduino-heatpumpir's); sends all codes of `gree/hvac_gree_yaa_esphome`, plus horizontal swing |
+| `gree/hvac_gree_yag` | Gree air conditioners with the YAG remote; 16 to 30 degrees; also `swing` (OFF, VERTICAL, HORIZONTAL, BOTH) |
+| `gree/hvac_gree_yan_esphome` | Gree air conditioners with the YAN remote; 16 to 30 degrees; also `vertical` (FIXED, SWING). Other codes than `gree/hvac_gree_yan` (arduino-heatpumpir's); shares some codes with `electrolux/hvac_electrolux_yal` |
+| `gree/hvac_gree_yaw1f` | Gree air conditioners with the YAW1F remote; 16 to 30 degrees; also `swing` (OFF, VERTICAL, HORIZONTAL, BOTH) |
+| `gree/hvac_gree_yb1fa` | Gree air conditioners with the YB1FA remote; 16 to 30 degrees; also `vertical` (FIXED, SWING). Shares half its codes with `gree/hvac_gree_yx1ff` |
+| `gree/hvac_gree_yx1ff` | Gree air conditioners with the YX1FF remote; 16 to 30 degrees; also `fan` (AUTO, QUIET, LOW, MEDIUM, HIGH), `vertical` (FIXED, SWING), `preset` (NONE, SLEEP). Sends the codes of `gree/hvac_gree_yb1fa`, plus QUIET and SLEEP |
+| `hitachi/hvac_hitachi_ac424` | Hitachi air conditioners with the AC424 protocol; modes COOL, HEAT, DRY, FAN; 16 to 32 degrees; also `horizontal` (FIXED, SWING) |
+| `islandaire/hvac_islandaire` | Islandaire packaged terminal air conditioners; modes COOL, HEAT, FAN; 61 to 88 °F, named in Celsius (16.1 to 31.1); also `fan` (AUTO, LOW, HIGH) |
+| `midea/hvac_midea_coolix` | Air conditioners with the Coolix protocol, which many Midea-made units understand, 17 to 30 degrees; also `swing` (KEEP, TOGGLE). Sends the codes of `carrier/hvac_carrier_mca`, plus the swing button; shares most codes with `midea/hvac_midea` |
+| `mistral/hvac_mistral` | Mistral split air conditioners, e.g. MHFE1126A with the MR112C remote; 16 to 30 degrees |
+| `mitsubishi/hvac_mitsubishi_esphome` | Mitsubishi Electric air conditioners; 16 to 31 degrees; also `swing` (OFF, VERTICAL, HORIZONTAL, BOTH), `preset` (NONE, BOOST, ECO, SLEEP). Other codes than the `mitsubishi/hvac_mitsubishi_*` remotes (arduino-heatpumpir's); if one does not work, try another |
+| `noblex/hvac_noblex` | Noblex air conditioners; 16 to 30 degrees; also `vertical` (FIXED, SWING) |
+| `panasonic/hvac_panasonic_ckp_esphome` | Panasonic air conditioners with the CKP remote, whose power button toggles; 16 to 30 degrees; also `fan` (AUTO, LOW, MEDIUM, HIGH, MINIMUM, MAXIMUM), `vertical` (FIXED, SWING), `preset` (NONE, AWAY). Other codes than `panasonic/hvac_panasonic_ckp` (arduino-heatpumpir's); if one does not work, try the other |
+| `panasonic/hvac_panasonic_dke_esphome` | Panasonic air conditioners with the DKE remote; 16 to 30 degrees; also `fan` (AUTO, LOW, MEDIUM, HIGH, MINIMUM, MAXIMUM), `vertical` (FIXED, SWING), `preset` (NONE, AWAY). Other codes than `panasonic/hvac_panasonic_dke` (arduino-heatpumpir's); if one does not work, try the other |
+| `panasonic/hvac_panasonic_jke_esphome` | Panasonic air conditioners with the JKE remote; 16 to 30 degrees; also `fan` (AUTO, LOW, MEDIUM, HIGH, MINIMUM, MAXIMUM), `vertical` (FIXED, SWING), `preset` (NONE, AWAY). Other codes than `panasonic/hvac_panasonic_jke` (arduino-heatpumpir's) and `panasonic/hvac_panasonic`; if one does not work, try another |
+| `panasonic/hvac_panasonic_lke_esphome` | Panasonic air conditioners with the LKE remote; 16 to 30 degrees; also `fan` (AUTO, LOW, MEDIUM, HIGH, MINIMUM, MAXIMUM), `vertical` (FIXED, SWING), `preset` (NONE, AWAY). Other codes than `panasonic/hvac_panasonic_lke` (arduino-heatpumpir's); if one does not work, try the other |
+| `panasonic/hvac_panasonic_nke_esphome` | Panasonic air conditioners with the NKE remote; 16 to 30 degrees; also `fan` (AUTO, LOW, MEDIUM, HIGH, MINIMUM, MAXIMUM), `vertical` (FIXED, SWING), `preset` (NONE, AWAY). Other codes than `panasonic/hvac_panasonic_nke` (arduino-heatpumpir's); if one does not work, try the other |
+| `panasonic/hvac_panasonic_rkr` | Panasonic air conditioners with the RKR remote; 16 to 30 degrees; also `fan` (AUTO, LOW, MEDIUM, HIGH, MINIMUM, MAXIMUM), `vertical` (FIXED, SWING), `preset` (NONE, AWAY) |
+| `pioneer/hvac_pd_pioneer` | Pioneer air conditioners; 16 to 31 degrees; also `swing` (OFF, VERTICAL, HORIZONTAL, BOTH), `preset` (NONE, ECO) |
+| `remko/hvac_remko_ar715` | Remko RKL 490, 491, 494 and 495 with the AR-715 remote (1613138), also Fischer ClimaButler, TROTEC PAC 4600, Novamatic CL 990 and CL 1590, Rexair C15000N and freecom; cooling only, 16 to 30 degrees; also `vertical` (FIXED, SWING) |
+| `toshiba/hvac_toshiba_esphome` | Toshiba air conditioners, generic model; 17 to 30 degrees; also `fan` (AUTO, QUIET, LOW, MEDIUM, HIGH). Also the RAS-B10N3KV2, whose ESPHome model sends the same codes. Other codes than `toshiba/hvac_toshiba` (arduino-heatpumpir's); shares most codes with `toshiba/hvac_toshiba_daiseikai` |
+| `toshiba/hvac_toshiba_ras_2819t` | Toshiba air conditioners with the RAS-2819T remote; 18 to 30 degrees; also `fan` (AUTO, QUIET, LOW, MEDIUM, HIGH) |
+| `toshiba/hvac_toshiba_seiya` | Toshiba Seiya air conditioners; 17 to 30 degrees; also `fan` (AUTO, QUIET, LOW, MEDIUM, HIGH), `swing` (VERTICAL, HORIZONTAL, BOTH) |
+| `whynter/hvac_whynter` | Whynter portable air conditioners; modes COOL, HEAT, DRY, FAN; 16 to 32 degrees; also `fan` (LOW, MEDIUM, HIGH) |
+
+The Coolix remote's swing button is a code of its own, which switches the swing on or off: `swing=TOGGLE` sends it instead of the settings, as ESPHome does when the swing mode changes. The De'Longhi code holds the temperature as an offset from 17 degrees (12 in HEAT), so ESPHome, and this remote, send 32 for a lower temperature (27 for a higher one in HEAT).
+
 The other 46 below send what the [arduino-heatpumpir](https://github.com/ToniA/arduino-heatpumpir) library sends for its models, see [Managing remotes](remotes.md#air-conditioners-supported-by-arduino-heatpumpir). They all have the same features: `power` (ON, OFF), `mode` (AUTO, HEAT, COOL, DRY, FAN), `fan` (AUTO and speeds), `temperature`, `vertical` and `horizontal` (vane positions); the values depend on the model, see `--help`. They match the library's codes, but most have not been tried on the air conditioner itself; please report what works.
 
 | Remote | Devices |
 |--------|---------|
 | `aux/hvac_aux` | AUX air conditioners, also Hyundai H-AR21-07H / H-AR16-09H (remote YKR-P/002E) |
 | `ballu/hvac_ballu` | Ballu air conditioners |
-| `carrier/hvac_carrier_mca` | Carrier MCA air conditioners |
+| `carrier/hvac_carrier_mca` | Carrier MCA air conditioners; Coolix codes, as `midea/hvac_midea_coolix` |
 | `carrier/hvac_carrier_nqv` | Carrier NQV, 42NQV035G / 38NYV035H2 (remote WH-L05SE) |
-| `daikin/hvac_daikin` | Daikin RXS25G2V1B / FVXS25FV1B (remote ARC452A1) |
+| `daikin/hvac_daikin` | Daikin RXS25G2V1B / FVXS25FV1B (remote ARC452A1); shares some codes with `daikin/hvac_daikin_esphome` |
 | `daikin/hvac_daikin_arc417` | Daikin air conditioners with remote ARC417 |
 | `daikin/hvac_daikin_arc480` | Daikin air conditioners with remote ARC480A14 |
-| `electrolux/hvac_electrolux_yal` | Electrolux air conditioners with remote YAL |
+| `electrolux/hvac_electrolux_yal` | Electrolux air conditioners with remote YAL; shares some codes with `gree/hvac_gree_yan_esphome` |
 | `fuego/hvac_fuego` | Fuego air conditioners |
-| `fujitsu/hvac_fujitsu_awyz` | Fujitsu Nocria AWYZ14 (remote AR-PZ2), also remotes RY3-AR and AR-RCE1E |
-| `gree/hvac_gree` | Gree air conditioners |
-| `gree/hvac_gree_yaa` | Gree YAA, e.g. Tosot T18H-SN/I and Tadiran (remote YAA1FB) |
-| `gree/hvac_gree_yac` | Gree air conditioners with remote YAC |
-| `gree/hvac_gree_yan` | Gree YAN, e.g. Vaillant VAI8 (remote YAN1F1) |
+| `fujitsu/hvac_fujitsu_awyz` | Fujitsu Nocria AWYZ14 (remote AR-PZ2), also remotes RY3-AR and AR-RCE1E; also what ESPHome sends for Fujitsu ARRAH2E and Friedrich |
+| `gree/hvac_gree` | Gree air conditioners; other codes than `gree/hvac_gree_esphome` |
+| `gree/hvac_gree_yaa` | Gree YAA, e.g. Tosot T18H-SN/I and Tadiran (remote YAA1FB); other codes than `gree/hvac_gree_yaa_esphome` |
+| `gree/hvac_gree_yac` | Gree air conditioners with remote YAC; other codes than `gree/hvac_gree_yac_esphome` |
+| `gree/hvac_gree_yan` | Gree YAN, e.g. Vaillant VAI8 (remote YAN1F1); other codes than `gree/hvac_gree_yan_esphome` |
 | `gree/hvac_gree_yt` | Gree air conditioners with remote YT |
 | `hisense/hvac_hisense_aud` | Hisense AUD (remotes Y-H1-01, Y-H1-02(E), Y-J1, Y-E4-07) |
 | `hitachi/hvac_hitachi` | Hitachi air conditioners |
@@ -200,18 +241,18 @@ The other 46 below send what the [arduino-heatpumpir](https://github.com/ToniA/a
 | `mitsubishi_heavy/hvac_mitsubishi_heavy_zm` | Mitsubishi Heavy SRKxxZM-S (remote RLA502A700B) and SRKxxZMP-S (remote RKX502A001P) |
 | `nibe/hvac_nibe` | Nibe air to air heat pumps (AG-WL10-4, probably AG-WT10) |
 | `olimpia/hvac_olimpia` | Olimpia Splendid Maestro |
-| `panasonic/hvac_panasonic_ckp` | Panasonic E9/E12-CKP (remote A75C2295) |
-| `panasonic/hvac_panasonic_dke` | Panasonic E9/E12-DKE (remote A75C2616) |
+| `panasonic/hvac_panasonic_ckp` | Panasonic E9/E12-CKP (remote A75C2295); other codes than `panasonic/hvac_panasonic_ckp_esphome` |
+| `panasonic/hvac_panasonic_dke` | Panasonic E9/E12-DKE (remote A75C2616); other codes than `panasonic/hvac_panasonic_dke_esphome` |
 | `panasonic/hvac_panasonic_eke` | Panasonic EKE air conditioners |
-| `panasonic/hvac_panasonic_jke` | Panasonic E9/E12-JKE (see also `panasonic/hvac_panasonic`) |
-| `panasonic/hvac_panasonic_lke` | Panasonic LKE air conditioners |
-| `panasonic/hvac_panasonic_nke` | Panasonic E9/E12-NKE |
+| `panasonic/hvac_panasonic_jke` | Panasonic E9/E12-JKE (see also `panasonic/hvac_panasonic`); also what ESPHome sends for PKE; other codes than `panasonic/hvac_panasonic_jke_esphome` |
+| `panasonic/hvac_panasonic_lke` | Panasonic LKE air conditioners; other codes than `panasonic/hvac_panasonic_lke_esphome` |
+| `panasonic/hvac_panasonic_nke` | Panasonic E9/E12-NKE; other codes than `panasonic/hvac_panasonic_nke_esphome` |
 | `philco/hvac_philco_phs32` | Philco PHS32 |
 | `samsung/hvac_samsung_aqv` | Samsung AQV12PSBN / AQV09ASA / AQV12MSAN (remote ARH-1362) |
 | `samsung/hvac_samsung_fjm` | Samsung FJM, RJ040F2HXEA / 2XMH026FNEA (remote ARH-465) |
 | `sharp/hvac_sharp` | Sharp AY-ZP40KR (remote CRMC-A788JBEZ) |
-| `toshiba/hvac_toshiba` | Toshiba air conditioners |
-| `toshiba/hvac_toshiba_daiseikai` | Toshiba Daiseikai, e.g. RAS-10G2KVP-E / RAS-13G2KVP-E (remote WH-TA01EE) |
+| `toshiba/hvac_toshiba` | Toshiba air conditioners; other codes than `toshiba/hvac_toshiba_esphome` |
+| `toshiba/hvac_toshiba_daiseikai` | Toshiba Daiseikai, e.g. RAS-10G2KVP-E / RAS-13G2KVP-E (remote WH-TA01EE); shares most codes with `toshiba/hvac_toshiba_esphome` |
 | `zh/hvac_zhjg01` | Air conditioners with the generic remote ZH/JG-01 |
 | `zh/hvac_zhlt01` | Air conditioners with the generic remote ZH/LT-01: Eurom, Chigo, Tristar, Tecnomaster, Elgin, Tekno, Proma, Sumikura, Nakatomy and others |
 

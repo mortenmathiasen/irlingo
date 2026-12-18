@@ -1,5 +1,5 @@
 {
-    "description": "Toshiba air conditioners, as the toshiba model of arduino-heatpumpir",
+    "description": "Toshiba air conditioners, as the toshiba model of arduino-heatpumpir. Other codes than toshiba/hvac_toshiba_esphome (ESPHome's); if one does not work, try the other",
     "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,

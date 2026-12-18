@@ -175,7 +175,7 @@ also runs when `tools/build_site.py` or the workflow changes on `master`, or by
 hand. To build the website locally:
 
 ```
-tools/build_site.py --version 3.14.0 -o _site
+tools/build_site.py --version 3.15.0 -o _site
 ```
 
 Its `install.html` installs the release's ready-made ESP32 firmware from the
@@ -217,15 +217,15 @@ workflow, followed by `tools/clang-tidy.py`. A separate workflow converts the LI
 4. A remote recorded with `tools/ircapture.py` or in Home Assistant: put the capture file in `tests/ircapture/<name>.jsonl`, with the remote's name; `tests/test_ircapture.py` derives the remote from it again, with ir2irlingo's fallback when it needs it. A *Share a recorded remote* issue does this by itself: the Shared remote workflow opens the pull request. GitHub does not run CI for pull requests the workflow opens: close and reopen it to run it. See [Sharing a recorded remote](recording.md#sharing-a-recorded-remote).
 5. Run the tests.
 
-The 44 air conditioner remotes for arduino-heatpumpir's models were derived with `tools/heatpumpir` and `ir2irlingo`; to derive one again, e.g. after a change in the library, see [Air conditioners supported by arduino-heatpumpir](remotes.md#air-conditioners-supported-by-arduino-heatpumpir).
+The 44 air conditioner remotes for arduino-heatpumpir's models were derived with `tools/heatpumpir` and `ir2irlingo`; to derive one again, e.g. after a change in the library, see [Air conditioners supported by arduino-heatpumpir](remotes.md#air-conditioners-supported-by-arduino-heatpumpir). The 34 from ESPHome's IR climate platforms were derived the same way with `tools/esphome_climate_ir`, see [Air conditioners from ESPHome](remotes.md#air-conditioners-from-esphome).
 
 ## Releases
 
 Update `VERSION` in `CMakeLists.txt` and `version` in `custom_components/irlingo/manifest.json` (CI fails when they differ), and in `firmware/*.yaml` the `project:` `version` and the `@v<version>` of `package_import_url` (the release's `firmware` job fails when they differ), commit, and push a matching signed tag:
 ```
-git commit -S -m "Release 3.14.0"
-git tag -s v3.14.0 -m "irlingo 3.14.0"
-git push origin master v3.14.0
+git commit -S -m "Release 3.15.0"
+git tag -s v3.15.0 -m "irlingo 3.15.0"
+git push origin master v3.15.0
 ```
 
 GitHub Actions then runs all tests, builds the packages for every Raspberry Pi architecture, the archive of all remotes (`irlingo-remotes-<version>.tar.gz`), the API documentation (`irlingo-api-docs-<version>.tar.gz`), the Home Assistant integration (`irlingo-homeassistant.zip`) and the ready-made firmware (see [Ready-made firmware](#ready-made-firmware)), and publishes them with checksums as a GitHub release.
@@ -245,4 +245,4 @@ and add the same public key to your GitHub account as a **signing key**
 `gh ssh-key add ~/.ssh/id_ed25519.pub --type signing`). To check a signature
 locally, list your key in an allowed signers file
 (`git config --global gpg.ssh.allowedSignersFile ~/.ssh/allowed_signers`) and
-run `git verify-tag v3.14.0`.
+run `git verify-tag v3.15.0`.

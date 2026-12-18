@@ -16,7 +16,7 @@
 
 irlingo has more than 3000 remotes from over 500 manufacturers in [conf/remotes](../conf/remotes), searchable on the [irlingo website](https://mortenmathiasen.github.io/irlingo/):
 
-- **irlingo's own air conditioner remotes**, named `hvac_*`: `panasonic/hvac_panasonic`, reverse engineered from the remote, 46 remotes for the models of [arduino-heatpumpir](#air-conditioners-supported-by-arduino-heatpumpir) and 5 from [infrared-protocols](#air-conditioners-from-infrared-protocols), listed in [Usage](usage.md#setting-an-air-conditioner).
+- **irlingo's own air conditioner remotes**, named `hvac_*`: `panasonic/hvac_panasonic`, reverse engineered from the remote, 46 remotes for the models of [arduino-heatpumpir](#air-conditioners-supported-by-arduino-heatpumpir) 5 from [infrared-protocols](#air-conditioners-from-infrared-protocols) and 34 from [ESPHome](#air-conditioners-from-esphome), listed in [Usage](usage.md#setting-an-air-conditioner).
 - **Remotes converted from the [LIRC remote database](https://sourceforge.net/p/lirc-remotes/code/ci/master/tree/remotes)**, for TVs, receivers, set-top boxes, projectors and much more.
 
 The release packages contain all of them, about 21 MB installed. Each release also has them in `irlingo-remotes-<version>.tar.gz`.
@@ -241,6 +241,26 @@ PYTHONPATH=$PWD/infrared-protocols python3 tools/infrared_protocols/derive.py
 ```
 
 The library version is named in each remote's description: 10.9.0, the version Home Assistant 2026.12 uses.
+
+## Air conditioners from ESPHome
+
+[ESPHome](https://esphome.io/components/climate/climate_ir/) has IR climate platforms for many air conditioners, several of them with protocols the libraries above lack. irlingo has 34 remotes derived from them, listed in [Usage](usage.md#setting-an-air-conditioner), in the same way as the arduino-heatpumpir remotes: [tools/esphome_climate_ir](../tools/esphome_climate_ir) records the codes the platforms send, and ir2irlingo derives the remotes from them. Where a platform sends what an irlingo remote already sends (`fujitsu_general` for ARRAH2E and `friedrich`: `fujitsu/hvac_fujitsu_awyz`; `panasonic_ir` for PKE: `panasonic/hvac_panasonic_jke`; `toshiba` for RAS-B10N3KV2, with other timings: `toshiba/hvac_toshiba_esphome`), there is no second remote; the descriptions say so. A name with `_esphome` marks a remote whose name was taken by another remote of the same brand, which sends other codes.
+
+The recorder compiles ESPHome's own core, climate, remote_base and platform sources, unchanged, for ESPHome's `host` platform, with a `defines.h` written for irlingo; a transmitter there records the marks and spaces. Each code is what a newly set up climate entity sends when Home Assistant sets it to that state: a climate call with the mode, target temperature and, where they differ from the entity's, fan mode, swing mode and preset. The features come from the entity's traits; values that send nothing different are left out. ESPHome is not part of irlingo (its C++ code is GPL-3.0); build the recorder against a checkout of a release:
+
+```
+git clone --depth 1 --branch 2026.12.1 https://github.com/esphome/esphome.git
+cmake -S tools/esphome_climate_ir -B build/esphome_climate_ir -DESPHOME_DIR=$PWD/esphome
+cmake --build build/esphome_climate_ir
+build/esphome_climate_ir/esphome_climate_ir_capture list                # the remotes
+build/esphome_climate_ir/esphome_climate_ir_capture coolix 1000 1 > coolix.jsonl
+build/esphome_climate_ir/esphome_climate_ir_capture coolix all > coolix-all.jsonl
+tools/ir2irlingo.py coolix.jsonl --check coolix-all.jsonl -o conf/remotes/midea/hvac_midea_coolix.json
+```
+
+`esphome_climate_ir_capture REMOTE [COUNT [SEED]]` records the base code, every single change and COUNT random combinations; `esphome_climate_ir_capture REMOTE all` records every combination. A remote is a platform, or a platform's model, e.g. `gree_yan`. irlingo's remotes were derived from ESPHome 2026.12.1 with 1000 random combinations (seed 1; 3000 for `remko_ar715`) and checked against every combination, or 3000 other random ones (seed 2) for `daikin` and `mitsubishi`: each is sent identically, timings included, by ir2irlingo's encoder and by irlingo's.
+
+The platforms `airton`, `daikin_arc`, `hitachi_ac344`, `midea_ir`, `samsung`, `siemens_ira211`, and the `toshiba` models RAC-PT1411HWRU and RAS-25J2KVSG-ND have no irlingo remote yet: ir2irlingo could not derive one that sends all their codes.
 
 ## Writing a remote by hand
 

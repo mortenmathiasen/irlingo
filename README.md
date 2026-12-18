@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/mortenmathiasen/irlingo/actions/workflows/ci.yml/badge.svg)](https://github.com/mortenmathiasen/irlingo/actions/workflows/ci.yml)
 
-irlingo (formerly PIIR) sends infrared signals like remote controls do, to TVs, receivers, air conditioners, heat pumps and anything else with an IR receiver. It comes with more than 3000 remotes, 52 of them for air conditioners and heat pumps, and supports any signal, including long air conditioner codes. The same remotes and encoder run as:
+irlingo (formerly PIIR) sends infrared signals like remote controls do, to TVs, receivers, air conditioners, heat pumps and anything else with an IR receiver. It comes with more than 3000 remotes, 86 of them for air conditioners and heat pumps, and supports any signal, including long air conditioner codes. The same remotes and encoder run as:
 
 - **a Home Assistant integration**, installed from HACS, sending through an ESP32, a Broadlink or any other infrared emitter Home Assistant has,
 - **an ESPHome component** on an ESP32 or a Tuya IR blaster, with or without Home Assistant,
@@ -16,19 +16,19 @@ In Home Assistant, a heat pump becomes a thermostat and a TV a remote on the das
 
 ![A thermostat card for a heat pump, set to heat at 10 °C, and a TV card with power, volume, input, home, channel and arrow buttons, on a Home Assistant dashboard](https://github.com/mortenmathiasen/irlingo/blob/master/doc/home-assistant-cards.png?raw=true)
 
-## What's new in 3.14.0
+## What's new in 3.15.0
+
+- **34 more air conditioner remotes, 86 in all**: derived from ESPHome's IR climate platforms, e.g. Gree (YAN, YAA, YAC, YAC1FB9, YB1FA, YX1FF, YAG, YAW1F, YAA1FB8), Panasonic (DKE, JKE, LKE, NKE, CKP, RKR), Daikin, Fujitsu AR-REW4E, Hitachi AC424, Mitsubishi, Toshiba, Ballu, Coolix, De'Longhi, Remko, Emmeti, Islandaire, Mistral, Noblex, Pioneer and Whynter. Each sends exactly what ESPHome sends; see [Usage](doc/usage.md#setting-an-air-conditioner).
+- **Overlapping remotes named**: a remote's description and its row in the Usage table name the remotes sending the same or some of the same codes, and a name ending in `_esphome` marks other codes than the remote of the same name, so you know which to try next.
+
+### 3.14.0
 
 - **Record an air conditioner in Home Assistant**: choose *Air conditioner or heat pump* in *Record a remote*, say what the remote sets, and set it to each state asked for, about 30. The remote becomes a thermostat sending what the real remote sends, also for combinations not recorded. Its *Configure* records the settings again, adds a value such as a fan speed, or shares it.
 - **Improve irlingo's air conditioner remotes**: *Configure* records states of your real remote: confirmed when irlingo's remote sends them, another of irlingo's remotes offered when it sends them all (e.g. another Panasonic variant), otherwise corrected and shared like keys.
 - **A Share button**: the sharing dialogs have less text and a blue *Share* button opening the filled-in form on GitHub.
 - The ready-made firmware receives an air conditioner's whole code (40 ms pauses, about 600 marks and spaces).
 
-### 3.13.0
-
-- **Improve irlingo's remotes**: with a receiver, *Configure* on one of irlingo's remotes records keys of your real remote: keys it lacks are added as buttons, keys it sends otherwise are corrected, keys it sends right are confirmed, and a measured carrier replaces its own. *Share the improvements* proposes them for the next release, which then has them for everyone; until then your improved remote is used.
-- **Sharing made clear**: *Share the remote* says that the form on GitHub sends the remote, fills in its manufacturer, model, type and keys, and carries the capture file in the link, compressed when it is long; the form asks for the buttons' descriptions only optionally.
-
-3.12.0 brought the ready-made IR blaster firmware, recording that always works, the carrier measured or the manufacturer's, and changing and sharing recorded remotes. 3.11.0 added finding a remote with a key press and recording remotes in Home Assistant.
+3.13.0 added improving irlingo's remotes with a receiver and sharing the improvements. 3.12.0 brought the ready-made IR blaster firmware, recording that always works, the carrier measured or the manufacturer's, and changing and sharing recorded remotes. 3.11.0 added finding a remote with a key press and recording remotes in Home Assistant.
 
 All releases and their changes: [releases](https://github.com/mortenmathiasen/irlingo/releases).
 
@@ -65,7 +65,7 @@ The buttons open your own Home Assistant; the first time, they ask for its addre
 
    ```yaml
    external_components:
-     - source: github://mortenmathiasen/irlingo@v3.14.0
+     - source: github://mortenmathiasen/irlingo@v3.15.0
        components: [irlingo]
 
    remote_transmitter:
@@ -93,7 +93,7 @@ More in [irlingo on ESPHome](doc/esphome.md): buttons, automations and the suppo
 2. **Install the package** for your Pi from the [latest release](https://github.com/mortenmathiasen/irlingo/releases/latest), e.g. on a 64-bit Pi (see [Installation](doc/installation.md) for which one):
 
    ```
-   sudo apt install ./irlingo_3.14.0_aarch64.deb
+   sudo apt install ./irlingo_3.15.0_aarch64.deb
    ```
 
 3. **Enable the kernel IR transmitter** for the GPIO pin of the LED and reboot:

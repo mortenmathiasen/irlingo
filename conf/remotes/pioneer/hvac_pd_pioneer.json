@@ -1,5 +1,6 @@
 {
     "description": "Pioneer air conditioners, as the pd_pioneer_ir platform of ESPHome 2026.12.1",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

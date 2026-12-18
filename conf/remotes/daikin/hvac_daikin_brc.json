@@ -1,5 +1,6 @@
 {
     "description": "Daikin air conditioners with BRC4C IR controllers. Temperatures 60-90 \u00b0F in half-degree Celsius steps, as the daikin_brc platform of ESPHome 2026.12.1",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

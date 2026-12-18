@@ -1,5 +1,6 @@
 {
     "description": "Gree air conditioners with the YAA remote, as the gree_yaa platform of ESPHome 2026.12.1. Other codes than gree/hvac_gree_yaa (arduino-heatpumpir's); shares half its codes with gree/hvac_gree_yac_esphome",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

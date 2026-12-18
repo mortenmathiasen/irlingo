@@ -20,6 +20,7 @@ In Home Assistant, a heat pump becomes a thermostat and a TV a remote on the das
 
 - **34 more air conditioner remotes, 86 in all**: derived from ESPHome's IR climate platforms, e.g. Gree (YAN, YAA, YAC, YAC1FB9, YB1FA, YX1FF, YAG, YAW1F, YAA1FB8), Panasonic (DKE, JKE, LKE, NKE, CKP, RKR), Daikin, Fujitsu AR-REW4E, Hitachi AC424, Mitsubishi, Toshiba, Ballu, Coolix, De'Longhi, Remko, Emmeti, Islandaire, Mistral, Noblex, Pioneer and Whynter. Each sends exactly what ESPHome sends; see [Usage](doc/usage.md#setting-an-air-conditioner).
 - **Overlapping remotes named**: a remote's description and its row in the Usage table name the remotes sending the same or some of the same codes, and a name ending in `_esphome` marks other codes than the remote of the same name, so you know which to try next.
+- 3.15.1: the new remotes are offered when adding an air conditioner in Home Assistant, and are on the [website](https://mortenmathiasen.github.io/irlingo/).
 
 ### 3.14.0
 
@@ -65,7 +66,7 @@ The buttons open your own Home Assistant; the first time, they ask for its addre
 
    ```yaml
    external_components:
-     - source: github://mortenmathiasen/irlingo@v3.15.0
+     - source: github://mortenmathiasen/irlingo@v3.15.1
        components: [irlingo]
 
    remote_transmitter:
@@ -93,7 +94,7 @@ More in [irlingo on ESPHome](doc/esphome.md): buttons, automations and the suppo
 2. **Install the package** for your Pi from the [latest release](https://github.com/mortenmathiasen/irlingo/releases/latest), e.g. on a 64-bit Pi (see [Installation](doc/installation.md) for which one):
 
    ```
-   sudo apt install ./irlingo_3.15.0_aarch64.deb
+   sudo apt install ./irlingo_3.15.1_aarch64.deb
    ```
 
 3. **Enable the kernel IR transmitter** for the GPIO pin of the LED and reboot:

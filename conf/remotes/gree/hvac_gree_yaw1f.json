@@ -1,5 +1,6 @@
 {
     "description": "Gree air conditioners with the YAW1F remote, as the gree_yaw1f platform of ESPHome 2026.12.1",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

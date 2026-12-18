@@ -1,5 +1,6 @@
 {
     "description": "Daikin air conditioners, as the daikin platform of ESPHome 2026.12.1. Shares some codes with daikin/hvac_daikin (arduino-heatpumpir's), which has other presets and vane positions",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

@@ -1,5 +1,6 @@
 {
     "description": "De'Longhi portable air conditioners, e.g. PAC WE 120HP, as the delonghi platform of ESPHome 2026.12.1. Temperatures 17-32, in HEAT 13-27; ESPHome sends the others as 32 (27 in HEAT)",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

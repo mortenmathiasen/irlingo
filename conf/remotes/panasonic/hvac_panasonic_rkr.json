@@ -1,5 +1,6 @@
 {
     "description": "Panasonic air conditioners with the RKR remote, as the panasonic_ir_rkr platform of ESPHome 2026.12.1",
+    "types": ["climate"],
     "frequency": 36700,
     "dutycycle": 0.5,
     "symboldefinitions": {

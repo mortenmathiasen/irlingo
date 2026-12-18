@@ -1,5 +1,6 @@
 {
     "description": "Toshiba air conditioners, generic model, 17-30 \u00b0C, as the toshiba platform of ESPHome 2026.12.1. Also the RAS-B10N3KV2, whose ESPHome model sends the same codes. Other codes than toshiba/hvac_toshiba (arduino-heatpumpir's); shares most codes with toshiba/hvac_toshiba_daiseikai",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

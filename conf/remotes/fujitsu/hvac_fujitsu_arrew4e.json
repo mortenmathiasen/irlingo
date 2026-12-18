@@ -1,5 +1,6 @@
 {
     "description": "Fujitsu General air conditioners with the AR-REW4E remote, half degrees, as the fujitsu_general_arrew4e platform of ESPHome 2026.12.1",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

@@ -1,5 +1,6 @@
 {
     "description": "Remko RKL 490, 491, 494 and 495 with the AR-715 remote (1613138), also Fischer ClimaButler RCS-SD43UAI/UWI, TROTEC PAC 4600, Novamatic CL 990 and CL 1590, Rexair C15000N and freecom, as the remko_ar715 platform of ESPHome 2026.12.1. Cooling only",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

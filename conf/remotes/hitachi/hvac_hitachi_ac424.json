@@ -1,5 +1,6 @@
 {
     "description": "Hitachi air conditioners with the AC424 protocol, as the hitachi_ac424 platform of ESPHome 2026.12.1",
+    "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,
     "symboldefinitions": {

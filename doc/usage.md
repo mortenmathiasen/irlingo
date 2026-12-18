@@ -146,7 +146,7 @@ A feature you leave out keeps the value in the remote's template, which is the r
 
 Features are applied in the order they appear in the remote file, not the order on the command line, so where two features set the same bits the one later in the file wins. Remotes use this to copy the real remote's behaviour, e.g. for `hvac_panasonic` `mode=FAN` always sends 27 degrees and `option=QUIET` sets the fan speed. Some remotes also have *overrides* that apply only to combinations, e.g. a fan mode that is forced only while the power is on. Giving the same feature twice uses the last value.
 
-irlingo has 52 air conditioner and heat pump remotes, named `hvac_*`. The release packages contain all of them.
+irlingo has 55 air conditioner and heat pump remotes, named `hvac_*`. The release packages contain all of them.
 
 Since irlingo 3.3.0: the 44 remotes for arduino-heatpumpir's models besides `hvac_nibe` and `hvac_carrier_nqv`. With an older version, copy the JSON file from [conf/remotes](../conf/remotes) and give its path to `--remote`.
 
@@ -163,6 +163,16 @@ Since irlingo 3.10.0: five remotes written from [infrared-protocols](https://git
 | `whirlpool/hvac_whirlpool_dg11j1_91` | Whirlpool air conditioners with remote DG11J1-91, 16 to 30 degrees |
 
 The Whirlpool remote's power and swing buttons toggle, so a code does not say whether the unit is on: `power=TOGGLE` and `swing=TOGGLE` press them along with the settings, `power=OFF` sends the remote's off code, and without them (`KEEP`, the default) a code only changes the settings of a running unit. Home Assistant's climate entity for these remotes therefore has no off mode; switch the unit with `remote.send_command` and `power=TOGGLE` or `power=OFF`.
+
+Three remotes send what [ESPHome](https://esphome.io/components/climate/climate_ir/)'s IR climate platforms of the same names send, see [Managing remotes](remotes.md#air-conditioners-from-esphome). They have `power`, `mode`, `temperature` and `fan` (AUTO, LOW, MEDIUM, HIGH) and match ESPHome's codes for every combination, but have not been tried on the air conditioners themselves; please report what works.
+
+| Remote | Devices |
+|--------|---------|
+| `delonghi/hvac_delonghi` | De'Longhi portable air conditioners, e.g. PAC WE 120HP; 17 to 32 degrees, in HEAT 13 to 27 |
+| `midea/hvac_midea_coolix` | Air conditioners with the Coolix protocol, which many Midea-made units understand, 17 to 30 degrees; also `swing` (KEEP, TOGGLE) |
+| `remko/hvac_remko_ar715` | Remko RKL 490, 491, 494 and 495 with the AR-715 remote (1613138), also Fischer ClimaButler, TROTEC PAC 4600, Novamatic CL 990 and CL 1590, Rexair C15000N and freecom; cooling only, 16 to 30 degrees; also `vertical` (FIXED, SWING) |
+
+The Coolix remote's swing button is a code of its own, which switches the swing on or off: `swing=TOGGLE` sends it instead of the settings, as ESPHome does when the swing mode changes. The De'Longhi code holds the temperature as an offset from 17 degrees (12 in HEAT), so ESPHome, and this remote, send 32 for a lower temperature (27 for a higher one in HEAT).
 
 The other 46 below send what the [arduino-heatpumpir](https://github.com/ToniA/arduino-heatpumpir) library sends for its models, see [Managing remotes](remotes.md#air-conditioners-supported-by-arduino-heatpumpir). They all have the same features: `power` (ON, OFF), `mode` (AUTO, HEAT, COOL, DRY, FAN), `fan` (AUTO and speeds), `temperature`, `vertical` and `horizontal` (vane positions); the values depend on the model, see `--help`. They match the library's codes, but most have not been tried on the air conditioner itself; please report what works.
 

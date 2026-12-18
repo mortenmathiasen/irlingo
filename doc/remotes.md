@@ -16,7 +16,7 @@
 
 irlingo has more than 3000 remotes from over 500 manufacturers in [conf/remotes](../conf/remotes), searchable on the [irlingo website](https://mortenmathiasen.github.io/irlingo/):
 
-- **irlingo's own air conditioner remotes**, named `hvac_*`: `panasonic/hvac_panasonic`, reverse engineered from the remote, 46 remotes for the models of [arduino-heatpumpir](#air-conditioners-supported-by-arduino-heatpumpir) and 5 from [infrared-protocols](#air-conditioners-from-infrared-protocols), listed in [Usage](usage.md#setting-an-air-conditioner).
+- **irlingo's own air conditioner remotes**, named `hvac_*`: `panasonic/hvac_panasonic`, reverse engineered from the remote, 46 remotes for the models of [arduino-heatpumpir](#air-conditioners-supported-by-arduino-heatpumpir) 5 from [infrared-protocols](#air-conditioners-from-infrared-protocols) and 3 from [ESPHome](#air-conditioners-from-esphome), listed in [Usage](usage.md#setting-an-air-conditioner).
 - **Remotes converted from the [LIRC remote database](https://sourceforge.net/p/lirc-remotes/code/ci/master/tree/remotes)**, for TVs, receivers, set-top boxes, projectors and much more.
 
 The release packages contain all of them, about 21 MB installed. Each release also has them in `irlingo-remotes-<version>.tar.gz`.
@@ -241,6 +241,24 @@ PYTHONPATH=$PWD/infrared-protocols python3 tools/infrared_protocols/derive.py
 ```
 
 The library version is named in each remote's description: 10.9.0, the version Home Assistant 2026.12 uses.
+
+## Air conditioners from ESPHome
+
+[ESPHome](https://esphome.io/components/climate/climate_ir/) has IR climate platforms for air conditioners whose protocols the libraries above lack. irlingo's `midea/hvac_midea_coolix`, `delonghi/hvac_delonghi` and `remko/hvac_remko_ar715` were derived from its `coolix`, `delonghi` and `remko_ar715` platforms, in the same way as the arduino-heatpumpir remotes: [tools/esphome_climate_ir](../tools/esphome_climate_ir) records the codes the platforms send, and ir2irlingo derives the remotes from them.
+
+The recorder compiles the platforms' own sources, unchanged, against stub headers standing in for ESPHome's core, climate and remote_base; a transmitter there records the marks and spaces. Each code is what the platform sends when Home Assistant sets its climate entity to that state. ESPHome is not part of irlingo (its C++ code is GPL-3.0); build the recorder against a checkout of a release:
+
+```
+git clone --depth 1 --branch 2026.12.1 https://github.com/esphome/esphome.git
+cmake -S tools/esphome_climate_ir -B build/esphome_climate_ir -DESPHOME_DIR=$PWD/esphome
+cmake --build build/esphome_climate_ir
+build/esphome_climate_ir/esphome_climate_ir_capture list                # the platforms
+build/esphome_climate_ir/esphome_climate_ir_capture coolix 1000 1 > coolix.jsonl
+build/esphome_climate_ir/esphome_climate_ir_capture coolix all > coolix-all.jsonl
+tools/ir2irlingo.py coolix.jsonl --check coolix-all.jsonl -o conf/remotes/midea/hvac_midea_coolix.json
+```
+
+`esphome_climate_ir_capture PLATFORM [COUNT [SEED]]` records the base code, every single change and COUNT random combinations; `esphome_climate_ir_capture PLATFORM all` records every combination. irlingo's remotes were derived from ESPHome 2026.12.1 with 1000 random combinations (seed 1; 3000 for `remko_ar715`) and checked against every combination: each is sent identically, timings included, by ir2irlingo's encoder and by irlingo's.
 
 ## Writing a remote by hand
 

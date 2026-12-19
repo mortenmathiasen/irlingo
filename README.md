@@ -117,7 +117,7 @@ More in [Usage](doc/usage.md) and [Integration](doc/integration.md) (scripts, cr
 
 ### And also
 
-- **The device is in another place**, e.g. a summer house: a common microcontroller there connects home through WireGuard, see [An ESP32 in another place](doc/remote-location.md).
+- **The device is in another place**, e.g. a summer house: a common microcontroller there connects home through WireGuard, see [A microcontroller in another place](doc/remote-location.md).
 - **Your remote is not included**: convert a LIRC file or record your remote, see [Managing remotes](doc/remotes.md) and [Recording a remote](doc/recording.md), and [share it](doc/recording.md#sharing-a-recorded-remote) so that others can use it too.
 
 ## Documentation
@@ -130,7 +130,7 @@ The [documentation](doc/README.md) has a guide for each step:
 * [irlingo on ESPHome](doc/esphome.md): sending irlingo remotes from an ESP32, ESP32-S2, -S3, -C2, -C3, -C5, -C6, -C61, -H2 or -P4, an ESP8266, an RP2040, or a Tuya IR blaster (BK7231N)
 * [irlingo in Home Assistant](doc/home-assistant.md): the Home Assistant integration, through any infrared emitter, and which to choose
 * [A Tuya IR blaster as emitter](doc/tuya-ir-blaster.md): a Tuya "AI Universal remote" flashed with ESPHome over Wi-Fi, no soldering
-* [An ESP32 in another place](doc/remote-location.md): a microcontroller on another network, e.g. a summer house, through WireGuard
+* [A microcontroller in another place](doc/remote-location.md): a microcontroller on another network, e.g. a summer house, through WireGuard
 * [Usage](doc/usage.md): finding a remote, sending keys and air conditioner settings
 * [Managing remotes](doc/remotes.md): adding remotes, converting LIRC files, deriving remotes from recordings
 * [Recording a remote](doc/recording.md): recording a remote's buttons, carrier frequency and duty cycle with an ESP32 and two IR receivers

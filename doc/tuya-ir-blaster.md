@@ -369,7 +369,7 @@ Terminal app is more reliable; then install from ESPHome Builder.
 - `non_blocking: true` is not supported on the BK7231N; leave it out.
 - Firmware updates over the network use port 8892 on the BK7231N, not 3232
   as on the ESP32.
-- **WireGuard** works, as in [An ESP32 in another place](remote-location.md):
+- **WireGuard** works, as in [A microcontroller in another place](remote-location.md):
   Home Assistant reached the blaster through the tunnel, but only with
   `netmask: 255.255.255.0` in `wireguard:`. Without it the handshake succeeds,
   yet the blaster sends its replies over Wi-Fi instead of through the tunnel,

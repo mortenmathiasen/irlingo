@@ -82,7 +82,7 @@ for a detailed comparison.
 
 **The device is in another place**, e.g. a summer house, and Home Assistant at
 home: a common microcontroller there connects home through WireGuard, see
-[An ESP32 in another place](remote-location.md).
+[A microcontroller in another place](remote-location.md).
 
 **Your remote is not included:** convert a LIRC file or record your remote,
 see [Managing remotes](remotes.md).

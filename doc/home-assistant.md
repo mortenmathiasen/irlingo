@@ -613,4 +613,4 @@ Choose:
 
 The emitter does not have to be on Home Assistant's network: a common
 microcontroller in a summer house can connect home through a WireGuard tunnel, see
-[An ESP32 in another place](remote-location.md).
+[A microcontroller in another place](remote-location.md).

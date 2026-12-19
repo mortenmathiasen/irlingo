@@ -13,7 +13,7 @@ New to irlingo? Start with [Getting started](getting-started.md), which helps yo
 | [irlingo in Home Assistant](home-assistant.md) | The Home Assistant integration: remotes as climate, button and remote entities, sent through any infrared emitter, setting up a microcontroller as emitter, choosing between the integration and the ESPHome component |
 | [irlingo on ESPHome](esphome.md) | Sending irlingo remotes with ESPHome from an ESP32, ESP32-S2, -S3, -C2, -C3, -C5, -C6, -C61, -H2 or -P4, an ESP8266, an RP2040, or a Tuya IR blaster (BK7231N), supported chips |
 | [A Tuya IR blaster as emitter](tuya-ir-blaster.md) | Flashing a Tuya "AI Universal remote" (BK7231N) with ESPHome over Wi-Fi, and using it with irlingo |
-| [An ESP32 in another place](remote-location.md) | Controlling a microcontroller on another network, e.g. a summer house, from Home Assistant through WireGuard |
+| [A microcontroller in another place](remote-location.md) | Controlling a microcontroller on another network, e.g. a summer house, from Home Assistant through WireGuard |
 | [Connecting an IR LED](hardware.md) | Circuits, parts and pins for a Raspberry Pi or a common microcontroller, finding the right pins on your board, testing with a visible LED, checking that the LED sends |
 | [Usage](usage.md) | The `irlingo` command: finding a remote, sending keys and air conditioner settings, output, exit codes |
 | [Managing remotes](remotes.md) | Adding remotes to an installation, converting LIRC files, deriving a remote from recorded codes |

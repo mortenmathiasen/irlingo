@@ -54,7 +54,7 @@ for a detailed comparison.
 
 **Home Assistant with the integration**
 
-1. A common microcontroller with an IR LED, see [Connecting an IR LED](hardware.md#esp32-and-other-esphome-chips),
+1. A common microcontroller with an IR LED, see [Connecting an IR LED](hardware.md#common-microcontrollers),
    set up as an emitter, see [Setting up an infrared emitter](home-assistant.md#setting-up-an-infrared-emitter);
    a Tuya IR blaster flashed with ESPHome, see [A Tuya IR blaster as emitter](tuya-ir-blaster.md);
    or an emitter you already have.
@@ -64,7 +64,7 @@ for a detailed comparison.
 
 **The ESPHome component, with or without Home Assistant**
 
-1. A common microcontroller with an IR LED, see [Connecting an IR LED](hardware.md#esp32-and-other-esphome-chips),
+1. A common microcontroller with an IR LED, see [Connecting an IR LED](hardware.md#common-microcontrollers),
    or a Tuya IR blaster flashed with ESPHome, see [A Tuya IR blaster as emitter](tuya-ir-blaster.md).
 2. Add irlingo and your remotes to its YAML, see
    [irlingo on ESPHome](esphome.md#configuration).

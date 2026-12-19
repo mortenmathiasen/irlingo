@@ -13,7 +13,7 @@ see [A Tuya IR blaster as emitter](tuya-ir-blaster.md).
   - [LED switched by a transistor: recommended](#led-switched-by-a-transistor-recommended)
   - [More range](#more-range)
 - [Raspberry Pi](#raspberry-pi)
-- [ESP32 and other ESPHome chips](#esp32-and-other-esphome-chips)
+- [Common microcontrollers](#common-microcontrollers)
 - [Finding the right pins](#finding-the-right-pins)
   - [On a Raspberry Pi](#on-a-raspberry-pi)
   - [On an ESP32](#on-an-esp32)
@@ -121,7 +121,7 @@ Any free GPIO pin works; use its number wherever 17 appears. See
 [Finding the right pins](#finding-the-right-pins) for how to find the pins on
 your board and which are free.
 
-## ESP32 and other ESPHome chips
+## Common microcontrollers
 
 irlingo runs on common microcontrollers as an ESPHome component, see
 [irlingo on ESPHome](esphome.md). A Tuya IR blaster needs none of this

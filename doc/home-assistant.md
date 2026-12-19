@@ -81,7 +81,7 @@ instead of `GPIO4`, and `non_blocking` is left out. See
 [A Tuya IR blaster as emitter](tuya-ir-blaster.md), which has the whole configuration.
 
 1. Connect an IR LED to the ESP32, see
-   [Connecting an IR LED](hardware.md#esp32-and-other-esphome-chips).
+   [Connecting an IR LED](hardware.md#common-microcontrollers).
 2. Add the transmitter and ESPHome's `infrared` emitter to the device's YAML,
    e.g. in ESPHome Builder:
 

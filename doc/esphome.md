@@ -112,7 +112,7 @@ bk72xx:
 ```
 
 The pins differ per chip, see
-[ESP32 and other ESPHome chips](hardware.md#esp32-and-other-esphome-chips).
+[Common microcontrollers](hardware.md#common-microcontrollers).
 
 ## Configuration
 

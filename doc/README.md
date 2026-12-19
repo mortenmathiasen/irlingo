@@ -30,7 +30,7 @@ For Home Assistant or a common microcontroller, see [Getting started](getting-st
 
 ```
 # 1. Install the package for your Pi (see Installation for which one)
-sudo apt install ./irlingo_3.15.1_aarch64.deb
+sudo apt install ./irlingo_3.15.2_aarch64.deb
 
 # 2. Enable the kernel IR transmitter and reboot
 echo 'dtoverlay=gpio-ir-tx,gpio_pin=17' | sudo tee -a /boot/firmware/config.txt

@@ -26,6 +26,7 @@ community WireGuard app 0.14 and ESPHome 2026.11.
 - [At home: the WireGuard app](#at-home-the-wireguard-app)
   - [Several devices in one tunnel](#several-devices-in-one-tunnel)
 - [On the ESP32](#on-the-esp32)
+  - [Starting from the ready-made firmware](#starting-from-the-ready-made-firmware)
   - [Several Wi-Fi networks](#several-wi-fi-networks)
   - [Test the tunnel over a phone hotspot](#test-the-tunnel-over-a-phone-hotspot)
 - [In Home Assistant](#in-home-assistant)
@@ -200,6 +201,53 @@ it can be tested at home first: the tunnel comes up from the home network too.
 The first install of the tunnel configuration goes over the home network.
 If ESPHome Builder does not find the device, set `use_address` to its home
 address for that install, and to `a0d7b954-wireguard` afterwards.
+
+### Starting from the ready-made firmware
+
+irlingo's [ready-made firmware](home-assistant.md#ready-made-firmware-no-configuration),
+for a Tuya IR blaster or an ESP32, has no tunnel: WireGuard needs the
+device's own address and keys and your home's address, which ESPHome builds
+into the firmware, so one file for everyone cannot carry them. Add them after
+flashing:
+
+1. **Flash the ready-made firmware and set up Wi-Fi at home**, see
+   [Ready-made firmware](tuya-ir-blaster.md#ready-made-firmware). Home
+   Assistant discovers the device.
+2. **Adopt it** in ESPHome Builder: *Adopt* on the discovered device. The
+   adopted configuration includes irlingo's firmware as a package, at the
+   release it came from, and adds an API encryption key and your Wi-Fi:
+
+   ```yaml
+   substitutions:
+     name: ir-blaster-a1b2c3
+     friendly_name: IR blaster a1b2c3
+   packages:
+     mortenmathiasen.irlingo-tuya-ir-blaster: github://mortenmathiasen/irlingo/firmware/tuya-ir-blaster.yaml@v3.15.2
+   esphome:
+     name: ${name}
+     name_add_mac_suffix: false
+     friendly_name: ${friendly_name}
+   api:
+     encryption:
+       key: ...
+   wifi:
+     ssid: !secret wifi_ssid
+     password: !secret wifi_password
+   ```
+
+3. **Add the tunnel below it**: the remote Wi-Fi, `use_address`,
+   `time` and `wireguard` as [above](#on-the-esp32), replacing the adopted
+   `wifi:` part with the `networks:` list. Keep `netmask` on the Tuya IR
+   blaster.
+4. **Install it** from ESPHome Builder while the device is still at home;
+   the first install goes over the home network, as above.
+5. **Move the device** and continue with [In Home Assistant](#in-home-assistant).
+
+The package keeps the emitter, receiver and status LED of the ready-made
+firmware, so the device works the same in Home Assistant, and a later
+release only needs its tag (`@v3.15.2`) changed and an install through the
+tunnel. The firmware's hotspot and web page stay too: if the device cannot
+join any network listed, it opens its hotspot again.
 
 ### Several Wi-Fi networks
 

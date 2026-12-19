@@ -1,8 +1,8 @@
 # An ESP32 in another place
 
-An ESP32 with an IR LED can sit on another network than Home Assistant's, e.g.
+A common microcontroller with an IR LED can sit on another network than Home Assistant's, e.g.
 in a summer house, and still be controlled from Home Assistant at home. Only
-the ESP32 is needed there: it connects home through a
+the microcontroller is needed there: it connects home through a
 [WireGuard](https://www.wireguard.com/) tunnel, and Home Assistant reaches it
 through that tunnel. This works the same for the
 [ESPHome component](esphome.md) and for an emitter used by the

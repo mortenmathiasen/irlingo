@@ -4,7 +4,7 @@ Cheap Tuya Wi-Fi IR blasters, sold as "AI Universal remote", "Smart IR" or
 "IR remote control", have a Beken BK7231N chip that ESPHome supports. With
 ESPHome on it, the blaster runs the [irlingo ESPHome component](esphome.md)
 or serves as the infrared emitter for the
-[Home Assistant integration](home-assistant.md), like an ESP32 with an IR LED,
+[Home Assistant integration](home-assistant.md), like any other microcontroller with an IR LED,
 but in a finished case with several IR LEDs and its own USB supply. It sends
 to anything with an IR receiver that irlingo has a remote for: TVs,
 receivers and stereos, set-top boxes, projectors, fans, air conditioners and

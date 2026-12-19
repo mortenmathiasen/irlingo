@@ -1,10 +1,10 @@
 # Connecting an IR LED
 
 irlingo sends infrared through an IR LED on a GPIO pin. This guide shows how to
-connect one to a Raspberry Pi or an ESP32.
+connect one to a Raspberry Pi or a common microcontroller running ESPHome.
 
 To skip the wiring, a Tuya Wi-Fi IR blaster ("AI Universal remote") can replace
-the ESP32: it has the IR LEDs built in and is flashed with ESPHome over Wi-Fi,
+the microcontroller board: it has the IR LEDs built in and is flashed with ESPHome over Wi-Fi,
 see [A Tuya IR blaster as emitter](tuya-ir-blaster.md).
 
 - [Parts](#parts)
@@ -123,10 +123,10 @@ your board and which are free.
 
 ## ESP32 and other ESPHome chips
 
-irlingo runs on the ESP32 as an ESPHome component, see
+irlingo runs on common microcontrollers as an ESPHome component, see
 [irlingo on ESPHome](esphome.md). A Tuya IR blaster needs none of this
-wiring, see [A Tuya IR blaster as emitter](tuya-ir-blaster.md). It also compiles for the ESP32-S3, -C3 and
--C6, the ESP8266 and the RP2040, see
+wiring, see [A Tuya IR blaster as emitter](tuya-ir-blaster.md). It also compiles for the ESP32-S2, -S3,
+-C2, -C3, -C5, -C6, -C61, -H2 and -P4, the ESP8266 and the RP2040, see
 [Supported chips](esphome.md#supported-chips). The wiring is the same as for
 the Raspberry Pi, and works with ESPHome's own
 [remote_transmitter](https://esphome.io/components/remote_transmitter/) too.
@@ -173,19 +173,30 @@ other chips compile in CI. Please
 
 | Chip | 5 V | Transmitter pin | Avoid |
 |------|-----|-----------------|-------|
+| ESP32-S2 | `5V` or `VIN` | `GPIO4` | GPIO 0, 45 and 46 (boot), 19 and 20 (USB), 22 to 32 (missing or flash) |
 | ESP32-S3 | `5V` or `VIN` | `GPIO4` | GPIO 0, 3, 45 and 46 (boot), 19 and 20 (USB), 26 to 32 (flash; on modules with octal PSRAM also 33 to 37) |
+| ESP32-C2 | `5V` | `GPIO4` | GPIO 8 and 9 (boot) |
 | ESP32-C3 | `5V` | `GPIO4` | GPIO 2, 8 and 9 (boot), 12 to 17 (flash), 18 and 19 (USB) |
+| ESP32-C5 | `5V` | `GPIO4` | GPIO 2, 7, 27 and 28 (boot), 13 and 14 (USB), 16 to 22 (flash) |
 | ESP32-C6 | `5V` | `GPIO18` | GPIO 8, 9 and 15 (boot), 4 and 5 (JTAG selection), 12 and 13 (USB), 24 to 30 (flash) |
+| ESP32-C61 | `5V` | `GPIO4` | GPIO 8 and 9 (boot), 12 and 13 (USB), 14 to 17 and 19 to 21 (flash) |
+| ESP32-H2 | `5V` | `GPIO4` | GPIO 8, 9 and 25 (boot), 26 and 27 (USB), 6, 7 and 15 to 21 (flash on some modules) |
+| ESP32-P4 | `5V` | `GPIO4` | GPIO 34 to 38 (boot), 24 and 25 (USB), and the pins the board uses for Ethernet or its Wi-Fi chip |
 | ESP8266, e.g. Wemos D1 mini | `5V` | `GPIO4` (`D2`) or `GPIO5` (`D1`) | GPIO 0, 2 and 15 (boot), 6 to 11 (flash), 16 (no interrupts) |
 | RP2040, e.g. Raspberry Pi Pico W | `VBUS` (pin 40), the USB supply | `GPIO4` (pin 6) | GPIO 23 to 25 and 29 on the Pico W, which the Wi-Fi chip uses |
+
+The ESP32-H2 and -P4 have no Wi-Fi of their own: the H2 connects over Thread,
+the P4 over Ethernet or a second chip for Wi-Fi on the board, see
+[Supported chips](esphome.md#supported-chips).
 
 A Tuya IR blaster with a BK7231N needs no wiring: its IR LEDs are built in,
 on `P7` on the tested unit, see [A Tuya IR blaster as emitter](tuya-ir-blaster.md).
 
 These are the usual rules; your board's pinout diagram has the final word, see
-[Finding the right pins](#finding-the-right-pins). On the ESP32 family ESPHome
-sends with the RMT peripheral, which can use any output pin; on the ESP8266
-and RP2040 it switches the pin in software.
+[Finding the right pins](#finding-the-right-pins). On most of the ESP32 family
+ESPHome sends with the RMT peripheral, which can use any output pin; on the
+ESP32-C2 and -C61, which have no RMT, and on the ESP8266 and RP2040 it
+switches the pin in software.
 
 ## Finding the right pins
 

@@ -80,10 +80,10 @@ installed (`pip install esphome`): `tests/esphome/full.yaml`, which uses every
 part of the component, must be valid, and variants of it with mistakes must fail
 with the expected messages. With `--compile` it also compiles `full.yaml` and
 `doc/examples/esphome-irlingo.yaml` for ESP32, and since 3.3.0
-`tests/esphome/platforms/*.yaml` for the ESP32-S3, -C3, -C6, ESP8266 and
-RP2040, printing the RAM and flash use of each (the first time, ESPHome
+`tests/esphome/platforms/*.yaml` for the ESP32-S2, -S3, -C2, -C3, -C5, -C6, -C61, -H2, -P4,
+ESP8266, RP2040 and BK7231N, printing the RAM and flash use of each (the first time, ESPHome
 downloads the toolchains). To add a chip, add a small YAML file there with its
-`esp32:`, `esp8266:` or `rp2040:` block that includes `common.yaml`.
+`esp32:`, `esp8266:`, `rp2040:` or `bk72xx:` block that includes `common.yaml`.
 
 ```
 tests/esphome/check.sh --compile

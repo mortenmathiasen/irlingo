@@ -334,7 +334,7 @@ remote. See [Sharing a recorded remote](#sharing-a-recorded-remote).
 ### Use it
 
 Send it with the `irlingo` command, from scripts, cron or Node-RED, see
-[Usage](usage.md); or copy the file to Home Assistant or an ESP32, see
+[Usage](usage.md); or copy the file to Home Assistant or a microcontroller, see
 [What next](#what-next).
 
 ## Path 3: ESPHome and a PC

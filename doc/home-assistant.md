@@ -1,8 +1,8 @@
 # irlingo in Home Assistant
 
 The irlingo integration sends irlingo's remotes from Home Assistant, through
-any infrared emitter Home Assistant has: an ESP32 with an IR LED running
-ESPHome, a Tuya IR blaster flashed with ESPHome, a Broadlink remote, an SMLIGHT device and others, see
+any infrared emitter Home Assistant has: a common microcontroller running
+ESPHome, see [Supported chips](esphome.md#supported-chips), a Broadlink remote, an SMLIGHT device and others, see
 [Other emitters](#other-emitters). Air conditioners
 become climate entities; TVs, receivers and other remotes get a button for
 each key and a remote entity for automations.
@@ -611,6 +611,6 @@ Choose:
 
 ## An emitter in another place
 
-The emitter does not have to be on Home Assistant's network: an ESP32 or
-Tuya IR blaster in a summer house can connect home through a WireGuard tunnel, see
+The emitter does not have to be on Home Assistant's network: a common
+microcontroller in a summer house can connect home through a WireGuard tunnel, see
 [An ESP32 in another place](remote-location.md).

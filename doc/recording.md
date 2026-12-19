@@ -91,7 +91,7 @@ flowchart TD
   firmware is installed from the browser on
   [Install an IR blaster or an ESP32](https://mortenmathiasen.github.io/irlingo/install.html).
   With an IR LED it sends too, see
-  [Connecting an IR LED](hardware.md#esp32-and-other-esphome-chips). The
+  [Connecting an IR LED](hardware.md#common-microcontrollers). The
   classic ESP32 records codes of up to about 600 marks and spaces, an
   ESP32-S3 more. An ESPHome device of your own works the same way, with
   [remote_receiver](https://esphome.io/components/remote_receiver/) and the
@@ -138,7 +138,7 @@ does not measure the carrier gets the manufacturer's frequency, see
   Or another of the [ready-made receivers](#ready-made-receivers).
 - **With wiring:** an ESP32 board and an IR receiver module: OUT on GPIO27,
   VS on 3.3 V, GND to GND. To send as well, an IR LED circuit on GPIO4, see
-  [Connecting an IR LED](hardware.md#esp32-and-other-esphome-chips). For the
+  [Connecting an IR LED](hardware.md#common-microcontrollers). For the
   carrier, a TSMP receiver on GPIO14, wired as in [Wiring](#wiring). With an
   ESPHome device of your own, a receiver module on a free input pin.
 
@@ -334,7 +334,7 @@ remote. See [Sharing a recorded remote](#sharing-a-recorded-remote).
 ### Use it
 
 Send it with the `irlingo` command, from scripts, cron or Node-RED, see
-[Usage](usage.md); or copy the file to Home Assistant or an ESP32, see
+[Usage](usage.md); or copy the file to Home Assistant or a microcontroller, see
 [What next](#what-next).
 
 ## Path 3: ESPHome and a PC

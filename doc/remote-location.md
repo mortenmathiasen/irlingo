@@ -1,8 +1,8 @@
-# An ESP32 in another place
+# A microcontroller in another place
 
-An ESP32 with an IR LED can sit on another network than Home Assistant's, e.g.
+A common microcontroller with an IR LED can sit on another network than Home Assistant's, e.g.
 in a summer house, and still be controlled from Home Assistant at home. Only
-the ESP32 is needed there: it connects home through a
+the microcontroller is needed there: it connects home through a
 [WireGuard](https://www.wireguard.com/) tunnel, and Home Assistant reaches it
 through that tunnel. This works the same for the
 [ESPHome component](esphome.md) and for an emitter used by the
@@ -14,6 +14,10 @@ side by side with an ESP32 in the same tunnel.
 Its BK7231N chip needs two differences, both marked below: `netmask` in the
 `wireguard` part, and port 8892 instead of 3232 for firmware updates. Where
 this guide says ESP32, read the blaster.
+
+The guide uses an ESP32. ESPHome's `wireguard` also runs on the other ESP32
+chips and the ESP8266, but not on the RP2040, nor on the ESP32-H2, which
+connects over Thread without the IPv4 that `wireguard` needs.
 
 Tested with Home Assistant 2026.11 and 2026.12 on Home Assistant OS, the
 community WireGuard app 0.14 and ESPHome 2026.11.

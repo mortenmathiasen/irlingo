@@ -1,7 +1,7 @@
 # irlingo on ESPHome
 
-irlingo can run on an ESP32, or another chip ESPHome supports (see
-[Supported chips](#supported-chips)), as an [ESPHome](https://esphome.io/)
+irlingo can run on a common microcontroller (see
+[Supported chips](#supported-chips)) as an [ESPHome](https://esphome.io/)
 external component. The remotes are the same JSON files as on the Raspberry Pi, and the
 same C code encodes them, so a remote sends the same code on both.
 
@@ -13,7 +13,7 @@ irlingo 3.3.0 adds builds for the ESP32-S3, -C3, -C6, ESP8266 and RP2040 (see
 [Supported chips](#supported-chips)), and 44 more air conditioner remotes, 47
 in all, which the climate platform maps without configuration.
 
-Home Assistant can also send irlingo's remotes itself, through an ESP32 that
+Home Assistant can also send irlingo's remotes itself, through a microcontroller that
 only has an IR transmitter: see [irlingo in Home Assistant](home-assistant.md),
 and [The ESPHome component or the integration?](home-assistant.md#the-esphome-component-or-the-integration)
 for which to choose.
@@ -33,7 +33,7 @@ for which to choose.
 
 ## Requirements
 
-- An ESP32 board with an IR LED circuit, see
+- A common microcontroller board with an IR LED circuit, see
   [Connecting an IR LED](hardware.md), or a Tuya IR blaster with a BK7231N,
   which has its IR LEDs built in and is flashed over Wi-Fi without soldering,
   see [A Tuya IR blaster as emitter](tuya-ir-blaster.md). The classic ESP32 is tested; other chips
@@ -53,11 +53,17 @@ entity, a button and the `irlingo.send` action
 | Chip | Example board | Status | RAM / flash in the CI build |
 |------|---------------|--------|-----------------------------|
 | ESP32 | ESP32-DevKitC | tested on hardware | 13% / 15% |
+| ESP32-S2 | ESP32-S2-Saola-1 | compiles, not yet tested | 35% / 13% |
 | ESP32-S3 | ESP32-S3-DevKitC-1 | compiles, not yet tested | 16% / 15% |
+| ESP32-C2 | ESP32-C2-DevKitM-1 | compiles, not yet tested; sends in software | 27% / 12% |
 | ESP32-C3 | ESP32-C3-DevKitM-1 | compiles, not yet tested | 17% / 15% |
+| ESP32-C5 | ESP32-C5-DevKitC-1 | compiles, not yet tested | 20% / 15% |
 | ESP32-C6 | ESP32-C6-DevKitC-1 | compiles, not yet tested | 13% / 14% |
-| RP2040 | Raspberry Pi Pico W | compiles, not yet tested | 29% / 35% |
-| ESP8266 | Wemos D1 mini | compiles, not yet tested; little memory | 57% / 29% |
+| ESP32-C61 | ESP32-C61-DevKitC-1 | compiles, not yet tested; sends in software | 22% / 14% |
+| ESP32-H2 | ESP32-H2-DevKitM-1 | compiles, not yet tested; no Wi-Fi | 23% / 15% |
+| ESP32-P4 | ESP32-P4-Function-EV-Board | compiles, not yet tested; no Wi-Fi of its own | 12% / 17% |
+| RP2040 | Raspberry Pi Pico W | compiles, not yet tested; sends in software | 29% / 35% |
+| ESP8266 | Wemos D1 mini | compiles, not yet tested; sends in software; little memory | 57% / 29% |
 | BK7231N | Tuya IR blaster (CB3S) | tested on hardware, see [A Tuya IR blaster as emitter](tuya-ir-blaster.md) | 12% / 24% |
 
 The RAM figures are static use when compiling. Each remote also takes about
@@ -69,10 +75,22 @@ good part, so use one small remote there, or prefer an ESP32. If you try a
 chip marked "not yet tested", please
 [report](https://github.com/mortenmathiasen/irlingo/issues) whether it works.
 
+The ESP32-H2 has no Wi-Fi; it reaches Home Assistant over Thread, with
+ESPHome's [openthread](https://esphome.io/components/openthread/) component
+and a Thread border router. The ESP32-P4 has no radio; it uses Ethernet, or
+the ESP32-C6 that boards such as the Function EV Board carry for Wi-Fi
+(ESPHome's `esp32_hosted`).
+
+Most ESP32 chips send with their RMT peripheral, which times the IR signal in
+hardware. The ESP32-C2 and -C61 have none, so on them, as on the ESP8266 and
+the RP2040, ESPHome switches the pin in software. This works, but a busy chip,
+e.g. during Wi-Fi traffic, can disturb the timing of long codes such as an
+air conditioner's.
+
 The chip is set as for any ESPHome device:
 
 ```yaml
-esp32:                       # ESP32, -S3, -C3, -C6: the board decides the chip
+esp32:                       # any ESP32 chip: the board decides which
   board: esp32-s3-devkitc-1
   framework:
     type: esp-idf
@@ -94,7 +112,7 @@ bk72xx:
 ```
 
 The pins differ per chip, see
-[ESP32 and other ESPHome chips](hardware.md#esp32-and-other-esphome-chips).
+[Common microcontrollers](hardware.md#common-microcontrollers).
 
 ## Configuration
 
@@ -267,18 +285,18 @@ code (at level `DEBUG`) and how many pulses were sent.
 ## Toggle bits
 
 Remotes with a toggle bit (see [Toggle bits](remotes.md)) send a different code
-on every other press. The component remembers which code is next in the ESP32's
+on every other press. The component remembers which code is next in the device's
 flash, so it survives restarts and reflashing. ESPHome writes such values to
 flash at most once a minute (its `preferences: flash_write_interval`), so a press
 just before a power cut can be forgotten.
 
 ## Without Home Assistant
 
-The remotes are in the firmware and the ESP32 builds the codes itself, so
+The remotes are in the firmware and the device builds the codes itself, so
 irlingo needs neither Home Assistant nor a network connection to send. Some
 ways to use it on its own:
 
-A web page on the ESP32, at `http://<the ESP32's address>/`, with its climate
+A web page on the device, at `http://<the device's address>/`, with its climate
 entities and buttons:
 
 ```yaml
@@ -330,7 +348,7 @@ ESPHome's [MQTT client](https://esphome.io/components/mqtt/) can replace
 
 The [Home Assistant integration](home-assistant.md) sends irlingo's remotes
 from Home Assistant through an infrared emitter entity. ESPHome's `infrared`
-emitter can share the component's `remote_transmitter`, so one ESP32 does both:
+emitter can share the component's `remote_transmitter`, so one microcontroller does both:
 
 ```yaml
 infrared:
@@ -354,7 +372,7 @@ Measured on an ESP32 with `panasonic/hvac_panasonic`:
 | Memory while sending | none: sending allocates nothing |
 
 ESPHome warns about remotes over 64 KB. Remotes with hard-coded codes from
-`ir2irlingo --fallback` can be megabytes, too large for an ESP32.
+`ir2irlingo --fallback` can be megabytes, too large for a microcontroller.
 
 ## Troubleshooting
 

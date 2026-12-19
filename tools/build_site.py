@@ -387,10 +387,10 @@ def build(remotes_dir: Path, out: Path, version: str) -> int:
 ESPHome or a Raspberry Pi.</p>
 <div class="ways">
 <div><b>Home Assistant</b><a href="{HACS_URL}">Install from HACS</a>, add a remote, and send through an IR blaster,
-an ESP32 or a Broadlink. Air conditioners become thermostats. No emitter yet?
+a common microcontroller or a Broadlink. Air conditioners become thermostats. No emitter yet?
 <a href="install.html">Install a ready-made one</a>.
 <a href="{REPO}/blob/master/doc/home-assistant.md">How</a></div>
-<div><b>ESPHome</b>Put remotes on an ESP32 or a Tuya IR blaster, which then works with or
+<div><b>ESPHome</b>Put remotes on a common microcontroller, which then works with or
 without Home Assistant. <a href="{REPO}/blob/master/doc/esphome.md">How</a></div>
 <div><b>Raspberry Pi</b>The <code>irlingo</code> command, for scripts, cron and Node-RED.
 <a href="{REPO}/blob/master/doc/installation.md">How</a></div>

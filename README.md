@@ -4,8 +4,8 @@
 
 irlingo (formerly PIIR) sends infrared signals like remote controls do, to TVs, receivers, air conditioners, heat pumps and anything else with an IR receiver. It comes with more than 3000 remotes, 86 of them for air conditioners and heat pumps, and supports any signal, including long air conditioner codes. The same remotes and encoder run as:
 
-- **a Home Assistant integration**, installed from HACS, sending through an ESP32, a Broadlink or any other infrared emitter Home Assistant has,
-- **an ESPHome component** on an ESP32 or a Tuya IR blaster, with or without Home Assistant,
+- **a Home Assistant integration**, installed from HACS, sending through a common microcontroller, a Broadlink or any other infrared emitter Home Assistant has,
+- **an ESPHome component** on a common microcontroller, with or without Home Assistant,
 - **a command line tool** on a Raspberry Pi, for scripts, cron and other software.
 
 **Is your remote there?** Search the remotes by manufacturer, model or type of device on the [irlingo website](https://mortenmathiasen.github.io/irlingo/), where each remote has a page with its keys and how to send it.
@@ -37,12 +37,12 @@ All releases and their changes: [releases](https://github.com/mortenmathiasen/ir
 
 Choose how to send. Each way needs something with an IR LED within sight of the device, usually in the same room; [Getting started](doc/getting-started.md) compares them in detail.
 
-> **The easy emitter, no soldering:** a cheap Tuya Wi-Fi IR blaster, sold as "AI Universal remote" or "Smart IR", comes in a finished case with its IR LEDs and USB supply. It can be flashed with ESPHome over Wi-Fi and then works like an ESP32 for both Home Assistant and ESPHome, see [A Tuya IR blaster as emitter](doc/tuya-ir-blaster.md).
+> **The easy emitter, no soldering:** a cheap Tuya Wi-Fi IR blaster, sold as "AI Universal remote" or "Smart IR", comes in a finished case with its IR LEDs and USB supply. It can be flashed with ESPHome over Wi-Fi and then works like any other microcontroller with ESPHome, for both Home Assistant and ESPHome, see [A Tuya IR blaster as emitter](doc/tuya-ir-blaster.md).
 
 | Way | Hardware | Best when |
 |-----|----------|-----------|
-| [Home Assistant, from HACS](#home-assistant-install-from-hacs) | an ESP32, a Tuya IR blaster, a Broadlink or any emitter Home Assistant has | you use Home Assistant: the quickest setup, every remote available from the user interface |
-| [ESPHome](#esphome-remotes-on-the-esp32-itself) | an ESP32 or a Tuya IR blaster | the ESP32 must also work on its own, with or without Home Assistant |
+| [Home Assistant, from HACS](#home-assistant-install-from-hacs) | a microcontroller from the row below, a Broadlink or any emitter Home Assistant has | you use Home Assistant: the quickest setup, every remote available from the user interface |
+| [ESPHome](#esphome-remotes-on-the-microcontroller-itself) | an ESP32, ESP32-S2, -S3, -C2, -C3, -C5, -C6, -C61, -H2 or -P4, an ESP8266, an RP2040, or a Tuya IR blaster (BK7231N), see [Supported chips](doc/esphome.md#supported-chips) | the microcontroller must also work on its own, with or without Home Assistant |
 | [Raspberry Pi](#raspberry-pi-the-irlingo-command) | a Raspberry Pi | scripts, cron, Node-RED and other software |
 
 ### Home Assistant: install from HACS
@@ -51,7 +51,7 @@ Choose how to send. Each way needs something with an IR LED within sight of the 
 
 irlingo is in the default catalog of [HACS](https://hacs.xyz/), which Home Assistant 2026.11 and newer have built in as the Marketplace.
 
-1. **An infrared emitter.** Install irlingo's [ready-made firmware](https://mortenmathiasen.github.io/irlingo/install.html) on a Tuya IR blaster or an ESP32, with no configuration to write; use one Home Assistant already has, e.g. a Broadlink; flash a Tuya IR blaster with ESPHome, no soldering, see [A Tuya IR blaster as emitter](doc/tuya-ir-blaster.md); or set up an ESP32 with an IR LED: [Connecting an IR LED](doc/hardware.md#esp32-and-other-esphome-chips), then [Setting up an infrared emitter](doc/home-assistant.md#setting-up-an-infrared-emitter).
+1. **An infrared emitter.** Install irlingo's [ready-made firmware](https://mortenmathiasen.github.io/irlingo/install.html) on a Tuya IR blaster or an ESP32, with no configuration to write; use one Home Assistant already has, e.g. a Broadlink; flash a Tuya IR blaster with ESPHome, no soldering, see [A Tuya IR blaster as emitter](doc/tuya-ir-blaster.md); or set up a common microcontroller with an IR LED: [Connecting an IR LED](doc/hardware.md#common-microcontrollers), then [Setting up an infrared emitter](doc/home-assistant.md#setting-up-an-infrared-emitter).
 2. **Install irlingo.** Click the *Open in HACS* button above, or search for *irlingo* in HACS; then *Download*, and restart Home Assistant.
 3. **Add your remotes.** Click the button below, or go to Settings → Devices & services → Add integration → *irlingo*; then choose the manufacturer, the remote and the emitter. Air conditioners become climate entities, other remotes get a button per key.
 
@@ -59,9 +59,9 @@ irlingo is in the default catalog of [HACS](https://hacs.xyz/), which Home Assis
 
 The buttons open your own Home Assistant; the first time, they ask for its address. More in [irlingo in Home Assistant](doc/home-assistant.md).
 
-### ESPHome: remotes on the ESP32 itself
+### ESPHome: remotes on the microcontroller itself
 
-1. **An ESP32 with an IR LED**, see [Connecting an IR LED](doc/hardware.md#esp32-and-other-esphome-chips), or a Tuya IR blaster flashed with ESPHome, see [A Tuya IR blaster as emitter](doc/tuya-ir-blaster.md) (its IR LEDs are on `P7`, not `GPIO4`).
+1. **A common microcontroller with an IR LED**, see [Connecting an IR LED](doc/hardware.md#common-microcontrollers), or a Tuya IR blaster flashed with ESPHome, see [A Tuya IR blaster as emitter](doc/tuya-ir-blaster.md) (its IR LEDs are on `P7`, not `GPIO4`).
 2. **Add irlingo and your remotes to its YAML**, e.g. an air conditioner as a climate entity:
 
    ```yaml
@@ -117,20 +117,20 @@ More in [Usage](doc/usage.md) and [Integration](doc/integration.md) (scripts, cr
 
 ### And also
 
-- **The device is in another place**, e.g. a summer house: an ESP32 there connects home through WireGuard, see [An ESP32 in another place](doc/remote-location.md).
+- **The device is in another place**, e.g. a summer house: a common microcontroller there connects home through WireGuard, see [A microcontroller in another place](doc/remote-location.md).
 - **Your remote is not included**: convert a LIRC file or record your remote, see [Managing remotes](doc/remotes.md) and [Recording a remote](doc/recording.md), and [share it](doc/recording.md#sharing-a-recorded-remote) so that others can use it too.
 
 ## Documentation
 
 The [documentation](doc/README.md) has a guide for each step:
 
-* [Getting started](doc/getting-started.md): choosing the hardware (ESP32, Tuya IR blaster or Raspberry Pi) and what controls it (Home Assistant or not), then where to install
+* [Getting started](doc/getting-started.md): choosing the hardware (a common microcontroller or a Raspberry Pi) and what controls it (Home Assistant or not), then where to install
 * [Installation](doc/installation.md): the command line tool on a Raspberry Pi: packages, enabling the IR transmitter, building from source, cross compiling, upgrading
-* [Connecting an IR LED](doc/hardware.md): circuits, parts and pins for a Raspberry Pi, an ESP32 or another ESPHome chip
-* [irlingo on ESPHome](doc/esphome.md): sending irlingo remotes from an ESP32, ESP8266, RP2040 or a Tuya IR blaster (BK7231N)
+* [Connecting an IR LED](doc/hardware.md): circuits, parts and pins for a Raspberry Pi or a common microcontroller
+* [irlingo on ESPHome](doc/esphome.md): sending irlingo remotes from an ESP32, ESP32-S2, -S3, -C2, -C3, -C5, -C6, -C61, -H2 or -P4, an ESP8266, an RP2040, or a Tuya IR blaster (BK7231N)
 * [irlingo in Home Assistant](doc/home-assistant.md): the Home Assistant integration, through any infrared emitter, and which to choose
 * [A Tuya IR blaster as emitter](doc/tuya-ir-blaster.md): a Tuya "AI Universal remote" flashed with ESPHome over Wi-Fi, no soldering
-* [An ESP32 in another place](doc/remote-location.md): an ESP32 on another network, e.g. a summer house, through WireGuard
+* [A microcontroller in another place](doc/remote-location.md): a microcontroller on another network, e.g. a summer house, through WireGuard
 * [Usage](doc/usage.md): finding a remote, sending keys and air conditioner settings
 * [Managing remotes](doc/remotes.md): adding remotes, converting LIRC files, deriving remotes from recordings
 * [Recording a remote](doc/recording.md): recording a remote's buttons, carrier frequency and duty cycle with an ESP32 and two IR receivers

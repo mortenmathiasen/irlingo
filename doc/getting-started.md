@@ -11,8 +11,8 @@ The same remotes and the same encoder run in three places:
 | | What it is | Runs on |
 |-|------------|---------|
 | **The `irlingo` command** | a command line tool, for scripts, cron, Node-RED and other software | a Raspberry Pi with an IR LED |
-| **The ESPHome component** | the remotes built into an ESP32's firmware, as climate entities, buttons and automations | an ESP32 (or ESP8266, RP2040) with an IR LED, or a Tuya IR blaster |
-| **The Home Assistant integration** | the remotes in Home Assistant, sent through an infrared emitter | Home Assistant, with an ESP32, a Tuya IR blaster, a Broadlink or other emitter |
+| **The ESPHome component** | the remotes built into a microcontroller's firmware, as climate entities, buttons and automations | an ESP32, ESP32-S2, -S3, -C2, -C3, -C5, -C6, -C61, -H2 or -P4, an ESP8266, an RP2040 with an IR LED, or a Tuya IR blaster (BK7231N), see [Supported chips](esphome.md#supported-chips) |
+| **The Home Assistant integration** | the remotes in Home Assistant, sent through an infrared emitter | Home Assistant, with a common microcontroller, a Broadlink or other emitter |
 
 All of them send the same code for the same remote and setting. Choose in two
 steps: the hardware that sends, then what controls it.
@@ -28,12 +28,12 @@ same room.
 
 | Choose | When |
 |--------|------|
-| **An ESP32** | the usual choice: a board for a few euros with an IR LED, on Wi-Fi, placed anywhere with a USB supply; with or without Home Assistant |
-| **A Tuya IR blaster** | a finished Wi-Fi IR blaster in a case ("AI Universal remote"), flashed with ESPHome over Wi-Fi, no soldering, then used like an ESP32, see [A Tuya IR blaster as emitter](tuya-ir-blaster.md) |
+| **A common microcontroller** | the usual choice: a board for a few euros with an IR LED, on Wi-Fi, placed anywhere with a USB supply; with or without Home Assistant. An ESP32 (tested), ESP32-S2, -S3, -C2, -C3, -C5, -C6, -C61, -H2 or -P4, an ESP8266 or an RP2040, see [Supported chips](esphome.md#supported-chips) |
+| **A Tuya IR blaster** | a finished Wi-Fi IR blaster in a case ("AI Universal remote"), flashed with ESPHome over Wi-Fi, no soldering, then used like the other microcontrollers, see [A Tuya IR blaster as emitter](tuya-ir-blaster.md) |
 | **An infrared emitter you already have** | Home Assistant already has one, e.g. a Broadlink remote: only the integration is needed, no soldering |
 | **A Raspberry Pi** | you want the `irlingo` command: scripts, cron, Node-RED, or a Pi that is already near the device, e.g. with the [ANAVI Infrared pHAT](https://anavi.technology/) |
 
-An ESP32 and a Raspberry Pi both need an IR LED circuit, see
+A microcontroller board and a Raspberry Pi both need an IR LED circuit, see
 [Connecting an IR LED](hardware.md): an IR LED, a transistor and three
 resistors, or a ready-made board.
 
@@ -41,12 +41,12 @@ resistors, or a ready-made board.
 
 | Choose | Hardware | When |
 |--------|----------|------|
-| **Home Assistant with the integration** | an ESP32 or Tuya IR blaster, or any emitter Home Assistant has | the quickest setup with Home Assistant: remotes are added from the user interface, all of them available, no firmware install per remote |
-| **Home Assistant with the ESPHome component** | an ESP32 or Tuya IR blaster | the ESP32 must also work on its own, e.g. timers on the device, or when Home Assistant or the network is down |
-| **The ESP32 on its own** | an ESP32 or Tuya IR blaster | no Home Assistant: a web page on the ESP32, schedules, push buttons, or MQTT |
+| **Home Assistant with the integration** | a common microcontroller, or any emitter Home Assistant has | the quickest setup with Home Assistant: remotes are added from the user interface, all of them available, no firmware install per remote |
+| **Home Assistant with the ESPHome component** | a common microcontroller | the microcontroller must also work on its own, e.g. timers on the device, or when Home Assistant or the network is down |
+| **The microcontroller on its own** | a common microcontroller | no Home Assistant: a web page on the microcontroller, schedules, push buttons, or MQTT |
 | **The `irlingo` command** | a Raspberry Pi | scripts, cron, Node-RED, other home automation software, or Home Assistant through `shell_command` |
 
-The integration and the ESPHome component can share one ESP32; see
+The integration and the ESPHome component can share one microcontroller; see
 [The ESPHome component or the integration?](home-assistant.md#the-esphome-component-or-the-integration)
 for a detailed comparison.
 
@@ -54,7 +54,7 @@ for a detailed comparison.
 
 **Home Assistant with the integration**
 
-1. An ESP32 with an IR LED, see [Connecting an IR LED](hardware.md#esp32-and-other-esphome-chips),
+1. A common microcontroller with an IR LED, see [Connecting an IR LED](hardware.md#common-microcontrollers),
    set up as an emitter, see [Setting up an infrared emitter](home-assistant.md#setting-up-an-infrared-emitter);
    a Tuya IR blaster flashed with ESPHome, see [A Tuya IR blaster as emitter](tuya-ir-blaster.md);
    or an emitter you already have.
@@ -64,7 +64,7 @@ for a detailed comparison.
 
 **The ESPHome component, with or without Home Assistant**
 
-1. An ESP32 with an IR LED, see [Connecting an IR LED](hardware.md#esp32-and-other-esphome-chips),
+1. A common microcontroller with an IR LED, see [Connecting an IR LED](hardware.md#common-microcontrollers),
    or a Tuya IR blaster flashed with ESPHome, see [A Tuya IR blaster as emitter](tuya-ir-blaster.md).
 2. Add irlingo and your remotes to its YAML, see
    [irlingo on ESPHome](esphome.md#configuration).
@@ -81,8 +81,8 @@ for a detailed comparison.
    Assistant and Node-RED see [Integration](integration.md).
 
 **The device is in another place**, e.g. a summer house, and Home Assistant at
-home: an ESP32 or Tuya IR blaster there connects home through WireGuard, see
-[An ESP32 in another place](remote-location.md).
+home: a common microcontroller there connects home through WireGuard, see
+[A microcontroller in another place](remote-location.md).
 
 **Your remote is not included:** convert a LIRC file or record your remote,
 see [Managing remotes](remotes.md).

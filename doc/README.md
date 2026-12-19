@@ -1,6 +1,6 @@
 # irlingo documentation
 
-irlingo (called PIIR before version 3.0.0) sends infrared signals like a remote control does. It reads a description of a remote from a JSON file, builds the code for the buttons or settings you ask for, and transmits it: from Home Assistant through any infrared emitter, from an ESP32 running ESPHome, or with the `irlingo` command on a Raspberry Pi.
+irlingo (called PIIR before version 3.0.0) sends infrared signals like a remote control does. It reads a description of a remote from a JSON file, builds the code for the buttons or settings you ask for, and transmits it: from Home Assistant through any infrared emitter, from a common microcontroller running ESPHome, or with the `irlingo` command on a Raspberry Pi.
 
 ![A living room where an IR emitter on the coffee table controls the TV, stereo, streaming box, candles, light, curtains, fan and air conditioner, all from a tablet](irlingo-home.png)
 
@@ -8,13 +8,13 @@ New to irlingo? Start with [Getting started](getting-started.md), which helps yo
 
 | Guide | What it covers |
 |-------|----------------|
-| [Getting started](getting-started.md) | What irlingo is, choosing between an ESP32, a Tuya IR blaster and a Raspberry Pi, and between Home Assistant and other approaches, then where to install |
+| [Getting started](getting-started.md) | What irlingo is, choosing between a common microcontroller and a Raspberry Pi, and between Home Assistant and other approaches, then where to install |
 | [Installation](installation.md) | The command line tool on a Raspberry Pi: hardware, release packages, enabling the IR transmitter, building from source, cross compiling, upgrading |
-| [irlingo in Home Assistant](home-assistant.md) | The Home Assistant integration: remotes as climate, button and remote entities, sent through any infrared emitter, setting up an ESP32 as emitter, choosing between the integration and the ESPHome component |
-| [irlingo on ESPHome](esphome.md) | Sending irlingo remotes from an ESP32, ESP8266, RP2040 or Tuya IR blaster with ESPHome, supported chips |
+| [irlingo in Home Assistant](home-assistant.md) | The Home Assistant integration: remotes as climate, button and remote entities, sent through any infrared emitter, setting up a microcontroller as emitter, choosing between the integration and the ESPHome component |
+| [irlingo on ESPHome](esphome.md) | Sending irlingo remotes with ESPHome from an ESP32, ESP32-S2, -S3, -C2, -C3, -C5, -C6, -C61, -H2 or -P4, an ESP8266, an RP2040, or a Tuya IR blaster (BK7231N), supported chips |
 | [A Tuya IR blaster as emitter](tuya-ir-blaster.md) | Flashing a Tuya "AI Universal remote" (BK7231N) with ESPHome over Wi-Fi, and using it with irlingo |
-| [An ESP32 in another place](remote-location.md) | Controlling an ESP32 on another network, e.g. a summer house, from Home Assistant through WireGuard |
-| [Connecting an IR LED](hardware.md) | Circuits, parts and pins for a Raspberry Pi, an ESP32 or another ESPHome chip, finding the right pins on your board, testing with a visible LED, checking that the LED sends |
+| [A microcontroller in another place](remote-location.md) | Controlling a microcontroller on another network, e.g. a summer house, from Home Assistant through WireGuard |
+| [Connecting an IR LED](hardware.md) | Circuits, parts and pins for a Raspberry Pi or a common microcontroller, finding the right pins on your board, testing with a visible LED, checking that the LED sends |
 | [Usage](usage.md) | The `irlingo` command: finding a remote, sending keys and air conditioner settings, output, exit codes |
 | [Managing remotes](remotes.md) | Adding remotes to an installation, converting LIRC files, deriving a remote from recorded codes |
 | [Recording a remote](recording.md) | Recording a remote's buttons with an ESP32 and two IR receivers: the parts, wiring, ESPHome configuration and `tools/ircapture.py` |
@@ -26,7 +26,7 @@ New to irlingo? Start with [Getting started](getting-started.md), which helps yo
 
 ## Quick start on a Raspberry Pi
 
-For Home Assistant, an ESP32 or a Tuya IR blaster, see [Getting started](getting-started.md) instead. On a Raspberry Pi with an IR LED on GPIO 17:
+For Home Assistant or a common microcontroller, see [Getting started](getting-started.md) instead. On a Raspberry Pi with an IR LED on GPIO 17:
 
 ```
 # 1. Install the package for your Pi (see Installation for which one)

@@ -235,7 +235,7 @@ flashing:
      password: !secret wifi_password
    ```
 
-3. **Add the tunnel below it**: the summer house's Wi-Fi, `use_address`,
+3. **Add the tunnel below it**: the remote Wi-Fi, `use_address`,
    `time` and `wireguard` as [above](#on-the-esp32), replacing the adopted
    `wifi:` part with the `networks:` list. Keep `netmask` on the Tuya IR
    blaster.

@@ -266,13 +266,15 @@ jobs:
         with:
           python-version: "3.14"
 
-      # Home Assistant installs the infrared component's library when it loads
-      # it; the tests need it beforehand, in the version Home Assistant pins
+      # Home Assistant installs the libraries of the infrared and bluetooth
+      # components when it loads them; the tests need them beforehand, in the
+      # versions Home Assistant pins (the test harness patches habluetooth, and
+      # pip would otherwise install its newest version)
       - name: Install Home Assistant's test harness and ruff
         run: |
           pip install "pytest-homeassistant-custom-component==$PHCC_VERSION" "ruff==$RUFF_VERSION"
-          manifest=$(python -c "import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent / 'components/infrared/manifest.json')")
-          pip install $(python -c "import json, sys; print(' '.join(json.load(open(sys.argv[1]))['requirements']))" "$manifest")
+          components=$(python -c "import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent / 'components')")
+          pip install $(python -c "import json, sys; print(' '.join(r for f in sys.argv[1:] for r in json.load(open(f))['requirements']))" "$components/infrared/manifest.json" "$components/bluetooth/manifest.json")
 
       - name: Lint
         run: |

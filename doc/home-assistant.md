@@ -108,6 +108,10 @@ instead of `GPIO4`, and `non_blocking` is left out. See
    shows infrared as a flashing light; see also
    [Testing with a visible LED](hardware.md#testing-with-a-visible-led).
 
+An ESP8266, e.g. a NodeMCU, can be the emitter too: leave out `non_blocking`,
+which only the ESP32 has. It has sent raw codes as long as an air
+conditioner's, but has not been tried with this integration yet.
+
 The ESP32 needs no remotes in its firmware for this. The `infrared` emitter can
 also sit next to the [irlingo ESPHome component](esphome.md) on the same
 `remote_transmitter`: the ESP32 then sends its own remotes and the

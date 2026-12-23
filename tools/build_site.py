@@ -61,7 +61,7 @@ h1 { font-size: 30px; line-height: 1.2; margin: 26px 0 8px; }
 h2 { font-size: 21px; margin: 30px 0 10px; }
 .lead { font-size: 18px; color: var(--muted); margin-top: 0; }
 .muted { color: var(--muted); }
-.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(240px, 40%), 1fr));
   gap: 12px; margin: 18px 0; }
 .ways div, .box { background: var(--card); border: 1px solid var(--line);
   border-radius: 10px; padding: 14px 16px; }
@@ -384,12 +384,14 @@ def build(remotes_dir: Path, out: Path, version: str) -> int:
     body = f"""<h1>Control your TV, air conditioner and more with infrared</h1>
 <p class="lead">irlingo sends infrared like a remote control. It comes with {len(index)} remotes,
 {climate} of them for air conditioners and heat pumps, and sends them from Home Assistant,
-ESPHome or a Raspberry Pi.</p>
+openHAB, ESPHome or a Raspberry Pi.</p>
 <div class="ways">
 <div><b>Home Assistant</b><a href="{HACS_URL}">Install from HACS</a>, add a remote, and send through an IR blaster,
 a common microcontroller or a Broadlink. Air conditioners become thermostats. No emitter yet?
 <a href="install.html">Install a ready-made one</a>.
 <a href="{REPO}/blob/master/doc/home-assistant.md">How</a></div>
+<div><b>openHAB</b>Thermostats and buttons in openHAB, through a microcontroller running ESPHome.
+<a href="{REPO}/blob/master/doc/openhab.md">How</a></div>
 <div><b>ESPHome</b>Put remotes on a common microcontroller, which then works with or
 without Home Assistant. <a href="{REPO}/blob/master/doc/esphome.md">How</a></div>
 <div><b>Raspberry Pi</b>The <code>irlingo</code> command, for scripts, cron and Node-RED.

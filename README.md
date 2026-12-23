@@ -5,7 +5,7 @@
 irlingo (formerly PIIR) sends infrared signals like remote controls do, to TVs, receivers, air conditioners, heat pumps and anything else with an IR receiver. It comes with more than 3000 remotes, 86 of them for air conditioners and heat pumps, and supports any signal, including long air conditioner codes. The same remotes and encoder run as:
 
 - **a Home Assistant integration**, installed from HACS, sending through a common microcontroller, a Broadlink or any other infrared emitter Home Assistant has,
-- **an ESPHome component** on a common microcontroller, with or without Home Assistant,
+- **an ESPHome component** on a common microcontroller, for openHAB, Home Assistant or on its own,
 - **a command line tool** on a Raspberry Pi, for scripts, cron and other software.
 
 **Is your remote there?** Search the remotes by manufacturer, model or type of device on the [irlingo website](https://mortenmathiasen.github.io/irlingo/), where each remote has a page with its keys and how to send it.
@@ -44,6 +44,7 @@ Choose how to send. Each way needs something with an IR LED within sight of the 
 |-----|----------|-----------|
 | [Home Assistant, from HACS](#home-assistant-install-from-hacs) | a microcontroller from the row below, a Broadlink or any emitter Home Assistant has | you use Home Assistant: the quickest setup, every remote available from the user interface |
 | [ESPHome](#esphome-remotes-on-the-microcontroller-itself) | an ESP32, ESP32-S2, -S3, -C2, -C3, -C5, -C6, -C61, -H2 or -P4, an ESP8266, an RP2040, or a Tuya IR blaster (BK7231N), see [Supported chips](doc/esphome.md#supported-chips) | the microcontroller must also work on its own, with or without Home Assistant |
+| [openHAB](#openhab-through-esphome) | a microcontroller from the row above | you use openHAB: air conditioners as thermostats and TV keys as switches, without Home Assistant |
 | [Raspberry Pi](#raspberry-pi-the-irlingo-command) | a Raspberry Pi | scripts, cron, Node-RED and other software |
 
 ### Home Assistant: install from HACS
@@ -89,6 +90,14 @@ The buttons open your own Home Assistant; the first time, they ask for its addre
 
 More in [irlingo on ESPHome](doc/esphome.md): buttons, automations and the supported chips.
 
+### openHAB: through ESPHome
+
+1. **Put irlingo and your remotes on a common microcontroller** with ESPHome, as above; [examples/esphome-openhab.yaml](doc/examples/esphome-openhab.yaml) is ready to change and install.
+2. **Install the ESPHome binding** from openHAB's community marketplace. It connects directly to the device, without Home Assistant or an MQTT broker.
+3. **Accept the device in the inbox.** Air conditioners get channels for mode, temperature and fan speed, other remotes a switch per key.
+
+More in [irlingo with openHAB](doc/openhab.md): items, a sitemap, a rule, and MQTT as the alternative.
+
 ### Raspberry Pi: the irlingo command
 
 1. **An IR LED on the Pi**, see [Connecting an IR LED](doc/hardware.md#raspberry-pi).
@@ -130,6 +139,7 @@ The [documentation](doc/README.md) has a guide for each step:
 * [Connecting an IR LED](doc/hardware.md): circuits, parts and pins for a Raspberry Pi or a common microcontroller
 * [irlingo on ESPHome](doc/esphome.md): sending irlingo remotes from an ESP32, ESP32-S2, -S3, -C2, -C3, -C5, -C6, -C61, -H2 or -P4, an ESP8266, an RP2040, or a Tuya IR blaster (BK7231N)
 * [irlingo in Home Assistant](doc/home-assistant.md): the Home Assistant integration, through any infrared emitter, and which to choose
+* [irlingo with openHAB](doc/openhab.md): irlingo's remotes in openHAB, through ESPHome, without Home Assistant
 * [A Tuya IR blaster as emitter](doc/tuya-ir-blaster.md): a Tuya "AI Universal remote" flashed with ESPHome over Wi-Fi, no soldering
 * [A microcontroller in another place](doc/remote-location.md): a microcontroller on another network, e.g. a summer house, through WireGuard
 * [Usage](doc/usage.md): finding a remote, sending keys and air conditioner settings

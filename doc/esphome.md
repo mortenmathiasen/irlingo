@@ -36,7 +36,7 @@ for which to choose.
 - A common microcontroller board with an IR LED circuit, see
   [Connecting an IR LED](hardware.md), or a Tuya IR blaster with a BK7231N,
   which has its IR LEDs built in and is flashed over Wi-Fi without soldering,
-  see [A Tuya IR blaster as emitter](tuya-ir-blaster.md). The classic ESP32 is tested; other chips
+  see [A Tuya IR blaster as emitter](tuya-ir-blaster.md). The classic ESP32 and the ESP8266 are tested; other chips
   compile, see [Supported chips](#supported-chips). To test the board first,
   see [Testing with a visible LED](hardware.md#testing-with-a-visible-led).
 - ESPHome 2026.11 or newer.
@@ -63,15 +63,15 @@ entity, a button and the `irlingo.send` action
 | ESP32-H2 | ESP32-H2-DevKitM-1 | compiles, not yet tested; no Wi-Fi | 23% / 15% |
 | ESP32-P4 | ESP32-P4-Function-EV-Board | compiles, not yet tested; no Wi-Fi of its own | 12% / 17% |
 | RP2040 | Raspberry Pi Pico W | compiles, not yet tested; sends in software | 29% / 35% |
-| ESP8266 | Wemos D1 mini | compiles, not yet tested; sends in software; little memory | 57% / 29% |
+| ESP8266 | NodeMCU, Wemos D1 mini | tested on hardware (a LOLIN NodeMCU) with a TV; sends in software; little memory | 57% / 29% |
 | BK7231N | Tuya IR blaster (CB3S) | tested on hardware, see [A Tuya IR blaster as emitter](tuya-ir-blaster.md) | 12% / 24% |
 
 The RAM figures are static use when compiling. Each remote also takes about
 1.4 times its file size from the heap at start-up (see
-[Memory and limits](#memory-and-limits)): 16 KB for `hvac_panasonic`, 11 to
-56 KB for the other air conditioner remotes. The ESP32 family has room for
-several remotes. The ESP8266 has about 80 KB in all, of which Wi-Fi takes a
-good part, so use one small remote there, or prefer an ESP32. If you try a
+[Memory and limits](#memory-and-limits)): 16 KB for `hvac_panasonic`, about
+8 KB for a typical air conditioner remote. The ESP32 family has room for
+several remotes. The ESP8266 has room for one, see
+[On an ESP8266](#on-an-esp8266). If you try a
 chip marked "not yet tested", please
 [report](https://github.com/mortenmathiasen/irlingo/issues) whether it works.
 
@@ -342,7 +342,8 @@ binary_sensor:
 ```
 
 ESPHome's [MQTT client](https://esphome.io/components/mqtt/) can replace
-`api:` to control it from other systems, e.g. Node-RED.
+`api:` to control it from other systems, e.g. Node-RED. For openHAB, see
+[irlingo with openHAB](openhab.md).
 
 ## With the Home Assistant integration
 
@@ -371,8 +372,30 @@ Measured on an ESP32 with `panasonic/hvac_panasonic`:
 | Memory per remote | about 1.4 times the remote's size, 16 KB for `hvac_panasonic`: each remote is parsed once at start-up and kept, with buffers for its longest code |
 | Memory while sending | none: sending allocates nothing |
 
-ESPHome warns about remotes over 64 KB. Remotes with hard-coded codes from
+The figures are without the remote's test vectors, which are left out of the
+firmware. ESPHome warns about remotes over 64 KB. Remotes with hard-coded codes from
 `ir2irlingo --fallback` can be megabytes, too large for a microcontroller.
+
+### On an ESP8266
+
+The ESP8266 has 80 KB of memory in all, and Wi-Fi and ESPHome use a good part
+of it. A remote takes more there than on an ESP32: the chip copies the
+remote's text from flash to memory when it starts, next to the parsed remote.
+Measured on a NodeMCU with ESPHome 2026.11 and an encrypted `api:`:
+
+| On the device | Free memory |
+|---------------|-------------|
+| no remotes, only an infrared emitter and receiver | about 42 KB at start-up |
+| a TV (`sony/RM-ED011`, 4 KB) | about 30 KB in use |
+| a large air conditioner remote (`panasonic/hvac_panasonic`, 13 KB) | about 6 KB in use: works, with little to spare |
+| both | does not start: out of memory |
+
+So put one remote on an ESP8266, without `web_server:`, and leave out
+`non_blocking`, which only the ESP32 has. Most air conditioner remotes are less
+than half the size of the Panasonic one. For several remotes, use an ESP32, or
+let Home Assistant build the codes: as an
+[infrared emitter](home-assistant.md#an-esp32-with-esphome) the ESP8266 needs
+no remotes, and all of irlingo's are available.
 
 ## Troubleshooting
 

@@ -28,7 +28,7 @@ same room.
 
 | Choose | When |
 |--------|------|
-| **A common microcontroller** | the usual choice: a board for a few euros with an IR LED, on Wi-Fi, placed anywhere with a USB supply; with or without Home Assistant. An ESP32 (tested), ESP32-S2, -S3, -C2, -C3, -C5, -C6, -C61, -H2 or -P4, an ESP8266 or an RP2040, see [Supported chips](esphome.md#supported-chips) |
+| **A common microcontroller** | the usual choice: a board for a few euros with an IR LED, on Wi-Fi, placed anywhere with a USB supply; with or without Home Assistant. An ESP32 (tested), ESP32-S2, -S3, -C2, -C3, -C5, -C6, -C61, -H2 or -P4, an ESP8266 (tested on a NodeMCU; room for one remote) or an RP2040, see [Supported chips](esphome.md#supported-chips) |
 | **A Tuya IR blaster** | a finished Wi-Fi IR blaster in a case ("AI Universal remote"), flashed with ESPHome over Wi-Fi, no soldering, then used like the other microcontrollers, see [A Tuya IR blaster as emitter](tuya-ir-blaster.md) |
 | **An infrared emitter you already have** | Home Assistant already has one, e.g. a Broadlink remote: only the integration is needed, no soldering |
 | **A Raspberry Pi** | you want the `irlingo` command: scripts, cron, Node-RED, or a Pi that is already near the device, e.g. with the [ANAVI Infrared pHAT](https://anavi.technology/) |
@@ -43,6 +43,7 @@ resistors, or a ready-made board.
 |--------|----------|------|
 | **Home Assistant with the integration** | a common microcontroller, or any emitter Home Assistant has | the quickest setup with Home Assistant: remotes are added from the user interface, all of them available, no firmware install per remote |
 | **Home Assistant with the ESPHome component** | a common microcontroller | the microcontroller must also work on its own, e.g. timers on the device, or when Home Assistant or the network is down |
+| **openHAB** | a common microcontroller | you use openHAB: the ESPHome component's thermostats and buttons in openHAB, without Home Assistant, see [irlingo with openHAB](openhab.md) |
 | **The microcontroller on its own** | a common microcontroller | no Home Assistant: a web page on the microcontroller, schedules, push buttons, or MQTT |
 | **The `irlingo` command** | a Raspberry Pi | scripts, cron, Node-RED, other home automation software, or Home Assistant through `shell_command` |
 
@@ -71,6 +72,13 @@ for a detailed comparison.
 3. With Home Assistant, the device's climate entities and buttons show up
    there through ESPHome; without it, see
    [Without Home Assistant](esphome.md#without-home-assistant).
+
+**openHAB**
+
+1. A common microcontroller with an IR LED, or a Tuya IR blaster, as for the
+   ESPHome component.
+2. Install its firmware with your remotes, and add the device to openHAB with
+   the ESPHome binding, see [irlingo with openHAB](openhab.md).
 
 **The `irlingo` command on a Raspberry Pi**
 

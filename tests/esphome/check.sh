@@ -1,6 +1,7 @@
 #!/bin/sh
 # Checks the irlingo ESPHome component with ESPHome:
 # - tests/esphome/full.yaml, which uses every part of it, must be valid
+# - doc/examples/esphome-openhab.yaml, the openHAB example, must be valid
 # - variants of it with mistakes must fail with the expected message
 # - doc/examples/ircapture-esphome.yaml, the recorder, must be valid
 # - with --compile, full.yaml, doc/examples/esphome-irlingo.yaml and the
@@ -54,6 +55,12 @@ compile() {
 
 valid "$here/full.yaml" "full configuration"
 valid "$root/doc/examples/ircapture-esphome.yaml" "doc/examples/ircapture-esphome.yaml"
+# The openHAB example, with this checkout's component and made-up secrets
+sed "s#^  - source: github://mortenmathiasen/irlingo@.*#  - source: {type: local, path: $root/components}#" \
+  "$root/doc/examples/esphome-openhab.yaml" > "$work/openhab.yaml"
+printf 'wifi_ssid: "test"\nwifi_password: "password"\napi_key: "%s"\n' \
+  "dGVzdHRlc3R0ZXN0dGVzdHRlc3R0ZXN0dGVzdHRlc3Q=" > "$work/secrets.yaml"
+valid "$work/openhab.yaml" "doc/examples/esphome-openhab.yaml"
 invalid "wrong value" "has no feature mode=TURBO" 's/            mode: HEAT/            mode: TURBO/'
 invalid "wrong feature" "has no feature 'speed'" 's/            temperature: "21"/            speed: "21"/'
 invalid "unknown remote" "Unknown remote 'panasonic/no_such_remote'" 's#remote: panasonic/hvac_panasonic#remote: panasonic/no_such_remote#'

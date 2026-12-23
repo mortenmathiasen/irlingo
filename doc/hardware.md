@@ -167,7 +167,7 @@ circuit.
 
 ### Other chips
 
-Since irlingo 3.3.0. The classic ESP32 and the BK7231N of a Tuya IR blaster have been tested on hardware; the
+Since irlingo 3.3.0. The classic ESP32, the ESP8266 and the BK7231N of a Tuya IR blaster have been tested on hardware; the
 other chips compile in CI. Please
 [report](https://github.com/mortenmathiasen/irlingo/issues) how they work.
 
@@ -182,7 +182,7 @@ other chips compile in CI. Please
 | ESP32-C61 | `5V` | `GPIO4` | GPIO 8 and 9 (boot), 12 and 13 (USB), 14 to 17 and 19 to 21 (flash) |
 | ESP32-H2 | `5V` | `GPIO4` | GPIO 8, 9 and 25 (boot), 26 and 27 (USB), 6, 7 and 15 to 21 (flash on some modules) |
 | ESP32-P4 | `5V` | `GPIO4` | GPIO 34 to 38 (boot), 24 and 25 (USB), and the pins the board uses for Ethernet or its Wi-Fi chip |
-| ESP8266, e.g. Wemos D1 mini | `5V` | `GPIO4` (`D2`) or `GPIO5` (`D1`) | GPIO 0, 2 and 15 (boot), 6 to 11 (flash), 16 (no interrupts) |
+| ESP8266, e.g. NodeMCU or Wemos D1 mini | `5V` | `GPIO4` (`D2`) or `GPIO5` (`D1`) | GPIO 0, 2 and 15 (boot), 6 to 11 (flash), 16 (no interrupts) |
 | RP2040, e.g. Raspberry Pi Pico W | `VBUS` (pin 40), the USB supply | `GPIO4` (pin 6) | GPIO 23 to 25 and 29 on the Pico W, which the Wi-Fi chip uses |
 
 The ESP32-H2 and -P4 have no Wi-Fi of their own: the H2 connects over Thread,

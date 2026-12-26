@@ -35,6 +35,14 @@
 // Fewest carrier cycles that make a measurement
 #define IR_MIN_CYCLES 20
 
+// What Linux loses of each carrier cycle of a TSMP on gpio-ir (ns): every
+// duration is cut to whole µs, and the falling edge's interrupt comes later
+// than the rising one's. Measured on a Raspberry Pi 4 with a TSMP58000
+// against the same receiver on an ESP32 (RMT): a Sony remote 42.15 instead of
+// 39.80 kHz, duty 0.37 instead of 0.39, and two 40 kHz emitters 42.4 kHz
+#define IR_CYCLE_ON_LOSS_NS 1000
+#define IR_CYCLE_OFF_LOSS_NS 400
+
 // Most receivers read at the same time
 #define IR_MAX_RECEIVERS 8
 
@@ -48,6 +56,7 @@ typedef struct {
   size_t cycles;                        ///< entries in cycleOn and cyclePeriod
   size_t pulses;                        ///< pulses received in all
   uint32_t pendingPulse;                ///< the last pulse, until its space comes
+  uint32_t lostNs;                      ///< what the kernel lost of the cycles, not yet added back
   uint32_t reportedFrequency;           ///< carrier the driver measured itself (Hz), 0 if none
 } irTransmissionT;
 

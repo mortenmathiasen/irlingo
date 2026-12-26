@@ -18,7 +18,7 @@
 // --- simulated driver
 static uint32_t fakeFeatures;
 static unsigned long failRequest;  // ioctl request that fails, 0 for none
-static uint32_t lastRecMode, lastMeasureCarrier;
+static uint32_t lastRecMode, lastMeasureCarrier, lastTimeout;
 
 static int fakeIoctl(unsigned long request, uint32_t *arg) {
   if (request == failRequest) {
@@ -34,6 +34,9 @@ static int fakeIoctl(unsigned long request, uint32_t *arg) {
       return 0;
     case LIRC_SET_MEASURE_CARRIER_MODE:
       lastMeasureCarrier = *arg;
+      return 0;
+    case LIRC_SET_REC_TIMEOUT:
+      lastTimeout = *arg;
       return 0;
   }
   errno = ENOTTY;
@@ -111,9 +114,10 @@ static void learning(streamT *s, double frequency, double duty, int jitter, int 
       int last = c;
       if (missEvery && c % missEvery == missEvery - 1 && c + 1 < cycles)
         last = c + 1;  // fall[c] and rise[c + 1] are lost
-      put(s, LIRC_PULSE(fall[last] - rise[c]));
+      // As Linux reports them: 1 µs short, the space 0.4 µs on average
+      put(s, LIRC_PULSE(fall[last] - rise[c] - IR_CYCLE_ON_LOSS_NS / 1000));
       if (last + 1 < cycles)
-        put(s, LIRC_SPACE(rise[last + 1] - fall[last]));
+        put(s, LIRC_SPACE(rise[last + 1] - fall[last] - (c % 5 < IR_CYCLE_OFF_LOSS_NS / 200 ? 1 : 0)));
       c = last;
     }
   }
@@ -161,6 +165,16 @@ static void test_transmission(void) {
   CHECK_EQ_INT(0, irTransmissionAdd(&t, LIRC_TIMEOUT(125000)));
   irTransmissionAdd(&t, LIRC_PULSE(560));
   CHECK_EQ_INT(1, irTransmissionAdd(&t, LIRC_TIMEOUT(125000)));
+
+  // A driver's timeout shorter than ours is not the end: the silence comes
+  // as a space before the next mark (gpio-ir, a Sony remote's frames)
+  irTransmissionReset(&t);
+  irTransmissionAdd(&t, LIRC_PULSE(2400));
+  CHECK_EQ_INT(0, irTransmissionAdd(&t, LIRC_TIMEOUT(12664)));
+  CHECK_EQ_INT(0, irTransmissionAdd(&t, LIRC_SPACE(25900)));
+  irTransmissionAdd(&t, LIRC_PULSE(2400));
+  CHECK_EQ_INT(3, t.count);
+  CHECK_EQ_INT(-25900, t.timings[1]);
 #ifdef LIRC_MODE2_OVERFLOW
   CHECK_EQ_INT(1, irTransmissionAdd(&t, LIRC_MODE2_OVERFLOW));
 #endif
@@ -273,7 +287,7 @@ static int sameAsCode(const irReceivedT *code) {
   return 1;
 }
 
-static char codeFile[64], carrierFile[64], emptyFile[64];
+static char codeFile[64], carrierFile[64], emptyFile[64], partFile[64];
 
 static void test_receive_ordinary(void) {
   stream.count = 0;
@@ -296,6 +310,26 @@ static void test_receive_ordinary(void) {
   CHECK_EQ_INT(0, receiveFiles(names, 1, -1, &first));
   CHECK_EQ_INT(1, first.calls);
   CHECK(sameAsCode(&first.last));
+}
+
+static void test_receive_two_ordinary(void) {
+  // Two ordinary receivers that get the same code give it once, from the one
+  // that got most of it
+  stream.count = 0;
+  ordinary(&stream);
+  writeFile(codeFile, &stream);
+  stream.count = 0;
+  put(&stream, LIRC_PULSE(9000));
+  put(&stream, LIRC_SPACE(4500));
+  put(&stream, LIRC_PULSE(560));
+  writeFile(partFile, &stream);  // a part of it
+
+  const char *names[] = {partFile, codeFile};
+  receivedT r = {0};
+  CHECK_EQ_INT(0, receiveFiles(names, 2, -1, &r));
+  CHECK_EQ_INT(1, r.calls);
+  CHECK(sameAsCode(&r.last));
+  CHECK_EQ_STR(codeFile, r.last.device);
 }
 
 static void test_receive_with_carrier(void) {
@@ -368,7 +402,15 @@ static void test_open_receiver(void) {
   CHECK(fd >= 0);
   CHECK_EQ_INT(LIRC_MODE_MODE2, lastRecMode);
   CHECK_EQ_INT(0, lastMeasureCarrier);
+  CHECK_EQ_INT(IR_IDLE_US, lastTimeout);
   close(fd);
+
+  // A driver whose timeout cannot be set is still used
+  failRequest = LIRC_SET_REC_TIMEOUT;
+  fd = irOpenReceiver(codeFile);
+  CHECK(fd >= 0);
+  close(fd);
+  failRequest = 0;
 
   // A driver that measures the carrier is asked to
   fakeFeatures = LIRC_CAN_REC_MODE2 | LIRC_CAN_MEASURE_CARRIER;
@@ -427,12 +469,14 @@ int main(void) {
   snprintf(codeFile, sizeof(codeFile), "%s/code", dir);
   snprintf(carrierFile, sizeof(carrierFile), "%s/carrier", dir);
   snprintf(emptyFile, sizeof(emptyFile), "%s/empty", dir);
+  snprintf(partFile, sizeof(partFile), "%s/part", dir);
 
   RUN_TEST(test_transmission);
   RUN_TEST(test_truncated);
   RUN_TEST(test_carrier);
   RUN_TEST(test_too_few_cycles);
   RUN_TEST(test_receive_ordinary);
+  RUN_TEST(test_receive_two_ordinary);
   RUN_TEST(test_receive_with_carrier);
   RUN_TEST(test_receive_learning_only);
   RUN_TEST(test_receive_carrier_missing);
@@ -443,6 +487,7 @@ int main(void) {
   unlink(codeFile);
   unlink(carrierFile);
   unlink(emptyFile);
+  unlink(partFile);
   rmdir(dir);
   return TEST_RESULT();
 }

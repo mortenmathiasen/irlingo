@@ -25,11 +25,12 @@ int main(int argc, char *argv[]) {
       continue;
     }
     put(ordinary, LIRC_PULSE(CODE[i]));
-    // 26.3 µs periods: 9 µs pulses, spaces of 17 and 18 µs
+    // 26.3 µs periods, 9 µs on, as Linux reports them on gpio-ir: 1.4 µs
+    // short, 8 µs pulses and spaces of 16 and 17 µs
     for (int c = 0; c < CODE[i] / 26; c++) {
-      put(learning, LIRC_PULSE(9));
+      put(learning, LIRC_PULSE(8));
       if (c + 1 < CODE[i] / 26)
-        put(learning, LIRC_SPACE(c % 10 < 3 ? 18 : 17));
+        put(learning, LIRC_SPACE(c % 10 < 9 ? 17 : 16));
     }
   }
   put(ordinary, LIRC_SPACE(100000));

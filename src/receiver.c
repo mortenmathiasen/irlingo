@@ -23,6 +23,7 @@ void irTransmissionReset(irTransmissionT *t) {
   t->cycles = 0;
   t->pulses = 0;
   t->pendingPulse = 0;
+  t->lostNs = 0;
   t->reportedFrequency = 0;
 }
 
@@ -68,7 +69,10 @@ int irTransmissionAdd(irTransmissionT *t, uint32_t mode2) {
           t->cycles++;
         }
         t->pendingPulse = 0;
-        addTiming(t, duration(value));
+        // with what the kernel lost of the cycle, in whole µs
+        t->lostNs += IR_CYCLE_ON_LOSS_NS + IR_CYCLE_OFF_LOSS_NS;
+        addTiming(t, duration(value) + (int32_t) (t->lostNs / 1000));
+        t->lostNs %= 1000;
         return 0;
       }
       t->pendingPulse = 0;
@@ -80,11 +84,18 @@ int irTransmissionAdd(irTransmissionT *t, uint32_t mode2) {
       return 0;
 
     case LIRC_MODE2_TIMEOUT:
-#ifdef LIRC_MODE2_OVERFLOW
-    case LIRC_MODE2_OVERFLOW:
-#endif
+      // A driver's timeout shorter than ours (gpio-ir: 12.7 ms) is not the
+      // end: the kernel reports the whole silence as a space before the
+      // next mark, e.g. between a Sony remote's frames, 26 ms apart
+      if (value < IR_IDLE_US)
+        return 0;
       t->pendingPulse = 0;
       return t->count > 0;
+#ifdef LIRC_MODE2_OVERFLOW
+    case LIRC_MODE2_OVERFLOW:
+      t->pendingPulse = 0;
+      return t->count > 0;
+#endif
 
     default:
       return 0;
@@ -118,8 +129,11 @@ int irMeasureCarrier(const irTransmissionT *t, double *frequency, double *dutyCy
       kept++;
     }
     if (kept >= IR_MIN_CYCLES) {
-      *frequency = 1000000.0 * kept / period;
-      *dutyCycle = (double) on / period;
+      // What the kernel lost of each cycle, added back
+      double onTotal = on + kept * IR_CYCLE_ON_LOSS_NS / 1000.0;
+      double periodTotal = period + kept * (IR_CYCLE_ON_LOSS_NS + IR_CYCLE_OFF_LOSS_NS) / 1000.0;
+      *frequency = 1000000.0 * kept / periodTotal;
+      *dutyCycle = onTotal / periodTotal;
       log_debug("Carrier %.0f Hz, duty cycle %.2f, from %zu of %zu cycles", *frequency, *dutyCycle, kept, t->cycles);
       return 1;
     }
@@ -160,6 +174,10 @@ int irOpenReceiver(const char *device) {
     close(fd);
     return -1;
   }
+  // The driver's silence that ends a transmission, as ours, where it can be set
+  uint32_t timeout = IR_IDLE_US;
+  if (ioctl(fd, LIRC_SET_REC_TIMEOUT, &timeout))
+    log_debug("%s keeps its own timeout: %s", device, strerror(errno));
   if (features & LIRC_CAN_MEASURE_CARRIER) {
     uint32_t on = 1;
     if (ioctl(fd, LIRC_SET_MEASURE_CARRIER_MODE, &on))
@@ -198,9 +216,9 @@ typedef struct {
   int warned;
 } receiveT;
 
-/// Give the complete transmissions to the callback: every ordinary receiver's,
-/// or, with only a learning receiver, its own demodulated one, with the
-/// carrier. Returns the callback's result.
+/// Give the complete transmission to the callback, with the carrier: an
+/// ordinary receiver's, the longest when several received it, or, with only a
+/// learning receiver, its own demodulated one. Returns the callback's result.
 static int deliver(receiveT *r) {
   int carrier = r->carrier;
   if (carrier < 0)
@@ -214,10 +232,13 @@ static int deliver(receiveT *r) {
   if (carrier >= 0 && r->hasDone[carrier])
     code.hasCarrier = irMeasureCarrier(&r->done[carrier], &code.frequency, &code.dutyCycle);
 
-  int ordinary = 0;
+  // Of the ordinary receivers that received the code, the one that got most
+  // of it: e.g. a pHAT's receiver and a second one beside it get the same
+  int ordinary = -1;
   for (size_t i = 0; i < r->count; i++)
-    if (r->hasDone[i] && (int) i != carrier && !irTransmissionIsCarrier(&r->done[i]))
-      ordinary = 1;
+    if (r->hasDone[i] && (int) i != carrier && !irTransmissionIsCarrier(&r->done[i]) &&
+        (ordinary < 0 || r->done[i].count > r->done[ordinary].count))
+      ordinary = (int) i;
 
   int stop = 0;
   for (size_t i = 0; i < r->count && !stop; i++) {
@@ -225,8 +246,8 @@ static int deliver(receiveT *r) {
       continue;
     irTransmissionT *t = &r->done[i];
     int isCarrier = (int) i == carrier || irTransmissionIsCarrier(t);
-    if (isCarrier && ordinary)
-      continue;  // the code comes from the ordinary receiver
+    if (ordinary >= 0 && (int) i != ordinary)
+      continue;  // the code comes from that ordinary receiver
     if (!isCarrier && carrier >= 0 && !r->hasDone[carrier] && !r->warned) {
       log_warn("%s received nothing from this code; is the learning receiver connected?", r->names[carrier]);
       r->warned = 1;

@@ -379,7 +379,8 @@ static int receive(void) {
     for (size_t i = 0; i < count; i++)
       fprintf(stderr, " %s%s", names[i], (int) i == carrier ? " (carrier)" : "");
     fprintf(stderr, "; press the remote's keys, Ctrl+C to stop\n");
-    result = irReceive(fds, names, count, carrier, printReceived, 0) ? EXIT_FAILURE : EXIT_SUCCESS;
+    result =
+        irReceiveWatching(fds, names, count, carrier, printReceived, 0, STDOUT_FILENO) ? EXIT_FAILURE : EXIT_SUCCESS;
   }
   for (size_t i = 0; i < opened; i++)
     close(fds[i]);

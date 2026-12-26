@@ -302,7 +302,7 @@ Receiving from /dev/lirc1; press the remote's keys, Ctrl+C to stop
 
 An ordinary receiver, such as a VS1838B, a TSOP or the ANAVI pHAT's, strips the carrier. To measure it as well, connect a TSMP58000 or TSMP98000 learning receiver, with its own `gpio-ir` overlay on another pin. irlingo reads every receiver it finds and recognises the TSMP by its carrier cycles; then each line has `measured_frequency` (Hz) and `measured_dutycycle`. Linux reports each carrier cycle about 1.4 µs short (durations cut to whole µs, the falling edge's interrupt a little late); irlingo adds that back, so a Raspberry Pi 4 measures within about 0.5 % of an ESP32 with the same TSMP: 40.0 kHz for a 40 kHz emitter. The Pi has no hardware to time the edges, as the ESP32's RMT does, and the interrupt delay differs between models: on other Pis take the carrier as approximate, within a few percent, which is close enough for nearly every device. For an exact carrier, record with an ESP32. With two ordinary receivers, e.g. the ANAVI pHAT's and a second one, each code is printed once, from the receiver that got most of it. Name the receivers with `--receiver` and `--carrier` if you like. A TSMP on its own works too: irlingo rebuilds the marks from its carrier cycles, a cycle or so shorter than an ordinary receiver measures them.
 
-Other programs can read the lines, e.g. over SSH from another computer: `ssh pi@raspberrypi sudo irlingo --receive`.
+Other programs can read the lines, e.g. over SSH from another computer: `ssh pi@raspberrypi sudo irlingo --receive`. irlingo stops when the program reading them goes away, e.g. when the SSH connection closes.
 
 ## Recording, identifying and sharing a remote
 

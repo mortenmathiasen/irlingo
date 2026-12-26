@@ -312,6 +312,22 @@ static void test_receive_ordinary(void) {
   CHECK(sameAsCode(&first.last));
 }
 
+// The reader of the codes went away (Home Assistant's SSH connection closed):
+// receiving stops, though the receiver is silent and never ends
+static void test_reader_gone(void) {
+  int silent[2], output[2];
+  CHECK_EQ_INT(0, pipe(silent));
+  CHECK_EQ_INT(0, pipe(output));
+  close(output[0]);
+  const char *names[] = {"silent"};
+  receivedT r = {0};
+  CHECK_EQ_INT(0, irReceiveWatching(&silent[0], names, 1, -1, collect, &r, output[1]));
+  CHECK_EQ_INT(0, r.calls);
+  close(silent[0]);
+  close(silent[1]);
+  close(output[1]);
+}
+
 static void test_receive_two_ordinary(void) {
   // Two ordinary receivers that get the same code give it once, from the one
   // that got most of it
@@ -477,6 +493,7 @@ int main(void) {
   RUN_TEST(test_too_few_cycles);
   RUN_TEST(test_receive_ordinary);
   RUN_TEST(test_receive_two_ordinary);
+  RUN_TEST(test_reader_gone);
   RUN_TEST(test_receive_with_carrier);
   RUN_TEST(test_receive_learning_only);
   RUN_TEST(test_receive_carrier_missing);

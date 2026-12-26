@@ -286,6 +286,11 @@ static int flush(receiveT *r) {
 
 int irReceive(const int *fds, const char *const *names, size_t count, int carrier, irReceivedCallback callback,
               void *context) {
+  return irReceiveWatching(fds, names, count, carrier, callback, context, -1);
+}
+
+int irReceiveWatching(const int *fds, const char *const *names, size_t count, int carrier, irReceivedCallback callback,
+                      void *context, int watch) {
   if (count > IR_MAX_RECEIVERS)
     count = IR_MAX_RECEIVERS;
   receiveT r = {names,
@@ -310,7 +315,7 @@ int irReceive(const int *fds, const char *const *names, size_t count, int carrie
   }
 
   while (!stop) {
-    struct pollfd pfds[IR_MAX_RECEIVERS];
+    struct pollfd pfds[IR_MAX_RECEIVERS + 1];
     size_t index[IR_MAX_RECEIVERS];
     size_t open = 0;
     int pending = 0;
@@ -327,7 +332,9 @@ int irReceive(const int *fds, const char *const *names, size_t count, int carrie
       break;
     }
 
-    int ready = poll(pfds, open, pending ? IR_IDLE_US / 1000 : -1);
+    if (watch >= 0)
+      pfds[open] = (struct pollfd) {watch, 0, 0};  // only its errors and hangups
+    int ready = poll(pfds, open + (watch >= 0), pending ? IR_IDLE_US / 1000 : -1);
     if (ready < 0) {
       if (errno == EINTR)
         continue;
@@ -338,6 +345,10 @@ int irReceive(const int *fds, const char *const *names, size_t count, int carrie
     if (!ready) {
       stop = flush(&r);
       continue;
+    }
+    if (watch >= 0 && pfds[open].revents & (POLLERR | POLLHUP)) {
+      log_info("The reader of the codes went away");
+      break;
     }
 
     for (size_t p = 0; p < open && !stop; p++) {

@@ -124,6 +124,14 @@ size_t irFindReceivers(const char *prefix, char paths[][64], size_t max);
 int irReceive(const int *fds, const char *const *names, size_t count, int carrier, irReceivedCallback callback,
               void *context);
 
+/// irReceive(), stopping also when watch, e.g. the output the codes are
+/// written to, is closed at the other end: a pipe or socket whose reader went
+/// away, such as Home Assistant's SSH connection.
+/// @param watch  the file descriptor to watch, or -1 for none
+/// @return as irReceive()
+int irReceiveWatching(const int *fds, const char *const *names, size_t count, int carrier, irReceivedCallback callback,
+                      void *context, int watch);
+
 /// @}
 
 #endif

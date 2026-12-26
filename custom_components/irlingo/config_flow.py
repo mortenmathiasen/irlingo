@@ -355,6 +355,9 @@ class IrlingoConfigFlow(RecordingSteps, ConfigFlow, domain=DOMAIN):
                     CONF_REMOTE: name,
                     CONF_INFRARED_EMITTER_ENTITY_ID: user_input[CONF_INFRARED_EMITTER_ENTITY_ID],
                 }
+                # Home Assistant asks for the new entry's options in its event
+                # loop: read the remote here, out of it, and keep the answer
+                await self.hass.async_add_executor_job(has_keys, name)
                 if self._saved is not None and name == self._recording:
                     remote_file, capture_file = self._saved
                     return self.async_create_entry(

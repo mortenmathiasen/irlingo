@@ -465,6 +465,11 @@ if(Python3_FOUND)
   add_test(NAME remote_types.unit
     COMMAND ${PYTHON} -m unittest -v test_remote_types
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+  # The avahi file announcing irlingo --serve is XML avahi can read (no "--"
+  # in a comment, which made avahi ignore it)
+  add_test(NAME service.avahi_xml
+    COMMAND ${Python3_EXECUTABLE} -c "import sys, xml.dom.minidom as m; d = m.parse(sys.argv[1]); assert d.getElementsByTagName('type')[0].firstChild.data == '_irlingo._tcp'"
+      ${PROJECT_SOURCE_DIR}/conf/service/irlingo.avahi.service)
   # The Home Assistant integration finding remotes by a received code and
   # making remotes from recorded codes
   add_test(NAME identify.unit

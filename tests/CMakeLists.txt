@@ -30,32 +30,14 @@ add_test(NAME remotes.all
   COMMAND test_remotes --known-failures ${CMAKE_CURRENT_SOURCE_DIR}/known_failures.txt
           ${PROJECT_SOURCE_DIR}/conf/remotes)
 
-# Transmitter backend units
-if(IRLINGO_BACKEND STREQUAL "lirc")
-  irlingo_unit_test(test_lirc)
-  irlingo_unit_test(test_lirc_device)
-  target_link_options(test_lirc_device PRIVATE
-    -Wl,--wrap=ioctl -Wl,--wrap=__ioctl_time64 -Wl,--wrap=write)
-elseif(IRLINGO_BACKEND STREQUAL "gpiod")
-  irlingo_unit_test(test_transmitter)
-  irlingo_unit_test(test_transmitter_device)
-  set(gpiod_wrapped opendir gpiod_is_gpiochip_device gpiod_chip_open gpiod_chip_close
-    gpiod_chip_get_line_offset_from_name gpiod_line_settings_new gpiod_line_settings_free
-    gpiod_line_settings_set_direction gpiod_line_settings_set_output_value
-    gpiod_line_config_new gpiod_line_config_free gpiod_line_config_add_line_settings
-    gpiod_request_config_new gpiod_request_config_free gpiod_request_config_set_consumer
-    gpiod_chip_request_lines gpiod_line_request_release gpiod_line_request_set_value)
-  list(TRANSFORM gpiod_wrapped PREPEND "-Wl,--wrap=")
-  target_link_options(test_transmitter_device PRIVATE ${gpiod_wrapped})
-elseif(IRLINGO_BACKEND STREQUAL "pigpio")
-  irlingo_unit_test(test_irslinger)
-  irlingo_unit_test(test_irslinger_device)
-  set(pigpio_wrapped gpioCfgDMAchannels gpioInitialise gpioSetMode gpioWaveClear
-    gpioWaveAddGeneric gpioWaveCreate gpioWaveTxSend gpioWaveTxBusy gpioWaveDelete
-    gpioTerminate time_sleep)
-  list(TRANSFORM pigpio_wrapped PREPEND "-Wl,--wrap=")
-  target_link_options(test_irslinger_device PRIVATE ${pigpio_wrapped})
-endif()
+# The kernel IR driver
+irlingo_unit_test(test_lirc)
+irlingo_unit_test(test_lirc_device)
+target_link_options(test_lirc_device PRIVATE
+  -Wl,--wrap=ioctl -Wl,--wrap=__ioctl_time64 -Wl,--wrap=write)
+irlingo_unit_test(test_receiver)
+target_link_libraries(test_receiver PRIVATE m)
+target_link_options(test_receiver PRIVATE -Wl,--wrap=ioctl -Wl,--wrap=__ioctl_time64)
 
 # Command line tests of the irlingo executable
 string(REPLACE ";" "~~" IRLINGO_EMULATOR "${CMAKE_CROSSCOMPILING_EMULATOR}")
@@ -97,7 +79,8 @@ function(irlingo_cli_test name)
       -DMATCH=${match}
       -DNOMATCH=${nomatch}
       -P ${CMAKE_CURRENT_SOURCE_DIR}/run_cli.cmake)
-  set_tests_properties(cli.${name} PROPERTIES ENVIRONMENT "IRLINGO_STATE_DIR=${T_STATE};${T_ENV}")
+  set_tests_properties(cli.${name} PROPERTIES ENVIRONMENT
+    "IRLINGO_STATE_DIR=${T_STATE};XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/config/${name};${T_ENV}")
   if(T_FIXTURES)
     set_tests_properties(cli.${name} PROPERTIES FIXTURES_REQUIRED "${T_FIXTURES}")
   endif()
@@ -112,7 +95,7 @@ irlingo_cli_test(help_lists_local_remotes EXIT nonzero
 irlingo_cli_test(help_counts_many_remotes EXIT nonzero
   WORKDIR ${PROJECT_SOURCE_DIR}
   ARGS --help
-  MATCH "[0-9]+ remotes available in .*/conf/remotes/ .*--list")
+  MATCH "[0-9]+ remotes available in .*/conf/remotes/, .*/irlingo/remotes/ and .*--list")
 irlingo_cli_test(list_remotes EXIT 0
   WORKDIR ${PROJECT_SOURCE_DIR}
   ARGS --list
@@ -168,7 +151,7 @@ irlingo_cli_test(unknown_option EXIT nonzero
 # Full run up to the transmitter, pointing the lirc backend at a device that
 # does not exist, so nothing is sent even on a Pi.
 set(NO_DEVICE /nonexistent/irlingo-test/lirc0)
-if(IRLINGO_BACKEND STREQUAL "lirc" AND NOT CMAKE_VERSION VERSION_LESS 3.19)
+if(NOT CMAKE_VERSION VERSION_LESS 3.19)
   file(READ ${HVAC} hvac_json)
   string(JSON outcome GET "${hvac_json}" tests 0 outcome)
 
@@ -216,78 +199,171 @@ if(IRLINGO_BACKEND STREQUAL "lirc" AND NOT CMAKE_VERSION VERSION_LESS 3.19)
     ARGS --remote ${SONY} --transmitter 17 --feature key=KEY_POWER
     MATCH "--transmitter takes a LIRC device" "gpio-ir-tx overlay")
 
-  # A remote file with "transmitter" is still used, with a warning, until 4.0
+  # A remote file with "transmitter" is ignored since 4.0, with a warning
   string(JSON sony_json SET "${sony_json}" transmitter "{\"device\": \"/nonexistent/irlingo-old/lirc0\"}")
   file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/remotes/old-transmitter.json "${sony_json}")
-  irlingo_cli_test(transmitter_in_remote_deprecated EXIT nonzero
+  irlingo_cli_test(transmitter_in_remote_ignored EXIT nonzero
+    ENV IRLINGO_TRANSMITTER=${NO_DEVICE}
     ARGS --remote ${CMAKE_CURRENT_BINARY_DIR}/remotes/old-transmitter.json --feature key=KEY_POWER
-    MATCH "\"transmitter\" in .*old-transmitter.json is deprecated"
-          "--transmitter /nonexistent/irlingo-old/lirc0" "Cannot open /nonexistent/irlingo-old/lirc0")
-  irlingo_cli_test(transmitter_option_over_remote EXIT nonzero
-    ARGS --remote ${CMAKE_CURRENT_BINARY_DIR}/remotes/old-transmitter.json --transmitter ${NO_DEVICE}
-         --feature key=KEY_POWER
-    MATCH "Cannot open ${NO_DEVICE}" NOMATCH "deprecated")
+    MATCH "\"transmitter\" in .*old-transmitter.json is ignored since irlingo 4.0" "Cannot open ${NO_DEVICE}"
+    NOMATCH "irlingo-old")
 endif()
 
 # Toggle bits: the state file decides which code is sent, and a failed
 # transmission (the device does not exist) leaves the state unchanged
-if(IRLINGO_BACKEND STREQUAL "lirc")
-  get_filename_component(toggle_remote ${FIXTURE_DIR}/toggle.json REALPATH)
-  set(toggled_state ${CMAKE_CURRENT_BINARY_DIR}/state/toggled)
-  file(WRITE ${toggled_state}/toggle-state "1 /other/remote.json\n1 ${toggle_remote}\n")
-  irlingo_cli_test(toggle_first_press EXIT nonzero
-    ARGS --remote ${toggle_remote} --transmitter ${NO_DEVICE} --feature key=KEY_POWER --verbose DEBUG
-    MATCH "Toggle state 0" "Transmitting: AAAA")
-  irlingo_cli_test(toggle_second_press EXIT nonzero STATE ${toggled_state}
-    ARGS --remote ${toggle_remote} --transmitter ${NO_DEVICE} --feature key=KEY_POWER --verbose DEBUG
-    MATCH "Toggle state 1 from .*/state/toggled/toggle-state" "Transmitting: BAAA")
-  irlingo_cli_test(toggle_state_kept_after_failure EXIT nonzero STATE ${toggled_state}
-    ARGS --remote ${toggle_remote} --transmitter ${NO_DEVICE} --feature key=KEY_POWER --verbose DEBUG
-    MATCH "Toggle state 1" "Transmitting: BAAA")
-  set_tests_properties(cli.toggle_state_kept_after_failure PROPERTIES
-    DEPENDS cli.toggle_second_press)
+get_filename_component(toggle_remote ${FIXTURE_DIR}/toggle.json REALPATH)
+set(toggled_state ${CMAKE_CURRENT_BINARY_DIR}/state/toggled)
+file(WRITE ${toggled_state}/toggle-state "1 /other/remote.json\n1 ${toggle_remote}\n")
+irlingo_cli_test(toggle_first_press EXIT nonzero
+  ARGS --remote ${toggle_remote} --transmitter ${NO_DEVICE} --feature key=KEY_POWER --verbose DEBUG
+  MATCH "Toggle state 0" "Transmitting: AAAA")
+irlingo_cli_test(toggle_second_press EXIT nonzero STATE ${toggled_state}
+  ARGS --remote ${toggle_remote} --transmitter ${NO_DEVICE} --feature key=KEY_POWER --verbose DEBUG
+  MATCH "Toggle state 1 from .*/state/toggled/toggle-state" "Transmitting: BAAA")
+irlingo_cli_test(toggle_state_kept_after_failure EXIT nonzero STATE ${toggled_state}
+  ARGS --remote ${toggle_remote} --transmitter ${NO_DEVICE} --feature key=KEY_POWER --verbose DEBUG
+  MATCH "Toggle state 1" "Transmitting: BAAA")
+set_tests_properties(cli.toggle_state_kept_after_failure PROPERTIES
+  DEPENDS cli.toggle_second_press)
 
-  # Complete runs with a simulated kernel driver: every successful press
-  # flips the toggle state
-  add_executable(irlingo_fake_lirc ${PROJECT_SOURCE_DIR}/src/irlingo.c fake_lirc_driver.c)
-  target_link_libraries(irlingo_fake_lirc PRIVATE irlingo_linux)
-  target_link_options(irlingo_fake_lirc PRIVATE -Wl,--wrap=ioctl -Wl,--wrap=__ioctl_time64)
-  if(IRLINGO_STATIC)
-    target_link_options(irlingo_fake_lirc PRIVATE -static)
+# Complete runs with a simulated kernel driver: every successful press
+# flips the toggle state
+add_executable(irlingo_fake_lirc ${PROJECT_SOURCE_DIR}/src/irlingo.c fake_lirc_driver.c)
+target_link_libraries(irlingo_fake_lirc PRIVATE irlingo_linux)
+target_link_options(irlingo_fake_lirc PRIVATE -Wl,--wrap=ioctl -Wl,--wrap=__ioctl_time64)
+if(IRLINGO_STATIC)
+  target_link_options(irlingo_fake_lirc PRIVATE -static)
+endif()
+configure_file(${FIXTURE_DIR}/toggle.json ${CMAKE_CURRENT_BINARY_DIR}/remotes/fake/toggle.json COPYONLY)
+set(fake_remote ${CMAKE_CURRENT_BINARY_DIR}/remotes/fake/toggle.json)
+set(fake_device ${CMAKE_CURRENT_BINARY_DIR}/fake-lirc0)
+set(fake_state ${CMAKE_CURRENT_BINARY_DIR}/state/fake)
+add_test(NAME toggle.clean COMMAND ${CMAKE_COMMAND} -E rm -rf ${fake_state})
+add_test(NAME toggle.device COMMAND ${CMAKE_COMMAND} -E touch ${CMAKE_CURRENT_BINARY_DIR}/fake-lirc0)
+set_tests_properties(toggle.clean toggle.device PROPERTIES FIXTURES_SETUP toggle_presses)
+set(previous "")
+foreach(press 1 2 3)
+  if(press EQUAL 2)
+    set(code "BAAA")
+  else()
+    set(code "AAAA")
   endif()
-  configure_file(${FIXTURE_DIR}/toggle.json ${CMAKE_CURRENT_BINARY_DIR}/remotes/fake/toggle.json COPYONLY)
-  set(fake_remote ${CMAKE_CURRENT_BINARY_DIR}/remotes/fake/toggle.json)
-  set(fake_device ${CMAKE_CURRENT_BINARY_DIR}/fake-lirc0)
-  set(fake_state ${CMAKE_CURRENT_BINARY_DIR}/state/fake)
-  add_test(NAME toggle.clean COMMAND ${CMAKE_COMMAND} -E rm -rf ${fake_state})
-  add_test(NAME toggle.device COMMAND ${CMAKE_COMMAND} -E touch ${CMAKE_CURRENT_BINARY_DIR}/fake-lirc0)
-  set_tests_properties(toggle.clean toggle.device PROPERTIES FIXTURES_SETUP toggle_presses)
-  set(previous "")
-  foreach(press 1 2 3)
-    if(press EQUAL 2)
-      set(code "BAAA")
-    else()
-      set(code "AAAA")
-    endif()
-    irlingo_cli_test(toggle_press_${press} EXIT 0 TARGET irlingo_fake_lirc STATE ${fake_state}
-      FIXTURES toggle_presses
-      ARGS --remote ${fake_remote} --transmitter ${fake_device} --feature key=KEY_POWER --verbose DEBUG
-      MATCH "Transmitting: ${code}")
-    if(previous)
-      set_tests_properties(cli.toggle_press_${press} PROPERTIES DEPENDS ${previous})
-    endif()
-    set(previous cli.toggle_press_${press})
-  endforeach()
-  # The state belongs to the remote, not the key
-  irlingo_cli_test(toggle_press_other_key EXIT 0 TARGET irlingo_fake_lirc STATE ${fake_state}
+  irlingo_cli_test(toggle_press_${press} EXIT 0 TARGET irlingo_fake_lirc STATE ${fake_state}
     FIXTURES toggle_presses
-    ARGS --remote ${fake_remote} --transmitter ${fake_device} --feature key=KEY_MUTE --verbose DEBUG
-    MATCH "Toggle state 1" "Transmitting: ABBB")
-  set_tests_properties(cli.toggle_press_other_key PROPERTIES DEPENDS ${previous})
+    ARGS --remote ${fake_remote} --transmitter ${fake_device} --feature key=KEY_POWER --verbose DEBUG
+    MATCH "Transmitting: ${code}")
+  if(previous)
+    set_tests_properties(cli.toggle_press_${press} PROPERTIES DEPENDS ${previous})
+  endif()
+  set(previous cli.toggle_press_${press})
+endforeach()
+# The state belongs to the remote, not the key
+irlingo_cli_test(toggle_press_other_key EXIT 0 TARGET irlingo_fake_lirc STATE ${fake_state}
+  FIXTURES toggle_presses
+  ARGS --remote ${fake_remote} --transmitter ${fake_device} --feature key=KEY_MUTE --verbose DEBUG
+  MATCH "Toggle state 1" "Transmitting: ABBB")
+set_tests_properties(cli.toggle_press_other_key PROPERTIES DEPENDS ${previous})
 
-  irlingo_cli_test(no_toggle_state_without_toggle EXIT nonzero
-    ARGS --remote ${HVAC} --feature temperature=21 --verbose DEBUG
-    NOMATCH "Toggle state")
+# --send-raw sends any code, without a remote
+set(raw_device ${CMAKE_CURRENT_BINARY_DIR}/fake-raw-lirc0)
+add_test(NAME send_raw.device COMMAND ${CMAKE_COMMAND} -E touch ${raw_device})
+set_tests_properties(send_raw.device PROPERTIES FIXTURES_SETUP send_raw)
+irlingo_cli_test(send_raw EXIT 0 TARGET irlingo_fake_lirc FIXTURES send_raw
+  ARGS --send-raw 38000 9000,-4500,560,-560,560,-1690 --transmitter ${raw_device} --verbose DEBUG
+  MATCH "Transmitting 5 durations at 38000 Hz" "Transmit pulses on .*fake-raw-lirc0")
+irlingo_cli_test(send_raw_from_environment EXIT nonzero
+  ENV IRLINGO_TRANSMITTER=/nonexistent/irlingo-env/lirc3
+  ARGS --send-raw 38000 9000,4500,560
+  MATCH "Cannot open /nonexistent/irlingo-env/lirc3")
+irlingo_cli_test(send_raw_bad_frequency EXIT nonzero
+  ARGS --send-raw 38k 9000,-4500,560
+  MATCH "--send-raw takes the carrier frequency in Hz, 1000 to 1000000, not '38k'")
+irlingo_cli_test(send_raw_no_durations EXIT nonzero
+  ARGS --send-raw 38000
+  MATCH "--send-raw needs the durations after the frequency")
+irlingo_cli_test(send_raw_bad_durations EXIT nonzero
+  ARGS --send-raw 38000 9000,x,560
+  MATCH "--send-raw takes durations in microseconds separated by commas")
+irlingo_cli_test(send_raw_empty_durations EXIT nonzero
+  ARGS --send-raw 38000 ,
+  MATCH "--send-raw needs at least one duration")
+
+# --receive prints the codes received as JSON lines, with the carrier of a
+# TSMP learning receiver
+irlingo_test_executable(make_mode2)
+set(ordinary_receiver ${CMAKE_CURRENT_BINARY_DIR}/fake-receiver-ordinary)
+set(learning_receiver ${CMAKE_CURRENT_BINARY_DIR}/fake-receiver-learning)
+add_test(NAME receive.devices COMMAND make_mode2 ${ordinary_receiver} ${learning_receiver})
+set_tests_properties(receive.devices PROPERTIES FIXTURES_SETUP receive)
+set(nec_timings "9000, -4500, 560, -560, 560, -1690, 560, -560, 560, -1690, 560, -560, 560")
+irlingo_cli_test(receive EXIT 0 TARGET irlingo_fake_lirc FIXTURES receive
+  ARGS --receive --receiver ${ordinary_receiver}
+  MATCH "Receiving from .*fake-receiver-ordinary;" "{\"timings\": \\[${nec_timings}\\]}\n"
+  NOMATCH "measured")
+irlingo_cli_test(receive_with_carrier EXIT 0 TARGET irlingo_fake_lirc FIXTURES receive
+  ARGS --receive --receiver ${ordinary_receiver} --carrier ${learning_receiver}
+  MATCH "fake-receiver-learning \\(carrier\\)"
+        "{\"timings\": \\[${nec_timings}\\], \"measured_frequency\": 3[78][0-9][0-9][0-9], \"measured_dutycycle\": 0.3[0-9]}")
+irlingo_cli_test(receive_learning_only EXIT 0 TARGET irlingo_fake_lirc FIXTURES receive
+  ARGS --receive --receiver ${learning_receiver}
+  MATCH "{\"timings\": \\[[89][0-9][0-9][0-9], -4[0-9]+, 5[0-9][0-9], .*\"measured_frequency\": 3[78][0-9][0-9][0-9]")
+irlingo_cli_test(receive_same_device_twice EXIT 0 TARGET irlingo_fake_lirc FIXTURES receive
+  ARGS --receive --receiver ${learning_receiver} --carrier ${learning_receiver}
+  MATCH "Receiving from .*fake-receiver-learning \\(carrier\\);" "measured_frequency")
+irlingo_cli_test(receive_no_device EXIT nonzero
+  ARGS --receive --receiver /nonexistent/irlingo-test/lirc1
+  MATCH "Cannot open /nonexistent/irlingo-test/lirc1" "dtoverlay=gpio-ir,gpio_pin=18")
+
+irlingo_cli_test(no_toggle_state_without_toggle EXIT nonzero
+  ARGS --remote ${HVAC} --feature temperature=21 --verbose DEBUG
+  NOMATCH "Toggle state")
+
+# Remotes recorded with irlingo --record are found in ~/.config/irlingo/remotes/
+configure_file(${FIXTURE_DIR}/simple.json ${CMAKE_CURRENT_BINARY_DIR}/config/recorded_remote_found/irlingo/remotes/acme/recorded.json
+  COPYONLY)
+irlingo_cli_test(recorded_remote_found EXIT nonzero
+  ARGS --remote acme/recorded --help
+  MATCH "Features in config file .*/config/recorded_remote_found/irlingo/remotes/acme/recorded.json")
+
+irlingo_cli_test(version EXIT 0 ARGS --version MATCH "^irlingo ${PROJECT_VERSION}\n$")
+
+# --ssh, the forced command of Home Assistant's SSH key, runs only irlingo's
+# own --version, --send-raw and --receive
+if(NOT CMAKE_CROSSCOMPILING)
+  irlingo_cli_test(ssh_version EXIT 0
+    ENV "SSH_ORIGINAL_COMMAND=irlingo --version" ARGS --ssh MATCH "^irlingo ${PROJECT_VERSION}\n$")
+  irlingo_cli_test(ssh_send_raw EXIT nonzero
+    ENV "SSH_ORIGINAL_COMMAND=irlingo --send-raw 38000 9000,-4500,560 --transmitter /dev/lirc97"
+    ARGS --ssh MATCH "Cannot open /dev/lirc97")
+  irlingo_cli_test(ssh_receive EXIT nonzero
+    ENV "SSH_ORIGINAL_COMMAND=irlingo --receive --receiver /dev/lirc98 --carrier /dev/lirc99"
+    ARGS --ssh MATCH "Cannot open /dev/lirc98")
+  foreach(refused "rm -rf /" "irlingo --remote sony/RM-ED011" "irlingo --receive --receiver /etc/passwd"
+                  "irlingo --send-raw 38000 9000&ls" "irlingo --send-raw 38000 1 --transmitter /tmp/x"
+                  "irlingo --version --version" "irlingo --receive --receiver" "irlingo" "irlingo --receive --carrier /dev/lirc1x"
+                  "irlingo 1 2 3 4 5 6 7 8 9")
+    string(MAKE_C_IDENTIFIER "${refused}" id)
+    irlingo_cli_test(ssh_refuses_${id} EXIT nonzero
+      ENV "SSH_ORIGINAL_COMMAND=${refused}" ARGS --ssh MATCH "irlingo --ssh: not allowed")
+  endforeach()
+  irlingo_cli_test(ssh_without_command EXIT nonzero ARGS --ssh MATCH "from SSH_ORIGINAL_COMMAND")
+endif()
+
+# --record, --identify and --share are handed over to tools/irlingo_cli.py,
+# which runs on the build machine
+if(NOT CMAKE_CROSSCOMPILING)
+  irlingo_cli_test(share_hands_over EXIT nonzero
+    ENV IRLINGO_HELPER=${PROJECT_SOURCE_DIR}/tools/irlingo_cli.py
+    ARGS --share acme/none
+    MATCH "irlingo: acme/none was not recorded with irlingo --record")
+  irlingo_cli_test(record_hands_over EXIT nonzero
+    ENV IRLINGO_HELPER=${PROJECT_SOURCE_DIR}/tools/irlingo_cli.py
+    ARGS --record acme/x
+    MATCH "--record needs the keys or settings to record")
+  irlingo_cli_test(helper_missing EXIT nonzero
+    ENV IRLINGO_HELPER=/nonexistent/irlingo_cli.py
+    ARGS --identify
+    MATCH "irlingo_cli.py")
 endif()
 
 # irlingo-remotes: install and remove remotes from the remotes archive
@@ -369,6 +445,12 @@ if(Python3_FOUND)
     COMMAND ${PYTHON} -m unittest -v test_ircapture
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
   set_tests_properties(ircapture.unit PROPERTIES
+    ENVIRONMENT PYTHONPATH=${PROJECT_SOURCE_DIR}/tools)
+  # irlingo --record, --identify and --share
+  add_test(NAME irlingo_cli.unit
+    COMMAND ${PYTHON} -m unittest -v test_irlingo_cli
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+  set_tests_properties(irlingo_cli.unit PROPERTIES
     ENVIRONMENT PYTHONPATH=${PROJECT_SOURCE_DIR}/tools)
   add_test(NAME shared_remote.unit
     COMMAND ${PYTHON} -m unittest -v test_shared_remote

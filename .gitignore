@@ -88,3 +88,4 @@ __pycache__/
 
 # ESPHome builds (tests/esphome)
 .esphome/
+.coverage

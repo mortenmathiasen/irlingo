@@ -33,10 +33,12 @@ def expected_timings(remote: str, features: dict[str, str], toggled: bool = Fals
 
 
 async def test_flow_without_emitters(hass: HomeAssistant) -> None:
-    """Without an infrared emitter there is nothing to send through."""
+    """Without an infrared emitter there is nothing to send through, but a
+    Raspberry Pi can be added as one."""
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "no_infrared_emitters"
+    assert result["type"] is FlowResultType.MENU
+    assert result["step_id"] == "no_emitter"
+    assert result["menu_options"] == ["raspberry_pi"]
 
 
 def options(result, field: str) -> list[str]:
@@ -50,7 +52,7 @@ async def test_flow(hass: HomeAssistant, emitter) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     assert result["type"] is FlowResultType.MENU
     assert result["step_id"] == "user"
-    assert result["menu_options"] == ["manufacturer", "device_type", "identify", "record"]
+    assert result["menu_options"] == ["manufacturer", "device_type", "identify", "record", "raspberry_pi"]
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "manufacturer"})
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "manufacturer"

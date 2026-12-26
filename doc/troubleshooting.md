@@ -10,7 +10,7 @@
 
 irlingo exits with status 0 once it has handed the code to the transmitter. It cannot know whether the device received it. Work through these:
 
-1. **Does the LED light?** Look at it through a phone camera while sending: most cameras show IR as a faint purple flash (some phones filter IR on the main camera; try the front camera). No flash: check the wiring, the transistor and the GPIO pin in the `dtoverlay` line (or `--transmitter` for the `gpiod` and `pigpio` backends).
+1. **Does the LED light?** Look at it through a phone camera while sending: most cameras show IR as a faint purple flash (some phones filter IR on the main camera; try the front camera). No flash: check the wiring, the transistor and the GPIO pin in the `dtoverlay` line.
 2. **Is it pointed at the device, and close enough?** A LED driven directly from a GPIO pin reaches only a short distance; with a transistor and a proper series resistor, several metres. Try from half a metre first.
 3. **Is it the right remote?** Many models of a manufacturer share a protocol, but not all. Try other remotes of the manufacturer (on the [irlingo website](https://mortenmathiasen.github.io/irlingo/manufacturers.html) or with `irlingo --list | grep -i brand`), or record your own remote, see [Managing remotes](remotes.md#deriving-a-remote-from-recorded-codes).
 4. **Does the device expect repeats or a toggle bit?** Converted LIRC remotes include the repeats of a short press. For RC5/RC6 devices, a key sent twice in a row with the same toggle state counts as one long press; irlingo flips it automatically if the state file can be written (see [Usage](usage.md#remotes-with-a-toggle-bit)).
@@ -25,21 +25,15 @@ irlingo exits with status 0 once it has handed the code to the transmitter. It c
 
 **`/dev/lirc0 cannot transmit`** — that device is an IR receiver, typically because a `gpio-ir` receiver overlay is enabled too. The transmitter is another `/dev/lircN`: check with `ir-ctl --features --device=/dev/lirc1` and give it with `--transmitter /dev/lirc1` or `IRLINGO_TRANSMITTER=/dev/lirc1`, see [Choosing the transmitter](usage.md#choosing-the-transmitter).
 
-**`"transmitter" in ... is deprecated`** — the remote file sets the transmitter, as remotes did up to irlingo 3.6. Give the value with `--transmitter` or `IRLINGO_TRANSMITTER` and delete `"transmitter"` from the remote; irlingo 4.0 will ignore it.
+**`"transmitter" in ... is ignored since irlingo 4.0`** — the remote file sets the transmitter, as remotes did up to irlingo 3.6. irlingo sends through `--transmitter`, `IRLINGO_TRANSMITTER` or `/dev/lirc0` instead; give the value there and delete `"transmitter"` from the remote.
 
-**`--transmitter takes a LIRC device`** or **`takes a Broadcom pin number`** — the value does not fit the backend irlingo was built with: the `lirc` backend takes a device such as `/dev/lirc1`, the `gpiod` and `pigpio` backends a pin number such as `17`.
+**`--transmitter takes a LIRC device`** — a pin number such as `17` was given. irlingo takes a device such as `/dev/lirc1`; the pin is set by the `gpio-ir-tx` overlay (irlingo 4.0 dropped the gpiod and pigpio backends that took a pin).
 
 **`/dev/lirc0 cannot set carrier frequency`** or **`cannot set duty cycle`** (warnings) — the driver uses its own carrier. `gpio-ir-tx` supports both; other drivers may not. Most devices accept 38 kHz anyway.
 
 **`Write to /dev/lirc0 failed`** — the driver rejected the code, e.g. because it is too long for it, or the device was removed.
 
-**`Code needs more than 12000 pulses`** (`gpiod`, `pigpio`) — the code is too long for these backends at its carrier frequency. Use the `lirc` backend.
-
 **`Code length greater than 2048`** — the code has more symbols than irlingo supports.
-
-**`gpiod_chip_open`** or other `gpiod_...` errors — the user may not access `/dev/gpiochip*` (add it to the `gpio` group), or the pin is used by another driver (e.g. a `gpio-ir-tx` overlay on the same pin).
-
-**pigpio initialisation errors** — pigpio needs root, the `pigpiod` daemon must not be running at the same time (it holds the hardware), and pigpio does not support the Pi 5.
 
 ## Remote and feature errors
 

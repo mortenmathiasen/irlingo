@@ -16,6 +16,7 @@ from homeassistant.components.infrared import (
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_NAME
 from homeassistant.core import callback
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     EntitySelector,
     EntitySelectorConfig,
@@ -24,6 +25,7 @@ from homeassistant.helpers.selector import (
     SelectSelectorMode,
     TextSelector,
 )
+from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 import voluptuous as vol
 
 from .const import (
@@ -40,6 +42,24 @@ from .const import (
 from .encoder import EncodeError
 from .identify import load_matcher
 from .options_flow import IrlingoOptionsFlow
+from .raspberry_pi import (
+    CONF_HOST,
+    CONF_HOST_KEY,
+    CONF_PI,
+    CONF_PORT,
+    CONF_PRIVATE_KEY,
+    CONF_TOKEN,
+    CONF_TRANSPORT,
+    CONF_USERNAME,
+    SERVE,
+    SERVE_PORT,
+    SSH,
+    SSH_PORT,
+    PiError,
+    ServeTransport,
+    SshTransport,
+    ssh_key,
+)
 from .record import (
     DUTYCYCLE,
     FREQUENCY,
@@ -105,6 +125,8 @@ class IrlingoConfigFlow(RecordingSteps, ConfigFlow, domain=DOMAIN):
     def async_supports_options_flow(cls, config_entry: ConfigEntry) -> bool:
         """Remotes recorded in Home Assistant, or made from captures of the
         user's own, can be changed; irlingo's remotes with keys improved."""
+        if CONF_REMOTE not in config_entry.data:
+            return False  # a Raspberry Pi
         if own_recording(config_entry.data[CONF_REMOTE]) is not None:
             return True
         # not from the loaded remote: Home Assistant asks once, maybe before
@@ -122,14 +144,159 @@ class IrlingoConfigFlow(RecordingSteps, ConfigFlow, domain=DOMAIN):
         # recording: the type of device
         self._recording_type = "other"
         self._saved: tuple[Path, Path] | None = None
+        # a Raspberry Pi: how to reach irlingo on it
+        self._pi: dict[str, Any] = {}
+        self._authorized_key = ""
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Choose the manufacturer, or first filter the remotes by type of
         device, or identify or record the remote with an infrared receiver."""
         set_config_dir(self.hass.config.config_dir)
         if not async_get_emitters(self.hass):
-            return self.async_abort(reason="no_infrared_emitters")
-        return self.async_show_menu(step_id="user", menu_options=["manufacturer", "device_type", "identify", "record"])
+            return await self.async_step_no_emitter()
+        return self.async_show_menu(
+            step_id="user", menu_options=["manufacturer", "device_type", "identify", "record", "raspberry_pi"]
+        )
+
+    async def async_step_no_emitter(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Without an infrared emitter, a Raspberry Pi can be added as one."""
+        return self.async_show_menu(step_id="no_emitter", menu_options=["raspberry_pi"])
+
+    async def async_step_raspberry_pi(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Add a Raspberry Pi with irlingo as an infrared emitter and receiver."""
+        return self.async_show_menu(step_id="raspberry_pi", menu_options=["pi_ssh", "pi_serve"])
+
+    async def async_step_pi_ssh(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """The Pi's address and user for SSH."""
+        if user_input is not None:
+            private_key, line = await self.hass.async_add_executor_job(ssh_key)
+            self._pi = {
+                CONF_TRANSPORT: SSH,
+                CONF_HOST: user_input[CONF_HOST].strip(),
+                CONF_PORT: int(user_input[CONF_PORT]),
+                CONF_USERNAME: user_input[CONF_USERNAME].strip(),
+                CONF_PRIVATE_KEY: private_key,
+            }
+            self._authorized_key = line
+            return await self.async_step_pi_ssh_key()
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_HOST): TextSelector(),
+                vol.Required(CONF_USERNAME, default="pi"): TextSelector(),
+                vol.Required(CONF_PORT, default=SSH_PORT): vol.All(vol.Coerce(int), vol.Range(min=1, max=65535)),
+            }
+        )
+        return self.async_show_form(step_id="pi_ssh", data_schema=schema)
+
+    async def async_step_pi_ssh_key(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Show the line for the Pi's authorized_keys, then connect."""
+        errors: dict[str, str] = {}
+        placeholders = {
+            "authorized_key": self._authorized_key,
+            "host": self._pi[CONF_HOST],
+            "username": self._pi[CONF_USERNAME],
+            "error": "",
+        }
+        if user_input is not None:
+            transport = SshTransport(self._pi)
+            try:
+                version = await transport.version()
+            except PiError as err:
+                errors["base"] = "pi_cannot_connect"
+                placeholders["error"] = str(err)
+            else:
+                self._pi[CONF_HOST_KEY] = transport.host_key
+                return await self._async_create_pi(version)
+            finally:
+                await transport.close()
+        return self.async_show_form(
+            step_id="pi_ssh_key", data_schema=vol.Schema({}), errors=errors, description_placeholders=placeholders
+        )
+
+    async def async_step_pi_serve(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """The address of a Pi running irlingo --serve, and its token."""
+        errors: dict[str, str] = {}
+        placeholders = {"error": ""}
+        if user_input is not None:
+            self._pi = {
+                CONF_TRANSPORT: SERVE,
+                CONF_HOST: user_input[CONF_HOST].strip(),
+                CONF_PORT: int(user_input[CONF_PORT]),
+                CONF_TOKEN: user_input[CONF_TOKEN].strip(),
+            }
+            result = await self._async_check_serve(errors, placeholders)
+            if result is not None:
+                return result
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_HOST): TextSelector(),
+                vol.Required(CONF_PORT, default=SERVE_PORT): vol.All(vol.Coerce(int), vol.Range(min=1, max=65535)),
+                vol.Required(CONF_TOKEN): TextSelector(),
+            }
+        )
+        return self.async_show_form(
+            step_id="pi_serve",
+            data_schema=self.add_suggested_values_to_schema(schema, user_input or {}),
+            errors=errors,
+            description_placeholders=placeholders,
+        )
+
+    async def async_step_zeroconf(self, discovery_info: ZeroconfServiceInfo) -> ConfigFlowResult:
+        """A Pi announcing irlingo --serve on the network."""
+        host = str(discovery_info.ip_address)
+        port = discovery_info.port or SERVE_PORT
+        await self.async_set_unique_id(discovery_info.hostname.removesuffix(".").removesuffix(".local"))
+        for entry in self._async_current_entries(include_ignore=False):
+            pi = entry.data.get(CONF_PI)
+            if entry.unique_id == self.unique_id and pi is not None:
+                if pi[CONF_TRANSPORT] == SERVE and (pi[CONF_HOST], pi.get(CONF_PORT)) != (host, port):
+                    # the Pi got another address
+                    self.hass.config_entries.async_update_entry(
+                        entry, data={CONF_PI: pi | {CONF_HOST: host, CONF_PORT: port}}
+                    )
+                    self.hass.config_entries.async_schedule_reload(entry.entry_id)
+                return self.async_abort(reason="already_configured")
+        self._abort_if_unique_id_configured()
+        self._pi = {CONF_TRANSPORT: SERVE, CONF_HOST: host, CONF_PORT: port}
+        self.context["title_placeholders"] = {"name": self.unique_id or host}
+        return await self.async_step_pi_serve_token()
+
+    async def async_step_pi_serve_token(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """The token of a Pi found on the network."""
+        errors: dict[str, str] = {}
+        placeholders = {"name": self.unique_id or self._pi[CONF_HOST], "host": self._pi[CONF_HOST], "error": ""}
+        if user_input is not None:
+            self._pi[CONF_TOKEN] = user_input[CONF_TOKEN].strip()
+            result = await self._async_check_serve(errors, placeholders)
+            if result is not None:
+                return result
+        return self.async_show_form(
+            step_id="pi_serve_token",
+            data_schema=vol.Schema({vol.Required(CONF_TOKEN): TextSelector()}),
+            errors=errors,
+            description_placeholders=placeholders,
+        )
+
+    async def _async_check_serve(self, errors: dict[str, str], placeholders: dict[str, str]) -> ConfigFlowResult | None:
+        """Ask irlingo --serve for its version; the new entry when it answers."""
+        try:
+            version = await ServeTransport(self._pi, async_get_clientsession(self.hass)).version()
+        except PiError as err:
+            errors["base"] = "pi_cannot_connect"
+            placeholders["error"] = str(err)
+            return None
+        return await self._async_create_pi(version)
+
+    async def _async_create_pi(self, version: str) -> ConfigFlowResult:
+        """The Raspberry Pi's entry, irlingo on it answering with version."""
+        if self.unique_id is None:
+            await self.async_set_unique_id(self._pi[CONF_HOST])
+        self._abort_if_unique_id_configured(updates={CONF_PI: self._pi})
+        name = self.unique_id or self._pi[CONF_HOST]
+        return self.async_create_entry(
+            title=f"Raspberry Pi {name}",
+            data={CONF_PI: self._pi},
+        )
 
     async def async_step_device_type(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Choose the type of device the remote is for."""
@@ -421,6 +588,8 @@ class IrlingoConfigFlow(RecordingSteps, ConfigFlow, domain=DOMAIN):
     async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Change the infrared emitter a remote sends through, e.g. after replacing it."""
         entry = self._get_reconfigure_entry()
+        if CONF_PI in entry.data:
+            return self.async_abort(reason="pi_reconfigure")
         emitters = async_get_emitters(self.hass)
         if not emitters:
             return self.async_abort(reason="no_infrared_emitters")

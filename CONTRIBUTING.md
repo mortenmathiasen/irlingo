@@ -13,7 +13,7 @@ Thank you for helping. irlingo is a small project, maintained in spare time, so 
 First see [Troubleshooting](doc/troubleshooting.md). If that does not help, [open an issue](https://github.com/mortenmathiasen/irlingo/issues/new/choose) and give:
 
 - how irlingo runs: the Home Assistant integration, the ESPHome component or the command line on a Raspberry Pi, and its version,
-- the emitter (ESP32, Tuya IR blaster, Broadlink, a Raspberry Pi GPIO pin) and, on a Pi, the backend (`lirc`, `gpiod` or `pigpio`),
+- the emitter (ESP32, Tuya IR blaster, Broadlink, a Raspberry Pi GPIO pin)
 - the remote, e.g. `sony/RM-ED011`, and the key or settings sent,
 - what happened, what you expected, and the log or error message.
 
@@ -50,7 +50,7 @@ Without the hardware, a LIRC file of the remote works too, see [Converting a LIR
 5. A change to the C core needs the same change in `custom_components/irlingo/encoder.py`, see [Home Assistant integration](doc/development.md#home-assistant-integration).
 6. Update the documentation in `doc/` when you change what a user sees.
 
-CI runs every test, coverage (95% is required), the formatting checks, the ESPHome compile and Home Assistant's checks on each pull request. New transmitter backends and support for more chips are especially welcome.
+CI runs every test, coverage (95% is required), the formatting checks, the ESPHome compile and Home Assistant's checks on each pull request. Support for more chips are especially welcome.
 
 By contributing you agree that your contribution is licensed under the [MIT License](LICENSE).
 

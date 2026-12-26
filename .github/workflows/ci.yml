@@ -12,38 +12,20 @@ permissions:
 
 jobs:
   test:
-    name: Test ${{ matrix.backend }}${{ matrix.sanitize && ' (sanitizers)' || '' }}
+    name: Test${{ matrix.sanitize && ' (sanitizers)' || '' }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - backend: lirc
-          - backend: lirc
-            sanitize: true
-          - backend: pigpio
-            sanitize: true
+        sanitize: [false, true]
     steps:
       - uses: actions/checkout@v4
-
-      # Debian and Ubuntu do not package the pigpio C library
-      - name: Build pigpio
-        if: matrix.backend == 'pigpio'
-        run: |
-          git clone --depth 1 --branch v79 https://github.com/joan2937/pigpio.git "$RUNNER_TEMP/pigpio"
-          cd "$RUNNER_TEMP/pigpio"
-          gcc -O2 -fpic -c pigpio.c command.c
-          gcc -shared -pthread -o libpigpio.so pigpio.o command.o
-          echo "PIGPIO_ARGS=-DPIGPIO_INCLUDE_DIR=$PWD -DPIGPIO_LIBRARY=$PWD/libpigpio.so" >> "$GITHUB_ENV"
-          echo "LD_LIBRARY_PATH=$PWD" >> "$GITHUB_ENV"
 
       - name: Configure
         run: >
           cmake -B build
           -DCMAKE_BUILD_TYPE=Debug
-          -DIRLINGO_GPIO_BACKEND=${{ matrix.backend }}
           -DCMAKE_C_FLAGS="-Wall ${{ matrix.sanitize && '-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer' || '' }}"
-          $PIGPIO_ARGS
 
       - name: Build
         run: cmake --build build --parallel
@@ -95,34 +77,6 @@ jobs:
           name: coverage
           path: coverage
 
-  # The gpiod backend needs libgpiod >= 2.0, which Ubuntu 24.04 does not have
-  test-gpiod:
-    name: Test gpiod (sanitizers)
-    runs-on: ubuntu-24.04
-    container:
-      image: debian:trixie
-      options: --cap-add SYS_PTRACE  # for LeakSanitizer
-    steps:
-      - name: Install build tools and libgpiod
-        run: |
-          apt-get update
-          apt-get install -y --no-install-recommends ca-certificates git cmake make gcc libc6-dev libgpiod-dev
-
-      - uses: actions/checkout@v4
-
-      - name: Configure
-        run: >
-          cmake -B build
-          -DCMAKE_BUILD_TYPE=Debug
-          -DIRLINGO_GPIO_BACKEND=gpiod
-          -DCMAKE_C_FLAGS="-Wall -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer"
-
-      - name: Build
-        run: cmake --build build --parallel
-
-      - name: Test
-        run: ctest --test-dir build --output-on-failure
-
   # Cross compiled static binaries for Raspberry Pi, tested under qemu with a
   # CPU matching the oldest Pi each one supports
   rpi:
@@ -161,7 +115,6 @@ jobs:
           -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-rpi-${{ matrix.toolchain }}.cmake
           -DCMAKE_BUILD_TYPE=Release
           -DCMAKE_INSTALL_PREFIX=/usr
-          -DIRLINGO_GPIO_BACKEND=lirc
           -DIRLINGO_STATIC=ON
           -DIRLINGO_REMOTES=all
           -DIRLINGO_PACKAGE_ARCH=${{ matrix.arch }}
@@ -184,8 +137,9 @@ jobs:
       - name: Check the packages' remotes
         run: |
           expected=$(find conf/remotes -name '*.json' | wc -l)
-          deb=$(dpkg-deb -c build/irlingo_*_${{ matrix.arch }}.deb | grep -c '/conf/remotes/.*\.json$')
-          tgz=$(tar -tzf build/irlingo-*-${{ matrix.arch }}.tar.gz | grep -c '/conf/remotes/.*\.json$')
+          # identify.json, the fingerprint index, is no remote
+          deb=$(dpkg-deb -c build/irlingo_*_${{ matrix.arch }}.deb | grep '/conf/remotes/.*\.json$' | grep -vc '/identify\.json$')
+          tgz=$(tar -tzf build/irlingo-*-${{ matrix.arch }}.tar.gz | grep '/conf/remotes/.*\.json$' | grep -vc '/identify\.json$')
           echo "remotes: $expected in conf/remotes, $deb in the .deb, $tgz in the .tar.gz"
           test "$deb" -eq "$expected" && test "$tgz" -eq "$expected"
 
@@ -241,7 +195,7 @@ jobs:
 
       - name: Build with the documentation
         run: |
-          cmake -B build -DIRLINGO_DOCS=ON -DIRLINGO_GPIO_BACKEND=lirc -DBUILD_TESTING=OFF
+          cmake -B build -DIRLINGO_DOCS=ON -DBUILD_TESTING=OFF
           cmake --build build --parallel
           cmake --build build --target docs_archive
 
@@ -274,11 +228,11 @@ jobs:
         run: |
           pip install "pytest-homeassistant-custom-component==$PHCC_VERSION" "ruff==$RUFF_VERSION"
           components=$(python -c "import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent / 'components')")
-          pip install $(python -c "import json, sys; print(' '.join(r for f in sys.argv[1:] for r in json.load(open(f))['requirements']))" "$components/infrared/manifest.json" "$components/bluetooth/manifest.json")
+          pip install $(python -c "import json, sys; print(' '.join(r for f in sys.argv[1:] for r in json.load(open(f))['requirements']))" "$components/infrared/manifest.json" "$components/bluetooth/manifest.json" custom_components/irlingo/manifest.json)
 
       - name: Lint
         run: |
-          paths="custom_components tests/homeassistant tests/test_python_encoder.py tests/test_identify.py tests/test_remote_types.py tools/package_homeassistant.py tools/build_site.py"
+          paths="custom_components tests/homeassistant tests/test_python_encoder.py tests/test_identify.py tests/test_remote_types.py tests/test_irlingo_cli.py tools/package_homeassistant.py tools/build_site.py tools/irlingo_cli.py tools/identify_index.py"
           ruff check $paths
           ruff format --check $paths
 
@@ -425,7 +379,7 @@ jobs:
   release:
     name: Release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [test, test-gpiod, coverage, rpi, remotes, esphome, firmware, format, docs, homeassistant, hassfest, hacs]
+    needs: [test, coverage, rpi, remotes, esphome, firmware, format, docs, homeassistant, hassfest, hacs]
     runs-on: ubuntu-24.04
     permissions:
       contents: write

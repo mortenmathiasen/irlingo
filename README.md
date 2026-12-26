@@ -2,64 +2,74 @@
 
 [![CI](https://github.com/mortenmathiasen/irlingo/actions/workflows/ci.yml/badge.svg)](https://github.com/mortenmathiasen/irlingo/actions/workflows/ci.yml)
 
-irlingo (formerly PIIR) sends infrared signals like remote controls do, to TVs, receivers, air conditioners, heat pumps and anything else with an IR receiver. It comes with more than 3000 remotes, 86 of them for air conditioners and heat pumps, and supports any signal, including long air conditioner codes. The same remotes and encoder run as:
+irlingo sends infrared signals the way remote controls do: to TVs, receivers, air conditioners, heat pumps, candles and anything else with an IR receiver. It comes with more than 3000 remotes, 86 of them for air conditioners and heat pumps, and builds the code for any key or setting, e.g. *heat, 21 °C, fan auto*, including the long codes of air conditioners. The same remotes and the same encoder run in four places, and send the same code in each:
 
-- **a Home Assistant integration**, installed from HACS, sending through a common microcontroller, a Broadlink or any other infrared emitter Home Assistant has,
-- **an ESPHome component** on a common microcontroller, for openHAB, Home Assistant or on its own,
-- **a command line tool** on a Raspberry Pi, for scripts, cron and other software.
+- **[Home Assistant](#home-assistant-install-from-the-marketplace)**: an integration from the Marketplace. Air conditioners become thermostats, other remotes get a button per key, sent through any infrared emitter Home Assistant has.
+- **[ESPHome](#esphome-remotes-on-the-microcontroller-itself)**: a component that puts the remotes on the microcontroller itself, which then works on its own, with Home Assistant or with openHAB.
+- **[openHAB](#openhab-through-esphome)**: through openHAB's ESPHome binding, straight to the microcontroller, without Home Assistant.
+- **[The irlingo CLI](#the-irlingo-cli-on-a-raspberry-pi)**: a command-line interface (CLI) on a Raspberry Pi, for scripts, cron and Node-RED.
 
 **Is your remote there?** Search the remotes by manufacturer, model or type of device on the [irlingo website](https://mortenmathiasen.github.io/irlingo/), where each remote has a page with its keys and how to send it.
 
 ![A living room where an IR emitter on the coffee table controls the TV, stereo, streaming box, candles, light, curtains, fan and air conditioner, all from a tablet](https://github.com/mortenmathiasen/irlingo/blob/master/doc/irlingo-home.png?raw=true)
 
-In Home Assistant, a heat pump becomes a thermostat and a TV a remote on the dashboard, both made by the integration's [dashboard card](doc/home-assistant.md#a-dashboard-card) and sent through a Tuya IR blaster:
-
-![A thermostat card for a heat pump, set to heat at 10 °C, and a TV card with power, volume, input, home, channel and arrow buttons, on a Home Assistant dashboard](https://github.com/mortenmathiasen/irlingo/blob/master/doc/home-assistant-cards.png?raw=true)
-
-## What's new in 3.15.0
+## What's new in 3.15
 
 - **34 more air conditioner remotes, 86 in all**: derived from ESPHome's IR climate platforms, e.g. Gree (YAN, YAA, YAC, YAC1FB9, YB1FA, YX1FF, YAG, YAW1F, YAA1FB8), Panasonic (DKE, JKE, LKE, NKE, CKP, RKR), Daikin, Fujitsu AR-REW4E, Hitachi AC424, Mitsubishi, Toshiba, Ballu, Coolix, De'Longhi, Remko, Emmeti, Islandaire, Mistral, Noblex, Pioneer and Whynter. Each sends exactly what ESPHome sends; see [Usage](doc/usage.md#setting-an-air-conditioner).
-- **Overlapping remotes named**: a remote's description and its row in the Usage table name the remotes sending the same or some of the same codes, and a name ending in `_esphome` marks other codes than the remote of the same name, so you know which to try next.
 - 3.15.2: the ESPHome component compiles for every ESP32 chip: the ESP32-S2, -C2, -C5, -C61, -H2 and -P4 added, see [Supported chips](doc/esphome.md#supported-chips); the documentation speaks of common microcontrollers and lists each chip.
 - 3.15.1: the new remotes are offered when adding an air conditioner in Home Assistant, and are on the [website](https://mortenmathiasen.github.io/irlingo/).
-
-### 3.14.0
-
-- **Record an air conditioner in Home Assistant**: choose *Air conditioner or heat pump* in *Record a remote*, say what the remote sets, and set it to each state asked for, about 30. The remote becomes a thermostat sending what the real remote sends, also for combinations not recorded. Its *Configure* records the settings again, adds a value such as a fan speed, or shares it.
-- **Improve irlingo's air conditioner remotes**: *Configure* records states of your real remote: confirmed when irlingo's remote sends them, another of irlingo's remotes offered when it sends them all (e.g. another Panasonic variant), otherwise corrected and shared like keys.
-- **A Share button**: the sharing dialogs have less text and a blue *Share* button opening the filled-in form on GitHub.
-- The ready-made firmware receives an air conditioner's whole code (40 ms pauses, about 600 marks and spaces).
-
-3.13.0 added improving irlingo's remotes with a receiver and sharing the improvements. 3.12.0 brought the ready-made IR blaster firmware, recording that always works, the carrier measured or the manufacturer's, and changing and sharing recorded remotes. 3.11.0 added finding a remote with a key press and recording remotes in Home Assistant.
 
 All releases and their changes: [releases](https://github.com/mortenmathiasen/irlingo/releases).
 
 ## Getting started
 
-Choose how to send. Each way needs something with an IR LED within sight of the device, usually in the same room; [Getting started](doc/getting-started.md) compares them in detail.
+Something with an IR LED has to be within sight of the device, usually in the same room. Choose the hardware first, then the software that drives it; [Getting started](doc/getting-started.md) compares them in detail.
 
-> **The easy emitter, no soldering:** a cheap Tuya Wi-Fi IR blaster, sold as "AI Universal remote" or "Smart IR", comes in a finished case with its IR LEDs and USB supply. It can be flashed with ESPHome over Wi-Fi and then works like any other microcontroller with ESPHome, for both Home Assistant and ESPHome, see [A Tuya IR blaster as emitter](doc/tuya-ir-blaster.md).
+### 1. Hardware
 
-| Way | Hardware | Best when |
-|-----|----------|-----------|
-| [Home Assistant, from HACS](#home-assistant-install-from-hacs) | a microcontroller from the row below, a Broadlink or any emitter Home Assistant has | you use Home Assistant: the quickest setup, every remote available from the user interface |
-| [ESPHome](#esphome-remotes-on-the-microcontroller-itself) | an ESP32, ESP32-S2, -S3, -C2, -C3, -C5, -C6, -C61, -H2 or -P4, an ESP8266, an RP2040, or a Tuya IR blaster (BK7231N), see [Supported chips](doc/esphome.md#supported-chips) | the microcontroller must also work on its own, with or without Home Assistant |
-| [openHAB](#openhab-through-esphome) | a microcontroller from the row above | you use openHAB: air conditioners as thermostats and TV keys as switches, without Home Assistant |
-| [Raspberry Pi](#raspberry-pi-the-irlingo-command) | a Raspberry Pi | scripts, cron, Node-RED and other software |
+| Hardware | What it is | Emits | Records | Software |
+|----------|------------|-------|---------|----------|
+| **A microcontroller with ESPHome** | A board for a few euros with an IR LED, on Wi-Fi, placed anywhere with a USB supply: an ESP32 or ESP8266 (both tested), an ESP32-S2, -S3, -C2, -C3, -C5, -C6, -C61, -H2 or -P4, or an RP2040, see [Supported chips](doc/esphome.md#supported-chips) and [Connecting an IR LED](doc/hardware.md#common-microcontrollers).<br>**No soldering:** a cheap Tuya Wi-Fi IR blaster ("AI Universal remote", "Smart IR", BK7231N) has its IR LEDs and USB supply in a finished case, and is flashed with ESPHome over Wi-Fi, see [A Tuya IR blaster as emitter](doc/tuya-ir-blaster.md). | yes | yes, with an IR receiver module (built into the Tuya IR blaster), see [Recording a remote](doc/recording.md) | ESPHome, Home Assistant, openHAB |
+| **A Raspberry Pi** | An IR LED on a GPIO pin, sent by the kernel's IR transmitter, see [Connecting an IR LED](doc/hardware.md#raspberry-pi); or a Pi that is already near the device.<br>**No soldering:** the [ANAVI Infrared pHAT](https://anavi.technology/) plugs onto the Pi's header with its IR LEDs, on GPIO 17 as irlingo expects, and an IR receiver for recording, see [Connecting an IR LED](doc/hardware.md#parts). | yes | yes, with an IR receiver and `irlingo --record`, and the carrier too with a TSMP receiver, see [Recording on a Raspberry Pi](doc/recording.md#path-2-raspberry-pi) | the irlingo CLI |
+| **An emitter Home Assistant already has** | E.g. a Broadlink: Home Assistant sends through it, with no new hardware, see [Other emitters](doc/home-assistant.md#other-emitters). | yes | no: a Broadlink learns codes only for itself, not for irlingo | Home Assistant |
 
-### Home Assistant: install from HACS
+### 2. Software
 
-[![Open your Home Assistant instance and open irlingo in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mortenmathiasen&repository=irlingo&category=integration)
+| Software | Runs on | Best when |
+|----------|---------|-----------|
+| [The irlingo CLI](#the-irlingo-cli-on-a-raspberry-pi) | a Raspberry Pi | scripts, cron, Node-RED and other software call it to send |
+| [ESPHome](#esphome-remotes-on-the-microcontroller-itself) | a microcontroller | the device must also work on its own: schedules, push buttons, a web page, MQTT, or when the network is down |
+| [Home Assistant](#home-assistant-install-from-the-marketplace) | Home Assistant, with a microcontroller, a Broadlink or any emitter Home Assistant has | you use Home Assistant: the quickest setup, every remote added from the user interface, thermostat and remote cards on the dashboard |
+| [openHAB](#openhab-through-esphome) | openHAB, with a microcontroller running ESPHome | you use openHAB: air conditioners as thermostats and keys as switches, without Home Assistant or an MQTT broker |
 
-irlingo is in the default catalog of [HACS](https://hacs.xyz/), which Home Assistant 2026.11 and newer have built in as the Marketplace.
+### The irlingo CLI on a Raspberry Pi
 
-1. **An infrared emitter.** Install irlingo's [ready-made firmware](https://mortenmathiasen.github.io/irlingo/install.html) on a Tuya IR blaster or an ESP32, with no configuration to write; use one Home Assistant already has, e.g. a Broadlink; flash a Tuya IR blaster with ESPHome, no soldering, see [A Tuya IR blaster as emitter](doc/tuya-ir-blaster.md); or set up a common microcontroller with an IR LED: [Connecting an IR LED](doc/hardware.md#common-microcontrollers), then [Setting up an infrared emitter](doc/home-assistant.md#setting-up-an-infrared-emitter).
-2. **Install irlingo.** Click the *Open in HACS* button above, or search for *irlingo* in HACS; then *Download*, and restart Home Assistant.
-3. **Add your remotes.** Click the button below, or go to Settings → Devices & services → Add integration → *irlingo*; then choose the manufacturer, the remote and the emitter. Air conditioners become climate entities, other remotes get a button per key.
+1. **An IR LED on the Pi**, see [Connecting an IR LED](doc/hardware.md#raspberry-pi).
+2. **Install the package** for your Pi from the [latest release](https://github.com/mortenmathiasen/irlingo/releases/latest), e.g. on a 64-bit Pi (see [Installation](doc/installation.md) for which one):
 
-   [![Open your Home Assistant instance and add irlingo.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=irlingo)
+   ```
+   sudo apt install ./irlingo_3.15.2_aarch64.deb
+   ```
 
-The buttons open your own Home Assistant; the first time, they ask for its address. More in [irlingo in Home Assistant](doc/home-assistant.md).
+3. **Enable the kernel IR transmitter** for the GPIO pin of the LED, and for recording the kernel IR receiver for each receiver's pin (e.g. a VS1838B on GPIO 18 and a TSMP on GPIO 27), then reboot:
+
+   ```
+   echo 'dtoverlay=gpio-ir-tx,gpio_pin=17' | sudo tee -a /boot/firmware/config.txt
+   echo 'dtoverlay=gpio-ir,gpio_pin=18' | sudo tee -a /boot/firmware/config.txt   # IR receiver, optional
+   echo 'dtoverlay=gpio-ir,gpio_pin=27' | sudo tee -a /boot/firmware/config.txt   # TSMP receiver, optional
+   sudo reboot
+   ```
+
+4. **Find your remote and send:**
+
+   ```
+   irlingo --list | grep -i sony
+   irlingo --remote sony/RM-ED011 --help
+   sudo irlingo --remote sony/RM-ED011 --feature key=KEY_POWER
+   sudo irlingo --remote hvac_panasonic --feature temperature=21 --feature mode=HEAT
+   ```
+
+More in [Usage](doc/usage.md) and [Integration](doc/integration.md) (scripts, cron, Node-RED). To build irlingo yourself or cross compile it, see [Building from source](doc/installation.md#building-from-source).
 
 ### ESPHome: remotes on the microcontroller itself
 
@@ -86,9 +96,46 @@ The buttons open your own Home Assistant; the first time, they ask for its addre
        name: Living room air conditioner
    ```
 
+   For recording remotes in Home Assistant, add an IR receiver module (e.g. a VS1838B on `GPIO27`) and make it Home Assistant's infrared receiver, optional, see [A receiver](doc/home-assistant.md#a-receiver):
+
+   ```yaml
+   remote_receiver:
+     id: ir_rx
+     pin:
+       number: GPIO27
+       inverted: true
+       mode:
+         input: true
+         pullup: true
+
+   infrared:
+     - platform: ir_rf_proxy
+       name: IR receiver
+       receiver_frequency: 38kHz
+       remote_receiver_id: ir_rx
+   ```
+
 3. **Install the firmware.** With Home Assistant, the climate entities and buttons show up through ESPHome; without it, see [Without Home Assistant](doc/esphome.md#without-home-assistant).
 
 More in [irlingo on ESPHome](doc/esphome.md): buttons, automations and the supported chips.
+
+### Home Assistant: install from the Marketplace
+
+[![Open your Home Assistant instance and open irlingo in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mortenmathiasen&repository=irlingo&category=integration)
+
+irlingo is in the default catalog of the Marketplace, which Home Assistant 2026.11 and newer have built in (formerly [HACS](https://hacs.xyz/), the Home Assistant Community Store).
+
+1. **An infrared emitter.** Install irlingo's [ready-made firmware](https://mortenmathiasen.github.io/irlingo/install.html) on a Tuya IR blaster or an ESP32, with no configuration to write; use one Home Assistant already has, e.g. a Broadlink; flash a Tuya IR blaster with ESPHome, no soldering, see [A Tuya IR blaster as emitter](doc/tuya-ir-blaster.md); or set up a common microcontroller with an IR LED: [Connecting an IR LED](doc/hardware.md#common-microcontrollers), then [Setting up an infrared emitter](doc/home-assistant.md#setting-up-an-infrared-emitter).
+2. **Install irlingo.** Click the *Open in the Marketplace* button above, or search for *irlingo* in the Marketplace; then *Download*, and restart Home Assistant.
+3. **Add your remotes.** Click the button below, or go to Settings → Devices & services → Add integration → *irlingo*; then choose the manufacturer, the remote and the emitter. Air conditioners become climate entities, other remotes get a button per key.
+
+   [![Open your Home Assistant instance and add irlingo.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=irlingo)
+
+The buttons open your own Home Assistant; the first time, they ask for its address. More in [irlingo in Home Assistant](doc/home-assistant.md).
+
+In Home Assistant, a heat pump becomes a thermostat and a TV a remote on the dashboard, both made by the integration's [dashboard card](doc/home-assistant.md#a-dashboard-card) and sent through a Tuya IR blaster:
+
+![A thermostat card for a heat pump, set to heat at 10 °C, and a TV card with power, volume, input, home, channel and arrow buttons, on a Home Assistant dashboard](https://github.com/mortenmathiasen/irlingo/blob/master/doc/home-assistant-cards.png?raw=true)
 
 ### openHAB: through ESPHome
 
@@ -97,33 +144,6 @@ More in [irlingo on ESPHome](doc/esphome.md): buttons, automations and the suppo
 3. **Accept the device in the inbox.** Air conditioners get channels for mode, temperature and fan speed, other remotes a switch per key.
 
 More in [irlingo with openHAB](doc/openhab.md): items, a sitemap, a rule, and MQTT as the alternative.
-
-### Raspberry Pi: the irlingo command
-
-1. **An IR LED on the Pi**, see [Connecting an IR LED](doc/hardware.md#raspberry-pi).
-2. **Install the package** for your Pi from the [latest release](https://github.com/mortenmathiasen/irlingo/releases/latest), e.g. on a 64-bit Pi (see [Installation](doc/installation.md) for which one):
-
-   ```
-   sudo apt install ./irlingo_3.15.2_aarch64.deb
-   ```
-
-3. **Enable the kernel IR transmitter** for the GPIO pin of the LED and reboot:
-
-   ```
-   echo 'dtoverlay=gpio-ir-tx,gpio_pin=17' | sudo tee -a /boot/firmware/config.txt
-   sudo reboot
-   ```
-
-4. **Find your remote and send:**
-
-   ```
-   irlingo --list | grep -i sony
-   irlingo --remote sony/RM-ED011 --help
-   sudo irlingo --remote sony/RM-ED011 --feature key=KEY_POWER
-   sudo irlingo --remote hvac_panasonic --feature temperature=21 --feature mode=HEAT
-   ```
-
-More in [Usage](doc/usage.md) and [Integration](doc/integration.md) (scripts, cron, Node-RED). To build irlingo yourself or cross compile it, see [Building from source](doc/installation.md#building-from-source).
 
 ### And also
 
@@ -135,7 +155,7 @@ More in [Usage](doc/usage.md) and [Integration](doc/integration.md) (scripts, cr
 The [documentation](doc/README.md) has a guide for each step:
 
 * [Getting started](doc/getting-started.md): choosing the hardware (a common microcontroller or a Raspberry Pi) and what controls it (Home Assistant or not), then where to install
-* [Installation](doc/installation.md): the command line tool on a Raspberry Pi: packages, enabling the IR transmitter, building from source, cross compiling, upgrading
+* [Installation](doc/installation.md): the CLI on a Raspberry Pi: packages, enabling the IR transmitter, building from source, cross compiling, upgrading
 * [Connecting an IR LED](doc/hardware.md): circuits, parts and pins for a Raspberry Pi or a common microcontroller
 * [irlingo on ESPHome](doc/esphome.md): sending irlingo remotes from an ESP32, ESP32-S2, -S3, -C2, -C3, -C5, -C6, -C61, -H2 or -P4, an ESP8266, an RP2040, or a Tuya IR blaster (BK7231N)
 * [irlingo in Home Assistant](doc/home-assistant.md): the Home Assistant integration, through any infrared emitter, and which to choose

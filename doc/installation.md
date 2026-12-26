@@ -6,7 +6,7 @@ This guide installs the `irlingo` command on a Raspberry Pi. For a common microc
 [Getting started](getting-started.md).
 
 - [Hardware](#hardware)
-- [Choosing a transmitter backend](#choosing-a-transmitter-backend)
+- [How irlingo sends](#how-irlingo-sends)
 - [Installing a release package](#installing-a-release-package)
 - [Enabling the kernel IR transmitter](#enabling-the-kernel-ir-transmitter)
 - [Checking the installation](#checking-the-installation)
@@ -14,6 +14,7 @@ This guide installs the `irlingo` command on a Raspberry Pi. For a common microc
 - [Cross compiling](#cross-compiling)
 - [Where things are installed](#where-things-are-installed)
 - [Uninstalling](#uninstalling)
+- [Upgrading to 4.0](#upgrading-to-40)
 - [Upgrading to 3.7.0](#upgrading-to-370)
 - [Upgrading to 3.6.0, 3.6.1 and 3.6.2](#upgrading-to-360-361-and-362)
 - [Upgrading to 3.4.0 and 3.5.0](#upgrading-to-340-and-350)
@@ -32,21 +33,15 @@ A GPIO pin cannot drive an IR LED brightly enough for more than about a metre, s
 
 The examples in this documentation use GPIO 17 (physical pin 11). Any free GPIO pin works; use its number wherever 17 appears.
 
-## Choosing a transmitter backend
+## How irlingo sends
 
-irlingo generates the IR signal through one of three backends, chosen when it is compiled:
+irlingo sends through the Linux kernel's IR transmitter driver, `gpio-ir-tx`, which appears as a LIRC device such as `/dev/lirc0`. The kernel times the carrier and the pulses itself, so the timing is accurate on every Pi model, the Pi 5 included, with no extra library. The GPIO pin of the LED is set by the overlay, see [Enabling the kernel IR transmitter](#enabling-the-kernel-ir-transmitter).
 
-| Backend | How it sends | Pi models | Pin set by | Notes |
-|---------|--------------|-----------|------------|-------|
-| `lirc` (default) | Linux kernel IR transmitter driver, `/dev/lirc0` | all, including Pi 5 | the `gpio-ir-tx` overlay | Accurate timing, no extra library. Used by the release packages. |
-| `gpiod` | toggles the pin from user space with [libgpiod](https://git.kernel.org/pub/scm/libs/libgpiod/libgpiod.git/) 2.0 or newer | all | `--transmitter PIN`, default 17 | The carrier is generated in software, so timing is much less accurate. |
-| `pigpio` | DMA waveforms with [pigpio](http://abyz.me.uk/rpi/pigpio/) | Pi 1-4, Zero | `--transmitter PIN`, default 17 | Not supported on the Pi 5. |
-
-Use `lirc` unless you have a reason not to.
+Until 3.x irlingo could also be built to switch the pin itself with libgpiod or pigpio; irlingo 4.0 removed both, see [Upgrading to 4.0](#upgrading-to-40).
 
 ## Installing a release package
 
-Every [release](https://github.com/mortenmathiasen/irlingo/releases) has packages with the `lirc` backend. The binaries are statically linked, so they run on any Raspberry Pi OS release.
+Every [release](https://github.com/mortenmathiasen/irlingo/releases) has packages for the Raspberry Pi. The binaries are statically linked, so they run on any Raspberry Pi OS release.
 
 | Package | Raspberry Pi models | Raspberry Pi OS |
 |---------|---------------------|-----------------|
@@ -67,11 +62,13 @@ sudo tar -xzf irlingo-3.15.2-aarch64.tar.gz -C / --strip-components=1
 
 The packages install `irlingo`, `irlingo-remotes` and irlingo's own remotes: the 86 air conditioner remotes, e.g. `panasonic/hvac_panasonic` or `daikin/hvac_daikin`. The more than 3000 remotes converted from the LIRC database are not included; add the ones you need with `irlingo-remotes`, see [Managing remotes](remotes.md#adding-remotes-to-an-installation).
 
+`apt` also installs Python 3, which `irlingo --record`, `--identify` and `--share` need; sending works without it. With the tarball, install it yourself if you record: `sudo apt install python3`.
+
 Then enable the kernel IR transmitter.
 
 ## Enabling the kernel IR transmitter
 
-The `lirc` backend needs the kernel's `gpio-ir-tx` driver. Add this line to `/boot/firmware/config.txt` (`/boot/config.txt` on Raspberry Pi OS releases before Bookworm), with the GPIO pin of your LED, and reboot:
+irlingo needs the kernel's `gpio-ir-tx` driver. Add this line to `/boot/firmware/config.txt` (`/boot/config.txt` on Raspberry Pi OS releases before Bookworm), with the GPIO pin of your LED, and reboot:
 ```
 dtoverlay=gpio-ir-tx,gpio_pin=17
 ```
@@ -103,7 +100,7 @@ irlingo --remote hvac_panasonic --help          # lists the features of a remote
 sudo irlingo --remote hvac_panasonic --feature temperature=21 --verbose=DEBUG
 ```
 
-With the `lirc` backend a successful transmission prints nothing (add `--verbose=INFO` or `DEBUG` to see what is sent) and exits with status 0. To see that the LED actually lights, look at it through a phone camera while sending: most phone cameras show IR light as a faint purple flash. See [Troubleshooting](troubleshooting.md) if nothing happens.
+A successful transmission prints nothing (add `--verbose=INFO` or `DEBUG` to see what is sent) and exits with status 0. To see that the LED actually lights, look at it through a phone camera while sending: most phone cameras show IR light as a faint purple flash. See [Troubleshooting](troubleshooting.md) if nothing happens.
 
 ## Building from source
 
@@ -112,8 +109,6 @@ Install the compiler and CMake:
 sudo apt update
 sudo apt install -y cmake build-essential
 ```
-
-For the `gpiod` or `pigpio` backend, also install its library: `sudo apt install -y libgpiod-dev` or `sudo apt install -y pigpio`. The default `lirc` backend needs nothing more.
 
 Get the source, either the latest release:
 ```
@@ -138,11 +133,11 @@ sudo cmake --install build
 
 ### Build options
 
-Give options to the first `cmake` command, e.g. `cmake -B build -DIRLINGO_GPIO_BACKEND=gpiod`.
+Give options to the first `cmake` command, e.g. `cmake -B build -DIRLINGO_REMOTES=native`.
 
 | Option | Values | Default |
 |--------|--------|---------|
-| `IRLINGO_GPIO_BACKEND` | `lirc`, `gpiod` or `pigpio` | `lirc` when the kernel headers provide `linux/lirc.h` (any Linux system), else `gpiod`, then `pigpio` |
+| `IRLINGO_LIRC_DEVICE` | the LIRC device irlingo sends through when `--transmitter` is not given | `/dev/lirc0` |
 | `IRLINGO_REMOTES` | remotes `cmake --install` installs: `all`, `native` (irlingo's own), `none`, or manufacturers, remotes and patterns separated by semicolons, e.g. `"native;sony;lg/AKB*"` | `all` |
 | `CMAKE_INSTALL_PREFIX` | installation directory | `/usr/local` |
 | `IRLINGO_STATIC` | `ON` links statically, so the binary does not depend on the C library version of the target | `OFF` |
@@ -165,14 +160,7 @@ cmake -B build-rpi -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-rpi-aarch64.cmake
 cmake --build build-rpi
 ```
 
-The `lirc` backend needs nothing besides the compiler. For `gpiod` or `pigpio`, irlingo must link against the library built for the Pi: install the multiarch package (`sudo dpkg --add-architecture arm64 && sudo apt update && sudo apt install -y libgpiod-dev:arm64`), or copy a sysroot from a Pi that has the library installed:
-```
-mkdir -p rpi-sysroot/usr
-rsync -a pi@raspberrypi:/usr/include pi@raspberrypi:/usr/lib rpi-sysroot/usr/
-rsync -a pi@raspberrypi:/lib rpi-sysroot/
-cmake -B build-rpi -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-rpi-aarch64.cmake -DRPI_SYSROOT=$PWD/rpi-sysroot
-```
-The ARMv6 toolchain builds a static `lirc` binary only; for `gpiod` or `pigpio` on a Pi 1 or Zero, compile on the Pi itself.
+irlingo needs nothing besides the compiler; the ARMv6 toolchain links statically, as Raspberry Pi OS has no libraries for it.
 
 Copy `build-rpi/irlingo` to the Pi, and the remotes you need from `conf/remotes/` to `/usr/local/share/irlingo/conf/remotes/`. Or build packages: configure with `-DCMAKE_INSTALL_PREFIX=/usr -DIRLINGO_STATIC=ON`, build, and run `cpack` in the build directory to get a `.deb` and a `.tar.gz`.
 
@@ -184,6 +172,8 @@ With the default prefix `/usr/local` (the packages use `/usr`):
 |------|----------|
 | `/usr/local/bin/irlingo` | the command |
 | `/usr/local/bin/irlingo-remotes` | adds and removes remotes, see [Managing remotes](remotes.md) |
+| `/usr/local/share/irlingo/python/` | the Python code of `--record`, `--identify` and `--share` |
+| `~/.config/irlingo/remotes/` | the remotes you recorded with `irlingo --record` |
 | `/usr/local/share/irlingo/conf/remotes/` | the installed remotes, one directory per manufacturer |
 | `/usr/local/share/doc/irlingo/` | the README, the license and this documentation (`doc/`) |
 | `/var/lib/irlingo/toggle-state` or `~/.local/state/irlingo/toggle-state` | toggle state of RC5/RC6 style remotes, see [Usage](usage.md#remotes-with-a-toggle-bit) |
@@ -196,6 +186,13 @@ xargs sudo rm -f < build/install_manifest.txt
 ```
 removes them. Remove the overlay line from `/boot/firmware/config.txt` if you no longer need the transmitter.
 
+## Upgrading to 4.0
+
+Release packages already sent through the kernel IR driver, so with them nothing changes. What changed:
+
+- **gpiod and pigpio are gone.** irlingo sends only through the kernel's `gpio-ir-tx` driver. If you built irlingo with `-DIRLINGO_GPIO_BACKEND=gpiod` or `pigpio`, add the overlay once, with your LED's pin, as in [Enabling the kernel IR transmitter](#enabling-the-kernel-ir-transmitter), reboot, and build without the option. `--transmitter` now takes only a LIRC device such as `/dev/lirc1`; a pin number stops irlingo with a message pointing to the overlay.
+- **`"transmitter"` in remote files is ignored**, with a warning, as 3.7.0 announced. Give the device with `--transmitter` or `IRLINGO_TRANSMITTER` instead.
+
 ## Upgrading to 3.7.0
 
 Install the new package as above, over the old one. The remotes send the same
@@ -203,12 +200,11 @@ codes as before, but no longer say which transmitter to use: the new option
 `--transmitter`, or `IRLINGO_TRANSMITTER`, sets it for the installation, see
 [Choosing the transmitter](usage.md#choosing-the-transmitter).
 
-- With the defaults, `/dev/lirc0` for the release packages or GPIO 17 for the
-  `gpiod` and `pigpio` backends, nothing changes.
+- With the default, `/dev/lirc0`, nothing changes.
 - If you set `"transmitter"` in remote files of your own, e.g.
   `{"device": "/dev/lirc1"}` or another `outpin`, 3.7.0 still uses it, with a
   warning. Give the value with `--transmitter` or `IRLINGO_TRANSMITTER` instead
-  and delete `"transmitter"` from the files: irlingo 4.0 will ignore it.
+  and delete `"transmitter"` from the files: irlingo 4.0 ignores it.
 - `tools/ir2irlingo.py` no longer has the `--outpin` option.
 
 ## Upgrading to 3.6.0, 3.6.1 and 3.6.2
@@ -270,8 +266,8 @@ To upgrade:
 The command line options of PIIR 1.x still work, and so do its remote files, except for Panasonic air conditioners (see Plugins below). What changed:
 
 - **Build system.** CMake instead of autotools: `./autogen.sh && ./configure && make && sudo make install` becomes `cmake -B build && cmake --build build && sudo cmake --install build`. The default prefix is still `/usr/local`.
-- **Transmitter.** PIIR 1.x always used pigpio. PIIR 2 uses the kernel IR driver, which needs the `dtoverlay=gpio-ir-tx,gpio_pin=17` line (see [above](#enabling-the-kernel-ir-transmitter)) and does not use a pin number. Without the overlay irlingo stops with `Cannot open /dev/lirc0`. To keep pigpio, build with `-DIRLINGO_GPIO_BACKEND=pigpio` (release 2.1.0 or later) and give the pin with `--transmitter` if it is not 17.
-- **Exit codes and output.** After errors and `--help`, PIIR 1.x aborted (exit status 134); PIIR 2 exits with 1. The `gpioWaveTxSend OK` line is only printed by the pigpio backend.
+- **Transmitter.** PIIR 1.x always used pigpio. PIIR 2 uses the kernel IR driver, which needs the `dtoverlay=gpio-ir-tx,gpio_pin=17` line (see [above](#enabling-the-kernel-ir-transmitter)) and does not use a pin number. Without the overlay irlingo stops with `Cannot open /dev/lirc0`. irlingo 4.0 no longer supports pigpio.
+- **Exit codes and output.** After errors and `--help`, PIIR 1.x aborted (exit status 134); PIIR 2 exits with 1. The `gpioWaveTxSend OK` line is gone.
 - **Remote locations.** Remotes are in manufacturer directories, e.g. `conf/remotes/panasonic/hvac_panasonic.json`. Your own remotes directly in `conf/remotes/` are still found, and `--remote hvac_panasonic` still works.
 - **Plugins.** irlingo has no plugins. PIIR 1.x added the Panasonic checksum to remote files whose name contained `hvac_panasonic`; irlingo computes it with a [`checksums`](remote-format.md#checksums) entry in the remote file. Use the shipped `panasonic/hvac_panasonic`, or copy its `checksums` into your own file.
 - **Codes sent.** PIIR 1.x applied only the last `--feature`; PIIR 2 applies all of them, in the order of the remote file. For `hvac_panasonic`, `mode=FAN` now sends the fixed 27 degrees, and `option=QUIET`, `option=8` and `option=10` override the fan speed and mode, as the original remote does.

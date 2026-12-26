@@ -13,7 +13,7 @@
 The code is in two parts. `components/irlingo/` holds the portable core, which
 also an ESPHome component for the ESP32 will compile: it must not use anything
 specific to Linux. `src/` holds the Linux parts: the command line, finding
-installed remotes, the toggle state file and the transmitter backends. CMake
+installed remotes, the toggle state file and sending through the kernel IR driver. CMake
 builds them as the libraries `irlingo_core` and `irlingo_linux`, with `src/log.c` as
 `irlingo_log`.
 
@@ -28,7 +28,7 @@ builds them as the libraries `irlingo_core` and `irlingo_linux`, with `src/log.c
 | `src/config.c` | the command's one loaded remote (`loadConfig()` and friends), on top of `irremote.c` |
 | `src/log.c` | logging on Linux (rxi's log.c) |
 | `src/remotes.c` | finding remotes by name |
-| `src/lirc.c`, `src/transmitter.c`, `src/irslinger.c` | the `lirc`, `gpiod` and `pigpio` backends |
+| `src/lirc.c` | sending through the kernel IR driver (a LIRC device) |
 | `src/state.c` | the toggle state file |
 | `conf/remotes/` | the remotes |
 | `tools/lirc2irlingo.py` | the LIRC converter |
@@ -49,9 +49,9 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-The tests cover the configuration loader, remote lookup, checksums, the transmitter backend selected at configure time, the `irlingo` command line, `irlingo-remotes`, the LIRC converter and `ir2irlingo.py`, which must derive `panasonic/hvac_panasonic` again from the codes it sends. Every key of every remote in `conf/remotes/` is checked to produce a code irlingo can send, and every [test vector](remote-format.md#tests) of every remote is checked. Vectors that do not match yet are listed in `tests/known_failures.txt`.
+The tests cover the configuration loader, remote lookup, checksums, sending through a LIRC device, the `irlingo` command line, `irlingo-remotes`, the LIRC converter and `ir2irlingo.py`, which must derive `panasonic/hvac_panasonic` again from the codes it sends. Every key of every remote in `conf/remotes/` is checked to produce a code irlingo can send, and every [test vector](remote-format.md#tests) of every remote is checked. Vectors that do not match yet are listed in `tests/known_failures.txt`.
 
-No test transmits IR, so they are safe to run on a Pi. The backends are tested against simulated drivers and libraries: the `ioctl` and `write` calls of the `lirc` backend, libgpiod and pigpio are replaced when linking the tests.
+No test transmits IR, so they are safe to run on a Pi. Sending is tested against a simulated kernel driver: the `ioctl` and `write` calls are replaced when linking the tests.
 
 The Python tests need only Python 3; run one directly with:
 ```
@@ -205,7 +205,7 @@ CI's `firmware` job builds them on every run, and releases attach them.
 
 ## Continuous integration
 
-GitHub Actions runs the tests for all three backends, with AddressSanitizer and UndefinedBehaviorSanitizer, measures coverage, runs the tests of the `armv6`, `armv7` and `aarch64` builds under qemu, checks the formatting with clang-format, builds the API documentation, tests the Home Assistant integration and runs hassfest and HACS's checks on it, and runs
+GitHub Actions runs the tests, also with AddressSanitizer and UndefinedBehaviorSanitizer, measures coverage, runs the tests of the `armv6`, `armv7` and `aarch64` builds under qemu, checks the formatting with clang-format, builds the API documentation, tests the Home Assistant integration and runs hassfest and HACS's checks on it, and runs
 `tests/esphome/check.sh --compile` with the ESPHome version given in the
 workflow, followed by `tools/clang-tidy.py`. A separate workflow converts the LIRC database again with `tools/lirc2irlingo.py` and fails if `conf/remotes` differs from the result, and compares the converter with LIRC's own `irsimsend`.
 

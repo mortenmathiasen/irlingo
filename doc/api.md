@@ -23,7 +23,7 @@ The code is in three parts, each a topic of this reference:
   `IrlingoClimate` on top of it.
 - **@ref linux "The irlingo command"** (`src/`, C): the `irlingo` command, its
   one loaded remote (`config.h`), finding installed remotes (`remotes.h`), the
-  toggle state file (`state.h`) and the transmitter backends.
+  toggle state file (`state.h`) and sending through the kernel IR driver (`lirc.c`).
 
 The core logs through `log_log()`: rxi's log.c on Linux, ESPHome's log in the
 component (`irlingo_log.cpp`).

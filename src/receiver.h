@@ -127,7 +127,14 @@ int irReceive(const int *fds, const char *const *names, size_t count, int carrie
 /// irReceive(), stopping also when watch, e.g. the output the codes are
 /// written to, is closed at the other end: a pipe or socket whose reader went
 /// away, such as Home Assistant's SSH connection.
-/// @param watch  the file descriptor to watch, or -1 for none
+/// @param fds       the open devices
+/// @param names     their names, for messages and irReceivedT.device
+/// @param count     the number of devices
+/// @param carrier   the index of the learning receiver, or -1 to recognise it
+///                  by what it receives
+/// @param callback  called with every code received
+/// @param context   passed to the callback
+/// @param watch     the file descriptor to watch, or -1 for none
 /// @return as irReceive()
 int irReceiveWatching(const int *fds, const char *const *names, size_t count, int carrier, irReceivedCallback callback,
                       void *context, int watch);

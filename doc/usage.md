@@ -11,6 +11,8 @@ see [irlingo in Home Assistant](home-assistant.md), on a common microcontroller
 - [Sending a key of a TV or other device](#sending-a-key-of-a-tv-or-other-device)
 - [Setting an air conditioner](#setting-an-air-conditioner)
 - [Remotes with a toggle bit](#remotes-with-a-toggle-bit)
+- [Sending a raw code](#sending-a-raw-code)
+- [Receiving codes](#receiving-codes)
 - [Output and logging](#output-and-logging)
 - [Exit status](#exit-status)
 
@@ -21,6 +23,8 @@ irlingo --remote REMOTE [--feature NAME=VALUE]... [--transmitter TRANSMITTER] [-
 irlingo --remote REMOTE --help
 irlingo --list
 irlingo --help
+irlingo --send-raw FREQUENCY DURATIONS [--transmitter TRANSMITTER]
+irlingo --receive [--receiver RECEIVER] [--carrier RECEIVER]
 ```
 
 | Option | Meaning |
@@ -31,6 +35,10 @@ irlingo --help
 | `--verbose`, `-v LEVEL` | how much to log: `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`, `FATAL` (the default) or `NOTHING` |
 | `--list`, `-l` | list every remote irlingo can find |
 | `--help`, `-h` | without `--remote`: usage and the number of remotes; after `--remote`: the features of that remote |
+| `--send-raw FREQUENCY DURATIONS` | send any code without a remote, see [Sending a raw code](#sending-a-raw-code) |
+| `--receive` | print every code an IR receiver picks up, see [Receiving codes](#receiving-codes) |
+| `--receiver RECEIVER` | the LIRC device of the IR receiver for `--receive`; by default every one found |
+| `--carrier RECEIVER` | the LIRC device of a TSMP learning receiver, which measures the carrier |
 
 `--remote` must come before the `--feature` options. Each run sends one code; run irlingo again for the next key.
 
@@ -263,6 +271,32 @@ Some protocols, e.g. Philips RC5 and RC6, flip a bit on every new press of any k
 
 If irlingo runs both with and without `sudo`, set `IRLINGO_STATE_DIR` so both use the same file. Deleting the file starts all remotes from the first press again. If the file cannot be written, irlingo logs a warning and still transmits.
 
+## Sending a raw code
+
+`--send-raw` sends marks and spaces as they are, without a remote file: the carrier frequency in Hz, then the durations in microseconds, mark first, separated by commas. Minus signs on the spaces are allowed and ignored, so a code printed by `--receive` can be sent back as it is:
+
+```
+sudo irlingo --send-raw 38000 9000,-4500,560,-560,560,-1690,560
+```
+
+The LED is on for half of each carrier period. A trailing space is dropped, and a code has at most 1024 durations. `--transmitter` and `IRLINGO_TRANSMITTER` work as for remotes.
+
+## Receiving codes
+
+`--receive` prints every code an IR receiver picks up, one JSON line per code, until you press Ctrl+C. It needs the kernel's IR receiver driver, the `gpio-ir` overlay, see [Recording on a Raspberry Pi](recording.md#path-2-raspberry-pi):
+
+```
+$ sudo irlingo --receive
+Receiving from /dev/lirc1; press the remote's keys, Ctrl+C to stop
+{"timings": [9000, -4500, 560, -560, 560, -1690, 560, -560, 560], "measured_frequency": 38018, "measured_dutycycle": 0.34}
+```
+
+`timings` are the marks (positive) and spaces (negative) in microseconds, as Home Assistant's receivers report them. A code ends after 40 ms of silence, as on irlingo's ESPHome firmware, so a held key's repeats and an air conditioner's frames stay together in one line.
+
+An ordinary receiver, such as a VS1838B, a TSOP or the ANAVI pHAT's, strips the carrier. To measure it as well, connect a TSMP58000 or TSMP98000 learning receiver, with its own `gpio-ir` overlay on another pin. irlingo reads every receiver it finds and recognises the TSMP by its carrier cycles; then each line has `measured_frequency` (Hz) and `measured_dutycycle`. Name the receivers with `--receiver` and `--carrier` if you like. A TSMP on its own works too: irlingo rebuilds the marks from its carrier cycles, a cycle or so shorter than an ordinary receiver measures them.
+
+Other programs can read the lines, e.g. over SSH from another computer: `ssh pi@raspberrypi sudo irlingo --receive`.
+
 ## Output and logging
 
 By default irlingo prints nothing when it succeeds, and only fatal errors otherwise. Log messages go to standard error, with the time, level and source line. `--verbose` shows more:
@@ -283,7 +317,7 @@ The code is shown as a string of symbols, one character per mark and space pair 
 
 | Status | Meaning |
 |--------|---------|
-| 0 | the code was transmitted, or `--list` printed the remotes |
+| 0 | the code was transmitted, `--list` printed the remotes, or `--receive` ended |
 | 1 | an error: unknown remote or feature, invalid remote file, transmitter not available or not writable. `--help` also exits with 1, with or without `--remote`. |
 
 Scripts can check it, e.g. `sudo irlingo -r tv -f key=KEY_POWER || echo "sending failed"`. Log messages, including errors from the transmitter, go to standard error; messages about the command line (unknown remote or feature, usage) go to standard output. The causes of errors are described in [Troubleshooting](troubleshooting.md).

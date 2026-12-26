@@ -56,7 +56,8 @@ add_library(irlingo_linux STATIC
   src/config.c
   src/remotes.c
   src/state.c
-  src/lirc.c)
+  src/lirc.c
+  src/receiver.c)
 target_include_directories(irlingo_linux PUBLIC src)
 target_link_libraries(irlingo_linux PUBLIC irlingo_core)
 

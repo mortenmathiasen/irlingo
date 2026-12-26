@@ -35,6 +35,9 @@ irlingo_unit_test(test_lirc)
 irlingo_unit_test(test_lirc_device)
 target_link_options(test_lirc_device PRIVATE
   -Wl,--wrap=ioctl -Wl,--wrap=__ioctl_time64 -Wl,--wrap=write)
+irlingo_unit_test(test_receiver)
+target_link_libraries(test_receiver PRIVATE m)
+target_link_options(test_receiver PRIVATE -Wl,--wrap=ioctl -Wl,--wrap=__ioctl_time64)
 
 # Command line tests of the irlingo executable
 string(REPLACE ";" "~~" IRLINGO_EMULATOR "${CMAKE_CROSSCOMPILING_EMULATOR}")
@@ -259,6 +262,56 @@ irlingo_cli_test(toggle_press_other_key EXIT 0 TARGET irlingo_fake_lirc STATE ${
   ARGS --remote ${fake_remote} --transmitter ${fake_device} --feature key=KEY_MUTE --verbose DEBUG
   MATCH "Toggle state 1" "Transmitting: ABBB")
 set_tests_properties(cli.toggle_press_other_key PROPERTIES DEPENDS ${previous})
+
+# --send-raw sends any code, without a remote
+set(raw_device ${CMAKE_CURRENT_BINARY_DIR}/fake-raw-lirc0)
+add_test(NAME send_raw.device COMMAND ${CMAKE_COMMAND} -E touch ${raw_device})
+set_tests_properties(send_raw.device PROPERTIES FIXTURES_SETUP send_raw)
+irlingo_cli_test(send_raw EXIT 0 TARGET irlingo_fake_lirc FIXTURES send_raw
+  ARGS --send-raw 38000 9000,-4500,560,-560,560,-1690 --transmitter ${raw_device} --verbose DEBUG
+  MATCH "Transmitting 5 durations at 38000 Hz" "Transmit pulses on .*fake-raw-lirc0")
+irlingo_cli_test(send_raw_from_environment EXIT nonzero
+  ENV IRLINGO_TRANSMITTER=/nonexistent/irlingo-env/lirc3
+  ARGS --send-raw 38000 9000,4500,560
+  MATCH "Cannot open /nonexistent/irlingo-env/lirc3")
+irlingo_cli_test(send_raw_bad_frequency EXIT nonzero
+  ARGS --send-raw 38k 9000,-4500,560
+  MATCH "--send-raw takes the carrier frequency in Hz, 1000 to 1000000, not '38k'")
+irlingo_cli_test(send_raw_no_durations EXIT nonzero
+  ARGS --send-raw 38000
+  MATCH "--send-raw needs the durations after the frequency")
+irlingo_cli_test(send_raw_bad_durations EXIT nonzero
+  ARGS --send-raw 38000 9000,x,560
+  MATCH "--send-raw takes durations in microseconds separated by commas")
+irlingo_cli_test(send_raw_empty_durations EXIT nonzero
+  ARGS --send-raw 38000 ,
+  MATCH "--send-raw needs at least one duration")
+
+# --receive prints the codes received as JSON lines, with the carrier of a
+# TSMP learning receiver
+irlingo_test_executable(make_mode2)
+set(ordinary_receiver ${CMAKE_CURRENT_BINARY_DIR}/fake-receiver-ordinary)
+set(learning_receiver ${CMAKE_CURRENT_BINARY_DIR}/fake-receiver-learning)
+add_test(NAME receive.devices COMMAND make_mode2 ${ordinary_receiver} ${learning_receiver})
+set_tests_properties(receive.devices PROPERTIES FIXTURES_SETUP receive)
+set(nec_timings "9000, -4500, 560, -560, 560, -1690, 560, -560, 560, -1690, 560, -560, 560")
+irlingo_cli_test(receive EXIT 0 TARGET irlingo_fake_lirc FIXTURES receive
+  ARGS --receive --receiver ${ordinary_receiver}
+  MATCH "Receiving from .*fake-receiver-ordinary;" "{\"timings\": \\[${nec_timings}\\]}\n"
+  NOMATCH "measured")
+irlingo_cli_test(receive_with_carrier EXIT 0 TARGET irlingo_fake_lirc FIXTURES receive
+  ARGS --receive --receiver ${ordinary_receiver} --carrier ${learning_receiver}
+  MATCH "fake-receiver-learning \\(carrier\\)"
+        "{\"timings\": \\[${nec_timings}\\], \"measured_frequency\": 3[78][0-9][0-9][0-9], \"measured_dutycycle\": 0.3[0-9]}")
+irlingo_cli_test(receive_learning_only EXIT 0 TARGET irlingo_fake_lirc FIXTURES receive
+  ARGS --receive --receiver ${learning_receiver}
+  MATCH "{\"timings\": \\[[89][0-9][0-9][0-9], -4[0-9]+, 5[0-9][0-9], .*\"measured_frequency\": 3[78][0-9][0-9][0-9]")
+irlingo_cli_test(receive_same_device_twice EXIT 0 TARGET irlingo_fake_lirc FIXTURES receive
+  ARGS --receive --receiver ${learning_receiver} --carrier ${learning_receiver}
+  MATCH "Receiving from .*fake-receiver-learning \\(carrier\\);" "measured_frequency")
+irlingo_cli_test(receive_no_device EXIT nonzero
+  ARGS --receive --receiver /nonexistent/irlingo-test/lirc1
+  MATCH "Cannot open /nonexistent/irlingo-test/lirc1" "dtoverlay=gpio-ir,gpio_pin=18")
 
 irlingo_cli_test(no_toggle_state_without_toggle EXIT nonzero
   ARGS --remote ${HVAC} --feature temperature=21 --verbose DEBUG

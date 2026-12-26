@@ -29,6 +29,16 @@
 extern int irSlingGeneric(const char *transmitter, int frequency, double dutyCycle, size_t sdDefCount,
                           symbolDefinition *sdDef, const char *code);
 
+/// Send marks and spaces through the kernel IR driver.
+/// @param transmitter as for irSlingGeneric()
+/// @param frequency   the carrier frequency in Hz
+/// @param dutyCycle   the share of the carrier period the LED is on, 0 to 1
+/// @param buffer      the durations in µs, mark first, an odd number
+/// @param count       the number of durations, at most MAX_PULSE_VALUES
+/// @return 0 on success, else 1 (logged)
+extern int irSendPulses(const char *transmitter, int frequency, double dutyCycle, const unsigned int *buffer,
+                        size_t count);
+
 /// @}
 
 #endif

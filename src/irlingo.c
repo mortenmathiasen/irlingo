@@ -10,6 +10,7 @@
 #include <string.h>
 #include <dirent.h>
 #include <assert.h>
+#include <errno.h>
 
 #include "irgeneric.h"
 #include "log.h"
@@ -18,6 +19,7 @@
 #include "checksum.h"
 #include "remotes.h"
 #include "state.h"
+#include "receiver.h"
 
 /// The values given with --feature, at the index of their feature in the remote
 featureT *requestedFeatures = 0;
@@ -29,6 +31,13 @@ static char *localpath = 0;       // The remotes in the current directory, ./con
 static const char *PROGRAMNAME = 0;  // argv[0], for the usage text
 
 static const char *transmitterOption = 0;  // --transmitter
+static const char *receiverOption = 0;     // --receiver
+static const char *carrierOption = 0;      // --carrier
+static const char *sendRawOption = 0;      // --send-raw FREQUENCY
+static int receiveOption = 0;              // --receive
+
+// Options without a short form
+enum { OPTION_RECEIVE = 256, OPTION_RECEIVER, OPTION_CARRIER, OPTION_SEND_RAW };
 
 static struct option long_options[] = {/* These options don’t set a flag.
                                           We distinguish them by their indices. */
@@ -38,6 +47,10 @@ static struct option long_options[] = {/* These options don’t set a flag.
                                        {"help", no_argument, 0, 'h'},
                                        {"list", no_argument, 0, 'l'},
                                        {"transmitter", required_argument, 0, 't'},
+                                       {"receive", no_argument, 0, OPTION_RECEIVE},
+                                       {"receiver", required_argument, 0, OPTION_RECEIVER},
+                                       {"carrier", required_argument, 0, OPTION_CARRIER},
+                                       {"send-raw", required_argument, 0, OPTION_SEND_RAW},
                                        {0, 0, 0, 0}};
 
 void printAvailableConfigFiles();
@@ -74,15 +87,26 @@ void usage() {
   printf("            [--verbose, -v (TRACE|DEBUG|INFO|WARN|ERROR|FATAL|NOTHING)]\n");
   printf("            [--list, -l]\n");
   printf("            [--help, -h]\n");
+  printf("            --send-raw FREQUENCY DURATIONS [--transmitter, -t TRANSMITTER]\n");
+  printf("            --receive [--receiver RECEIVER] [--carrier RECEIVER]\n");
   printf("\nREMOTE is a remote name from --list, e.g. sony/RM-ED011, a file name\n");
   printf("that is unique among the remotes, e.g. RM-ED011, or a path to a JSON file.\n");
   printf("\nTRANSMITTER is where to send, default %s, or set IRLINGO_TRANSMITTER:\n", LIRC_DEVICE);
   printf("%s\n", TRANSMITTER_HELP);
+  printf("\nDURATIONS are the marks and spaces of a code in microseconds, mark first,\n");
+  printf("separated by commas, e.g. 9000,-4500,560,-560,560: --send-raw sends them\n");
+  printf("with the carrier FREQUENCY in Hz.\n");
+  printf("\n--receive prints every code received, one JSON line each, until stopped.\n");
+  printf("RECEIVER is the LIRC device of the kernel IR receiver (gpio-ir), by default\n");
+  printf("every one found; --carrier names a TSMP learning receiver, which measures\n");
+  printf("the carrier (found by itself when there are several receivers).\n");
   printf("\nexamples:   %s --help\n", PROGRAMNAME);
   printf("            %s --list\n", PROGRAMNAME);
   printf("            %s --remote hvac_panasonic --help\n", PROGRAMNAME);
   printf("            %s --remote hvac_panasonic --feature temperature=21\n", PROGRAMNAME);
   printf("            %s --remote sony/RM-ED011 --feature key=KEY_POWER\n", PROGRAMNAME);
+  printf("            %s --send-raw 38000 9000,-4500,560,-560,560\n", PROGRAMNAME);
+  printf("            %s --receive\n", PROGRAMNAME);
   exit(EXIT_FAILURE);
 }
 
@@ -220,6 +244,122 @@ void listAllRemotes() {
   exit(count ? EXIT_SUCCESS : EXIT_FAILURE);
 }
 
+/// Send DURATIONS with the carrier FREQUENCY, for --send-raw. Signs are
+/// ignored: durations alternate between marks and spaces, mark first, and a
+/// trailing space is dropped. Returns the exit status.
+static int sendRaw(const char *frequencyText, const char *durationsText) {
+  char *end = 0;
+  errno = 0;
+  long frequency = strtol(frequencyText, &end, 10);
+  if (errno || end == frequencyText || *end || frequency < 1000 || frequency > 1000000) {
+    printf("--send-raw takes the carrier frequency in Hz, 1000 to 1000000, not '%s'\n", frequencyText);
+    return EXIT_FAILURE;
+  }
+  if (!durationsText) {
+    printf("--send-raw needs the durations after the frequency, e.g. --send-raw 38000 9000,-4500,560\n");
+    return EXIT_FAILURE;
+  }
+
+  unsigned int buffer[MAX_PULSE_VALUES];
+  size_t count = 0;
+  const char *p = durationsText;
+  while (*p) {
+    while (*p == ',' || *p == ' ' || *p == '\n' || *p == '\t')
+      p++;
+    if (!*p)
+      break;
+    errno = 0;
+    long value = strtol(p, &end, 10);
+    if (end == p || errno || value == 0 || value > 1000000 || value < -1000000 ||
+        (*end && *end != ',' && *end != ' ' && *end != '\n' && *end != '\t')) {
+      printf("--send-raw takes durations in microseconds separated by commas, not '%s'\n", durationsText);
+      return EXIT_FAILURE;
+    }
+    if (count == MAX_PULSE_VALUES) {
+      printf("--send-raw takes at most %d durations\n", MAX_PULSE_VALUES);
+      return EXIT_FAILURE;
+    }
+    buffer[count++] = value < 0 ? -value : value;
+    p = end;
+  }
+  if (count % 2 == 0 && count)
+    count--;  // the kernel driver takes a mark last
+  if (!count) {
+    printf("--send-raw needs at least one duration\n");
+    return EXIT_FAILURE;
+  }
+  log_debug("Transmitting %zu durations at %ld Hz", count, frequency);
+  return irSendPulses(chooseTransmitter(), (int) frequency, 0.5, buffer, count);
+}
+
+/// Print a received code as a JSON line, for --receive
+static int printReceived(const irReceivedT *code, void *context) {
+  (void) context;
+  printf("{\"timings\": [");
+  for (size_t i = 0; i < code->count; i++)
+    printf(i ? ", %d" : "%d", (int) code->timings[i]);
+  printf("]");
+  if (code->hasCarrier) {
+    printf(", \"measured_frequency\": %.0f", code->frequency);
+    if (code->dutyCycle > 0)
+      printf(", \"measured_dutycycle\": %.2f", code->dutyCycle);
+  }
+  if (code->truncated)
+    printf(", \"truncated\": true");
+  printf("}\n");
+  fflush(stdout);
+  return ferror(stdout) != 0;
+}
+
+/// Print every code received until stopped, for --receive. Returns the exit
+/// status.
+static int receive(void) {
+  char found[IR_MAX_RECEIVERS][64];
+  const char *names[IR_MAX_RECEIVERS];
+  size_t count = 0;
+  int carrier = -1;
+  if (receiverOption)
+    names[count++] = receiverOption;
+  else {
+    size_t n = irFindReceivers("/dev/lirc", found, IR_MAX_RECEIVERS - 1);
+    for (size_t i = 0; i < n; i++)
+      if (!carrierOption || strcmp(found[i], carrierOption))
+        names[count++] = found[i];
+  }
+  if (carrierOption) {
+    if (receiverOption && !strcmp(receiverOption, carrierOption))
+      count = 0;
+    carrier = (int) count;
+    names[count++] = carrierOption;
+  }
+  if (!count) {
+    printf("No IR receiver found: enable the kernel IR receiver by adding 'dtoverlay=gpio-ir,gpio_pin=18' (the\n"
+           "receiver's pin) to /boot/firmware/config.txt and reboot, or give it with --receiver\n");
+    return EXIT_FAILURE;
+  }
+
+  int fds[IR_MAX_RECEIVERS];
+  int result = EXIT_SUCCESS;
+  size_t opened = 0;
+  for (; opened < count; opened++) {
+    fds[opened] = irOpenReceiver(names[opened]);
+    if (fds[opened] < 0) {
+      result = EXIT_FAILURE;
+      break;
+    }
+  }
+  if (result == EXIT_SUCCESS) {
+    fprintf(stderr, "Receiving from");
+    for (size_t i = 0; i < count; i++)
+      fprintf(stderr, " %s%s", names[i], (int) i == carrier ? " (carrier)" : "");
+    fprintf(stderr, "; press the remote's keys, Ctrl+C to stop\n");
+    result = irReceive(fds, names, count, carrier, printReceived, 0) ? EXIT_FAILURE : EXIT_SUCCESS;
+  }
+  for (size_t i = 0; i < opened; i++)
+    close(fds[i]);
+  return result;
+}
+
 /// Run the command; see usage()
 int main(int argc, char *argv[]) {
   PROGRAMNAME = argv[0];
@@ -261,6 +401,22 @@ int main(int argc, char *argv[]) {
         transmitterOption = optarg;
         break;
 
+      case OPTION_RECEIVE:
+        receiveOption = 1;
+        break;
+
+      case OPTION_RECEIVER:
+        receiverOption = optarg;
+        break;
+
+      case OPTION_CARRIER:
+        carrierOption = optarg;
+        break;
+
+      case OPTION_SEND_RAW:
+        sendRawOption = optarg;
+        break;
+
       case 'f':
         if (!configfilepath) {
           printf("Missing configfile before feature parameter\n");
@@ -284,6 +440,11 @@ int main(int argc, char *argv[]) {
         usage();
     }
   }
+
+  if (sendRawOption)
+    return sendRaw(sendRawOption, optind < argc ? argv[optind] : 0);
+  if (receiveOption)
+    return receive();
 
   // Print help information
   if (helprequested) {

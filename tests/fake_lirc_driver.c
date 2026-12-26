@@ -1,13 +1,14 @@
 // A kernel IR driver that accepts everything, linked into irlingo_fake_lirc
-// with -Wl,--wrap so complete irlingo runs succeed without hardware. The
-// device file named in the remote is a regular file receiving the pulses.
+// with -Wl,--wrap so complete irlingo runs succeed without hardware. A
+// transmitter is a regular file receiving the pulses, a receiver a regular
+// file of mode2 values (make_mode2.c).
 #include <stdarg.h>
 #include <stdint.h>
 #include <linux/lirc.h>
 
 static int fakeIoctl(unsigned long request, uint32_t *arg) {
   if (request == LIRC_GET_FEATURES)
-    *arg = LIRC_CAN_SEND_PULSE | LIRC_CAN_SET_SEND_CARRIER | LIRC_CAN_SET_SEND_DUTY_CYCLE;
+    *arg = LIRC_CAN_SEND_PULSE | LIRC_CAN_SET_SEND_CARRIER | LIRC_CAN_SET_SEND_DUTY_CYCLE | LIRC_CAN_REC_MODE2;
   return 0;
 }
 

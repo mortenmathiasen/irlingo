@@ -91,9 +91,11 @@ class PiReceiver(InfraredReceiverEntity):
         self._attr_device_info = device_info(entry)
 
     async def async_added_to_hass(self) -> None:
-        self._device.tasks.append(
-            self._entry.async_create_background_task(self.hass, self._listen(), f"irlingo receiver {self.entity_id}")
-        )
+        task = self._entry.async_create_background_task(self.hass, self._listen(), f"irlingo receiver {self.entity_id}")
+        self._device.tasks.append(task)
+        # Home Assistant removes the entity and adds it again when it is renamed,
+        # e.g. placed in an area: one listener, not one more each time
+        self.async_on_remove(task.cancel)
 
     async def _listen(self) -> None:
         """Receive until unloaded, connecting again when the Pi went away."""

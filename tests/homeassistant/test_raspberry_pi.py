@@ -20,6 +20,7 @@ from homeassistant.config_entries import SOURCE_USER, SOURCE_ZEROCONF, ConfigEnt
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -54,6 +55,7 @@ class FakeTransport(raspberry_pi.PiTransport):
         self.sent: list[tuple[int, list[int]]] = []
         self.lines: asyncio.Queue[str | Exception | None] = asyncio.Queue()
         self.closed = False
+        self.receiving = 0  # streams open
         self.fail_version = False
         self.host_key = "ssh-ed25519 AAAAseen"
         FakeTransport.last = self
@@ -69,10 +71,14 @@ class FakeTransport(raspberry_pi.PiTransport):
         self.sent.append((frequency, list(timings)))
 
     async def receive(self) -> AsyncIterator[str]:
-        while (line := await self.lines.get()) is not None:
-            if isinstance(line, Exception):
-                raise line
-            yield line
+        self.receiving += 1
+        try:
+            while (line := await self.lines.get()) is not None:
+                if isinstance(line, Exception):
+                    raise line
+                yield line
+        finally:
+            self.receiving -= 1
 
     async def close(self) -> None:
         self.closed = True
@@ -228,6 +234,34 @@ async def test_emitter_and_receiver(hass: HomeAssistant, fake_transport) -> None
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert transport.closed
+
+
+async def test_one_stream_after_a_rename(hass: HomeAssistant, fake_transport) -> None:
+    """Placing the Pi in an area renames its entities, which Home Assistant
+    removes and adds again: the receiver keeps one stream, not one more each
+    time, which would also give every code twice."""
+    entry = pi_entry(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    transport = FakeTransport.last
+    assert transport.receiving == 1
+    registry = er.async_get(hass)
+    registry.async_update_entity(
+        "infrared.raspberry_pi_pi_local_ir_receiver", new_entity_id="infrared.stue_raspberry_pi_ir_receiver"
+    )
+    await hass.async_block_till_done()
+    for _ in range(10):
+        await asyncio.sleep(0)
+    assert transport.receiving == 1
+    signals: list[InfraredReceivedSignal] = []
+    hass.data[DATA_COMPONENT].get_entity("infrared.stue_raspberry_pi_ir_receiver").async_subscribe_received_signal(
+        signals.append
+    )
+    transport.lines.put_nowait(json.dumps({"timings": NEC}) + "\n")
+    for _ in range(10):
+        await asyncio.sleep(0)
+    assert len(signals) == 1
+    await hass.config_entries.async_unload(entry.entry_id)
 
 
 async def test_receiver_reconnects(hass: HomeAssistant, fake_transport, monkeypatch) -> None:

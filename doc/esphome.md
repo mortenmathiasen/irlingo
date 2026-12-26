@@ -121,7 +121,7 @@ The parts for irlingo:
 
 ```yaml
 external_components:
-  - source: github://mortenmathiasen/irlingo@v4.0.0
+  - source: github://mortenmathiasen/irlingo@v4.0.1
     components: [irlingo]
 
 remote_transmitter:

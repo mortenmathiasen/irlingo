@@ -19,6 +19,7 @@ irlingo sends infrared signals the way remote controls do: to TVs, receivers, ai
 - **The Pi as Home Assistant's infrared emitter and receiver**: add it in Home Assistant over SSH, or run `irlingo --serve`, which Home Assistant finds on the network by itself. Remotes then send through the Pi, and you record or identify remotes in Home Assistant with its receiver. See [A Raspberry Pi](doc/home-assistant.md#a-raspberry-pi).
 - **New commands**: `irlingo --receive` prints the codes the Pi receives, `irlingo --send-raw` sends any code, `irlingo --version`. See [Usage](doc/usage.md).
 - **Sony remotes recorded with their repeats**: a recorded Sony remote, in Home Assistant or on the Pi, sends each code three times, as the remote does and Sony devices want.
+- 4.0.1: a Raspberry Pi's receiver in Home Assistant gave every code twice once the Pi was placed in an area (or its entity renamed); it keeps one connection now.
 - **Upgrading from 3.x**: only the Raspberry Pi command line changes. irlingo now sends only through the kernel's IR driver: if you built with the `gpiod` or `pigpio` backend, or gave `--transmitter` a pin number, add `dtoverlay=gpio-ir-tx,gpio_pin=17` to `/boot/firmware/config.txt`, reboot, and give `--transmitter` a device such as `/dev/lirc0`. `"transmitter"` in your own remote files is ignored: use `--transmitter` or `IRLINGO_TRANSMITTER`. Home Assistant, ESPHome and openHAB users have nothing to change.
 
 All releases and their changes: [releases](https://github.com/mortenmathiasen/irlingo/releases).
@@ -50,7 +51,7 @@ Something with an IR LED has to be within sight of the device, usually in the sa
 2. **Install the package** for your Pi from the [latest release](https://github.com/mortenmathiasen/irlingo/releases/latest), e.g. on a 64-bit Pi (see [Installation](doc/installation.md) for which one):
 
    ```
-   sudo apt install ./irlingo_4.0.0_aarch64.deb
+   sudo apt install ./irlingo_4.0.1_aarch64.deb
    ```
 
 3. **Enable the kernel IR transmitter** for the GPIO pin of the LED, and for recording the kernel IR receiver for each receiver's pin (e.g. a VS1838B on GPIO 18 and a TSMP on GPIO 27), then reboot:
@@ -80,7 +81,7 @@ More in [Usage](doc/usage.md) and [Integration](doc/integration.md) (scripts, cr
 
    ```yaml
    external_components:
-     - source: github://mortenmathiasen/irlingo@v4.0.0
+     - source: github://mortenmathiasen/irlingo@v4.0.1
        components: [irlingo]
 
    remote_transmitter:

@@ -8,8 +8,11 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+import threading
 import unittest
 from unittest import mock
+import urllib.error
+import urllib.request
 
 import irlingo_cli as cli
 
@@ -417,6 +420,99 @@ class TestMain(Environment):
         self.assertEqual(
             ["irlingo", "--receive", "--receiver", "/dev/lirc1", "--carrier", "/dev/lirc2"], popen.call_args.args[0]
         )
+
+
+class TestServe(Environment):
+    def setUp(self):
+        super().setUp()
+        self.stub = Path(self.tmp.name) / "irlingo"
+        self.calls = Path(self.tmp.name) / "calls.txt"
+        self.stub.write_text(
+            f"#!{sys.executable}\n"
+            "import json, sys, time\n"
+            f"open({str(self.calls)!r}, 'a').write(' '.join(sys.argv[1:]) + '\\n')\n"
+            "if sys.argv[1] == '--version':\n"
+            "    print('irlingo 4.0.0')\n"
+            "elif sys.argv[1] == '--receive':\n"
+            f"    for code in {[nec(1), nec(2)]!r}:\n"
+            "        print(json.dumps({'timings': code, 'measured_frequency': 38000}), flush=True)\n"
+            "elif sys.argv[2] == '1000':\n"
+            "    print('Cannot open /dev/lirc0', file=sys.stderr)\n"
+            "    sys.exit(1)\n"
+        )
+        self.stub.chmod(0o755)
+        self.enterContext(mock.patch.dict(os.environ, {"IRLINGO": str(self.stub)}))
+        self.token_file = Path(self.tmp.name) / "etc" / "token"
+        options = args(
+            "--serve",
+            "--port",
+            "0",
+            "--bind",
+            "127.0.0.1",
+            "--token-file",
+            str(self.token_file),
+            "--transmitter",
+            "/dev/lirc1",
+            "--receiver",
+            "/dev/lirc2",
+        )
+        self.server = cli.serve(options)
+        self.addCleanup(self.server.server_close)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.addCleanup(self.server.shutdown)
+        self.token = self.token_file.read_text().strip()
+        self.base = f"http://127.0.0.1:{self.server.server_address[1]}"
+
+    def request(self, path, body=None, token=None, raw=None):
+        data = raw if raw is not None else (json.dumps(body).encode() if body is not None else None)
+        headers = {"Authorization": f"Bearer {token or self.token}"}
+        request = urllib.request.Request(self.base + path, data=data, headers=headers)
+        try:
+            with urllib.request.urlopen(request, timeout=10) as response:
+                return response.status, response.read().decode()
+        except urllib.error.HTTPError as err:
+            return err.code, err.read().decode()
+
+    def test_token(self):
+        self.assertEqual(0o600, self.token_file.stat().st_mode & 0o777)
+        self.assertIn(self.token, self.out.getvalue())
+        self.assertEqual(self.token, cli.serve_token(self.token_file))  # kept
+        status, body = self.request("/version", token="wrong")
+        self.assertEqual(401, status)
+        self.assertIn("token", json.loads(body)["error"])
+
+    def test_version(self):
+        self.assertEqual((200, '{"version": "4.0.0"}'), self.request("/version"))
+        self.assertEqual(404, self.request("/nothing")[0])
+        self.assertEqual(404, self.request("/nothing", {})[0])
+
+    def test_send(self):
+        self.assertEqual(204, self.request("/send", {"frequency": 38000, "timings": [9000, -4500, 560]})[0])
+        self.assertIn("--send-raw 38000 9000,-4500,560 --transmitter /dev/lirc1\n", self.calls.read_text())
+        status, body = self.request("/send", {"frequency": 1000, "timings": [560]})
+        self.assertEqual((500, "Cannot open /dev/lirc0"), (status, json.loads(body)["error"]))
+        for wrong in (
+            {"frequency": 38000},
+            {"frequency": "38k", "timings": [1]},
+            {"frequency": 38000, "timings": []},
+            {"frequency": 38000, "timings": [1, 0]},
+        ):
+            self.assertEqual(400, self.request("/send", wrong)[0], wrong)
+        self.assertEqual(400, self.request("/send", raw=b"{not json")[0])
+
+    def test_receive(self):
+        status, body = self.request("/receive")
+        self.assertEqual(200, status)
+        lines = [json.loads(line) for line in body.splitlines() if line]
+        self.assertEqual([nec(1), nec(2)], [line["timings"] for line in lines])
+        self.assertIn("--receive --receiver /dev/lirc2\n", self.calls.read_text())
+
+    def test_quiet_receiver_keeps_alive(self):
+        with mock.patch.object(cli, "KEEPALIVE", 0.05):
+            self.stub.write_text(f"#!{sys.executable}\nimport time\ntime.sleep(0.3)\n")
+            status, body = self.request("/receive")
+        self.assertEqual(200, status)
+        self.assertTrue(body.startswith("\n"))
 
 
 if __name__ == "__main__":

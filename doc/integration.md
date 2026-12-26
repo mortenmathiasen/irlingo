@@ -93,7 +93,10 @@ journalctl -u morning-heat.service        # see what happened
 
 ## Home Assistant
 
-Home Assistant runs commands with [shell_command](https://www.home-assistant.io/integrations/shell_command/). When Home Assistant runs on the Pi with the IR LED (Home Assistant Core in a Python environment, or the container with `/dev/lirc0` and irlingo made available to it), call irlingo directly. In `configuration.yaml`:
+The simplest way is irlingo's Home Assistant integration: it adds the Pi as an
+infrared emitter and receiver, over SSH or `irlingo --serve`, and every remote
+as entities, see [A Raspberry Pi](home-assistant.md#a-raspberry-pi). Without
+the integration, Home Assistant runs commands with [shell_command](https://www.home-assistant.io/integrations/shell_command/). When Home Assistant runs on the Pi with the IR LED (Home Assistant Core in a Python environment, or the container with `/dev/lirc0` and irlingo made available to it), call irlingo directly. In `configuration.yaml`:
 
 ```yaml
 shell_command:
@@ -139,7 +142,7 @@ ssh-copy-id pi@ir-pi.local
 ssh pi@ir-pi.local irlingo -r sony/RM-ED011 -f key=KEY_POWER
 ```
 
-To restrict what the key can do, prefix it in the Pi's `~/.ssh/authorized_keys` with `command="..."` and a script that only runs irlingo with the arguments from `SSH_ORIGINAL_COMMAND` you allow.
+To restrict what the key can do, prefix it in the Pi's `~/.ssh/authorized_keys` with `command="..."` and a script that only runs irlingo with the arguments from `SSH_ORIGINAL_COMMAND` you allow. For sending raw codes and receiving, `command="irlingo --ssh"` does that already, see [Serving Home Assistant](usage.md#serving-home-assistant).
 
 ## Good practice
 

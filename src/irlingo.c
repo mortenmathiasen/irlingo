@@ -38,7 +38,7 @@ static const char *sendRawOption = 0;      // --send-raw FREQUENCY
 static int receiveOption = 0;              // --receive
 
 // Options without a short form
-enum { OPTION_RECEIVE = 256, OPTION_RECEIVER, OPTION_CARRIER, OPTION_SEND_RAW };
+enum { OPTION_RECEIVE = 256, OPTION_RECEIVER, OPTION_CARRIER, OPTION_SEND_RAW, OPTION_VERSION, OPTION_SSH };
 
 static struct option long_options[] = {/* These options don’t set a flag.
                                           We distinguish them by their indices. */
@@ -52,6 +52,8 @@ static struct option long_options[] = {/* These options don’t set a flag.
                                        {"receiver", required_argument, 0, OPTION_RECEIVER},
                                        {"carrier", required_argument, 0, OPTION_CARRIER},
                                        {"send-raw", required_argument, 0, OPTION_SEND_RAW},
+                                       {"version", no_argument, 0, OPTION_VERSION},
+                                       {"ssh", no_argument, 0, OPTION_SSH},
                                        {0, 0, 0, 0}};
 
 void printAvailableConfigFiles();
@@ -93,6 +95,7 @@ void usage() {
   printf("            --record MANUFACTURER/NAME --feature NAME=VALUES... [--receiver RECEIVER]\n");
   printf("            --identify [--receiver RECEIVER]\n");
   printf("            --share MANUFACTURER/NAME\n");
+  printf("            --serve [--port PORT]\n");
   printf("\nREMOTE is a remote name from --list, e.g. sony/RM-ED011, a file name\n");
   printf("that is unique among the remotes, e.g. RM-ED011, or a path to a JSON file.\n");
   printf("\nTRANSMITTER is where to send, default %s, or set IRLINGO_TRANSMITTER:\n", LIRC_DEVICE);
@@ -390,7 +393,7 @@ static int runHelper(int argc, char *argv[]) {
   int found = 0;
   for (int i = 1; i < argc; i++)
     if (!strcmp(argv[i], "--record") || !strcmp(argv[i], "--identify") || !strcmp(argv[i], "--share") ||
-        !strncmp(argv[i], "--record=", 9) || !strncmp(argv[i], "--share=", 8))
+        !strcmp(argv[i], "--serve") || !strncmp(argv[i], "--record=", 9) || !strncmp(argv[i], "--share=", 8))
       found = 1;
   if (!found)
     return 0;
@@ -412,6 +415,72 @@ static int runHelper(int argc, char *argv[]) {
   printf("irlingo %s needs Python 3 (sudo apt install python3): %s\n", argv[1], strerror(errno));
   free(args);
   return 1;
+}
+
+/// Whether text is a LIRC device name, /dev/lirc0 to /dev/lirc99
+static int isLircDevice(const char *text) {
+  if (strncmp(text, "/dev/lirc", 9) || !text[9])
+    return 0;
+  for (const char *p = text + 9; *p; p++)
+    if (*p < '0' || *p > '9' || p - text > 10)
+      return 0;
+  return 1;
+}
+
+/// Whether every character of text is in allowed
+static int onlyOf(const char *text, const char *allowed) { return *text && strspn(text, allowed) == strlen(text); }
+
+#define MAX_SSH_ARGS 8
+
+/// For --ssh, the forced command of an SSH key in authorized_keys: run the
+/// command the client asked for (SSH_ORIGINAL_COMMAND) only when it is
+/// irlingo --version, --send-raw or --receive, so the key can do nothing else
+/// on the Pi. Returns the exit status, or does not return.
+static int sshCommand(void) {
+  const char *original = getenv("SSH_ORIGINAL_COMMAND");
+  if (!original || strlen(original) > 16384) {
+    fprintf(stderr, "irlingo --ssh runs the command an SSH client asks for, from SSH_ORIGINAL_COMMAND\n");
+    return EXIT_FAILURE;
+  }
+  char *copy = strdup(original);
+  char *args[MAX_SSH_ARGS + 2];
+  int count = 0;
+  int allowed = 1;
+  for (char *word = strtok(copy, " \t"); word; word = strtok(NULL, " \t")) {
+    if (count == MAX_SSH_ARGS) {
+      allowed = 0;
+      break;
+    }
+    args[count++] = word;
+  }
+  args[count] = 0;
+
+  // irlingo --version | --send-raw FREQUENCY DURATIONS [--transmitter DEV] |
+  // --receive [--receiver DEV] [--carrier DEV]
+  if (count < 2 || strcmp(args[0], "irlingo"))
+    allowed = 0;
+  else if (!strcmp(args[1], "--version"))
+    allowed = allowed && count == 2;
+  else if (!strcmp(args[1], "--send-raw")) {
+    allowed = allowed && (count == 4 || count == 6) && onlyOf(args[2], "0123456789") && onlyOf(args[3], "0123456789,-");
+    if (allowed && count == 6)
+      allowed = !strcmp(args[4], "--transmitter") && isLircDevice(args[5]);
+  } else if (!strcmp(args[1], "--receive")) {
+    for (int i = 2; allowed && i < count; i += 2)
+      allowed = i + 1 < count && (!strcmp(args[i], "--receiver") || !strcmp(args[i], "--carrier")) &&
+                isLircDevice(args[i + 1]);
+  } else
+    allowed = 0;
+
+  if (!allowed) {
+    fprintf(stderr, "irlingo --ssh: not allowed: %s\n", original);
+    free(copy);
+    return EXIT_FAILURE;
+  }
+  execv("/proc/self/exe", args);
+  fprintf(stderr, "irlingo --ssh: %s\n", strerror(errno));
+  free(copy);
+  return EXIT_FAILURE;
 }
 
 /// Run the command; see usage()
@@ -472,6 +541,13 @@ int main(int argc, char *argv[]) {
       case OPTION_SEND_RAW:
         sendRawOption = optarg;
         break;
+
+      case OPTION_VERSION:
+        printf("irlingo %s\n", VERSION);
+        return EXIT_SUCCESS;
+
+      case OPTION_SSH:
+        return sshCommand();
 
       case 'f':
         if (!configfilepath) {

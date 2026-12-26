@@ -325,6 +325,30 @@ irlingo_cli_test(recorded_remote_found EXIT nonzero
   ARGS --remote acme/recorded --help
   MATCH "Features in config file .*/config/recorded_remote_found/irlingo/remotes/acme/recorded.json")
 
+irlingo_cli_test(version EXIT 0 ARGS --version MATCH "^irlingo ${PROJECT_VERSION}\n$")
+
+# --ssh, the forced command of Home Assistant's SSH key, runs only irlingo's
+# own --version, --send-raw and --receive
+if(NOT CMAKE_CROSSCOMPILING)
+  irlingo_cli_test(ssh_version EXIT 0
+    ENV "SSH_ORIGINAL_COMMAND=irlingo --version" ARGS --ssh MATCH "^irlingo ${PROJECT_VERSION}\n$")
+  irlingo_cli_test(ssh_send_raw EXIT nonzero
+    ENV "SSH_ORIGINAL_COMMAND=irlingo --send-raw 38000 9000,-4500,560 --transmitter /dev/lirc97"
+    ARGS --ssh MATCH "Cannot open /dev/lirc97")
+  irlingo_cli_test(ssh_receive EXIT nonzero
+    ENV "SSH_ORIGINAL_COMMAND=irlingo --receive --receiver /dev/lirc98 --carrier /dev/lirc99"
+    ARGS --ssh MATCH "Cannot open /dev/lirc98")
+  foreach(refused "rm -rf /" "irlingo --remote sony/RM-ED011" "irlingo --receive --receiver /etc/passwd"
+                  "irlingo --send-raw 38000 9000&ls" "irlingo --send-raw 38000 1 --transmitter /tmp/x"
+                  "irlingo --version --version" "irlingo --receive --receiver" "irlingo" "irlingo --receive --carrier /dev/lirc1x"
+                  "irlingo 1 2 3 4 5 6 7 8 9")
+    string(MAKE_C_IDENTIFIER "${refused}" id)
+    irlingo_cli_test(ssh_refuses_${id} EXIT nonzero
+      ENV "SSH_ORIGINAL_COMMAND=${refused}" ARGS --ssh MATCH "irlingo --ssh: not allowed")
+  endforeach()
+  irlingo_cli_test(ssh_without_command EXIT nonzero ARGS --ssh MATCH "from SSH_ORIGINAL_COMMAND")
+endif()
+
 # --record, --identify and --share are handed over to tools/irlingo_cli.py,
 # which runs on the build machine
 if(NOT CMAKE_CROSSCOMPILING)

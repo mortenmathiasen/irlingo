@@ -320,6 +320,37 @@ sudo irlingo --share mybrand/my_tv
 - The remote is written to `$XDG_CONFIG_HOME/irlingo/remotes/` (by default `~/.config/irlingo/remotes/`, of root with `sudo`), with its recorded codes in a `.jsonl` file next to it. irlingo looks for remotes there after `./conf/remotes/` and before the installed ones.
 - `--share` prints a link to irlingo's *Share a recorded remote* form, filled in; open it in a browser and submit it. irlingo sends nothing itself.
 
+## Serving Home Assistant
+
+A Pi with irlingo can be Home Assistant's infrared emitter and receiver, see
+[A Raspberry Pi](home-assistant.md#a-raspberry-pi). Home Assistant reaches it in
+one of two ways:
+
+- **SSH:** Home Assistant logs in with a key of its own, restricted in the Pi's
+  `~/.ssh/authorized_keys` to `command="irlingo --ssh"`. `--ssh` runs only
+  `irlingo --version`, `irlingo --send-raw` and `irlingo --receive` from
+  `SSH_ORIGINAL_COMMAND`, and refuses anything else.
+- **`--serve`:** a small HTTP server on port 8237 (`--port`, `--bind` to
+  change), for Home Assistant on the local network. Every request needs the
+  token from `/etc/irlingo/token` (`--token-file`), made and printed at the
+  first start. `GET /version`, `POST /send` with
+  `{"frequency": 38000, "timings": [...]}`, and `GET /receive`, a stream of
+  the JSON lines of `--receive`. `--transmitter` and `--receiver` choose the
+  devices. Run it as a service, announced on the network so Home Assistant
+  finds it by itself:
+
+  ```
+  sudo cp /usr/share/irlingo/service/irlingo-serve.service /etc/systemd/system/
+  sudo systemctl enable --now irlingo-serve
+  sudo cp /usr/share/irlingo/service/irlingo.avahi.service /etc/avahi/services/irlingo.service
+  sudo journalctl -u irlingo-serve   # shows the token
+  ```
+
+  The token is sent unencrypted: use `--serve` only on a network you trust,
+  else SSH.
+
+`irlingo --version` prints irlingo's version.
+
 ## Output and logging
 
 By default irlingo prints nothing when it succeeds, and only fatal errors otherwise. Log messages go to standard error, with the time, level and source line. `--verbose` shows more:

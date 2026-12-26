@@ -12,6 +12,7 @@ Assistant would make of the same presses.
   irlingo --record generic/my_heater --feature mode=HEAT,COOL --feature temperature=16-30
   irlingo --identify
   irlingo --share generic/my_tv
+  irlingo --serve
 
 The environment says where things are: IRLINGO, the irlingo command, and
 IRLINGO_DATADIR, its installed data (conf/remotes/ and identify.json).
@@ -20,12 +21,16 @@ IRLINGO_DATADIR, its installed data (conf/remotes/ and identify.json).
 from __future__ import annotations
 
 import argparse
+import hmac
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import importlib
 import json
 import os
 from pathlib import Path
 import queue
 import re
+import secrets
+import select
 from statistics import median
 import subprocess
 import sys
@@ -454,12 +459,155 @@ def share(args: argparse.Namespace) -> str:
     return url
 
 
+# --- serving
+
+
+SERVE_PORT = 8237
+TOKEN_FILE = Path("/etc/irlingo/token")
+# Seconds between empty lines on a quiet /receive stream, so both ends notice
+# a connection that is gone
+KEEPALIVE = 30
+MAX_BODY = 65536
+
+
+def serve_token(path: Path) -> str:
+    """The token clients must give, made the first time and kept in path."""
+    if path.is_file():
+        token = path.read_text(encoding="utf-8").strip()
+        if token:
+            return token
+    token = secrets.token_urlsafe(24)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as file:
+        file.write(token + "\n")
+    say(f"New token, in {path}; give it to Home Assistant when adding the Raspberry Pi:")
+    say(f"  {token}")
+    return token
+
+
+class IrlingoServer(ThreadingHTTPServer):
+    """irlingo's emitter and receiver on the local network, for Home Assistant
+    and others: GET /version, POST /send {"frequency": HZ, "timings": [...]}
+    and GET /receive, a stream of the codes received as JSON lines. Every
+    request carries the token: "Authorization: Bearer TOKEN"."""
+
+    daemon_threads = True
+
+    def __init__(self, address: tuple[str, int], token: str, args: argparse.Namespace) -> None:
+        super().__init__(address, ServeHandler)
+        self.token = token
+        self.args = args
+
+
+class ServeHandler(BaseHTTPRequestHandler):
+    server: IrlingoServer
+    server_version = "irlingo"
+
+    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+        if self.server.args.verbose:
+            super().log_message(format, *args)
+
+    def _reply(self, status: int, body: dict[str, Any] | None = None) -> None:
+        data = json.dumps(body).encode() if body is not None else b""
+        self.send_response(status)
+        if body is not None:
+            self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _authorized(self) -> bool:
+        given = self.headers.get("Authorization", "")
+        if hmac.compare_digest(given.encode(), f"Bearer {self.server.token}".encode()):
+            return True
+        self._reply(401, {"error": "a token is needed: Authorization: Bearer TOKEN"})
+        return False
+
+    def do_GET(self) -> None:  # noqa: N802
+        if not self._authorized():
+            return
+        if self.path == "/version":
+            result = subprocess.run([irlingo_command(), "--version"], capture_output=True, text=True, check=False)
+            self._reply(200, {"version": result.stdout.strip().removeprefix("irlingo ")})
+        elif self.path == "/receive":
+            self._receive()
+        else:
+            self._reply(404, {"error": f"no {self.path}"})
+
+    def do_POST(self) -> None:  # noqa: N802
+        if not self._authorized():
+            return
+        if self.path != "/send":
+            self._reply(404, {"error": f"no {self.path}"})
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= MAX_BODY:
+                raise ValueError("no body, or too long")
+            body = json.loads(self.rfile.read(length))
+            frequency = body["frequency"]
+            timings = body["timings"]
+            if not isinstance(frequency, int) or not all(isinstance(t, int) and t for t in timings) or not timings:
+                raise ValueError("frequency and timings must be whole numbers")
+        except (ValueError, KeyError, TypeError) as err:
+            self._reply(400, {"error": f"POST /send takes {{'frequency': HZ, 'timings': [...]}}: {err}"})
+            return
+        command = [irlingo_command(), "--send-raw", str(frequency), ",".join(str(t) for t in timings)]
+        if self.server.args.transmitter:
+            command += ["--transmitter", self.server.args.transmitter]
+        result = subprocess.run(command, capture_output=True, text=True, check=False)
+        if result.returncode:
+            self._reply(500, {"error": (result.stdout + result.stderr).strip()})
+        else:
+            self._reply(204)
+
+    def _receive(self) -> None:
+        """Stream the codes received until the client goes."""
+        command = [irlingo_command(), "--receive"]
+        for option in ("receiver", "carrier"):
+            if getattr(self.server.args, option):
+                command += [f"--{option}", getattr(self.server.args, option)]
+        process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        assert process.stdout is not None
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson")
+        self.end_headers()
+        try:
+            while True:
+                ready, _, _ = select.select([process.stdout], [], [], KEEPALIVE)
+                line = process.stdout.readline() if ready else "\n"
+                if not line:
+                    break  # the receiver stopped
+                self.wfile.write(line.encode())
+                self.wfile.flush()
+        except OSError:
+            pass  # the client went
+        finally:
+            process.terminate()
+            process.wait()
+            process.stdout.close()
+        self.close_connection = True
+
+
+def serve(args: argparse.Namespace) -> IrlingoServer:
+    """The server of --serve, listening, not yet serving."""
+    token = serve_token(Path(args.token_file))
+    server = IrlingoServer((args.bind, args.port), token, args)
+    say(f"irlingo serves its emitter and receiver on port {server.server_address[1]}; Ctrl+C to stop")
+    return server
+
+
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="irlingo", description=__doc__.split("\n\n")[0])
     what = p.add_mutually_exclusive_group(required=True)
     what.add_argument("--record", metavar="MANUFACTURER/NAME", help="record a remote")
     what.add_argument("--identify", action="store_true", help="find the remotes sending a key's code")
     what.add_argument("--share", metavar="MANUFACTURER/NAME", help="print the link to share a recorded remote")
+    what.add_argument("--serve", action="store_true", help="serve the emitter and receiver on the local network")
+    p.add_argument("--port", type=int, default=SERVE_PORT, help="the port --serve listens on")
+    p.add_argument("--bind", default="", help="the address --serve listens on, default every one")
+    p.add_argument("--token-file", default=str(TOKEN_FILE), help="where --serve keeps its token")
     p.add_argument("--feature", "-f", action="append", metavar="NAME=VALUES", help="keys or settings to record")
     p.add_argument("--type", choices=TYPES, help="the type of device the remote controls")
     p.add_argument("--description", help="the remote's description")
@@ -483,6 +631,10 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.identify:
             return identify(args)
+        if args.serve:
+            with serve(args) as server:
+                server.serve_forever()
+            return 0
         share(args)
         return 0
     except CliError as err:

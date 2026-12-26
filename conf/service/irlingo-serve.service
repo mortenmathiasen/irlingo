@@ -1,0 +1,16 @@
+# irlingo's emitter and receiver on the local network, for Home Assistant:
+#   sudo cp /usr/share/irlingo/service/irlingo-serve.service /etc/systemd/system/
+#   sudo systemctl enable --now irlingo-serve
+# The token is made at the first start, in /etc/irlingo/token.
+[Unit]
+Description=irlingo infrared emitter and receiver for Home Assistant
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/irlingo --serve
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

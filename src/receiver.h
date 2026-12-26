@@ -19,23 +19,23 @@
 /// @addtogroup linux
 /// @{
 
-/// Silence that ends a transmission, in microseconds
+// Silence that ends a transmission, in microseconds
 #define IR_IDLE_US 40000
 
-/// Most marks and spaces kept of a transmission; later ones are dropped
+// Most marks and spaces kept of a transmission; later ones are dropped
 #define IR_MAX_TIMINGS 2048
 
-/// Most carrier cycles kept of a transmission, the first ones
+// Most carrier cycles kept of a transmission, the first ones
 #define IR_MAX_CYCLES 4096
 
 /// A carrier cycle is a pulse and the space after it shorter than this (µs),
-/// i.e. a carrier above 10 kHz, as irlingo's ESP32 firmware counts them
+// i.e. a carrier above 10 kHz, as irlingo's ESP32 firmware counts them
 #define IR_MAX_CYCLE_US 100
 
-/// Fewest carrier cycles that make a measurement
+// Fewest carrier cycles that make a measurement
 #define IR_MIN_CYCLES 20
 
-/// Most receivers read at the same time
+// Most receivers read at the same time
 #define IR_MAX_RECEIVERS 8
 
 /// What one device received up to a silence
@@ -109,6 +109,8 @@ size_t irFindReceivers(const char *prefix, char paths[][64], size_t max);
 /// @param count     the number of devices
 /// @param carrier   the index of the learning receiver, or -1 to recognise it
 ///                  by what it receives
+/// @param callback  called with every code received
+/// @param context   passed to the callback
 /// @return 0, or 1 on a read error (logged)
 int irReceive(const int *fds, const char *const *names, size_t count, int carrier, irReceivedCallback callback,
               void *context);

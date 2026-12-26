@@ -6,7 +6,9 @@
       "no_infrared_receivers": "No infrared receiver found. Set up an integration that provides one first, e.g. an ESPHome device with an IR receiver.",
       "no_code": "No key code was received within {seconds} seconds. Point the remote at the receiver, close by, and try again.",
       "no_match": "No irlingo remote sends this code. Record the remote instead: add a remote again and choose Record a remote.",
-      "cannot_derive": "The keys recorded make no remote: {error}. Record them again, pressing each key once, briefly, close to the receiver."
+      "cannot_derive": "The keys recorded make no remote: {error}. Record them again, pressing each key once, briefly, close to the receiver.",
+      "already_configured": "This Raspberry Pi is added already.",
+      "pi_reconfigure": "A Raspberry Pi cannot be changed here: delete it and add it again."
     },
     "error": {
       "cannot_load": "This remote cannot be loaded.",
@@ -19,7 +21,8 @@
       "invalid_frequency": "Give the frequency in Hz, e.g. 38000.",
       "invalid_settings": "Choose a mode, and a lowest temperature not above the highest (at most 60 temperatures).",
       "no_setting_code": "Nothing received yet: set the remote to the state, aimed at the receiver, then select Next.",
-      "other_length": "This code's length differs from the first one's ({received} durations): it may have been received in part. Set the remote again, or select Next to keep it."
+      "other_length": "This code's length differs from the first one's ({received} durations): it may have been received in part. Set the remote again, or select Next to keep it.",
+      "pi_cannot_connect": "irlingo on the Pi did not answer."
     },
     "progress": {
       "press_key": "Point the remote at the receiver {receiver} and briefly press a key. Waiting {seconds} seconds.",
@@ -31,12 +34,13 @@
     "step": {
       "user": {
         "title": "Add a remote",
-        "description": "Choose the manufacturer of the device you want to control, or first filter the remotes by type of device. With an infrared receiver, irlingo can also find the remote from a key you press, or record a remote it does not have.",
+        "description": "Choose the manufacturer of the device you want to control, or first filter the remotes by type of device. With an infrared receiver, irlingo can also find the remote from a key you press, or record a remote it does not have. A Raspberry Pi with irlingo can be added as an infrared emitter and receiver too.",
         "menu_options": {
           "manufacturer": "Choose the manufacturer",
           "device_type": "Filter by type of device",
           "identify": "Find the remote with an infrared receiver",
-          "record": "Record a remote with an infrared receiver"
+          "record": "Record a remote with an infrared receiver",
+          "raspberry_pi": "Add a Raspberry Pi as infrared emitter and receiver"
         }
       },
       "device_type": {
@@ -207,8 +211,53 @@
         "title": "Set the remote: {number} of {total}",
         "description": "Set the remote to **{state}** (changed: {changed}), aimed at the receiver, then select **Next**. The code received last counts, so pressing a button more than once is fine.",
         "submit": "Next"
+      },
+      "no_emitter": {
+        "title": "Add a Raspberry Pi",
+        "description": "Home Assistant has no infrared emitter yet. Add a Raspberry Pi with irlingo as one, or first set up another integration that provides one, e.g. an ESPHome device with an IR transmitter or a Broadlink remote.",
+        "menu_options": {
+          "raspberry_pi": "Add a Raspberry Pi as infrared emitter and receiver"
+        }
+      },
+      "raspberry_pi": {
+        "title": "Add a Raspberry Pi",
+        "description": "A Raspberry Pi with irlingo 4.0 or newer and its kernel IR drivers becomes an infrared emitter and receiver, for every remote and for recording. Home Assistant reaches it over SSH, or through irlingo --serve on the Pi, which Home Assistant can also find by itself.",
+        "menu_options": {
+          "pi_ssh": "Over SSH",
+          "pi_serve": "Through irlingo --serve"
+        }
+      },
+      "pi_ssh": {
+        "title": "Raspberry Pi over SSH",
+        "description": "The Pi's address and the user Home Assistant logs in as. That user needs access to the IR devices: sudo usermod -aG video USER on the Pi.",
+        "data": {
+          "host": "Host name or IP address",
+          "username": "User",
+          "port": "SSH port"
+        }
+      },
+      "pi_ssh_key": {
+        "title": "Allow Home Assistant on the Pi",
+        "description": "Add this line to /home/{username}/.ssh/authorized_keys on {host}. It lets Home Assistant's new key run only irlingo's send and receive commands on the Pi.\n\n```\n{authorized_key}\n```\n\nThen select Submit to connect. {error}"
+      },
+      "pi_serve": {
+        "title": "Raspberry Pi with irlingo --serve",
+        "description": "The Pi's address, and the token irlingo --serve printed at its first start; it is also in /etc/irlingo/token on the Pi. {error}",
+        "data": {
+          "host": "Host name or IP address",
+          "port": "Port",
+          "token": "Token"
+        }
+      },
+      "pi_serve_token": {
+        "title": "Raspberry Pi {name}",
+        "description": "irlingo --serve runs on {host}. Give its token: irlingo printed it at its first start, and it is in /etc/irlingo/token on the Pi. {error}",
+        "data": {
+          "token": "Token"
+        }
       }
-    }
+    },
+    "flow_title": "{name}"
   },
   "options": {
     "abort": {
@@ -523,6 +572,14 @@
     "remote": {
       "remote": {
         "name": "Remote"
+      }
+    },
+    "infrared": {
+      "emitter": {
+        "name": "IR emitter"
+      },
+      "receiver": {
+        "name": "IR receiver"
       }
     }
   },

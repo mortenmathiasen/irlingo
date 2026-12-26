@@ -4,7 +4,9 @@ Each config entry is one remote (e.g. a TV or an air conditioner) sent through
 one of Home Assistant's infrared emitters (ESPHome, Broadlink, ...). Air
 conditioners become climate entities; remotes with keys get buttons and a
 remote entity for remote.send_command. The irlingo.dashboard_card action
-gives a dashboard card for a remote.
+gives a dashboard card for a remote. A config entry may instead be a Raspberry
+Pi with irlingo, which becomes an infrared emitter and receiver
+(raspberry_pi.py, infrared.py).
 """
 
 from __future__ import annotations
@@ -15,14 +17,26 @@ import logging
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryError
+from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv, issue_registry as ir
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
 from .const import CONF_INFRARED_EMITTER_ENTITY_ID, CONF_REMOTE, DOMAIN
 from .device import IrlingoDevice, climate_mapping
 from .encoder import EncodeError
 from .improve import ImproveError, alternatives, improve as improve_remote, improve_settings
+from .infrared import PiDevice
+from .raspberry_pi import (
+    CONF_HOST_KEY,
+    CONF_PI,
+    CONF_TRANSPORT,
+    SSH,
+    PiError,
+    PiTransport,
+    ServeTransport,
+    SshTransport,
+)
 from .record import RecordError, is_settings, parse_captures, parse_settings
 from .released import find_released
 from .remotes import (
@@ -66,8 +80,33 @@ def platforms_for(device: IrlingoDevice) -> list[Platform]:
     return platforms
 
 
+def pi_transport(hass: HomeAssistant, data: dict) -> PiTransport:
+    """How to reach irlingo on a Raspberry Pi."""
+    if data[CONF_TRANSPORT] == SSH:
+        return SshTransport(data)
+    return ServeTransport(data, async_get_clientsession(hass))
+
+
+async def _async_setup_pi(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Set up a Raspberry Pi's emitter and receiver."""
+    transport = pi_transport(hass, entry.data[CONF_PI])
+    try:
+        version = await transport.version()
+    except PiError as err:
+        await transport.close()
+        raise ConfigEntryNotReady(str(err)) from err
+    if isinstance(transport, SshTransport) and transport.host_key and not entry.data[CONF_PI].get(CONF_HOST_KEY):
+        pi = entry.data[CONF_PI] | {CONF_HOST_KEY: transport.host_key}
+        hass.config_entries.async_update_entry(entry, data=entry.data | {CONF_PI: pi})
+    entry.runtime_data = PiDevice(transport, version)
+    await hass.config_entries.async_forward_entry_setups(entry, [Platform.INFRARED])
+    return True
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: IrlingoConfigEntry) -> bool:
-    """Set up a remote."""
+    """Set up a remote, or a Raspberry Pi."""
+    if CONF_PI in entry.data:
+        return await _async_setup_pi(hass, entry)
     try:
         remote = await hass.async_add_executor_job(load_remote, entry.data[CONF_REMOTE])
     except EncodeError as err:
@@ -150,5 +189,10 @@ def _released(name: str) -> tuple[str, dict[str, str]] | None:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: IrlingoConfigEntry) -> bool:
-    """Unload a remote."""
+    """Unload a remote, or a Raspberry Pi."""
+    if CONF_PI in entry.data:
+        unloaded = await hass.config_entries.async_unload_platforms(entry, [Platform.INFRARED])
+        if unloaded:
+            await entry.runtime_data.transport.close()
+        return unloaded
     return await hass.config_entries.async_unload_platforms(entry, platforms_for(entry.runtime_data))

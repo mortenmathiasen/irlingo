@@ -1,0 +1,11 @@
+<?xml version="1.0" standalone='no'?>
+<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+<!-- Announces irlingo --serve, so Home Assistant finds the Raspberry Pi by itself:
+       sudo cp /usr/share/irlingo/service/irlingo.avahi.service /etc/avahi/services/irlingo.service -->
+<service-group>
+  <name replace-wildcards="yes">irlingo on %h</name>
+  <service>
+    <type>_irlingo._tcp</type>
+    <port>8237</port>
+  </service>
+</service-group>

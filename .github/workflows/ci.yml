@@ -115,7 +115,6 @@ jobs:
           -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-rpi-${{ matrix.toolchain }}.cmake
           -DCMAKE_BUILD_TYPE=Release
           -DCMAKE_INSTALL_PREFIX=/usr
-         
           -DIRLINGO_STATIC=ON
           -DIRLINGO_REMOTES=all
           -DIRLINGO_PACKAGE_ARCH=${{ matrix.arch }}
@@ -228,7 +227,7 @@ jobs:
         run: |
           pip install "pytest-homeassistant-custom-component==$PHCC_VERSION" "ruff==$RUFF_VERSION"
           components=$(python -c "import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent / 'components')")
-          pip install $(python -c "import json, sys; print(' '.join(r for f in sys.argv[1:] for r in json.load(open(f))['requirements']))" "$components/infrared/manifest.json" "$components/bluetooth/manifest.json")
+          pip install $(python -c "import json, sys; print(' '.join(r for f in sys.argv[1:] for r in json.load(open(f))['requirements']))" "$components/infrared/manifest.json" "$components/bluetooth/manifest.json" custom_components/irlingo/manifest.json)
 
       - name: Lint
         run: |

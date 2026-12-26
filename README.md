@@ -31,7 +31,7 @@ Something with an IR LED has to be within sight of the device, usually in the sa
 |----------|------------|-------|---------|----------|
 | **A microcontroller with ESPHome** | A board for a few euros with an IR LED, on Wi-Fi, placed anywhere with a USB supply: an ESP32 or ESP8266 (both tested), an ESP32-S2, -S3, -C2, -C3, -C5, -C6, -C61, -H2 or -P4, or an RP2040, see [Supported chips](doc/esphome.md#supported-chips) and [Connecting an IR LED](doc/hardware.md#common-microcontrollers).<br>**No soldering:** a cheap Tuya Wi-Fi IR blaster ("AI Universal remote", "Smart IR", BK7231N) has its IR LEDs and USB supply in a finished case, and is flashed with ESPHome over Wi-Fi, see [A Tuya IR blaster as emitter](doc/tuya-ir-blaster.md). | yes | yes, with an IR receiver module (built into the Tuya IR blaster), see [Recording a remote](doc/recording.md) | ESPHome, Home Assistant, openHAB |
 | **A Raspberry Pi** | An IR LED on a GPIO pin, sent by the kernel's IR transmitter, see [Connecting an IR LED](doc/hardware.md#raspberry-pi); or a Pi that is already near the device.<br>**No soldering:** the [ANAVI Infrared pHAT](https://anavi.technology/) plugs onto the Pi's header with its IR LEDs, on GPIO 17 as irlingo expects, and an IR receiver for recording, see [Connecting an IR LED](doc/hardware.md#parts). | yes | yes, with an IR receiver and `irlingo --record`, and the carrier too with a TSMP receiver, see [Recording on a Raspberry Pi](doc/recording.md#path-2-raspberry-pi) | the irlingo CLI |
-| **An emitter Home Assistant already has** | E.g. a Broadlink: Home Assistant sends through it, with no new hardware. | yes | no: a Broadlink learns codes only for itself, not for irlingo | Home Assistant |
+| **An emitter Home Assistant already has** | E.g. a Broadlink: Home Assistant sends through it, with no new hardware, see [Other emitters](doc/home-assistant.md#other-emitters). | yes | no: a Broadlink learns codes only for itself, not for irlingo | Home Assistant |
 
 ### 2. Software
 
@@ -51,10 +51,12 @@ Something with an IR LED has to be within sight of the device, usually in the sa
    sudo apt install ./irlingo_3.15.2_aarch64.deb
    ```
 
-3. **Enable the kernel IR transmitter** for the GPIO pin of the LED and reboot:
+3. **Enable the kernel IR transmitter** for the GPIO pin of the LED, and for recording the kernel IR receiver for each receiver's pin (e.g. a VS1838B on GPIO 18 and a TSMP on GPIO 27), then reboot:
 
    ```
    echo 'dtoverlay=gpio-ir-tx,gpio_pin=17' | sudo tee -a /boot/firmware/config.txt
+   echo 'dtoverlay=gpio-ir,gpio_pin=18' | sudo tee -a /boot/firmware/config.txt   # IR receiver, optional
+   echo 'dtoverlay=gpio-ir,gpio_pin=27' | sudo tee -a /boot/firmware/config.txt   # TSMP receiver, optional
    sudo reboot
    ```
 

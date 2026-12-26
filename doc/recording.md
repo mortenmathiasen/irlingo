@@ -289,8 +289,9 @@ marks and spaces as you press a key at the receiver, with
 ### Record the keys
 
 First check whether irlingo knows the remote: `sudo irlingo --identify`,
-then press a key. It lists the remotes sending that code, best first; try
-one with `irlingo --remote`.
+then press different keys, a few seconds apart. It lists the remotes that
+sent every key so far, best first, fewer with each key; try one with
+`irlingo --remote`.
 
 Otherwise record it. Point the remote at the receiver from 10 to 30 cm, and
 name the keys to record with `--feature key=`:
@@ -664,7 +665,7 @@ The duty cycle from the TSMP receiver is an estimate: its output does not follow
 
 - **Code length:** the [TSOP receiver](#tsop-receiver) has 320 of the classic ESP32's 512 receive symbols, enough for codes of about 600 marks and spaces. An ESP32-S3 has more.
 - **Toggle bits** (RC5, RC6): the two presses differ, so they are never accepted. ir2irlingo cannot derive such remotes either.
-- **One code per press:** a remote that sends different codes in one press (e.g. a code and then a different repeat code) is recorded by its first code. Short NEC repeat codes are ignored.
+- **One code per press:** a remote that sends different codes in one press (e.g. a code and then a different repeat code) is recorded by its first code. Short NEC repeat codes are ignored. A Sony remote sends its code at least three times, and Sony devices act on it only when it comes more than once: Home Assistant and `irlingo --record` keep three, however long the key was held.
 - **Carrier:** the [TSMP receiver](#tsmp-receiver) covers 20 to 60 kHz (TSMP58000) or 30 to 60 kHz (TSMP98000). Without a TSMP receiver, the captures have no frequency and ir2irlingo assumes 38 kHz.
 
 ### Troubleshooting

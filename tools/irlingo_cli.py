@@ -390,7 +390,10 @@ def key_name(path: Path, number: int) -> str:
 
 
 def identify(args: argparse.Namespace, receiver: Receiver | None = None) -> int:
-    """Name the remotes sending each code received, best first."""
+    """Name the remotes that sent every key pressed so far, as Home
+    Assistant's Find the remote does: each new key narrows them down, a
+    held or repeated key changes nothing, and a key none of them sends
+    starts again."""
     _, identify_module, _ = integration()
     directories = remote_directories()
     if not directories:
@@ -402,6 +405,9 @@ def identify(args: argparse.Namespace, receiver: Receiver | None = None) -> int:
         receiver = Receiver(args.receiver, args.carrier)
     say("Press a key on the remote, Ctrl+C to stop")
     found_any = False
+    # the remotes that sent every key pressed, with the names of those keys
+    candidates: dict[str, list[str]] | None = None
+    last: list[tuple[str, int | None]] = []
     try:
         since = time.monotonic()
         while True:
@@ -416,13 +422,28 @@ def identify(args: argparse.Namespace, receiver: Receiver | None = None) -> int:
                 say(f"No remote sends this code{carrier}, {len(code['timings'])} marks and spaces")
                 continue
             found_any = True
-            say(f"Sent by{carrier}:")
-            for name, number in matches[: args.limit]:
+            if matches == last:
+                continue  # the same key again
+            last = matches
+            keys: dict[str, list[str]] = {}
+            for name, number in matches:
+                known = keys.setdefault(name, list((candidates or {}).get(name, [])))
                 path = next((d / f"{name}.json" for d in directories if (d / f"{name}.json").is_file()), None)
-                key = f"  {key_name(path, number)}" if number is not None and path else ""
-                say(f"  {name}{key}")
-            if len(matches) > args.limit:
-                say(f"  and {len(matches) - args.limit} more")
+                key = key_name(path, number) if number is not None and path else None
+                if key is not None and key not in known:
+                    known.append(key)
+            narrowed = candidates is not None and any(name in candidates for name in keys)
+            if candidates is not None and not narrowed:
+                found = f"{len(candidates)} remote{'s' if len(candidates) != 1 else ''}"
+                say(f"None of the {found} found so far sends this code; starting again")
+            if narrowed:
+                keys = {name: value for name, value in keys.items() if name in candidates}
+            candidates = keys
+            say(f"{len(candidates)} remote{'s' if len(candidates) != 1 else ''} sent every key so far{carrier}:")
+            for name, names in list(candidates.items())[: args.limit]:
+                say(f"  {name}" + (f"  {', '.join(names)}" if names else ""))
+            if len(candidates) > args.limit:
+                say(f"  and {len(candidates) - args.limit} more; press another key to narrow them down")
     finally:
         if own:
             receiver.close()

@@ -335,6 +335,13 @@ different codes, irlingo asks for a third:
   dropped;
 - a third code: the key is recorded again.
 
+A Sony remote sends each code at least three times, 45 ms apart, and Sony
+devices act on a code only when it comes more than once: such a key is
+recorded with three, and the button sends three, however long the key was
+held. Other remotes repeat a held key's code later, or send a short repeat
+code, and are recorded with the code once. Remotes recorded before 4.0 send
+a Sony code once: record them again if the device does not react.
+
 Any keys make a remote, even keys of different remotes, or codes of no known
 protocol: keys whose codes ir2irlingo cannot explain by their features are
 kept as recorded, as with its `--fallback`. Each key is checked to send its

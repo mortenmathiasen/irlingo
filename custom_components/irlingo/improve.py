@@ -26,9 +26,7 @@ from typing import Any
 
 from .const import MODE_GUESSES
 from .encoder import EncodeError, Remote
-from .identify import first_frame
 from .record import (
-    CODE_GAP,
     DUTYCYCLE,
     FREQUENCY,
     SETTINGS,
@@ -36,6 +34,7 @@ from .record import (
     SettingsRecording,
     _ir2irlingo,
     describe,
+    received_code,
     received_settings,
     same_code,
 )
@@ -97,7 +96,7 @@ def improved_remote(header: str) -> str | None:
 def key_code(remote: Remote, key: str, toggled: bool = False) -> list[int] | None:
     """The durations of a key's code as a receiver gets them, or None."""
     try:
-        return first_frame(remote.timings(remote.encode({"key": key}, toggled)), CODE_GAP)
+        return received_code(remote.timings(remote.encode({"key": key}, toggled)))
     except EncodeError:
         return None
 

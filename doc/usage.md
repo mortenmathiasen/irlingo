@@ -315,7 +315,7 @@ sudo irlingo --record mybrand/heat_pump --feature mode=HEAT,COOL --feature tempe
 sudo irlingo --share mybrand/my_tv
 ```
 
-- `--identify` lists, for every key you press, the remotes that send its code, best first, until Ctrl+C.
+- `--identify` lists the remotes that sent every key pressed so far, best first, until Ctrl+C, as Home Assistant's *Find the remote* does: press different keys, and each narrows the list down. A key pressed again changes nothing; a key none of them sends starts again. Remotes of brands that have kept their codes for decades, such as Sony's TVs, stay many: any of them works.
 - `--record` asks for each key twice, or for each state of a remote that sends all its settings at once (every feature at its first value, then each other value on its own), and makes the remote as Home Assistant's *Record a remote* does. `--feature` gives the values separated by commas, and whole-number ranges such as `16-30`. `--type` is the kind of device (`tv`, `audio`, `climate`, ...; `climate` when there is a `temperature`, else `other`), `--frequency` the carrier when no TSMP receiver measures it, `--replace` records a remote again.
 - The remote is written to `$XDG_CONFIG_HOME/irlingo/remotes/` (by default `~/.config/irlingo/remotes/`, of root with `sudo`), with its recorded codes in a `.jsonl` file next to it. irlingo looks for remotes there after `./conf/remotes/` and before the installed ones.
 - `--share` prints a link to irlingo's *Share a recorded remote* form, filled in; open it in a browser and submit it. irlingo sends nothing itself.

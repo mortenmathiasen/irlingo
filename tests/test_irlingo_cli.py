@@ -258,7 +258,7 @@ class TestIdentify(Environment):
         with mock.patch.dict(os.environ, {"IRLINGO_DATADIR": str(ROOT / "tests" / "fixtures")}):
             self.assertEqual(0, cli.identify(args("--identify"), receiver))
         output = self.out.getvalue()
-        self.assertIn("Sent by (carrier 38000 Hz):\n  acme/tv  KEY_MUTE", output)
+        self.assertIn("1 remote sent every key so far (carrier 38000 Hz):\n  acme/tv  KEY_MUTE", output)
         self.assertIn("No remote sends this code (carrier 38000 Hz), 67 marks and spaces", output)
 
     def test_nothing_found(self):
@@ -270,7 +270,22 @@ class TestIdentify(Environment):
             cli.record_remote(args("--record", f"acme/{name}", "-f", "key=K"), FakeReceiver([nec(1), nec(1)]))
         self.out.truncate(0)
         self.assertEqual(0, cli.identify(args("--identify", "--limit", "2"), FakeReceiver([nec(1)])))
-        self.assertIn("and 1 more", self.out.getvalue())
+        self.assertIn("and 1 more; press another key", self.out.getvalue())
+
+    def test_narrowed_down(self):
+        # acme/a and acme/b send K1, only acme/b sends K2 too
+        cli.record_remote(args("--record", "acme/a", "-f", "key=K1"), FakeReceiver([nec(1), nec(1)]))
+        cli.record_remote(args("--record", "acme/b", "-f", "key=K1,K2"), FakeReceiver([nec(1), nec(1), nec(2), nec(2)]))
+        cli.record_remote(args("--record", "acme/c", "-f", "key=K3"), FakeReceiver([nec(3), nec(3)]))
+        self.out.truncate(0)
+        self.out.seek(0)
+        codes = [nec(1), nec(1), nec(1), nec(2), nec(3)]
+        self.assertEqual(0, cli.identify(args("--identify"), FakeReceiver(codes)))
+        output = self.out.getvalue()
+        self.assertEqual(1, output.count("2 remotes sent every key so far"))  # the repeats change nothing
+        self.assertIn("1 remote sent every key so far:\n  acme/b  K1, K2", output)
+        self.assertIn("None of the 1 remote found so far sends this code; starting again", output)
+        self.assertIn("1 remote sent every key so far:\n  acme/c  K3", output)
 
     def test_no_remotes(self):
         with (

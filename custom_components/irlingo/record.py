@@ -36,11 +36,13 @@ class RecordError(Exception):
     """The codes recorded make no remote."""
 
 
-# Sony remotes send a key's code at least three times, 45 ms apart, and Sony
-# devices act on a code only when it comes more than once: a code whose
-# frame comes again after a gap shorter than this (µs) keeps REPEATS frames.
-# Other remotes repeat later (RC5 every 114 ms) or send a different, short
-# repeat code (NEC) while a key is held, and keep their first frame.
+# Sony remotes send a key's code again every 45 ms while it is held, and
+# Sony devices act on a code only when it comes more than once (a quick tap
+# may send it once or twice): a code whose frame comes again after a gap
+# shorter than this (µs) is kept as REPEATS frames, as the remotes' LIRC
+# files send it. Other remotes repeat later (RC5 every 114 ms) or send a
+# different, short repeat code (NEC) while a key is held, and keep their
+# first frame.
 REPEAT_GAP = 40000
 REPEATS = 3
 
@@ -82,13 +84,37 @@ def received_code(timings: Sequence[int]) -> list[int] | None:
     start = next((i for i, (frame, _) in enumerate(frames) if frame == durations), None)
     if start is None:
         return durations
-    code = list(durations)
-    for i in range(start + 1, min(start + REPEATS, len(frames))):
-        gap = frames[i - 1][1]
-        if gap >= REPEAT_GAP or not same_code(frames[i][0], durations):
-            break
-        code += [gap, *frames[i][0]]
-    return code if len(code) == REPEATS * (len(durations) + 1) - 1 else durations
+    if start + 1 >= len(frames):
+        return durations
+    gap = frames[start][1]
+    if gap >= REPEAT_GAP or not _alike(frames[start + 1][0], durations):
+        return durations
+    return repeated(durations, REPEATS, gap)
+
+
+def _alike(first: Sequence[int], second: Sequence[int]) -> bool:
+    """Whether two frames of one press are the same code, a receiver's
+    glitch in a duration or two aside."""
+    if len(first) != len(second):
+        return False
+    agree = sum(abs(a - b) <= SAME_CODE * max(a, b) for a, b in zip(first, second, strict=True))
+    return agree >= 0.9 * len(first)
+
+
+def repeated(frame: Sequence[int], count: int, gap: int) -> list[int]:
+    """A frame sent count times, with gap (µs) between them."""
+    return ([*frame, gap] * count)[:-1]
+
+
+def same_key(first: Sequence[int], second: Sequence[int]) -> bool:
+    """Whether two received codes are of the same key: the same frame, sent
+    once or repeated (a quick tap on a Sony remote may send it only once)."""
+    return same_code(split_repeats(first)[0], split_repeats(second)[0])
+
+
+def fuller(first: Sequence[int], second: Sequence[int]) -> list[int]:
+    """Of two codes of the same key, the one with its repeats, if any."""
+    return list(second if split_repeats(second)[1] > split_repeats(first)[1] else first)
 
 
 def split_repeats(durations: Sequence[int]) -> tuple[list[int], int, int]:
@@ -349,8 +375,14 @@ def derive_remote(
     ir2irlingo = _ir2irlingo()
     # Codes sent several times (Sony) are derived from their first frame, then
     # repeated as often as each key's code was
-    split = [split_repeats(durations) for _, durations in codes]
-    split_toggles = {key: split_repeats(durations) for key, durations in (toggles or {}).items()}
+    split = _like_repeated([split_repeats(durations) for _, durations in codes])
+    split_toggles = dict(
+        zip(
+            (toggles or {}).keys(),
+            _like_repeated([split_repeats(durations) for durations in (toggles or {}).values()], split),
+            strict=True,
+        )
+    )
     captures = [
         {"features": {"key": key}, "durations": frame, "frequency": frequency, "where": key}
         for (key, _), (frame, _, _) in zip(codes, split, strict=True)
@@ -384,6 +416,26 @@ def derive_remote(
     ordered: dict[str, Any] = {"description": remote.pop("description"), "types": types}
     ordered.update(remote)
     return ir2irlingo.to_json(ordered) + "\n"
+
+
+def _like_repeated(
+    split: list[tuple[list[int], int, int]], others: Sequence[tuple[list[int], int, int]] = ()
+) -> list[tuple[list[int], int, int]]:
+    """The codes, those received once that are like a repeated one (as long,
+    the same first mark: a quick tap on the same remote) repeated as it is."""
+    repeating = [(frame, count, gap) for frame, count, gap in [*split, *others] if count > 1]
+    result = []
+    for frame, count, gap in split:
+        like = next(
+            (
+                (c, g)
+                for f, c, g in repeating
+                if count == 1 and len(f) == len(frame) and abs(f[0] - frame[0]) <= SAME_CODE * max(f[0], frame[0])
+            ),
+            None,
+        )
+        result.append((frame, *like) if like else (frame, count, gap))
+    return result
 
 
 # Gaps between a code's frames within this of each other share a symbol

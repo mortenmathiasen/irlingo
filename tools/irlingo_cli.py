@@ -21,6 +21,7 @@ IRLINGO_DATADIR, its installed data (conf/remotes/ and identify.json).
 from __future__ import annotations
 
 import argparse
+from collections.abc import Sequence
 import hmac
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import importlib
@@ -223,12 +224,17 @@ def say(text: str) -> None:
 
 
 def record_key(
-    receiver: Receiver, record: types.ModuleType, carrier: Carrier, key: str
+    receiver: Receiver,
+    record: types.ModuleType,
+    carrier: Carrier,
+    key: str,
+    recorded: Sequence[tuple[str, Sequence[int]]] = (),
 ) -> tuple[list[int], list[int] | None]:
     """A key's code from two presses that agree, as Home Assistant records
     it: when they differ, a third press tells a remote with a toggle bit
     (the same as the first: the two codes it sends in turn) from a press
-    received in part (the same as the second)."""
+    received in part (the same as the second). A first press of a key
+    already recorded is not taken: e.g. the last key pressed once too often."""
     presses: list[list[int]] = []
     since = time.monotonic()
     while True:
@@ -237,20 +243,25 @@ def record_key(
         durations = record.received_code(code["timings"])
         if durations is None:
             continue  # a repeat code or a stray pulse
+        if not presses:
+            earlier = next((name for name, done in recorded if record.same_key(done, durations)), None)
+            if earlier is not None:
+                say(f"  that was {earlier}, recorded already: press {key}")
+                continue
         carrier.add(code)
         presses.append(durations)
         if len(presses) == 1:
             say(f"  and {key} once more")
             continue
         if len(presses) == 2:
-            if record.same_code(presses[0], presses[1]):
-                return presses[0], None
+            if record.same_key(presses[0], presses[1]):
+                return record.fuller(presses[0], presses[1]), None
             say(f"  the two presses differ: {key} a third time")
             continue
-        if record.same_code(presses[2], presses[0]) and not record.same_code(presses[2], presses[1]):
-            return presses[0], presses[1]
-        if record.same_code(presses[2], presses[1]):
-            return presses[1], None
+        if record.same_key(presses[2], presses[0]) and not record.same_key(presses[2], presses[1]):
+            return record.fuller(presses[0], presses[2]), presses[1]
+        if record.same_key(presses[2], presses[1]):
+            return record.fuller(presses[1], presses[2]), None
         presses = []
         say(f"  three different codes: press {key} again, twice")
 
@@ -303,7 +314,7 @@ def record_remote(args: argparse.Namespace, receiver: Receiver | None = None) ->
             values = features[0][1]
             for number, key in enumerate(values, 1):
                 say(f"Press {key} ({number} of {len(values)})")
-                code, toggled = record_key(receiver, record, carrier, key)
+                code, toggled = record_key(receiver, record, carrier, key, codes)
                 codes.append((key, code))
                 if toggled is not None:
                     toggles[key] = toggled

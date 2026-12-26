@@ -182,6 +182,39 @@ class TestRecordKeys(Environment):
         path = cli.record_remote(args("--record", "x/part", "-f", "key=A"), receiver)
         self.assertTrue(path.is_file())
 
+    def test_sony_taps_and_holds(self):
+        """A Sony remote sends a quick tap once or twice, a longer press three
+        times or more: the presses agree, and every key is sent three times."""
+
+        def sony(command, frames):
+            frame = [2400, -600]
+            for bit in range(12):
+                frame += [1200 if (command >> bit) & 1 else 600, -600]
+            code = []
+            for _ in range(frames):
+                code += frame[:-1] + [-25000]
+            return code[:-1]
+
+        receiver = FakeReceiver(
+            [sony(0x90, 1), sony(0x90, 4), sony(0x91, 2), sony(0x91, 1), sony(0x92, 1), sony(0x92, 1)]
+        )
+        path = cli.record_remote(args("--record", "sony/tv", "-f", "key=A,B,C"), receiver)
+        self.assertNotIn("differ", self.out.getvalue())
+        remote = cli.integration()[0]
+        encoder = sys.modules["irlingo_ha.encoder"]
+        made = encoder.Remote(json.loads(path.read_text()), "sony/tv")
+        for key in "ABC":
+            self.assertEqual(77, len(made.timings(made.encode({"key": key}))), key)
+        self.assertIsNotNone(remote)
+
+    def test_extra_press_of_the_last_key(self):
+        """The last key pressed once too often does not become the next key."""
+        receiver = FakeReceiver([nec(1), nec(1), nec(1), nec(2), nec(2)])
+        path = cli.record_remote(args("--record", "x/extra", "-f", "key=A,B"), receiver)
+        self.assertIn("that was A, recorded already: press B", self.out.getvalue())
+        keys = json.loads(path.read_text())["features"]["key"]
+        self.assertNotEqual(keys["A"], keys["B"])
+
     def test_receiver_stops(self):
         with self.assertRaisesRegex(cli.CliError, "receiver stopped"):
             cli.record_remote(args("--record", "x/z", "-f", "key=A,B"), FakeReceiver([nec(1), nec(1)]))

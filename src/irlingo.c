@@ -42,51 +42,27 @@ static struct option long_options[] = {/* These options don’t set a flag.
 
 void printAvailableConfigFiles();
 
-#ifdef HAVE_LINUX_LIRC_H
 #define TRANSMITTER_HELP "the LIRC device of the kernel IR driver, e.g. /dev/lirc1"
-#else
-#define TRANSMITTER_HELP "the Broadcom GPIO pin of the IR LED, e.g. 17"
-#endif
 
-/// The transmitter the backend uses when none is given
-static const char *defaultTransmitter(void) {
-#ifdef HAVE_LINUX_LIRC_H
-  return LIRC_DEVICE;
-#else
-#define STRINGIFY(x) #x
-#define TOSTRING(x) STRINGIFY(x)
-  return TOSTRING(DEFAULT_GPIO_PIN);
-#endif
-}
-
-/// Where to send: --transmitter, else IRLINGO_TRANSMITTER, else the deprecated
-/// "transmitter" of the remote file (with a warning), else NULL for the
-/// backend's default. pinText holds a pin read from the remote file.
-static const char *chooseTransmitter(char *pinText, size_t size) {
+/// Where to send: --transmitter, else IRLINGO_TRANSMITTER, else NULL for
+/// LIRC_DEVICE. A "transmitter" in the remote file is ignored since 4.0, with
+/// a warning.
+static const char *chooseTransmitter(void) {
+  const char *fromRemote = 0;
+  unsigned int pin = 0;
+  loadDevice(&fromRemote);
+  loadOutPin(&pin);
+  if (fromRemote || pin)
+    fprintf(stderr,
+            "Warning: \"transmitter\" in %s is ignored since irlingo 4.0. "
+            "Give --transmitter or set IRLINGO_TRANSMITTER, and remove \"transmitter\" from the remote.\n",
+            configfilepath);
   if (transmitterOption)
     return transmitterOption;
   const char *environment = getenv("IRLINGO_TRANSMITTER");
   if (environment && *environment)
     return environment;
-  const char *fromRemote = 0;
-#ifdef HAVE_LINUX_LIRC_H
-  (void) pinText;
-  (void) size;
-  loadDevice(&fromRemote);
-#else
-  unsigned int pin = 0;
-  loadOutPin(&pin);
-  if (pin) {
-    snprintf(pinText, size, "%u", pin);
-    fromRemote = pinText;
-  }
-#endif
-  if (fromRemote)
-    fprintf(stderr,
-            "Warning: \"transmitter\" in %s is deprecated and will not be used from irlingo 4.0. "
-            "Give --transmitter %s or set IRLINGO_TRANSMITTER=%s, and remove \"transmitter\" from the remote.\n",
-            configfilepath, fromRemote, fromRemote);
-  return fromRemote;
+  return 0;
 }
 
 /// Print how to use the command and exit with an error
@@ -100,7 +76,7 @@ void usage() {
   printf("            [--help, -h]\n");
   printf("\nREMOTE is a remote name from --list, e.g. sony/RM-ED011, a file name\n");
   printf("that is unique among the remotes, e.g. RM-ED011, or a path to a JSON file.\n");
-  printf("\nTRANSMITTER is where to send, default %s, or set IRLINGO_TRANSMITTER:\n", defaultTransmitter());
+  printf("\nTRANSMITTER is where to send, default %s, or set IRLINGO_TRANSMITTER:\n", LIRC_DEVICE);
   printf("%s\n", TRANSMITTER_HELP);
   printf("\nexamples:   %s --help\n", PROGRAMNAME);
   printf("            %s --list\n", PROGRAMNAME);
@@ -360,8 +336,7 @@ int main(int argc, char *argv[]) {
 
   log_debug("Transmitting: %s", symbolString);
   // Transmit symbol string
-  char pinText[16];
-  const char *transmitter = chooseTransmitter(pinText, sizeof(pinText));
+  const char *transmitter = chooseTransmitter();
   int result = irSlingGeneric(transmitter, frequency, dutycycle, noOfConfigSymbols, configSymbols, symbolString);
 
   // The device received this press, so the next one toggles

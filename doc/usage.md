@@ -36,12 +36,7 @@ irlingo --help
 
 ## Choosing the transmitter
 
-The transmitter belongs to the installation, not to a remote: every remote is sent through the same IR LED. Which value it takes depends on the [backend](installation.md#choosing-a-transmitter-backend) irlingo was built with:
-
-| Backend | TRANSMITTER | Default |
-|---------|-------------|---------|
-| `lirc` (the release packages) | the LIRC device of the kernel IR driver; the pin is set by the `gpio-ir-tx` overlay | `/dev/lirc0` |
-| `gpiod`, `pigpio` | the Broadcom GPIO number of the LED | `17` |
+The transmitter belongs to the installation, not to a remote: every remote is sent through the same IR LED. TRANSMITTER is the LIRC device of the [kernel IR driver](installation.md#how-irlingo-sends), `/dev/lirc0` by default; the pin is set by the `gpio-ir-tx` overlay.
 
 Give it with `--transmitter`, or set `IRLINGO_TRANSMITTER` once, e.g. in `/etc/environment` or the script calling irlingo; `--transmitter` wins over `IRLINGO_TRANSMITTER`. Most installations need neither: only when a receiver overlay is enabled too, the transmitter can be `/dev/lirc1`, see [Installation](installation.md#enabling-the-kernel-ir-transmitter).
 
@@ -50,9 +45,9 @@ irlingo --remote sony/RM-ED011 --feature key=KEY_POWER --transmitter /dev/lirc1
 IRLINGO_TRANSMITTER=/dev/lirc1 irlingo --remote sony/RM-ED011 --feature key=KEY_POWER
 ```
 
-A value of the wrong kind, e.g. a pin number for the `lirc` backend, stops irlingo with a message saying what it takes.
+A pin number instead of a device stops irlingo with a message pointing to the overlay.
 
-Up to irlingo 3.6 the remote files set the transmitter (`"transmitter": {"outpin": 17}` or `{"device": "/dev/lirc1"}`). irlingo 3.7 still uses it when neither `--transmitter` nor `IRLINGO_TRANSMITTER` is given, with a warning; irlingo 4.0 will ignore it. Move the value to `--transmitter` or `IRLINGO_TRANSMITTER` and delete `"transmitter"` from your own remote files.
+Up to irlingo 3.6 the remote files set the transmitter (`"transmitter": {"outpin": 17}` or `{"device": "/dev/lirc1"}`). irlingo 3.7 still used it, with a warning; irlingo 4.0 ignores it and only warns. Move the value to `--transmitter` or `IRLINGO_TRANSMITTER` and delete `"transmitter"` from your own remote files.
 
 ## Choosing a remote
 
@@ -270,7 +265,7 @@ If irlingo runs both with and without `sudo`, set `IRLINGO_STATE_DIR` so both us
 
 ## Output and logging
 
-By default irlingo prints nothing when it succeeds, and only fatal errors otherwise. Log messages go to standard error, with the time, level and source line. (The `pigpio` backend also prints a `gpioWaveTxSend OK` line.) `--verbose` shows more:
+By default irlingo prints nothing when it succeeds, and only fatal errors otherwise. Log messages go to standard error, with the time, level and source line. `--verbose` shows more:
 
 | Level | Shows |
 |-------|-------|

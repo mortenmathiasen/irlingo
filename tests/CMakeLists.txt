@@ -30,32 +30,11 @@ add_test(NAME remotes.all
   COMMAND test_remotes --known-failures ${CMAKE_CURRENT_SOURCE_DIR}/known_failures.txt
           ${PROJECT_SOURCE_DIR}/conf/remotes)
 
-# Transmitter backend units
-if(IRLINGO_BACKEND STREQUAL "lirc")
-  irlingo_unit_test(test_lirc)
-  irlingo_unit_test(test_lirc_device)
-  target_link_options(test_lirc_device PRIVATE
-    -Wl,--wrap=ioctl -Wl,--wrap=__ioctl_time64 -Wl,--wrap=write)
-elseif(IRLINGO_BACKEND STREQUAL "gpiod")
-  irlingo_unit_test(test_transmitter)
-  irlingo_unit_test(test_transmitter_device)
-  set(gpiod_wrapped opendir gpiod_is_gpiochip_device gpiod_chip_open gpiod_chip_close
-    gpiod_chip_get_line_offset_from_name gpiod_line_settings_new gpiod_line_settings_free
-    gpiod_line_settings_set_direction gpiod_line_settings_set_output_value
-    gpiod_line_config_new gpiod_line_config_free gpiod_line_config_add_line_settings
-    gpiod_request_config_new gpiod_request_config_free gpiod_request_config_set_consumer
-    gpiod_chip_request_lines gpiod_line_request_release gpiod_line_request_set_value)
-  list(TRANSFORM gpiod_wrapped PREPEND "-Wl,--wrap=")
-  target_link_options(test_transmitter_device PRIVATE ${gpiod_wrapped})
-elseif(IRLINGO_BACKEND STREQUAL "pigpio")
-  irlingo_unit_test(test_irslinger)
-  irlingo_unit_test(test_irslinger_device)
-  set(pigpio_wrapped gpioCfgDMAchannels gpioInitialise gpioSetMode gpioWaveClear
-    gpioWaveAddGeneric gpioWaveCreate gpioWaveTxSend gpioWaveTxBusy gpioWaveDelete
-    gpioTerminate time_sleep)
-  list(TRANSFORM pigpio_wrapped PREPEND "-Wl,--wrap=")
-  target_link_options(test_irslinger_device PRIVATE ${pigpio_wrapped})
-endif()
+# The kernel IR driver
+irlingo_unit_test(test_lirc)
+irlingo_unit_test(test_lirc_device)
+target_link_options(test_lirc_device PRIVATE
+  -Wl,--wrap=ioctl -Wl,--wrap=__ioctl_time64 -Wl,--wrap=write)
 
 # Command line tests of the irlingo executable
 string(REPLACE ";" "~~" IRLINGO_EMULATOR "${CMAKE_CROSSCOMPILING_EMULATOR}")
@@ -168,7 +147,7 @@ irlingo_cli_test(unknown_option EXIT nonzero
 # Full run up to the transmitter, pointing the lirc backend at a device that
 # does not exist, so nothing is sent even on a Pi.
 set(NO_DEVICE /nonexistent/irlingo-test/lirc0)
-if(IRLINGO_BACKEND STREQUAL "lirc" AND NOT CMAKE_VERSION VERSION_LESS 3.19)
+if(NOT CMAKE_VERSION VERSION_LESS 3.19)
   file(READ ${HVAC} hvac_json)
   string(JSON outcome GET "${hvac_json}" tests 0 outcome)
 
@@ -216,79 +195,74 @@ if(IRLINGO_BACKEND STREQUAL "lirc" AND NOT CMAKE_VERSION VERSION_LESS 3.19)
     ARGS --remote ${SONY} --transmitter 17 --feature key=KEY_POWER
     MATCH "--transmitter takes a LIRC device" "gpio-ir-tx overlay")
 
-  # A remote file with "transmitter" is still used, with a warning, until 4.0
+  # A remote file with "transmitter" is ignored since 4.0, with a warning
   string(JSON sony_json SET "${sony_json}" transmitter "{\"device\": \"/nonexistent/irlingo-old/lirc0\"}")
   file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/remotes/old-transmitter.json "${sony_json}")
-  irlingo_cli_test(transmitter_in_remote_deprecated EXIT nonzero
+  irlingo_cli_test(transmitter_in_remote_ignored EXIT nonzero
+    ENV IRLINGO_TRANSMITTER=${NO_DEVICE}
     ARGS --remote ${CMAKE_CURRENT_BINARY_DIR}/remotes/old-transmitter.json --feature key=KEY_POWER
-    MATCH "\"transmitter\" in .*old-transmitter.json is deprecated"
-          "--transmitter /nonexistent/irlingo-old/lirc0" "Cannot open /nonexistent/irlingo-old/lirc0")
-  irlingo_cli_test(transmitter_option_over_remote EXIT nonzero
-    ARGS --remote ${CMAKE_CURRENT_BINARY_DIR}/remotes/old-transmitter.json --transmitter ${NO_DEVICE}
-         --feature key=KEY_POWER
-    MATCH "Cannot open ${NO_DEVICE}" NOMATCH "deprecated")
+    MATCH "\"transmitter\" in .*old-transmitter.json is ignored since irlingo 4.0" "Cannot open ${NO_DEVICE}"
+    NOMATCH "irlingo-old")
 endif()
 
 # Toggle bits: the state file decides which code is sent, and a failed
 # transmission (the device does not exist) leaves the state unchanged
-if(IRLINGO_BACKEND STREQUAL "lirc")
-  get_filename_component(toggle_remote ${FIXTURE_DIR}/toggle.json REALPATH)
-  set(toggled_state ${CMAKE_CURRENT_BINARY_DIR}/state/toggled)
-  file(WRITE ${toggled_state}/toggle-state "1 /other/remote.json\n1 ${toggle_remote}\n")
-  irlingo_cli_test(toggle_first_press EXIT nonzero
-    ARGS --remote ${toggle_remote} --transmitter ${NO_DEVICE} --feature key=KEY_POWER --verbose DEBUG
-    MATCH "Toggle state 0" "Transmitting: AAAA")
-  irlingo_cli_test(toggle_second_press EXIT nonzero STATE ${toggled_state}
-    ARGS --remote ${toggle_remote} --transmitter ${NO_DEVICE} --feature key=KEY_POWER --verbose DEBUG
-    MATCH "Toggle state 1 from .*/state/toggled/toggle-state" "Transmitting: BAAA")
-  irlingo_cli_test(toggle_state_kept_after_failure EXIT nonzero STATE ${toggled_state}
-    ARGS --remote ${toggle_remote} --transmitter ${NO_DEVICE} --feature key=KEY_POWER --verbose DEBUG
-    MATCH "Toggle state 1" "Transmitting: BAAA")
-  set_tests_properties(cli.toggle_state_kept_after_failure PROPERTIES
-    DEPENDS cli.toggle_second_press)
+get_filename_component(toggle_remote ${FIXTURE_DIR}/toggle.json REALPATH)
+set(toggled_state ${CMAKE_CURRENT_BINARY_DIR}/state/toggled)
+file(WRITE ${toggled_state}/toggle-state "1 /other/remote.json\n1 ${toggle_remote}\n")
+irlingo_cli_test(toggle_first_press EXIT nonzero
+  ARGS --remote ${toggle_remote} --transmitter ${NO_DEVICE} --feature key=KEY_POWER --verbose DEBUG
+  MATCH "Toggle state 0" "Transmitting: AAAA")
+irlingo_cli_test(toggle_second_press EXIT nonzero STATE ${toggled_state}
+  ARGS --remote ${toggle_remote} --transmitter ${NO_DEVICE} --feature key=KEY_POWER --verbose DEBUG
+  MATCH "Toggle state 1 from .*/state/toggled/toggle-state" "Transmitting: BAAA")
+irlingo_cli_test(toggle_state_kept_after_failure EXIT nonzero STATE ${toggled_state}
+  ARGS --remote ${toggle_remote} --transmitter ${NO_DEVICE} --feature key=KEY_POWER --verbose DEBUG
+  MATCH "Toggle state 1" "Transmitting: BAAA")
+set_tests_properties(cli.toggle_state_kept_after_failure PROPERTIES
+  DEPENDS cli.toggle_second_press)
 
-  # Complete runs with a simulated kernel driver: every successful press
-  # flips the toggle state
-  add_executable(irlingo_fake_lirc ${PROJECT_SOURCE_DIR}/src/irlingo.c fake_lirc_driver.c)
-  target_link_libraries(irlingo_fake_lirc PRIVATE irlingo_linux)
-  target_link_options(irlingo_fake_lirc PRIVATE -Wl,--wrap=ioctl -Wl,--wrap=__ioctl_time64)
-  if(IRLINGO_STATIC)
-    target_link_options(irlingo_fake_lirc PRIVATE -static)
-  endif()
-  configure_file(${FIXTURE_DIR}/toggle.json ${CMAKE_CURRENT_BINARY_DIR}/remotes/fake/toggle.json COPYONLY)
-  set(fake_remote ${CMAKE_CURRENT_BINARY_DIR}/remotes/fake/toggle.json)
-  set(fake_device ${CMAKE_CURRENT_BINARY_DIR}/fake-lirc0)
-  set(fake_state ${CMAKE_CURRENT_BINARY_DIR}/state/fake)
-  add_test(NAME toggle.clean COMMAND ${CMAKE_COMMAND} -E rm -rf ${fake_state})
-  add_test(NAME toggle.device COMMAND ${CMAKE_COMMAND} -E touch ${CMAKE_CURRENT_BINARY_DIR}/fake-lirc0)
-  set_tests_properties(toggle.clean toggle.device PROPERTIES FIXTURES_SETUP toggle_presses)
-  set(previous "")
-  foreach(press 1 2 3)
-    if(press EQUAL 2)
-      set(code "BAAA")
-    else()
-      set(code "AAAA")
-    endif()
-    irlingo_cli_test(toggle_press_${press} EXIT 0 TARGET irlingo_fake_lirc STATE ${fake_state}
-      FIXTURES toggle_presses
-      ARGS --remote ${fake_remote} --transmitter ${fake_device} --feature key=KEY_POWER --verbose DEBUG
-      MATCH "Transmitting: ${code}")
-    if(previous)
-      set_tests_properties(cli.toggle_press_${press} PROPERTIES DEPENDS ${previous})
-    endif()
-    set(previous cli.toggle_press_${press})
-  endforeach()
-  # The state belongs to the remote, not the key
-  irlingo_cli_test(toggle_press_other_key EXIT 0 TARGET irlingo_fake_lirc STATE ${fake_state}
-    FIXTURES toggle_presses
-    ARGS --remote ${fake_remote} --transmitter ${fake_device} --feature key=KEY_MUTE --verbose DEBUG
-    MATCH "Toggle state 1" "Transmitting: ABBB")
-  set_tests_properties(cli.toggle_press_other_key PROPERTIES DEPENDS ${previous})
-
-  irlingo_cli_test(no_toggle_state_without_toggle EXIT nonzero
-    ARGS --remote ${HVAC} --feature temperature=21 --verbose DEBUG
-    NOMATCH "Toggle state")
+# Complete runs with a simulated kernel driver: every successful press
+# flips the toggle state
+add_executable(irlingo_fake_lirc ${PROJECT_SOURCE_DIR}/src/irlingo.c fake_lirc_driver.c)
+target_link_libraries(irlingo_fake_lirc PRIVATE irlingo_linux)
+target_link_options(irlingo_fake_lirc PRIVATE -Wl,--wrap=ioctl -Wl,--wrap=__ioctl_time64)
+if(IRLINGO_STATIC)
+  target_link_options(irlingo_fake_lirc PRIVATE -static)
 endif()
+configure_file(${FIXTURE_DIR}/toggle.json ${CMAKE_CURRENT_BINARY_DIR}/remotes/fake/toggle.json COPYONLY)
+set(fake_remote ${CMAKE_CURRENT_BINARY_DIR}/remotes/fake/toggle.json)
+set(fake_device ${CMAKE_CURRENT_BINARY_DIR}/fake-lirc0)
+set(fake_state ${CMAKE_CURRENT_BINARY_DIR}/state/fake)
+add_test(NAME toggle.clean COMMAND ${CMAKE_COMMAND} -E rm -rf ${fake_state})
+add_test(NAME toggle.device COMMAND ${CMAKE_COMMAND} -E touch ${CMAKE_CURRENT_BINARY_DIR}/fake-lirc0)
+set_tests_properties(toggle.clean toggle.device PROPERTIES FIXTURES_SETUP toggle_presses)
+set(previous "")
+foreach(press 1 2 3)
+  if(press EQUAL 2)
+    set(code "BAAA")
+  else()
+    set(code "AAAA")
+  endif()
+  irlingo_cli_test(toggle_press_${press} EXIT 0 TARGET irlingo_fake_lirc STATE ${fake_state}
+    FIXTURES toggle_presses
+    ARGS --remote ${fake_remote} --transmitter ${fake_device} --feature key=KEY_POWER --verbose DEBUG
+    MATCH "Transmitting: ${code}")
+  if(previous)
+    set_tests_properties(cli.toggle_press_${press} PROPERTIES DEPENDS ${previous})
+  endif()
+  set(previous cli.toggle_press_${press})
+endforeach()
+# The state belongs to the remote, not the key
+irlingo_cli_test(toggle_press_other_key EXIT 0 TARGET irlingo_fake_lirc STATE ${fake_state}
+  FIXTURES toggle_presses
+  ARGS --remote ${fake_remote} --transmitter ${fake_device} --feature key=KEY_MUTE --verbose DEBUG
+  MATCH "Toggle state 1" "Transmitting: ABBB")
+set_tests_properties(cli.toggle_press_other_key PROPERTIES DEPENDS ${previous})
+
+irlingo_cli_test(no_toggle_state_without_toggle EXIT nonzero
+  ARGS --remote ${HVAC} --feature temperature=21 --verbose DEBUG
+  NOMATCH "Toggle state")
 
 # irlingo-remotes: install and remove remotes from the remotes archive
 set(ARCHIVE ${PROJECT_BINARY_DIR}/irlingo-remotes-${PROJECT_VERSION}.tar.gz)

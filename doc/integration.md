@@ -12,13 +12,13 @@ irlingo is a command: anything that can run a command can send IR. This page sho
 
 ## Running without sudo
 
-Home automation software usually runs as its own user, without `sudo`. With the `lirc` backend that user only needs write access to the transmitter device: add it to the group owning `/dev/lirc0` (see `ls -l /dev/lirc0`, often `video`):
+Home automation software usually runs as its own user, without `sudo`. That user only needs write access to the transmitter device: add it to the group owning `/dev/lirc0` (see `ls -l /dev/lirc0`, often `video`):
 
 ```
 sudo usermod -aG video homeassistant      # the user your software runs as
 ```
 
-and restart the software so it gets the new group. The `gpiod` backend needs access to `/dev/gpiochip*` (group `gpio` on Raspberry Pi OS); `pigpio` needs root.
+and restart the software so it gets the new group.
 
 For remotes with a toggle bit, set `IRLINGO_STATE_DIR` to a directory the user can write, so the toggle state survives and is shared, see [Usage](usage.md#remotes-with-a-toggle-bit).
 

@@ -2,11 +2,9 @@
 # Included by the toolchain-rpi-*.cmake files, which set RPI_TRIPLE and
 # CMAKE_SYSTEM_PROCESSOR first.
 #
-# Target libraries (libgpiod or pigpio) are found either:
-#   - in a sysroot copied from the Pi: pass -DRPI_SYSROOT=/path/to/sysroot
-#     (or set the RPI_SYSROOT environment variable), or
-#   - from Debian multiarch packages on the build host, e.g.
-#     dpkg --add-architecture arm64 && apt install libgpiod-dev:arm64
+# irlingo needs only the C library and linux/lirc.h, from the cross
+# compiler's packages or from a sysroot copied from the Pi: pass
+# -DRPI_SYSROOT=/path/to/sysroot (or set the RPI_SYSROOT environment variable).
 
 set(CMAKE_SYSTEM_NAME Linux)
 

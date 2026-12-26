@@ -83,6 +83,12 @@ class SharedRemoteTest(unittest.TestCase):
         self.assertEqual(remote["description"], "lg NS77TY, recorded (issue #9)")
         self.assertEqual(remote["types"], ["other"])
 
+    def test_name_from_a_pi_recording(self):
+        pi = ODD.replace("recorded in Home Assistant, with irlingo's Home Assistant integration",
+                         "recorded on a Raspberry Pi, with irlingo --record", 1)
+        summary, name = shared_remote.run(issue(pi), "10")
+        self.assertEqual(name, "acme/Box_5")
+
     def test_types_from_the_header(self):
         typed = ODD.replace("Home Assistant integration", "Home Assistant integration; types: audio, tv", 1)
         summary, name = shared_remote.run(issue(typed))

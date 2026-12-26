@@ -69,9 +69,10 @@ def safe(text):
 
 def remote_name(fields, header):
     """manufacturer/NAME: from the form's Manufacturer and Device, else from
-    the capture file's header when Home Assistant recorded it, else (older
+    the capture file's header when Home Assistant or irlingo --record
+    recorded it, else (older
     forms) from the remote control's brand and model or the device."""
-    match = re.match(r"^(\S+) (\S+), recorded in Home Assistant", header)
+    match = re.match(r"^(\S+) (\S+), recorded (?:in Home Assistant|on a Raspberry Pi)", header)
     if fields.get("Manufacturer") and fields.get("Device"):
         manufacturer, model = safe(fields["Manufacturer"]).lower(), safe(fields["Device"])
     elif match:

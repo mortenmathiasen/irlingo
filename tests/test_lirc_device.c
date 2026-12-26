@@ -1,4 +1,4 @@
-// The lirc backend talking to a device. The device is a regular file, and
+// Sending through a LIRC device. The device is a regular file, and
 // ioctl() and write() are replaced at link time (-Wl,--wrap) so every
 // answer of the kernel driver can be simulated.
 #include <errno.h>
@@ -172,7 +172,7 @@ static void test_open_failures(void) {
 
 static void test_not_a_device(void) {
   reset();
-  useDevice("17");  // a GPIO pin, as the gpiod and pigpio backends take
+  useDevice("17");  // a GPIO pin, as irlingo 3.x could be built to take
   CHECK_EQ_INT(1, send(0.5, "H1"));
   CHECK_EQ_INT(0, lastMode);
 }

@@ -1,9 +1,7 @@
 /// @file
-/// The lirc backend: the kernel IR transmitter driver, e.g.
-/// `dtoverlay=gpio-ir-tx`, which times the pulses itself. The default backend,
-/// built when linux/lirc.h is found.
+/// Sending through the kernel IR transmitter driver, e.g.
+/// `dtoverlay=gpio-ir-tx`, which times the pulses itself.
 /// @ingroup linux
-#ifdef HAVE_LINUX_LIRC_H
 
 #include <string.h>
 #include <stdlib.h>
@@ -16,18 +14,8 @@
 #include "irgeneric.h"
 #include "pulses.h"
 
-// Transmit using the kernel IR transmitter driver (e.g. dtoverlay=gpio-ir-tx).
-// The transmitter is the LIRC device; the device tree overlay sets the pin.
 int irSlingGeneric(const char *transmitter, int frequency, double dutyCycle, size_t sdDefCount, symbolDefinition *sdDef,
                    const char *code) {
-  const char *device = transmitter ? transmitter : LIRC_DEVICE;
-  if (device[0] != '/') {
-    log_fatal("This irlingo sends through the kernel IR driver: --transmitter takes a LIRC device, e.g. /dev/lirc1, "
-              "not '%s'. The GPIO pin is set by the gpio-ir-tx overlay in /boot/firmware/config.txt",
-              device);
-    return 1;
-  }
-
   size_t codeLen = strlen(code);
 
   log_info("code length is %zu", codeLen);
@@ -45,6 +33,19 @@ int irSlingGeneric(const char *transmitter, int frequency, double dutyCycle, siz
   if (irlingoBuildPulses(sdDefCount, sdDef, code, buffer, &count))
     return 1;
   log_trace("pulse count is %zu", count);
+  return irSendPulses(transmitter, frequency, dutyCycle, buffer, count);
+}
+
+// Transmit using the kernel IR transmitter driver (e.g. dtoverlay=gpio-ir-tx).
+// The transmitter is the LIRC device; the device tree overlay sets the pin.
+int irSendPulses(const char *transmitter, int frequency, double dutyCycle, const unsigned int *buffer, size_t count) {
+  const char *device = transmitter ? transmitter : LIRC_DEVICE;
+  if (device[0] != '/') {
+    log_fatal("irlingo sends through the kernel IR driver: --transmitter takes a LIRC device, e.g. /dev/lirc1, "
+              "not '%s'. The GPIO pin is set by the gpio-ir-tx overlay in /boot/firmware/config.txt",
+              device);
+    return 1;
+  }
 
   log_debug("Transmit pulses on %s (the GPIO pin is set by the device tree overlay)", device);
 
@@ -111,5 +112,3 @@ cleanup:
   close(fd);
   return result;
 }
-
-#endif

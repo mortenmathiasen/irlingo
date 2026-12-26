@@ -97,7 +97,9 @@ def test_a_remote_whose_keys_are_whole_codes() -> None:
     key's code as the key's value, with new symbols where its own do not fit."""
     data = bundled(SONY)
     assert set(data["template"]) <= {"-"}
-    new = [3000, 900, *code(SONY, "KEY_POWER")[2:]]
+    new = code(SONY, "KEY_POWER")
+    for start in range(0, len(new), 26):  # the header of each of its three frames
+        new[start : start + 2] = [3000, 900]
     result = improve.improve(data, SONY, Recording(improve.improvement_header(SONY, None), [("KEY_NEW", new)]))
     assert result.added == ["KEY_NEW"]
     assert result.data["features"]["key"]["KEY_NEW"].startswith(

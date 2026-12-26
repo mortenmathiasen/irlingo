@@ -53,9 +53,10 @@ from .record import (
     SettingsRecording,
     derive_remote,
     describe,
+    fuller,
     received_code,
     received_settings,
-    same_code,
+    same_key,
 )
 from .settings import FANS, MODES, fans, plan, temperatures
 
@@ -336,15 +337,15 @@ class RecordingSteps(FlowHandler):
             self._presses.append(self._received)
             self._received = None
         presses = self._presses
-        if len(presses) == 1 or (len(presses) == 2 and not same_code(presses[0], presses[1])):
+        if len(presses) == 1 or (len(presses) == 2 and not same_key(presses[0], presses[1])):
             return await self.async_step_record_again()
         self._toggled = None
         if len(presses) == 2:
-            code = presses[0]
-        elif same_code(presses[2], presses[0]) and not same_code(presses[2], presses[1]):
-            code, self._toggled = presses[0], presses[1]
-        elif same_code(presses[2], presses[1]):
-            code = presses[1]
+            code = fuller(presses[0], presses[1])
+        elif same_key(presses[2], presses[0]) and not same_key(presses[2], presses[1]):
+            code, self._toggled = fuller(presses[0], presses[2]), presses[1]
+        elif same_key(presses[2], presses[1]):
+            code = fuller(presses[1], presses[2])
         else:
             self._presses = []
             return await self.async_step_record_unclear()

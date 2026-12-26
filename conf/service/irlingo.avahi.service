@@ -1,0 +1,13 @@
+<?xml version="1.0" standalone='no'?>
+<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+<!-- Announces irlingo's server (started with the serve option), so Home
+     Assistant finds the Raspberry Pi by itself. Copy this file to
+     /etc/avahi/services/irlingo.service; see doc/usage.md.
+     No two hyphens in a row in here: XML comments cannot have them. -->
+<service-group>
+  <name replace-wildcards="yes">irlingo on %h</name>
+  <service>
+    <type>_irlingo._tcp</type>
+    <port>8237</port>
+  </service>
+</service-group>

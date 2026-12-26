@@ -233,7 +233,6 @@ def climate_remotes() -> list[tuple[str, dict[str, Any]]]:
 
 
 @functools.cache
-@functools.cache
 def has_keys(name: str) -> bool:
     """Whether one of irlingo's remotes has keys or an air conditioner's
     settings, so it can be improved. Kept: Home Assistant asks in its event

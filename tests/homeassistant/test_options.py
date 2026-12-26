@@ -22,7 +22,7 @@ from test_receiver import (
     suggested_values,
 )
 
-from custom_components.irlingo import options_flow, repairs
+from custom_components.irlingo import repairs, share as share_module
 from custom_components.irlingo.const import CONF_INFRARED_EMITTER_ENTITY_ID, CONF_REMOTE, DOMAIN
 
 CANDLES = "generic/led_candles_4"
@@ -244,17 +244,17 @@ async def test_share_compressed(
     """A capture file too long for the link as it is goes along compressed."""
     entry = await record_candles(hass, receiver, tmp_path)
     captures = shared_captures(tmp_path)
-    plain, _ = options_flow.share_url("my_brand/LED_candles", ["ON", "OFF"], captures, ["light"])
-    monkeypatch.setattr(options_flow, "MAX_URL", len(plain) - 1)
+    plain, _ = share_module.share_url("my_brand/LED_candles", ["ON", "OFF"], captures, ["light"])
+    monkeypatch.setattr(share_module, "MAX_URL", len(plain) - 1)
     form, opened = await share(hass, entry)
     assert form["step_id"] == "share"
     url = opened["url"]
     assert len(url) < len(plain)
     carried = unquote(url.split("&captures=")[1]).splitlines()
-    assert carried[0] == options_flow.COMPRESSED
+    assert carried[0] == share_module.COMPRESSED
     packed = "".join(carried[1:])
     unpacked = zlib.decompress(base64.urlsafe_b64decode(packed + "=" * (-len(packed) % 4))).decode()
-    assert unpacked == options_flow._compact(captures)
+    assert unpacked == share_module._compact(captures)
 
 
 async def test_share_a_long_capture_file(
@@ -262,7 +262,7 @@ async def test_share_a_long_capture_file(
 ) -> None:
     """A capture file too long for the link is shown, to copy into the form."""
     entry = await record_candles(hass, receiver, tmp_path)
-    monkeypatch.setattr(options_flow, "MAX_URL", 500)
+    monkeypatch.setattr(share_module, "MAX_URL", 500)
     form, opened = await share(hass, entry)
     assert form["step_id"] == "share_copy"
     assert suggested_values(form) == {"captures": shared_captures(tmp_path)}

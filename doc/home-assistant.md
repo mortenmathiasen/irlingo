@@ -134,11 +134,34 @@ knows as an `infrared` entity works, set up as its own integration describes:
 | [Shelly](https://www.home-assistant.io/integrations/shelly/) | Shelly devices with an IR transmitter |
 | [SMLIGHT](https://www.home-assistant.io/integrations/smlight/) | SMLIGHT devices with an IR LED |
 | [MQTT](https://www.home-assistant.io/integrations/infrared.mqtt/) | Anything that takes the code from an MQTT topic |
+| irlingo itself | A Raspberry Pi with irlingo, see [A Raspberry Pi](#a-raspberry-pi) |
 
 Only the ESPHome emitters are tested with irlingo.
 
 A Tuya Wi-Fi IR blaster ("AI Universal remote") can become an ESPHome emitter
 without soldering, see [A Tuya IR blaster as emitter](tuya-ir-blaster.md).
+
+#### A Raspberry Pi
+
+A Raspberry Pi with irlingo 4.0 or newer, an IR LED and, for recording, an IR
+receiver (see [Raspberry Pi](hardware.md#raspberry-pi)) becomes an infrared
+emitter and receiver in Home Assistant. With a TSMP receiver its receiver
+measures the carrier too. In **Settings → Devices & services → Add
+integration → irlingo**, choose **Add a Raspberry Pi as infrared emitter and
+receiver**, then one of:
+
+- **Over SSH:** give the Pi's address and user (in the `video` group, for the
+  IR devices). Home Assistant makes a key of its own and shows a line to add
+  to the user's `~/.ssh/authorized_keys` on the Pi, which lets the key run
+  only irlingo's send and receive commands. The Pi's host key is kept at the
+  first connection, and a changed one refused.
+- **Through `irlingo --serve`:** run `irlingo --serve` on the Pi as a service,
+  see [Serving Home Assistant](usage.md#serving-home-assistant); Home
+  Assistant then finds the Pi by itself and asks only for its token.
+
+The Pi is then offered as emitter when you add a remote, and as receiver when
+you find or record one. The entities are `infrared.raspberry_pi_..._ir_emitter`
+and `..._ir_receiver`.
 
 #### A custom emitter
 
@@ -311,6 +334,13 @@ different codes, irlingo asks for a third:
 - the same as the second: the first press was received in part, and is
   dropped;
 - a third code: the key is recorded again.
+
+A Sony remote sends each code at least three times, 45 ms apart, and Sony
+devices act on a code only when it comes more than once: such a key is
+recorded with three, and the button sends three, however long the key was
+held. Other remotes repeat a held key's code later, or send a short repeat
+code, and are recorded with the code once. Remotes recorded before 4.0 send
+a Sony code once: record them again if the device does not react.
 
 Any keys make a remote, even keys of different remotes, or codes of no known
 protocol: keys whose codes ir2irlingo cannot explain by their features are

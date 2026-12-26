@@ -139,6 +139,57 @@ class Recording(unittest.TestCase):
             hits = matcher.match(received(remote.timings(remote.encode({"key": key})), rng))
             self.assertEqual(hits, [("my/candles", number)], key)
 
+    def test_sony_codes_keep_their_repeats(self):
+        """A Sony remote repeats a key's code every 45 ms while it is held, and
+        Sony devices want it more than once: three frames are kept, however
+        long the key was held; a code repeated later keeps one."""
+        remote = load("sony/RM-ED011")
+        rng = random.Random(3)
+        sent = remote.timings(remote.encode({"key": "KEY_MUTE"}))
+        frame = record.received_code(sent[:25])
+        self.assertEqual(len(frame), 25)
+        held = sent + [-26000] + sent  # six frames
+        code = record.received_code(received(held, rng))
+        self.assertEqual(len(code), 77)
+        self.assertEqual(record.split_repeats(code)[1], 3)
+        self.assertTrue(record.same_code(code, [abs(t) for t in sent]))
+        glitch = list(sent)
+        glitch[27] = -850  # a space of the second frame received 40 % long
+        self.assertEqual(len(record.received_code(glitch)), 77)
+        twice = sent[:51]
+        self.assertEqual(len(record.received_code(twice)), 77)
+        later = sent[:25] + [-90000] + sent[:25] + [-90000] + sent[:25]
+        self.assertEqual(len(record.received_code(later)), 25)
+        self.assertEqual(record.split_repeats(frame), (frame, 1, 0))
+        # a quick tap, once, is the same key
+        self.assertTrue(record.same_key(frame, code))
+        self.assertEqual(record.fuller(frame, code), code)
+        self.assertEqual(record.fuller(code, frame), code)
+        self.assertFalse(record.same_key(frame, record.received_code(remote.timings(remote.encode({"key": "KEY_1"})))))
+
+    def test_a_recorded_sony_remote_sends_three_frames(self):
+        """Every key of a recorded Sony remote is sent three times, its own
+        bits in every frame; a NEC key recorded with them once."""
+        sony, nec = load("sony/RM-ED011"), load("generic/led_candles_4")
+        rng = random.Random(6)
+        keys = ["KEY_POWER", "KEY_MUTE", "KEY_1", "KEY_VOLUMEUP"]
+        codes = [(key, record.received_code(received(sony.timings(sony.encode({"key": key})), rng))) for key in keys]
+        for remote in (sony, encoder.Remote(json.loads(record.derive_remote(codes, "My TV", ["tv"], 40000)), "my/tv")):
+            for key, code in codes:
+                sent = [abs(t) for t in remote.timings(remote.encode({"key": key}))]
+                self.assertTrue(record.same_code(sent, code), key)
+        # a key only tapped, received once, is sent like the others
+        tapped = record.received_code(received(sony.timings(sony.encode({"key": "KEY_2"}))[:25], rng))
+        made = encoder.Remote(json.loads(record.derive_remote([*codes, ("KEY_2", tapped)], "TV", ["tv"])), "my/tv")
+        self.assertEqual(len(made.timings(made.encode({"key": "KEY_2"}))), 77)
+        candle = list(nec.features["key"])[0]
+        codes.append(("CANDLE", record.received_code(received(nec.timings(nec.encode({"key": candle})), rng))))
+        made = encoder.Remote(json.loads(record.derive_remote(codes, "Mixed", ["other"])), "my/mixed")
+        for key, code in codes:
+            sent = [abs(t) for t in made.timings(made.encode({"key": key}))]
+            self.assertTrue(record.same_code(sent, code), key)
+        self.assertEqual(len(codes[-1][1]), len(made.timings(made.encode({"key": "CANDLE"}))))
+
     def test_a_repeat_code_alone_is_no_code(self):
         self.assertIsNone(record.received_code([9000, -2250, 560]))
 
@@ -168,6 +219,14 @@ class Recording(unittest.TestCase):
         made = encoder.Remote(json.loads(record.derive_remote(codes, "Odd keys", ["other"])), "my/odd")
         for key, durations in codes:
             sent = [abs(t) for t in made.timings(made.encode({"key": key}))]
+            frame, count, gap = record.split_repeats(durations)
+            sent_count = record.split_repeats(sent)[1]
+            if count == 1 and sent_count > 1:
+                # received once, like a repeated code of the recording: sent as often
+                like = [record.split_repeats(d) for _, d in codes]
+                self.assertTrue(any(c > 1 and len(f) == len(frame) for f, c, _ in like), key)
+                count, gap = sent_count, record.split_repeats(sent)[2]
+            durations = ([*frame, gap] * count)[:-1]  # a repeated code: its first frame each time
             self.assertEqual(len(sent), len(durations), key)
             for a, b in zip(sent, durations, strict=True):
                 self.assertLessEqual(abs(a - b), 0.2 * max(a, b), key)

@@ -2,6 +2,8 @@
 
 from typing import Final
 
+from . import share
+
 DOMAIN: Final = "irlingo"
 
 CONF_REMOTE: Final = "remote"
@@ -15,7 +17,7 @@ CONF_FREQUENCY: Final = "frequency"
 CONF_KEY: Final = "key"
 
 # Where a recorded remote is shared, so the next release has it for everyone
-SHARE_URL: Final = "https://github.com/mortenmathiasen/irlingo/issues/new?template=recorded_remote.yml"
+SHARE_URL: Final = share.SHARE_URL
 
 # The types of device a remote can control (its "types"), in the order offered;
 # remotes without types are "other"

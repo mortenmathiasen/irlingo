@@ -14,14 +14,8 @@
 ///
 /// `irlingo.c` reads the command line, loads the remote (config.h), found by
 /// its name in the remote directories (remotes.h), builds the code with the
-/// @ref core "portable core" and sends it with the transmitter backend chosen
-/// when irlingo is built:
-///
-/// | Backend  | Source          | Sends through |
-/// |----------|-----------------|---------------|
-/// | `lirc`   | `lirc.c`        | the kernel IR driver, e.g. `dtoverlay=gpio-ir-tx` (the default) |
-/// | `gpiod`  | `transmitter.c` | a GPIO pin with libgpiod, timed by the program |
-/// | `pigpio` | `irslinger.c`   | a GPIO pin with the pigpio library and DMA |
+/// @ref core "portable core" and sends it through the kernel IR driver, e.g.
+/// `dtoverlay=gpio-ir-tx` (`lirc.c`).
 ///
 /// Remotes with a toggle bit keep their state between runs in a file
 /// (state.h).
@@ -77,13 +71,13 @@ size_t getSymboldefinitionsCount();
 void loadConfigSymbols(symbolDefinition configSymbols[]);
 /// The remote's template
 void loadTemplateCode(const char **symbolString);
-/// The GPIO pin of "transmitter", 0 when there is none. Deprecated: the
-/// command takes the transmitter from --transmitter instead
+/// The GPIO pin of "transmitter", 0 when there is none. Ignored by the
+/// command since 4.0, which only warns about it
 void loadOutPin(unsigned int *outPin);
 /// The "description"
 void loadDescription(const char **description);
-/// The LIRC device of "transmitter", NULL when there is none. Deprecated: the
-/// command takes the transmitter from --transmitter instead
+/// The LIRC device of "transmitter", NULL when there is none. Ignored by the
+/// command since 4.0, which only warns about it
 void loadDevice(const char **device);
 /// The carrier frequency in Hz
 void loadFrequency(int *frequency);

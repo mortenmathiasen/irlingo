@@ -98,6 +98,8 @@ this documentation use GPIO 17:
 | 5 V (transistor circuit) | | 2 or 4 |
 | GND | | 6 |
 | Transmitter | GPIO 17 | 11 |
+| IR receiver (optional, for recording), e.g. VS1838B: OUT; VS on 3.3 V (pin 1) | GPIO 18 | 12 |
+| TSMP learning receiver (optional, measures the carrier): OUT; VS on 3.3 V | GPIO 27 | 13 |
 
 ```
 Pi header (top left corner, seen from above, pin 1 is marked)
@@ -117,7 +119,15 @@ Then enable the kernel's IR transmitter on that pin and reboot, see
 dtoverlay=gpio-ir-tx,gpio_pin=17
 ```
 
-Any free GPIO pin works; use its number wherever 17 appears. See
+and, for recording, the kernel's IR receiver on each receiver's pin, see
+[Recording on a Raspberry Pi](recording.md#path-2-raspberry-pi):
+
+```
+dtoverlay=gpio-ir,gpio_pin=18
+dtoverlay=gpio-ir,gpio_pin=27
+```
+
+Any free GPIO pin works; use its number wherever 17, 18 or 27 appears. See
 [Finding the right pins](#finding-the-right-pins) for how to find the pins on
 your board and which are free.
 

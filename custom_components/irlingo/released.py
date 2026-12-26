@@ -8,7 +8,7 @@ from collections.abc import Sequence
 
 from .encoder import EncodeError
 from .identify import load_matcher
-from .record import same_code
+from .record import received_code, same_code, split_repeats
 from .remotes import load_remote, remotes_dir
 
 
@@ -28,10 +28,11 @@ def find_released(codes: Sequence[tuple[str, Sequence[int]]]) -> tuple[str, dict
             try:
                 remote = load_remote(name)
                 released_key = list(remote.features["key"])[number]
-                sent = [abs(t) for t in remote.timings(remote.encode({"key": released_key}))]
+                sent = received_code(remote.timings(remote.encode({"key": released_key})))
             except (EncodeError, KeyError, IndexError):
                 continue
-            if not same_code(sent, list(durations)[: len(durations) // 2 * 2 + 1]):
+            # the same frame, however often each sends it (recorded before 4.0: once)
+            if sent is None or not same_code(split_repeats(sent)[0], split_repeats(durations)[0]):
                 continue
             mapping = dict((candidates or {}).get(name, {}))
             if released_key in mapping.values():

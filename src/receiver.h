@@ -28,7 +28,7 @@
 // Most carrier cycles kept of a transmission, the first ones
 #define IR_MAX_CYCLES 4096
 
-/// A carrier cycle is a pulse and the space after it shorter than this (µs),
+// A carrier cycle is a pulse and the space after it shorter than this (µs),
 // i.e. a carrier above 10 kHz, as irlingo's ESP32 firmware counts them
 #define IR_MAX_CYCLE_US 100
 

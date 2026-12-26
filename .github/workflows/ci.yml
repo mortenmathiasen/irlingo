@@ -137,8 +137,9 @@ jobs:
       - name: Check the packages' remotes
         run: |
           expected=$(find conf/remotes -name '*.json' | wc -l)
-          deb=$(dpkg-deb -c build/irlingo_*_${{ matrix.arch }}.deb | grep -c '/conf/remotes/.*\.json$')
-          tgz=$(tar -tzf build/irlingo-*-${{ matrix.arch }}.tar.gz | grep -c '/conf/remotes/.*\.json$')
+          # identify.json, the fingerprint index, is no remote
+          deb=$(dpkg-deb -c build/irlingo_*_${{ matrix.arch }}.deb | grep '/conf/remotes/.*\.json$' | grep -vc '/identify\.json$')
+          tgz=$(tar -tzf build/irlingo-*-${{ matrix.arch }}.tar.gz | grep '/conf/remotes/.*\.json$' | grep -vc '/identify\.json$')
           echo "remotes: $expected in conf/remotes, $deb in the .deb, $tgz in the .tar.gz"
           test "$deb" -eq "$expected" && test "$tgz" -eq "$expected"
 

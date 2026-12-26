@@ -66,6 +66,21 @@ target_compile_definitions(irlingo_linux PUBLIC
 
 target_compile_definitions(irlingo_linux PUBLIC LIRC_DEVICE="${IRLINGO_LIRC_DEVICE}")
 
+# --record, --identify and --share are done by a Python helper, installed with
+# the Home Assistant integration's modules it uses (record.py, identify.py,
+# share.py, encoder.py) and ir2irlingo.py
+set(IRLINGO_PYTHON_DIR ${CMAKE_INSTALL_DATADIR}/irlingo/python)
+target_compile_definitions(irlingo_linux PUBLIC
+  HELPER="${CMAKE_INSTALL_FULL_DATADIR}/irlingo/python/irlingo_cli.py")
+install(FILES tools/irlingo_cli.py DESTINATION ${IRLINGO_PYTHON_DIR})
+install(FILES
+  custom_components/irlingo/record.py
+  custom_components/irlingo/identify.py
+  custom_components/irlingo/share.py
+  custom_components/irlingo/encoder.py
+  tools/ir2irlingo.py
+  DESTINATION ${IRLINGO_PYTHON_DIR}/irlingo_ha)
+
 add_executable(irlingo src/irlingo.c)
 target_link_libraries(irlingo PRIVATE irlingo_linux)
 

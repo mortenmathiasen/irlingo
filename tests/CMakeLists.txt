@@ -79,7 +79,8 @@ function(irlingo_cli_test name)
       -DMATCH=${match}
       -DNOMATCH=${nomatch}
       -P ${CMAKE_CURRENT_SOURCE_DIR}/run_cli.cmake)
-  set_tests_properties(cli.${name} PROPERTIES ENVIRONMENT "IRLINGO_STATE_DIR=${T_STATE};${T_ENV}")
+  set_tests_properties(cli.${name} PROPERTIES ENVIRONMENT
+    "IRLINGO_STATE_DIR=${T_STATE};XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/config/${name};${T_ENV}")
   if(T_FIXTURES)
     set_tests_properties(cli.${name} PROPERTIES FIXTURES_REQUIRED "${T_FIXTURES}")
   endif()
@@ -94,7 +95,7 @@ irlingo_cli_test(help_lists_local_remotes EXIT nonzero
 irlingo_cli_test(help_counts_many_remotes EXIT nonzero
   WORKDIR ${PROJECT_SOURCE_DIR}
   ARGS --help
-  MATCH "[0-9]+ remotes available in .*/conf/remotes/ .*--list")
+  MATCH "[0-9]+ remotes available in .*/conf/remotes/, .*/irlingo/remotes/ and .*--list")
 irlingo_cli_test(list_remotes EXIT 0
   WORKDIR ${PROJECT_SOURCE_DIR}
   ARGS --list
@@ -317,6 +318,30 @@ irlingo_cli_test(no_toggle_state_without_toggle EXIT nonzero
   ARGS --remote ${HVAC} --feature temperature=21 --verbose DEBUG
   NOMATCH "Toggle state")
 
+# Remotes recorded with irlingo --record are found in ~/.config/irlingo/remotes/
+configure_file(${FIXTURE_DIR}/simple.json ${CMAKE_CURRENT_BINARY_DIR}/config/recorded_remote_found/irlingo/remotes/acme/recorded.json
+  COPYONLY)
+irlingo_cli_test(recorded_remote_found EXIT nonzero
+  ARGS --remote acme/recorded --help
+  MATCH "Features in config file .*/config/recorded_remote_found/irlingo/remotes/acme/recorded.json")
+
+# --record, --identify and --share are handed over to tools/irlingo_cli.py,
+# which runs on the build machine
+if(NOT CMAKE_CROSSCOMPILING)
+  irlingo_cli_test(share_hands_over EXIT nonzero
+    ENV IRLINGO_HELPER=${PROJECT_SOURCE_DIR}/tools/irlingo_cli.py
+    ARGS --share acme/none
+    MATCH "irlingo: acme/none was not recorded with irlingo --record")
+  irlingo_cli_test(record_hands_over EXIT nonzero
+    ENV IRLINGO_HELPER=${PROJECT_SOURCE_DIR}/tools/irlingo_cli.py
+    ARGS --record acme/x
+    MATCH "--record needs the keys or settings to record")
+  irlingo_cli_test(helper_missing EXIT nonzero
+    ENV IRLINGO_HELPER=/nonexistent/irlingo_cli.py
+    ARGS --identify
+    MATCH "irlingo_cli.py")
+endif()
+
 # irlingo-remotes: install and remove remotes from the remotes archive
 set(ARCHIVE ${PROJECT_BINARY_DIR}/irlingo-remotes-${PROJECT_VERSION}.tar.gz)
 set(INSTALLED ${CMAKE_CURRENT_BINARY_DIR}/installed-remotes)
@@ -396,6 +421,12 @@ if(Python3_FOUND)
     COMMAND ${PYTHON} -m unittest -v test_ircapture
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
   set_tests_properties(ircapture.unit PROPERTIES
+    ENVIRONMENT PYTHONPATH=${PROJECT_SOURCE_DIR}/tools)
+  # irlingo --record, --identify and --share
+  add_test(NAME irlingo_cli.unit
+    COMMAND ${PYTHON} -m unittest -v test_irlingo_cli
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+  set_tests_properties(irlingo_cli.unit PROPERTIES
     ENVIRONMENT PYTHONPATH=${PROJECT_SOURCE_DIR}/tools)
   add_test(NAME shared_remote.unit
     COMMAND ${PYTHON} -m unittest -v test_shared_remote

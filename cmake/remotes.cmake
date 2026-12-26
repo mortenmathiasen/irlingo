@@ -64,6 +64,24 @@ foreach(_remote IN LISTS _irlingo_selected)
     DESTINATION ${CMAKE_INSTALL_DATADIR}/irlingo/conf/remotes/${_dir})
 endforeach()
 
+# The fingerprints of every remote's codes, for irlingo --identify: built
+# when Python is there, installed with the remotes
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_FOUND AND _irlingo_selected)
+  set(IRLINGO_IDENTIFY_INDEX ${PROJECT_BINARY_DIR}/identify.json)
+  list(TRANSFORM _irlingo_all_remotes PREPEND ${IRLINGO_REMOTES_DIR}/ OUTPUT_VARIABLE _irlingo_remote_files)
+  add_custom_command(OUTPUT ${IRLINGO_IDENTIFY_INDEX}
+    COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/identify_index.py ${IRLINGO_REMOTES_DIR}
+      ${IRLINGO_IDENTIFY_INDEX}
+    DEPENDS ${_irlingo_remote_files} ${PROJECT_SOURCE_DIR}/tools/identify_index.py
+      ${PROJECT_SOURCE_DIR}/custom_components/irlingo/identify.py
+      ${PROJECT_SOURCE_DIR}/custom_components/irlingo/encoder.py
+    COMMENT "Fingerprinting the remotes for irlingo --identify"
+    VERBATIM)
+  add_custom_target(identify_index ALL DEPENDS ${IRLINGO_IDENTIFY_INDEX})
+  install(FILES ${IRLINGO_IDENTIFY_INDEX} DESTINATION ${CMAKE_INSTALL_DATADIR}/irlingo/conf/remotes)
+endif()
+
 # Archive with every remote, attached to releases: only the remotes, not
 # the photos of remotes next to them
 set(IRLINGO_REMOTES_ARCHIVE ${PROJECT_BINARY_DIR}/irlingo-remotes-${PROJECT_VERSION}.tar.gz)

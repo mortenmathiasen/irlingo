@@ -64,8 +64,8 @@ flowchart TD
    air conditioners and improves irlingo's remotes, and the device that
    records then sends the remote too. No: go to 2.
 2. **On the command line: a Raspberry Pi or ESPHome?**
-   - **Raspberry Pi:** [**path 2**](#path-2-raspberry-pi), recording on the Pi itself, with the
-     kernel's IR driver.
+   - **Raspberry Pi:** [**path 2**](#path-2-raspberry-pi), recording on the Pi itself with
+     `irlingo --record`, through the kernel's IR driver.
    - **ESPHome:** [**path 3**](#path-3-esphome-and-a-pc), without Home Assistant: an ESPHome device
      receives, and ircapture on a PC writes down the keys.
 
@@ -236,11 +236,10 @@ and added it. No PC, no git and no configuration were needed.
 ## Path 2: Raspberry Pi
 
 - **Interface:** a shell on the Pi.
-- **Software:** [ir-ctl](https://manpages.debian.org/ir-ctl) `--receive`,
-  which prints the codes for you to write into a capture file, then
-  [ir2irlingo](remotes.md#deriving-a-remote-from-recorded-codes); or LIRC's
-  [irrecord](https://www.lirc.org/html/irrecord.html), which writes a
-  `lircd.conf`, then [lirc2irlingo](remotes.md#converting-a-lirc-configuration).
+- **Software:** `irlingo --record`, which asks for each key or setting,
+  checks the presses, finds the remote's code layout and checksums, and
+  writes the remote, as Home Assistant's *Record a remote* does. `irlingo
+  --identify` first tells whether irlingo has the remote already.
 - **Firmware:** Raspberry Pi OS with the
   [`gpio-ir` overlay](https://github.com/raspberrypi/firmware/blob/master/boot/overlays/README),
   the kernel's IR receiver driver, on any Pi model; the codes come from the
@@ -249,7 +248,9 @@ and added it. No PC, no git and no configuration were needed.
   a board with an IR receiver that plugs onto the Pi's header.
 - **With wiring:** a TSOP receiver module, e.g. a VS1838B, on jumper wires:
   OUT on a free GPIO pin, VS on 3.3 V, GND to GND, no soldering.
-- **Carrier:** not measured; the remote gets 38 kHz unless you give another.
+- **Carrier:** measured with a [TSMP learning receiver](#tsmp-receiver) on
+  the Pi's header, next to the ordinary receiver or on its own; without
+  one the remote gets 38 kHz, or the frequency you give.
 
 ### Get the hardware
 
@@ -257,85 +258,116 @@ and added it. No PC, no git and no configuration were needed.
 - **With wiring:** an IR receiver module, e.g. a VS1838B: OUT on a free GPIO
   pin, VS on 3.3 V, GND to GND, see
   [Finding the right pins](hardware.md#on-a-raspberry-pi).
+- **For the carrier:** a TSMP58000 or TSMP98000 the same way, on another
+  free pin, e.g. GPIO 27. It records the code too, so it can be the only
+  receiver.
 
-**Ready for the next step** when the receiver is on the Pi, its dome
+**Ready for the next step** when the receivers are on the Pi, their domes
 unobstructed.
 
 ### Install the firmware
 
-Enable the kernel's IR receiver driver: add the `gpio-ir` overlay for the
+Enable the kernel's IR receiver driver: add a `gpio-ir` overlay for each
 receiver's pin to the boot configuration, `/boot/firmware/config.txt`
-(`/boot/config.txt` before Bookworm), e.g. for GPIO 18:
+(`/boot/config.txt` before Bookworm), e.g. for GPIO 18 and a TSMP on
+GPIO 27:
 
 ```
 dtoverlay=gpio-ir,gpio_pin=18
+dtoverlay=gpio-ir,gpio_pin=27
 ```
 
-and reboot. Install `v4l-utils` for ir-ctl, and LIRC if you will use
-irrecord. With a transmitter enabled too, the receiver may be `/dev/lirc1`
-instead of `/dev/lirc0`: `ir-ctl --features --device=/dev/lirc0` says
-whether a device receives, see
-[Enabling the kernel IR transmitter](installation.md#enabling-the-kernel-ir-transmitter).
+and reboot. Install irlingo from a [release package](installation.md#installing-a-release-package)
+and Python 3 (`sudo apt install python3`), which recording needs. With a
+transmitter enabled too, the receivers are other `/dev/lircN` than the
+transmitter; irlingo finds them by itself.
 
-**Ready for the next step** when `ir-ctl --receive --device=/dev/lirc0`
-prints marks and spaces as you press a key at the receiver; stop it with
-Ctrl+C.
+**Ready for the next step** when `sudo irlingo --receive` prints a line of
+marks and spaces as you press a key at the receiver, with
+`measured_frequency` when a TSMP is connected; stop it with Ctrl+C.
 
 ### Record the keys
 
-Point the remote at the receiver from 10 to 30 cm. Then record in one of
-two ways:
+First check whether irlingo knows the remote: `sudo irlingo --identify`,
+then press a key. It lists the remotes sending that code, best first; try
+one with `irlingo --remote`.
 
-- **ir-ctl, then a capture file:** run `ir-ctl --receive --device=/dev/lirc0`,
-  press a key, and stop it with Ctrl+C. It prints the marks and spaces of
-  the press in microseconds. Write them, without signs, as a line of a
-  capture file with the key's name, e.g.
-  `{"features": {"key": "POWER"}, "durations": [9000, 4500, 560, ...]}`,
-  one line per key, see [Record](remotes.md#1-record). An air conditioner is
-  recorded the same way, with its settings as the features.
-- **irrecord:** with [LIRC](https://www.lirc.org/) installed,
-  [irrecord](https://www.lirc.org/html/irrecord.html) asks for each key and
-  writes a `lircd.conf`.
+Otherwise record it. Point the remote at the receiver from 10 to 30 cm, and
+name the keys to record with `--feature key=`:
 
-**Ready for the next step** when every key you want is in the capture file
-or the `lircd.conf`.
+```
+$ sudo irlingo --record mybrand/my_tv --type tv --feature key=KEY_POWER,KEY_VOLUMEUP,KEY_VOLUMEDOWN,KEY_MUTE
+Point the remote at the receiver from 10 to 30 cm, and press each key twice.
+Press KEY_POWER (1 of 4)
+  and KEY_POWER once more
+...
+Carrier measured: 38000 Hz, duty cycle 33 %
+Saved mybrand/my_tv in /root/.config/irlingo/remotes/mybrand/my_tv.json
+```
+
+Each key is pressed twice, and the two presses must agree. When they
+differ, a third press tells a remote with a toggle bit (RC5, RC6), which
+sends two codes in turn, from a press received only in part. Key names are
+free; `KEY_POWER`, `KEY_VOLUMEUP` and the other
+[LIRC names](https://www.lirc.org/api-docs/html/input__map_8inc_source.html)
+make the remote's buttons show in Home Assistant with the right icons.
+
+A remote that sends all its settings with every press, such as an air
+conditioner's, has several features instead, each with its values, e.g.
+`--feature mode=HEAT,COOL,FAN --feature temperature=16-30 --feature
+fan=AUTO,SLOW,FAST`. irlingo asks for one state after another: every
+feature at its first value, then each other value of each feature on its
+own. Set the remote to the state shown and press a button that sends it,
+e.g. temperature up and down again. Any device of that kind works, not only
+air conditioners.
+
+The remote goes to `~/.config/irlingo/remotes/` of the user running irlingo
+(`/root/...` with `sudo`), where irlingo finds it, with its recorded codes
+next to it (`my_tv.jsonl`). `--replace` records a remote again, and
+`--receiver` and `--carrier` name the receivers if irlingo should not use
+every one it finds.
+
+**Ready for the next step** when irlingo says it saved the remote.
 
 ### Check the carrier and try the remote
 
-The Pi does not see the carrier: the remote gets 38 kHz, unless a capture
-gives another `frequency`. Make the remote:
+With a TSMP receiver, irlingo measured the carrier and the remote uses it.
+Without one the remote gets 38 kHz, the most common carrier; give another
+with `--frequency 36000` when you know better, e.g. from the manufacturer.
+
+At the end irlingo offers to send a key: say yes, with the IR LED of the Pi
+pointing at the device. Or send any key yourself:
 
 ```
-tools/ir2irlingo.py captures.jsonl -o conf/remotes/mybrand/NAME.json --description "My remote"
-tools/lirc2irlingo.py convert -o conf/remotes my-remote.lircd.conf
-```
-
-ir2irlingo checks that the remote sends every code recorded, see
-[Deriving a remote from recorded codes](remotes.md#deriving-a-remote-from-recorded-codes).
-Try it with the `irlingo` command, through an IR LED on the Pi, e.g. the
-pHAT's:
-
-```
-irlingo --remote conf/remotes/mybrand/NAME.json --feature key=POWER
+sudo irlingo --remote mybrand/my_tv --feature key=KEY_MUTE
 ```
 
 **Ready for the next step** when the device reacts to every key. If a key
-does not work: record it again, or try another carrier frequency, e.g. 36 or
-40 kHz.
+does not work: record the remote again with `--replace`, or try another
+carrier frequency, e.g. 36 or 40 kHz.
 
 ### Share the remote
 
-Share the capture file from ir-ctl with the
-[Share a recorded remote](#the-easy-way-an-issue) form: a GitHub Action
-makes the remote from it and adds it to irlingo. A remote from irrecord is
-shared as a [pull request](#a-pull-request-with-git) with the converted
-remote. See [Sharing a recorded remote](#sharing-a-recorded-remote).
+`sudo irlingo --share mybrand/my_tv` prints a link to the
+[Share a recorded remote](#the-easy-way-an-issue) form, filled in with the
+remote's name, type, keys and recorded codes. Open it in a browser on any
+computer or phone, check the form and submit it: a GitHub Action makes the
+remote from it and adds it to irlingo. When the codes are too long for the
+link, irlingo says which file to attach to the form.
 
 ### Use it
 
 Send it with the `irlingo` command, from scripts, cron or Node-RED, see
 [Usage](usage.md); or copy the file to Home Assistant or a microcontroller, see
 [What next](#what-next).
+
+### Without irlingo --record
+
+ir-ctl and LIRC's irrecord work too: `ir-ctl --receive --device=/dev/lirc0`
+prints the marks and spaces of a press, for a capture file for
+[ir2irlingo](remotes.md#deriving-a-remote-from-recorded-codes), and
+[irrecord](https://www.lirc.org/html/irrecord.html) writes a `lircd.conf`
+for [lirc2irlingo](remotes.md#converting-a-lirc-configuration).
 
 ## Path 3: ESPHome and a PC
 

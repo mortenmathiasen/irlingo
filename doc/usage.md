@@ -13,6 +13,7 @@ see [irlingo in Home Assistant](home-assistant.md), on a common microcontroller
 - [Remotes with a toggle bit](#remotes-with-a-toggle-bit)
 - [Sending a raw code](#sending-a-raw-code)
 - [Receiving codes](#receiving-codes)
+- [Recording, identifying and sharing a remote](#recording-identifying-and-sharing-a-remote)
 - [Output and logging](#output-and-logging)
 - [Exit status](#exit-status)
 
@@ -25,6 +26,9 @@ irlingo --list
 irlingo --help
 irlingo --send-raw FREQUENCY DURATIONS [--transmitter TRANSMITTER]
 irlingo --receive [--receiver RECEIVER] [--carrier RECEIVER]
+irlingo --record MANUFACTURER/NAME --feature NAME=VALUES... [--type TYPE] [--frequency HZ] [--replace]
+irlingo --identify
+irlingo --share MANUFACTURER/NAME
 ```
 
 | Option | Meaning |
@@ -39,6 +43,9 @@ irlingo --receive [--receiver RECEIVER] [--carrier RECEIVER]
 | `--receive` | print every code an IR receiver picks up, see [Receiving codes](#receiving-codes) |
 | `--receiver RECEIVER` | the LIRC device of the IR receiver for `--receive`; by default every one found |
 | `--carrier RECEIVER` | the LIRC device of a TSMP learning receiver, which measures the carrier |
+| `--record MANUFACTURER/NAME` | record a remote, see [Recording, identifying and sharing a remote](#recording-identifying-and-sharing-a-remote) |
+| `--identify` | list the remotes that send the code of a key you press |
+| `--share MANUFACTURER/NAME` | print a link to share a recorded remote with irlingo |
 
 `--remote` must come before the `--feature` options. Each run sends one code; run irlingo again for the next key.
 
@@ -297,6 +304,22 @@ An ordinary receiver, such as a VS1838B, a TSOP or the ANAVI pHAT's, strips the 
 
 Other programs can read the lines, e.g. over SSH from another computer: `ssh pi@raspberrypi sudo irlingo --receive`.
 
+## Recording, identifying and sharing a remote
+
+These need Python 3 (`sudo apt install python3`) and an IR receiver, see [Recording on a Raspberry Pi](recording.md#path-2-raspberry-pi), which walks through them:
+
+```
+sudo irlingo --identify
+sudo irlingo --record mybrand/my_tv --type tv --feature key=KEY_POWER,KEY_MUTE
+sudo irlingo --record mybrand/heat_pump --feature mode=HEAT,COOL --feature temperature=16-30
+sudo irlingo --share mybrand/my_tv
+```
+
+- `--identify` lists, for every key you press, the remotes that send its code, best first, until Ctrl+C.
+- `--record` asks for each key twice, or for each state of a remote that sends all its settings at once (every feature at its first value, then each other value on its own), and makes the remote as Home Assistant's *Record a remote* does. `--feature` gives the values separated by commas, and whole-number ranges such as `16-30`. `--type` is the kind of device (`tv`, `audio`, `climate`, ...; `climate` when there is a `temperature`, else `other`), `--frequency` the carrier when no TSMP receiver measures it, `--replace` records a remote again.
+- The remote is written to `$XDG_CONFIG_HOME/irlingo/remotes/` (by default `~/.config/irlingo/remotes/`, of root with `sudo`), with its recorded codes in a `.jsonl` file next to it. irlingo looks for remotes there after `./conf/remotes/` and before the installed ones.
+- `--share` prints a link to irlingo's *Share a recorded remote* form, filled in; open it in a browser and submit it. irlingo sends nothing itself.
+
 ## Output and logging
 
 By default irlingo prints nothing when it succeeds, and only fatal errors otherwise. Log messages go to standard error, with the time, level and source line. `--verbose` shows more:
@@ -317,7 +340,7 @@ The code is shown as a string of symbols, one character per mark and space pair 
 
 | Status | Meaning |
 |--------|---------|
-| 0 | the code was transmitted, `--list` printed the remotes, or `--receive` ended |
+| 0 | the code was transmitted, `--list` printed the remotes, `--receive` ended, a remote was recorded or shared, or `--identify` found one |
 | 1 | an error: unknown remote or feature, invalid remote file, transmitter not available or not writable. `--help` also exits with 1, with or without `--remote`. |
 
 Scripts can check it, e.g. `sudo irlingo -r tv -f key=KEY_POWER || echo "sending failed"`. Log messages, including errors from the transmitter, go to standard error; messages about the command line (unknown remote or feature, usage) go to standard output. The causes of errors are described in [Troubleshooting](troubleshooting.md).

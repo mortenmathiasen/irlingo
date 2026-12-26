@@ -27,6 +27,7 @@ featureT *requestedFeatures = 0;
 static char *configfilepath = 0;  // The remote file
 static char *globalpath = 0;      // The installed remotes, DATADIR/conf/remotes/
 static char *localpath = 0;       // The remotes in the current directory, ./conf/remotes/
+static char *userpath = 0;        // The remotes recorded, ~/.config/irlingo/remotes/
 
 static const char *PROGRAMNAME = 0;  // argv[0], for the usage text
 
@@ -89,6 +90,9 @@ void usage() {
   printf("            [--help, -h]\n");
   printf("            --send-raw FREQUENCY DURATIONS [--transmitter, -t TRANSMITTER]\n");
   printf("            --receive [--receiver RECEIVER] [--carrier RECEIVER]\n");
+  printf("            --record MANUFACTURER/NAME --feature NAME=VALUES... [--receiver RECEIVER]\n");
+  printf("            --identify [--receiver RECEIVER]\n");
+  printf("            --share MANUFACTURER/NAME\n");
   printf("\nREMOTE is a remote name from --list, e.g. sony/RM-ED011, a file name\n");
   printf("that is unique among the remotes, e.g. RM-ED011, or a path to a JSON file.\n");
   printf("\nTRANSMITTER is where to send, default %s, or set IRLINGO_TRANSMITTER:\n", LIRC_DEVICE);
@@ -107,6 +111,8 @@ void usage() {
   printf("            %s --remote sony/RM-ED011 --feature key=KEY_POWER\n", PROGRAMNAME);
   printf("            %s --send-raw 38000 9000,-4500,560,-560,560\n", PROGRAMNAME);
   printf("            %s --receive\n", PROGRAMNAME);
+  printf("            %s --record generic/my_tv --feature key=KEY_POWER,KEY_MUTE\n", PROGRAMNAME);
+  printf("            %s --identify\n", PROGRAMNAME);
   exit(EXIT_FAILURE);
 }
 
@@ -142,6 +148,23 @@ void initializeDataPaths() {
   strcpy(localpath, tmplocalpath);
   strcat(localpath, remotesubpath);
   free(tmplocalpath);
+
+  // The remotes irlingo --record writes: $XDG_CONFIG_HOME/irlingo/remotes/,
+  // by default ~/.config/irlingo/remotes/
+  const char *config = getenv("XDG_CONFIG_HOME");
+  const char *home = getenv("HOME");
+  const char *usersubpath = "/irlingo/remotes/";
+  if (config && *config) {
+    userpath = malloc(strlen(config) + strlen(usersubpath) + 1);
+    strcpy(userpath, config);
+  } else {
+    if (!home)
+      home = "/";
+    userpath = malloc(strlen(home) + strlen("/.config") + strlen(usersubpath) + 1);
+    strcpy(userpath, home);
+    strcat(userpath, "/.config");
+  }
+  strcat(userpath, usersubpath);
 }
 
 /// Find and load the remote given with --remote: a path to a file, or a remote
@@ -159,9 +182,9 @@ void loadConfigfile(char *configfile) {
   if (strchr(configfile, '/') && access(configfile, F_OK) == 0) {
     configfilepath = strdup(configfile);
   } else {
-    const char *dirs[] = {localpath, globalpath};
+    const char *dirs[] = {localpath, userpath, globalpath};
     remoteListT matches;
-    size_t found = findRemote(dirs, 2, configfile, &configfilepath, &matches);
+    size_t found = findRemote(dirs, 3, configfile, &configfilepath, &matches);
     if (found > 1) {
       printf("Remote '%s' is ambiguous, use one of:\n", configfile);
       for (size_t i = 0; i < matches.count; i++)
@@ -216,16 +239,16 @@ void insertFeatureValue(const char *Name, const char *Value) {
 
 /// Print the remotes found, or their number when there are many
 void printAvailableConfigFiles() {
-  const char *dirs[] = {localpath, globalpath};
+  const char *dirs[] = {localpath, userpath, globalpath};
   remoteListT list;
-  listRemotes(dirs, 2, &list);
+  listRemotes(dirs, 3, &list);
   if (list.count == 0)
-    printf("No remotes found in %s or %s\n", localpath, globalpath);
+    printf("No remotes found in %s, %s or %s\n", localpath, userpath, globalpath);
   else if (list.count > MAX_REMOTES_IN_HELP)
-    printf("%zu remotes available in %s and %s, list them with: %s --list\n", list.count, localpath, globalpath,
-           PROGRAMNAME);
+    printf("%zu remotes available in %s, %s and %s, list them with: %s --list\n", list.count, localpath, userpath,
+           globalpath, PROGRAMNAME);
   else {
-    printf("Available remotes in %s and %s:\n", localpath, globalpath);
+    printf("Available remotes in %s, %s and %s:\n", localpath, userpath, globalpath);
     for (size_t i = 0; i < list.count; i++)
       printf("    %s\n", list.names[i]);
   }
@@ -234,9 +257,9 @@ void printAvailableConfigFiles() {
 
 /// Print every remote found, one per line, for --list, and exit
 void listAllRemotes() {
-  const char *dirs[] = {localpath, globalpath};
+  const char *dirs[] = {localpath, userpath, globalpath};
   remoteListT list;
-  listRemotes(dirs, 2, &list);
+  listRemotes(dirs, 3, &list);
   size_t count = list.count;
   for (size_t i = 0; i < count; i++)
     printf("%s\n", list.names[i]);
@@ -360,9 +383,42 @@ static int receive(void) {
   return result;
 }
 
+/// Hand --record, --identify and --share over to the Python helper
+/// (tools/irlingo_cli.py), if one of them is given; returns otherwise, or
+/// when the helper cannot be run
+static int runHelper(int argc, char *argv[]) {
+  int found = 0;
+  for (int i = 1; i < argc; i++)
+    if (!strcmp(argv[i], "--record") || !strcmp(argv[i], "--identify") || !strcmp(argv[i], "--share") ||
+        !strncmp(argv[i], "--record=", 9) || !strncmp(argv[i], "--share=", 8))
+      found = 1;
+  if (!found)
+    return 0;
+
+  const char *helper = getenv("IRLINGO_HELPER");
+  if (!helper || !*helper)
+    helper = HELPER;
+  char *self = realpath("/proc/self/exe", NULL);
+  setenv("IRLINGO", self ? self : argv[0], 1);
+  setenv("IRLINGO_DATADIR", DATADIR, 0);
+  free(self);
+
+  char **args = calloc(argc + 2, sizeof(char *));
+  args[0] = "python3";
+  args[1] = (char *) helper;
+  for (int i = 1; i < argc; i++)
+    args[i + 1] = argv[i];
+  execvp(args[0], args);
+  printf("irlingo %s needs Python 3 (sudo apt install python3): %s\n", argv[1], strerror(errno));
+  free(args);
+  return 1;
+}
+
 /// Run the command; see usage()
 int main(int argc, char *argv[]) {
   PROGRAMNAME = argv[0];
+  if (runHelper(argc, argv))
+    return EXIT_FAILURE;
   int helprequested = false;
 
   // Initialize installation paths

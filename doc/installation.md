@@ -62,6 +62,8 @@ sudo tar -xzf irlingo-3.15.2-aarch64.tar.gz -C / --strip-components=1
 
 The packages install `irlingo`, `irlingo-remotes` and irlingo's own remotes: the 86 air conditioner remotes, e.g. `panasonic/hvac_panasonic` or `daikin/hvac_daikin`. The more than 3000 remotes converted from the LIRC database are not included; add the ones you need with `irlingo-remotes`, see [Managing remotes](remotes.md#adding-remotes-to-an-installation).
 
+`apt` also installs Python 3, which `irlingo --record`, `--identify` and `--share` need; sending works without it. With the tarball, install it yourself if you record: `sudo apt install python3`.
+
 Then enable the kernel IR transmitter.
 
 ## Enabling the kernel IR transmitter
@@ -170,6 +172,8 @@ With the default prefix `/usr/local` (the packages use `/usr`):
 |------|----------|
 | `/usr/local/bin/irlingo` | the command |
 | `/usr/local/bin/irlingo-remotes` | adds and removes remotes, see [Managing remotes](remotes.md) |
+| `/usr/local/share/irlingo/python/` | the Python code of `--record`, `--identify` and `--share` |
+| `~/.config/irlingo/remotes/` | the remotes you recorded with `irlingo --record` |
 | `/usr/local/share/irlingo/conf/remotes/` | the installed remotes, one directory per manufacturer |
 | `/usr/local/share/doc/irlingo/` | the README, the license and this documentation (`doc/`) |
 | `/var/lib/irlingo/toggle-state` or `~/.local/state/irlingo/toggle-state` | toggle state of RC5/RC6 style remotes, see [Usage](usage.md#remotes-with-a-toggle-bit) |

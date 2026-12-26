@@ -232,7 +232,7 @@ jobs:
 
       - name: Lint
         run: |
-          paths="custom_components tests/homeassistant tests/test_python_encoder.py tests/test_identify.py tests/test_remote_types.py tools/package_homeassistant.py tools/build_site.py"
+          paths="custom_components tests/homeassistant tests/test_python_encoder.py tests/test_identify.py tests/test_remote_types.py tests/test_irlingo_cli.py tools/package_homeassistant.py tools/build_site.py tools/irlingo_cli.py tools/identify_index.py"
           ruff check $paths
           ruff format --check $paths
 

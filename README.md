@@ -96,6 +96,25 @@ More in [Usage](doc/usage.md) and [Integration](doc/integration.md) (scripts, cr
        name: Living room air conditioner
    ```
 
+   For recording remotes in Home Assistant, add an IR receiver module (e.g. a VS1838B on `GPIO27`) and make it Home Assistant's infrared receiver, optional, see [A receiver](doc/home-assistant.md#a-receiver):
+
+   ```yaml
+   remote_receiver:
+     id: ir_rx
+     pin:
+       number: GPIO27
+       inverted: true
+       mode:
+         input: true
+         pullup: true
+
+   infrared:
+     - platform: ir_rf_proxy
+       name: IR receiver
+       receiver_frequency: 38kHz
+       remote_receiver_id: ir_rx
+   ```
+
 3. **Install the firmware.** With Home Assistant, the climate entities and buttons show up through ESPHome; without it, see [Without Home Assistant](doc/esphome.md#without-home-assistant).
 
 More in [irlingo on ESPHome](doc/esphome.md): buttons, automations and the supported chips.

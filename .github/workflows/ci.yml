@@ -232,7 +232,7 @@ jobs:
 
       - name: Lint
         run: |
-          paths="custom_components tests/homeassistant tests/test_python_encoder.py tests/test_identify.py tests/test_remote_types.py tests/test_irlingo_cli.py tools/package_homeassistant.py tools/build_site.py tools/irlingo_cli.py tools/identify_index.py"
+          paths="custom_components tests/homeassistant tests/test_python_encoder.py tests/test_identify.py tests/test_remote_types.py tests/test_irlingo_cli.py tests/test_irlingo_net.py tools/package_homeassistant.py tools/package_python.py tools/build_site.py tools/irlingo_cli.py tools/irlingo_net.py tools/identify_index.py"
           ruff check $paths
           ruff format --check $paths
 
@@ -276,9 +276,152 @@ jobs:
     name: HACS
     runs-on: ubuntu-24.04
     steps:
-      - uses: hacs/action@main
+      # It fails now and then with "invalid 'hacs.json'" on an unchanged
+      # file, fetching it from GitHub: once more, a little later
+      - id: first
+        uses: hacs/action@main
+        continue-on-error: true
         with:
           category: integration
+
+      - if: steps.first.outcome == 'failure'
+        run: sleep 60
+
+      - if: steps.first.outcome == 'failure'
+        uses: hacs/action@main
+        with:
+          category: integration
+
+  # The irlingo command for Windows, macOS and Linux (tools/irlingo_cli.py and
+  # tools/irlingo_net.py), with the network libraries it uses
+  python:
+    name: Command (${{ matrix.os }}, Python ${{ matrix.python }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+        python: ["3.13"]
+        include:
+          - os: ubuntu-24.04
+            python: "3.11"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install the package's libraries
+        run: pip install aiohttp asyncssh aioesphomeapi zeroconf keyring
+
+      - name: Tests
+        working-directory: tests
+        env:
+          PYTHONPATH: ../tools
+        run: python -m unittest -v test_irlingo_net
+
+  # The Python package for pip and pipx, and the command for Windows as one
+  # program, tried on a clean computer of each kind
+  python-package:
+    name: Python package
+    needs: python
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Build
+        run: |
+          version=$(sed -n '/^project(/,/)/s/^ *VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          python tools/package_python.py --version "$version" --out "$RUNNER_TEMP/package"
+          pip install --quiet build twine
+          python -m build "$RUNNER_TEMP/package" --outdir dist
+          twine check --strict dist/*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: irlingo-python
+          path: dist/*
+          if-no-files-found: error
+
+  python-try:
+    name: Try the package (${{ matrix.os }})
+    needs: python-package
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: irlingo-python
+          path: dist
+
+      - name: Install with pipx and run
+        shell: bash
+        run: |
+          pipx install --python python dist/*.whl
+          irlingo --version
+          test "$(irlingo --list | wc -l)" -gt 3000
+          irlingo --remote sony/RM-ED011 --help | grep -q KEY_POWER
+          irlingo --devices | grep -q "No devices yet"
+          ! irlingo --send-raw 38000 9000
+
+  windows-exe:
+    name: Command for Windows
+    needs: python-package
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: irlingo-python
+          path: dist
+
+      - name: Build irlingo.exe
+        shell: bash
+        run: |
+          version=$(sed -n '/^project(/,/)/s/^ *VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          pip install --quiet pyinstaller dist/*.whl
+          site=$(python -c "import sysconfig; print(sysconfig.get_paths()['purelib'])")
+          pyinstaller --onefile --name irlingo --distpath out \
+            --paths "$site" \
+            --hidden-import irlingo_net \
+            --collect-submodules aioesphomeapi --collect-submodules zeroconf \
+            --collect-submodules keyring --collect-submodules aiohttp --collect-submodules asyncssh \
+            --copy-metadata irlingo \
+            --add-data "$site/irlingo_ha;irlingo_ha" \
+            --add-data "$site/irlingo_data;irlingo_data" \
+            "$site/irlingo_cli.py"
+          mv out/irlingo.exe "out/irlingo-$version-windows-x64.exe"
+
+      - name: Try it
+        shell: bash
+        run: |
+          exe=$(ls out/irlingo-*-windows-x64.exe)
+          "$exe" --version
+          test "$("$exe" --list | wc -l)" -gt 3000
+          "$exe" --remote sony/RM-ED011 --help | grep -q KEY_POWER
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: irlingo-windows
+          path: out/irlingo-*-windows-x64.exe
+          if-no-files-found: error
 
   esphome:
     name: ESPHome
@@ -379,7 +522,8 @@ jobs:
   release:
     name: Release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [test, coverage, rpi, remotes, esphome, firmware, format, docs, homeassistant, hassfest, hacs]
+    needs:
+      [test, coverage, rpi, remotes, esphome, firmware, format, docs, homeassistant, hassfest, hacs, python-try, windows-exe]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -414,6 +558,7 @@ jobs:
           test "$(ls irlingo-api-docs-*.tar.gz | wc -l)" -eq 1
           test "$(ls irlingo-homeassistant.zip | wc -l)" -eq 1
           test "$(ls irlingo-tuya-ir-blaster-*.uf2 irlingo-tuya-ir-blaster-*.ug.bin irlingo-esp32-ir-*.bin | wc -l)" -eq 4
+          test "$(ls irlingo-*-py3-none-any.whl irlingo-*-windows-x64.exe | wc -l)" -eq 2
 
       - name: Checksums
         run: cd dist && sha256sum * | tee SHA256SUMS
@@ -433,3 +578,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref master
+
+  # The Python package on PyPI, for pipx install irlingo: published with
+  # PyPI's trusted publishing (the environment pypi), no token kept anywhere
+  pypi:
+    name: PyPI
+    needs: release
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/irlingo/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: irlingo-python
+          path: dist
+
+      - uses: pypa/gh-action-pypi-publish@release/v1

@@ -1,7 +1,10 @@
 # Usage
 
-This guide is about the `irlingo` command on a Raspberry Pi. In Home Assistant
-see [irlingo in Home Assistant](home-assistant.md), on a common microcontroller
+This guide is about the `irlingo` command on a Raspberry Pi. On Windows, macOS
+or another Linux computer, through a Pi or an ESPHome device on the network,
+see [The irlingo command on Windows, macOS and Linux](cli-remote-devices.md);
+the options are the same, with `--device`. In Home Assistant see
+[irlingo in Home Assistant](home-assistant.md), on a common microcontroller
 [irlingo on ESPHome](esphome.md).
 
 - [Command line](#command-line)
@@ -29,6 +32,8 @@ irlingo --receive [--receiver RECEIVER] [--carrier RECEIVER]
 irlingo --record MANUFACTURER/NAME --feature NAME=VALUES... [--type TYPE] [--frequency HZ] [--replace]
 irlingo --identify
 irlingo --share MANUFACTURER/NAME
+irlingo --device DEVICE (--remote ... | --send-raw ... | --receive | --record ... | --identify)
+irlingo --discover | --add-device NAME URL | --devices | --remove-device NAME
 ```
 
 | Option | Meaning |
@@ -46,6 +51,10 @@ irlingo --share MANUFACTURER/NAME
 | `--record MANUFACTURER/NAME` | record a remote, see [Recording, identifying and sharing a remote](#recording-identifying-and-sharing-a-remote) |
 | `--identify` | list the remotes that send the code of a key you press |
 | `--share MANUFACTURER/NAME` | print a link to share a recorded remote with irlingo |
+| `--device`, `-d DEVICE` | send, receive, record or identify through another Pi or an ESPHome device, see [The irlingo command on Windows, macOS and Linux](cli-remote-devices.md) |
+| `--discover` | list the Pis with `irlingo --serve` and the ESPHome devices on the network |
+| `--add-device NAME URL` | name a device, ask for its token or key and pin its certificate or host key |
+| `--devices`, `--remove-device NAME` | list the devices added; forget one |
 
 `--remote` must come before the `--feature` options. Each run sends one code; run irlingo again for the next key.
 

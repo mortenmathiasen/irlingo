@@ -90,12 +90,12 @@ class PiTransport(ABC):
         """Close the connection, if one is open."""
 
 
-def ssh_key() -> tuple[str, str]:
-    """A new key for Home Assistant: the private key, and the line for the
-    Pi's ~/.ssh/authorized_keys, restricted to irlingo."""
+def ssh_key(comment: str = "home-assistant-irlingo") -> tuple[str, str]:
+    """A new key for Home Assistant, or the irlingo command: the private key,
+    and the line for the Pi's ~/.ssh/authorized_keys, restricted to irlingo."""
     import asyncssh  # noqa: PLC0415
 
-    key = asyncssh.generate_private_key("ssh-ed25519", comment="home-assistant-irlingo")
+    key = asyncssh.generate_private_key("ssh-ed25519", comment=comment)
     public = key.export_public_key().decode().strip()
     options = 'command="irlingo --ssh",no-port-forwarding,no-X11-forwarding,no-agent-forwarding,no-pty'
     return key.export_private_key().decode(), f"{options} {public}"

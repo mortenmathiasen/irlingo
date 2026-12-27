@@ -365,6 +365,15 @@ if(NOT CMAKE_CROSSCOMPILING)
     ENV IRLINGO_HELPER=${PROJECT_SOURCE_DIR}/tools/irlingo_cli.py
     ARGS --fingerprint --token-file ${CMAKE_CURRENT_BINARY_DIR}/state/fingerprint_hands_over/token
     MATCH "([0-9A-F][0-9A-F]:)+[0-9A-F][0-9A-F]")
+  # the emitters and receivers of other devices
+  irlingo_cli_test(devices_hand_over EXIT 0
+    ENV IRLINGO_HELPER=${PROJECT_SOURCE_DIR}/tools/irlingo_cli.py
+    ARGS --devices
+    MATCH "No devices yet")
+  irlingo_cli_test(device_hands_over EXIT nonzero
+    ENV IRLINGO_HELPER=${PROJECT_SOURCE_DIR}/tools/irlingo_cli.py
+    ARGS -d stue --send-raw 38000 9000
+    MATCH "no device named 'stue'")
   irlingo_cli_test(helper_missing EXIT nonzero
     ENV IRLINGO_HELPER=/nonexistent/irlingo_cli.py
     ARGS --identify
@@ -456,6 +465,12 @@ if(Python3_FOUND)
     COMMAND ${PYTHON} -m unittest -v test_irlingo_cli
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
   set_tests_properties(irlingo_cli.unit PROPERTIES
+    ENVIRONMENT PYTHONPATH=${PROJECT_SOURCE_DIR}/tools)
+  # the emitters and receivers of other devices (irlingo --device)
+  add_test(NAME irlingo_net.unit
+    COMMAND ${PYTHON} -m unittest -v test_irlingo_net
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+  set_tests_properties(irlingo_net.unit PROPERTIES
     ENVIRONMENT PYTHONPATH=${PROJECT_SOURCE_DIR}/tools)
   add_test(NAME shared_remote.unit
     COMMAND ${PYTHON} -m unittest -v test_shared_remote

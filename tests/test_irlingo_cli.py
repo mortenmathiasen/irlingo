@@ -441,9 +441,9 @@ class TestMain(Environment):
         # Settings send the first state; no answer sends nothing
         self.enterContext(mock.patch.dict(os.environ, {"IRLINGO": str(stub)}))
         with mock.patch("builtins.input", return_value="n"):
-            cli.test_send("acme", "heat", [("mode", ["HEAT"]), ("temperature", ["21"])], False, None)
+            cli.test_send("acme", "heat", [("mode", ["HEAT"]), ("temperature", ["21"])], False, args("--list"))
         with mock.patch("builtins.input", return_value="y"):
-            cli.test_send("acme", "heat", [("mode", ["HEAT"]), ("temperature", ["21"])], False, None)
+            cli.test_send("acme", "heat", [("mode", ["HEAT"]), ("temperature", ["21"])], False, args("--list"))
         self.assertTrue(calls.read_text().endswith("--remote acme/heat --feature mode=HEAT --feature temperature=21\n"))
 
     def test_cannot_derive(self):
@@ -460,7 +460,7 @@ class TestMain(Environment):
 
     def test_modules_missing(self):
         with (
-            mock.patch.object(cli, "HERE", Path(self.tmp.name)),
+            mock.patch.object(cli.net, "HERE", Path(self.tmp.name)),
             self.assertRaisesRegex(cli.CliError, "Python modules are missing"),
         ):
             cli.integration()

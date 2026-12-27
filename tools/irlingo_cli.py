@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""irlingo --record, --identify and --share: recording a remote, finding the
-remote that sends a code, and sharing a recording, on a Raspberry Pi.
+"""The irlingo command's Python half: recording a remote, finding the remote
+that sends a code, sharing a recording and serving Home Assistant on a
+Raspberry Pi, and, on any computer, sending, receiving, recording and
+identifying through an emitter and receiver on the network (irlingo_net.py):
+a Pi with irlingo, or an ESPHome device.
 
-irlingo hands these options over to this script, which reads the codes from
+On a Pi, irlingo hands these options over to this script, which reads the codes from
 `irlingo --receive` and does the rest with the Home Assistant integration's
 own code (custom_components/irlingo: record.py, identify.py and share.py, none
 of which needs Home Assistant), so a remote recorded here is the remote Home
@@ -13,6 +16,9 @@ Assistant would make of the same presses.
   irlingo --identify
   irlingo --share generic/my_tv
   irlingo --serve
+  irlingo --add-device stue-pi serve://irlingo-pi4.local
+  irlingo --device stue-pi --remote sony/RM-ED011 --feature key=KEY_POWER
+  irlingo --device esphome://ir-blaster.local --identify
 
 The environment says where things are: IRLINGO, the irlingo command, and
 IRLINGO_DATADIR, its installed data (conf/remotes/ and identify.json).
@@ -26,7 +32,6 @@ import contextlib
 import hashlib
 import hmac
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-import importlib
 import io
 import json
 import os
@@ -45,6 +50,9 @@ import types
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+import irlingo_net as net  # noqa: E402
 
 # Seconds to wait for a press before giving up
 PRESS_TIMEOUT = 60
@@ -59,20 +67,12 @@ class CliError(Exception):
 
 
 def integration() -> tuple[types.ModuleType, types.ModuleType, types.ModuleType]:
-    """The integration's record, identify and share modules: installed next to
-    this script in irlingo_ha/, or in a checkout in custom_components/irlingo/.
-    They are loaded as a package of their own, without its __init__.py, which
-    needs Home Assistant."""
-    for directory in (HERE / "irlingo_ha", HERE.parent / "custom_components" / "irlingo"):
-        if (directory / "record.py").is_file():
-            break
-    else:
-        raise CliError(f"irlingo's Python modules are missing from {HERE / 'irlingo_ha'}")
-    if "irlingo_ha" not in sys.modules:
-        package = types.ModuleType("irlingo_ha")
-        package.__path__ = [str(directory)]
-        sys.modules["irlingo_ha"] = package
-    return tuple(importlib.import_module(f"irlingo_ha.{name}") for name in ("record", "identify", "share"))
+    """The integration's record, identify and share modules, see
+    irlingo_net.integration_module."""
+    try:
+        return tuple(net.integration_module(name) for name in ("record", "identify", "share"))
+    except net.DeviceError as err:
+        raise CliError(str(err)) from None
 
 
 def irlingo_command() -> str:
@@ -81,18 +81,50 @@ def irlingo_command() -> str:
 
 def user_remotes() -> Path:
     """Where recorded remotes go, and irlingo finds them: $XDG_CONFIG_HOME
-    (default ~/.config)/irlingo/remotes/."""
-    base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
-    return Path(base) / "irlingo" / "remotes"
+    (default ~/.config)/irlingo/remotes/, %APPDATA%\\irlingo\\remotes on Windows."""
+    return net.config_dir() / "remotes"
+
+
+def datadir() -> Path | None:
+    """irlingo's installed data, conf/remotes/ and identify.json: where the
+    Pi package says (IRLINGO_DATADIR), or in the Python package, next to
+    this script."""
+    given = os.environ.get("IRLINGO_DATADIR")
+    if given:
+        return Path(given)
+    packaged = HERE / "irlingo_data"
+    return packaged if packaged.is_dir() else None
 
 
 def remote_directories() -> list[Path]:
     """Every directory irlingo finds remotes in, in its order."""
     found = [Path.cwd() / "conf" / "remotes", user_remotes()]
-    datadir = os.environ.get("IRLINGO_DATADIR")
-    if datadir:
-        found.append(Path(datadir) / "conf" / "remotes")
+    data = datadir()
+    if data is not None:
+        found.append(data / "conf" / "remotes")
     return [directory for directory in found if directory.is_dir()]
+
+
+def find_remote(text: str) -> Path:
+    """The remote --remote names, as the C program finds it: a path to a
+    file, manufacturer/model, or a file name unique among the remotes."""
+    given = Path(text)
+    if text.endswith(".json") and given.is_file():
+        return given
+    directories = remote_directories()
+    if "/" in text:
+        for directory in directories:
+            path = directory / f"{text}.json"
+            if path.is_file():
+                return path
+        raise CliError(f"no remote {text}; irlingo --list lists them")
+    found = [path for directory in directories for path in sorted(directory.glob(f"*/{text}.json"))]
+    names = list(dict.fromkeys(f"{path.parent.name}/{path.stem}" for path in found))
+    if not found:
+        raise CliError(f"no remote {text}; irlingo --list lists them")
+    if len(names) > 1:
+        raise CliError(f"{text} is the name of several remotes, give one of them: {', '.join(names)}")
+    return found[0]
 
 
 def remote_name(text: str) -> tuple[str, str]:
@@ -300,7 +332,8 @@ def record_remote(args: argparse.Namespace, receiver: Receiver | None = None) ->
     keys = names == ["key"]
     remote_types = [args.type] if args.type else (["climate"] if "temperature" in names else ["other"])
     description = args.description or f"{manufacturer} {name}, recorded with irlingo --record"
-    header = f"{manufacturer} {name}, recorded on a Raspberry Pi, with irlingo --record"
+    where = f"through {args.device}" if getattr(args, "device", None) else "on a Raspberry Pi"
+    header = f"{manufacturer} {name}, recorded {where}, with irlingo --record"
     directory = user_remotes() / manufacturer
     path = directory / f"{name}.json"
     if path.exists() and not args.replace:
@@ -308,7 +341,7 @@ def record_remote(args: argparse.Namespace, receiver: Receiver | None = None) ->
 
     own = receiver is None
     if own:
-        receiver = Receiver(args.receiver, args.carrier)
+        receiver = make_receiver(args)
     carrier = Carrier()
     try:
         if keys:
@@ -371,26 +404,228 @@ def record_remote(args: argparse.Namespace, receiver: Receiver | None = None) ->
     )
     say(f"Send it with: {example}")
     if not args.no_test and sys.stdin.isatty():
-        test_send(manufacturer, name, features, keys, args.transmitter)
+        test_send(manufacturer, name, features, keys, args)
     say(f"Share it with irlingo, so others get it too: irlingo --share {manufacturer}/{name}")
     return path
 
 
 def test_send(
-    manufacturer: str, name: str, features: list[tuple[str, list[str]]], keys: bool, transmitter: str | None
+    manufacturer: str, name: str, features: list[tuple[str, list[str]]], keys: bool, args: argparse.Namespace
 ) -> None:
     """Offer to send a key, or the first state, to try the remote."""
     feature = [f"{features[0][0]}={features[0][1][0]}"] if keys else [f"{n}={v[0]}" for n, v in features]
     answer = input(f"Send {' '.join(feature)} now to try it? [Y/n] ").strip().lower()
     if answer not in ("", "y", "yes"):
         return
-    command = [irlingo_command(), "--remote", f"{manufacturer}/{name}"]
-    for value in feature:
-        command += ["--feature", value]
-    if transmitter:
-        command += ["--transmitter", transmitter]
-    if subprocess.run(command, check=False).returncode == 0:
+    if getattr(args, "device", None):
+        device = open_device(args)
+        try:
+            send_remote(device, f"{manufacturer}/{name}", feature)
+        finally:
+            device.close()
+        sent = True
+    else:
+        command = [irlingo_command(), "--remote", f"{manufacturer}/{name}"]
+        for value in feature:
+            command += ["--feature", value]
+        if args.transmitter:
+            command += ["--transmitter", args.transmitter]
+        sent = subprocess.run(command, check=False).returncode == 0
+    if sent:
         say("Sent. Did the device react? If not, record the remote again with a TSMP receiver for the carrier.")
+
+
+# --- devices on the network
+
+
+def open_device(args: argparse.Namespace) -> net.Device:
+    try:
+        return net.open_device(args.device)
+    except net.DeviceError as err:
+        raise CliError(str(err)) from None
+
+
+def make_receiver(args: argparse.Namespace) -> Any:
+    """The receiver --record and --identify read: the device's, or the
+    Pi's own through irlingo --receive."""
+    if getattr(args, "device", None):
+        device = open_device(args)
+        receiver = device.receiver()
+        close = receiver.close
+
+        def closed() -> None:
+            close()
+            device.close()
+
+        receiver.close = closed  # type: ignore[method-assign]
+        return receiver
+    return Receiver(args.receiver, args.carrier)
+
+
+def load_remote(text: str) -> Any:
+    encoder = net.integration_module("encoder")
+    path = find_remote(text)
+    try:
+        return encoder.Remote(json.loads(path.read_text(encoding="utf-8")), str(path))
+    except (OSError, ValueError) as err:
+        raise CliError(f"cannot read {path}: {err}") from err
+
+
+def send_remote(device: net.Device, name: str, features: Sequence[str]) -> None:
+    """Send a remote's key or settings through a device."""
+    encoder = net.integration_module("encoder")
+    remote = load_remote(name)
+    requested: dict[str, str] = {}
+    for text in features:
+        feature, _, value = text.partition("=")
+        if not value:
+            raise CliError(f"--feature takes NAME=VALUE, not '{text}'")
+        requested[feature.strip()] = value.strip()
+    try:
+        timings = remote.timings(remote.encode(requested))
+    except encoder.EncodeError as err:
+        raise CliError(f"{name}: {err}") from err
+    try:
+        device.send(remote.frequency, timings)
+    except net.DeviceError as err:
+        raise CliError(str(err)) from None
+
+
+def remote_help(name: str) -> None:
+    """The features of a remote and their values, as irlingo --remote R --help."""
+    path = find_remote(name)
+    remote = load_remote(name)
+    say(f"Features in config file {path}:")
+    for feature, values in remote.features.items():
+        say(f"       {feature}:")
+        for value in values:
+            say(f"              {value}")
+
+
+def list_remotes() -> None:
+    """Every remote irlingo finds, as manufacturer/model."""
+    seen: set[str] = set()
+    for directory in remote_directories():
+        for path in sorted(directory.glob("*/*.json")):
+            name = f"{path.parent.name}/{path.stem}"
+            if name not in seen:
+                seen.add(name)
+                print(name)
+
+
+def parse_durations(text: str) -> list[int]:
+    """The DURATIONS of --send-raw, marks positive and spaces negative."""
+    try:
+        values = [abs(int(value)) for value in text.replace(" ", "").split(",") if value]
+    except ValueError:
+        raise CliError(f"DURATIONS are whole microseconds separated by commas, not '{text}'") from None
+    if not values or not all(values):
+        raise CliError("DURATIONS are whole microseconds above 0, separated by commas")
+    return [value if number % 2 == 0 else -value for number, value in enumerate(values)]
+
+
+def receive(args: argparse.Namespace) -> int:
+    """Print every code the device receives, one JSON line each."""
+    receiver = make_receiver(args)
+    say(f"Receiving from {args.device}; press the remote's keys, Ctrl+C to stop")
+    try:
+        since = time.monotonic()
+        while True:
+            try:
+                code = receiver.next(since, timeout=args.timeout)
+            except net.Silence:
+                continue  # until stopped
+            except net.DeviceError as err:
+                raise CliError(str(err)) from None
+            since = time.monotonic()
+            print(json.dumps(code), flush=True)
+    finally:
+        receiver.close()
+
+
+def add_device(args: argparse.Namespace) -> None:
+    """Name a device, ask for its token or key, connect once and keep what
+    the connection showed."""
+    import getpass  # noqa: PLC0415
+
+    name, url = args.add_device
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name) or "://" in name:
+        raise CliError(f"'{name}' is no device name: use letters, digits, '.', '_' and '-'")
+    try:
+        parts = net.parse_url(url)
+    except net.DeviceError as err:
+        raise CliError(str(err)) from None
+    settings: dict[str, Any] = {"url": url}
+    if parts["scheme"] == "serve":
+        say(f"The token of irlingo --serve on {parts['host']}: sudo cat /etc/irlingo/token on the Pi.")
+        settings["secret"] = getpass.getpass("Token (not shown): ").strip()
+        if not settings["secret"]:
+            raise CliError("a token is needed")
+    elif parts["scheme"] == "ssh":
+        try:
+            private, line = net.integration_module("raspberry_pi").ssh_key("irlingo-cli")
+        except ImportError:
+            raise CliError(str(net.missing("asyncssh"))) from None
+        settings["secret"] = private
+        say(f"A key of its own for irlingo; add this line to ~/.ssh/authorized_keys of {parts['user']} on the Pi,")
+        say("which lets it run only irlingo's send and receive commands:")
+        say("")
+        say(line)
+        say("")
+        input("Press Enter when it is added... ")
+    else:
+        say(f"The encryption key of {parts['host']}: api: encryption: key: in its ESPHome configuration.")
+        settings["secret"] = getpass.getpass("Encryption key (not shown; Enter for a device without one): ").strip()
+        if not settings["secret"]:
+            if not args.insecure:
+                raise CliError("a device without an encryption key talks unencrypted; give --insecure to add it anyway")
+            del settings["secret"]
+    store = net.DeviceStore()
+    esphome = parts["scheme"] == "esphome"
+    device = (net.EsphomeDevice if esphome else net.PiDevice)(name, settings, None, net.Loop())
+    try:
+        version = device.version()
+        details = ""
+        if esphome:
+            details = "; " + ", ".join(f"{entity} ({what})" for entity, what in device.entities())
+    except net.DeviceError as err:
+        raise CliError(f"cannot use {url}: {err}") from None
+    finally:
+        device.close()
+    where = store.put(name, device.settings)
+    say(f"Added {name}: {version}{details}")
+    if device.settings.get("fingerprint"):
+        say(f"Its certificate, kept for the next connections: {device.settings['fingerprint']}")
+        say("(sudo irlingo --fingerprint on the Pi prints it, to compare)")
+    if device.settings.get("host_key"):
+        say(f"Its SSH host key, kept for the next connections: {device.settings['host_key']}")
+    say(f"The secret is in {where}.")
+    say(f"Use it with --device {name}")
+
+
+def list_devices() -> None:
+    try:
+        devices = net.DeviceStore().load()
+    except net.DeviceError as err:
+        raise CliError(str(err)) from None
+    if not devices:
+        say("No devices yet; irlingo --discover finds them, irlingo --add-device NAME URL adds one.")
+    for name, settings in sorted(devices.items()):
+        print(f"{name}  {settings.get('url', '')}")
+
+
+def discover() -> None:
+    say("Looking for irlingo on Raspberry Pis and ESPHome devices for 3 seconds...")
+    try:
+        found = net.discover()
+    except net.DeviceError as err:
+        raise CliError(str(err)) from None
+    if not found:
+        say("None found on this network.")
+    for name, url, what in found:
+        print(f"{url}  {name}, {what}")
+    if found:
+        say("Add one with: irlingo --add-device NAME URL")
 
 
 # --- identifying
@@ -417,7 +652,7 @@ def identify(args: argparse.Namespace, receiver: Receiver | None = None) -> int:
     matcher = identify_module.load_matcher(directories)
     own = receiver is None
     if own:
-        receiver = Receiver(args.receiver, args.carrier)
+        receiver = make_receiver(args)
     say("Press a key on the remote, Ctrl+C to stop")
     found_any = False
     # the remotes that sent every key pressed, with the names of those keys
@@ -428,7 +663,7 @@ def identify(args: argparse.Namespace, receiver: Receiver | None = None) -> int:
         while True:
             try:
                 code = receiver.next(since, timeout=args.timeout)
-            except CliError:
+            except (CliError, net.DeviceError):
                 break
             since = time.monotonic()
             matches = matcher.match(code["timings"])
@@ -699,8 +934,20 @@ def serve(args: argparse.Namespace) -> IrlingoServer:
 
 
 def parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="irlingo", description=__doc__.split("\n\n")[0])
-    what = p.add_mutually_exclusive_group(required=True)
+    p = argparse.ArgumentParser(prog="irlingo", description=__doc__.split("\n\n")[0], add_help=False)
+    p.add_argument("--help", "-h", action="store_true", help="this help; after --remote, the remote's features")
+    p.add_argument("--device", "-d", help="the emitter and receiver to use: a name from --devices, or a URL")
+    p.add_argument("--insecure", action="store_true", help="add an ESPHome device without an encryption key")
+    what = p.add_mutually_exclusive_group()
+    what.add_argument("--remote", "-r", help="send a key or settings of this remote, with --feature")
+    what.add_argument("--send-raw", nargs=2, metavar=("FREQUENCY", "DURATIONS"), help="send a code as it is")
+    what.add_argument("--receive", action="store_true", help="print every code received, one JSON line each")
+    what.add_argument("--list", "-l", action="store_true", help="list every remote irlingo finds")
+    what.add_argument("--discover", action="store_true", help="find Pis with irlingo and ESPHome devices")
+    what.add_argument("--add-device", nargs=2, metavar=("NAME", "URL"), help="name a device and keep its key")
+    what.add_argument("--devices", action="store_true", help="list the devices added")
+    what.add_argument("--remove-device", metavar="NAME", help="forget a device and its key")
+    what.add_argument("--version", action="store_true", help="print irlingo's version")
     what.add_argument("--record", metavar="MANUFACTURER/NAME", help="record a remote")
     what.add_argument("--identify", action="store_true", help="find the remotes sending a key's code")
     what.add_argument("--share", metavar="MANUFACTURER/NAME", help="print the link to share a recorded remote")
@@ -709,7 +956,9 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--port", type=int, default=SERVE_PORT, help="the port --serve listens on")
     p.add_argument("--bind", default="", help="the address --serve listens on, default every one")
     p.add_argument("--token-file", default=str(TOKEN_FILE), help="where --serve keeps its token")
-    p.add_argument("--feature", "-f", action="append", metavar="NAME=VALUES", help="keys or settings to record")
+    p.add_argument(
+        "--feature", "-f", action="append", metavar="NAME=VALUES", help="the key or settings to send, or to record"
+    )
     p.add_argument("--type", choices=TYPES, help="the type of device the remote controls")
     p.add_argument("--description", help="the remote's description")
     p.add_argument("--frequency", type=int, help="the carrier frequency in Hz, when no TSMP receiver measures it")
@@ -724,9 +973,103 @@ def parser() -> argparse.ArgumentParser:
     return p
 
 
+def version() -> str:
+    """irlingo's version: the Python package's, else the C program's."""
+    from importlib import metadata  # noqa: PLC0415
+
+    with contextlib.suppress(metadata.PackageNotFoundError):
+        return metadata.version("irlingo")
+    with contextlib.suppress(OSError):
+        result = subprocess.run([irlingo_command(), "--version"], capture_output=True, text=True, check=False)
+        if result.returncode == 0:
+            return result.stdout.strip().removeprefix("irlingo ")
+    return "unknown"
+
+
+def local_program() -> str | None:
+    """The C program for the IR devices of this computer, if installed: on
+    Linux, from the Raspberry Pi package or a build."""
+    given = os.environ.get("IRLINGO")
+    candidates = [given] if given else ["/usr/bin/irlingo", "/usr/local/bin/irlingo"]
+    for candidate in candidates:
+        path = Path(candidate)
+        if path.is_file() and os.access(path, os.X_OK):
+            with contextlib.suppress(OSError), path.open("rb") as file:
+                if file.read(4) == b"\x7fELF":  # the program, not a Python launcher
+                    return str(path)
+    return None
+
+
+def run_locally(argv: list[str]) -> int:
+    """Send or receive with this computer's own IR devices, through the C program."""
+    program = local_program()
+    if program is None:
+        raise CliError(
+            "this computer has no irlingo IR devices: give --device, a Pi with irlingo or an ESPHome "
+            "device (irlingo --discover finds them, irlingo --devices lists those added)"
+        )
+    return subprocess.run([program, *argv], check=False).returncode
+
+
 def main(argv: list[str] | None = None) -> int:
-    args = parser().parse_args(argv)
+    argv = sys.argv[1:] if argv is None else argv
+    p = parser()
+    args = p.parse_args(argv)
     try:
+        if args.help and args.remote:
+            remote_help(args.remote)
+            return 0
+        if args.help or not any(
+            getattr(args, option)
+            for option in (
+                "remote", "send_raw", "receive", "list", "discover", "add_device", "devices", "remove_device",
+                "version", "record", "identify", "share", "serve", "fingerprint",
+            )
+        ):  # fmt: skip
+            p.print_help()
+            return 0 if args.help else 2
+        if args.version:
+            print(f"irlingo {version()}")
+            return 0
+        if args.list:
+            list_remotes()
+            return 0
+        if args.discover:
+            discover()
+            return 0
+        if args.add_device:
+            add_device(args)
+            return 0
+        if args.devices:
+            list_devices()
+            return 0
+        if args.remove_device:
+            try:
+                net.DeviceStore().remove(args.remove_device)
+            except net.DeviceError as err:
+                raise CliError(str(err)) from None
+            say(f"Removed {args.remove_device} and its key.")
+            return 0
+        if args.remote or args.send_raw or args.receive:
+            if not args.device:
+                return run_locally(argv)
+            if args.receive:
+                return receive(args)
+            device = open_device(args)
+            try:
+                if args.remote:
+                    send_remote(device, args.remote, args.feature or [])
+                else:
+                    frequency, durations = args.send_raw
+                    if not frequency.isdigit():
+                        raise CliError(f"FREQUENCY is the carrier in Hz, not '{frequency}'")
+                    try:
+                        device.send(int(frequency), parse_durations(durations))
+                    except net.DeviceError as err:
+                        raise CliError(str(err)) from None
+            finally:
+                device.close()
+            return 0
         if args.record:
             record_remote(args)
             return 0
@@ -741,12 +1084,21 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         share(args)
         return 0
-    except CliError as err:
+    except (CliError, net.DeviceError) as err:
         print(f"irlingo: {err}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:
         return 130
 
 
+def run() -> None:
+    """The console script of the Python package."""
+    try:
+        sys.exit(main())
+    except BrokenPipeError:  # e.g. irlingo --list | head
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        sys.exit(1)
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    run()

@@ -97,6 +97,8 @@ void usage() {
   printf("            --share MANUFACTURER/NAME\n");
   printf("            --serve [--port PORT]\n");
   printf("            --fingerprint\n");
+  printf("            --device, -d DEVICE (with --remote, --send-raw, --receive, --record, --identify)\n");
+  printf("            --discover | --add-device NAME URL | --devices | --remove-device NAME\n");
   printf("\nREMOTE is a remote name from --list, e.g. sony/RM-ED011, a file name\n");
   printf("that is unique among the remotes, e.g. RM-ED011, or a path to a JSON file.\n");
   printf("\nTRANSMITTER is where to send, default %s, or set IRLINGO_TRANSMITTER:\n", LIRC_DEVICE);
@@ -108,6 +110,9 @@ void usage() {
   printf("RECEIVER is the LIRC device of the kernel IR receiver (gpio-ir), by default\n");
   printf("every one found; --carrier names a TSMP learning receiver, which measures\n");
   printf("the carrier (found by itself when there are several receivers).\n");
+  printf("\nDEVICE is an emitter and receiver on the network: a Raspberry Pi with\n");
+  printf("irlingo --serve or SSH, or an ESPHome device, named with --add-device, e.g.\n");
+  printf("--add-device stue serve://irlingo-pi4.local, or esphome://HOST, ssh://USER@HOST.\n");
   printf("\nexamples:   %s --help\n", PROGRAMNAME);
   printf("            %s --list\n", PROGRAMNAME);
   printf("            %s --remote hvac_panasonic --help\n", PROGRAMNAME);
@@ -117,6 +122,7 @@ void usage() {
   printf("            %s --receive\n", PROGRAMNAME);
   printf("            %s --record generic/my_tv --feature key=KEY_POWER,KEY_MUTE\n", PROGRAMNAME);
   printf("            %s --identify\n", PROGRAMNAME);
+  printf("            %s --device esphome://ir-blaster.local --remote sony/RM-ED011 -f key=KEY_POWER\n", PROGRAMNAME);
   exit(EXIT_FAILURE);
 }
 
@@ -388,16 +394,23 @@ static int receive(void) {
   return result;
 }
 
-/// Hand --record, --identify, --share, --serve and --fingerprint over to the Python helper
-/// (tools/irlingo_cli.py), if one of them is given; returns otherwise, or
-/// when the helper cannot be run
+/// The options the Python helper (tools/irlingo_cli.py) handles: recording,
+/// identifying, sharing and serving, and the emitters and receivers of
+/// other devices on the network
+static const char *const HELPER_OPTIONS[] = {
+    "--record",  "--identify",      "--share",    "--serve", "--fingerprint", "--device", "--add-device",
+    "--devices", "--remove-device", "--discover", "-d"};
+
+/// Hand the helper's options over to it, if one of them is given; returns
+/// otherwise, or when the helper cannot be run
 static int runHelper(int argc, char *argv[]) {
   int found = 0;
   for (int i = 1; i < argc; i++)
-    if (!strcmp(argv[i], "--record") || !strcmp(argv[i], "--identify") || !strcmp(argv[i], "--share") ||
-        !strcmp(argv[i], "--serve") || !strcmp(argv[i], "--fingerprint") || !strncmp(argv[i], "--record=", 9) ||
-        !strncmp(argv[i], "--share=", 8))
-      found = 1;
+    for (size_t o = 0; o < sizeof(HELPER_OPTIONS) / sizeof(*HELPER_OPTIONS); o++) {
+      size_t length = strlen(HELPER_OPTIONS[o]);
+      if (!strncmp(argv[i], HELPER_OPTIONS[o], length) && (!argv[i][length] || argv[i][length] == '='))
+        found = 1;
+    }
   if (!found)
     return 0;
 

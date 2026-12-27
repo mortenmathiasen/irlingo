@@ -304,7 +304,9 @@ marks and spaces as you press a key at the receiver, with
   receivers, irlingo drops every code only one of them got, since a remote
   reaches them all. Point the remote at both receivers, within the TSMP's
   range of about a metre. To use one receiver alone, give it with
-  `--receiver`.
+  `--receiver`. irlingo counts a receiver for each `gpio-ir` overlay in
+  `config.txt`, wired or not: remove the overlay of a receiver you take off,
+  or every code is dropped (irlingo then logs which receiver got them).
 
 ### Record the keys
 

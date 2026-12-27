@@ -34,6 +34,12 @@
 
 // Fewest carrier cycles that make a measurement
 #define IR_MIN_CYCLES 20
+/// A learning receiver's mark at least this long (µs) may have been cut
+/// short by the kernel, whose FIFO holds 512 edges: about 6.7 ms at 38 kHz
+#define IR_LONG_MARK_US 6000
+/// A pause (µs) after which an ordinary receiver's noise may be followed by
+/// the code itself, in one transmission
+#define IR_NOISE_PAUSE_US 10000
 
 // What Linux loses of each carrier cycle of a TSMP on gpio-ir (ns): every
 // duration is cut to whole µs, and the falling edge's interrupt comes later

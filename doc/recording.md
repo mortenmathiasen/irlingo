@@ -302,7 +302,8 @@ marks and spaces as you press a key at the receiver, with
 - **The TSMP filters the ordinary receiver's noise.** Some receivers, e.g. a
   pHAT's, pick up short bursts while no key is pressed. With several
   receivers, irlingo drops every code only one of them got, since a remote
-  reaches them all. Point the remote at both receivers, within the TSMP's
+  reaches them all; and a code must begin as the TSMP's does, so a burst
+  during a press is cut off or dropped. Point the remote at both receivers, within the TSMP's
   range of about a metre. To use one receiver alone, give it with
   `--receiver`. irlingo counts a receiver for each `gpio-ir` overlay in
   `config.txt`, wired or not: remove the overlay of a receiver you take off,

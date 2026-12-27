@@ -428,6 +428,72 @@ static void test_receive_noise_dropped(void) {
   CHECK_EQ_INT(1, r.last.hasCarrier);
 }
 
+static void test_receive_noise_before_code(void) {
+  // The ordinary receiver's noise, a pause, then the code, in one
+  // transmission: the noise is cut off, as the learning receiver shows
+  stream.count = 0;
+  put(&stream, LIRC_SPACE(1000000));
+  put(&stream, LIRC_PULSE(349));
+  put(&stream, LIRC_SPACE(1213));
+  put(&stream, LIRC_PULSE(233));
+  put(&stream, LIRC_SPACE(15000));
+  for (size_t i = 0; i < CODE_COUNT; i++)
+    put(&stream, CODE[i] > 0 ? LIRC_PULSE(CODE[i]) : LIRC_SPACE(-CODE[i]));
+  put(&stream, LIRC_SPACE(100000));
+  writeFile(codeFile, &stream);
+  carrierStream.count = 0;
+  learning(&carrierStream, 38000, 0.33, 0, 0);
+  writeFile(carrierFile, &carrierStream);
+  const char *names[] = {codeFile, carrierFile};
+  receivedT r = {0};
+  CHECK_EQ_INT(0, receiveFiles(names, 2, -1, &r));
+  CHECK_EQ_INT(1, r.calls);
+  CHECK(sameAsCode(&r.last));
+  CHECK_EQ_INT(1, r.last.hasCarrier);
+}
+
+static void test_receive_noise_during_code(void) {
+  // A burst of noise the ordinary receiver gets while the learning receiver
+  // gets the code: the burst is dropped, and the code waits for the ordinary
+  // receiver's
+  int code[2], learn[2];
+  CHECK_EQ_INT(0, pipe(code));
+  CHECK_EQ_INT(0, pipe(learn));
+  stream.count = 0;
+  ordinary(&stream);
+  carrierStream.count = 0;
+  learning(&carrierStream, 38000, 0.33, 0, 0);
+  streamT noise = {.count = 0};
+  put(&noise, LIRC_SPACE(1000000));
+  put(&noise, LIRC_PULSE(370));
+  put(&noise, LIRC_SPACE(1026));
+  put(&noise, LIRC_PULSE(222));
+  put(&noise, LIRC_SPACE(100000));
+  pid_t writer = fork();
+  if (!writer) {
+    close(code[0]);
+    close(learn[0]);
+    const struct timespec pause = {0, 150000000};  // longer than IR_IDLE_US
+    writeStream(learn[1], &carrierStream);
+    writeStream(code[1], &noise);  // during the press
+    writeStream(code[1], &stream);
+    nanosleep(&pause, NULL);
+    _exit(0);
+  }
+  close(code[1]);
+  close(learn[1]);
+  int fds[] = {code[0], learn[0]};
+  const char *names[] = {"ordinary", "learning"};
+  receivedT r = {0};
+  CHECK_EQ_INT(0, irReceive(fds, names, 2, -1, collect, &r));
+  waitpid(writer, NULL, 0);
+  close(code[0]);
+  close(learn[0]);
+  CHECK_EQ_INT(1, r.calls);
+  CHECK(sameAsCode(&r.last));
+  CHECK_EQ_INT(1, r.last.hasCarrier);
+}
+
 static void test_receive_learning_only(void) {
   carrierStream.count = 0;
   learning(&carrierStream, 36000, 0.5, 0, 0);
@@ -549,6 +615,8 @@ int main(void) {
   RUN_TEST(test_reader_gone);
   RUN_TEST(test_receive_with_carrier);
   RUN_TEST(test_receive_noise_dropped);
+  RUN_TEST(test_receive_noise_before_code);
+  RUN_TEST(test_receive_noise_during_code);
   RUN_TEST(test_receive_learning_only);
   RUN_TEST(test_receive_carrier_missing);
   RUN_TEST(test_receive_read_error);

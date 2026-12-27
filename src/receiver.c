@@ -203,6 +203,36 @@ size_t irFindReceivers(const char *prefix, char paths[][64], size_t max) {
   return found;
 }
 
+/// Whether an ordinary receiver's mark is the learning receiver's: alike
+/// within a quarter, or both long, since the kernel cuts a learning
+/// receiver's marks over about 6.7 ms short (its FIFO holds 512 edges)
+static int sameMark(int32_t ordinary, int32_t learning) {
+  if (learning >= IR_LONG_MARK_US)
+    return ordinary >= IR_LONG_MARK_US;
+  return 4 * labs((long) ordinary - learning) <= learning;
+}
+
+/// Fit an ordinary receiver's code to the learning receiver's, which got the
+/// same press without the ordinary one's noise: noise before a pause is cut
+/// off. Returns 0 when no part of it begins as the learning receiver's code
+/// does: it is noise.
+static int fitToLearning(irTransmissionT *ordinary, const irTransmissionT *learning) {
+  if (!learning->count || learning->timings[0] <= 0)
+    return 1;
+  for (size_t i = 0; i < ordinary->count; i += 2) {
+    if (i && -ordinary->timings[i - 1] < IR_NOISE_PAUSE_US)
+      continue;  // a mark within the code, not after a pause
+    if (ordinary->timings[i] > 0 && sameMark(ordinary->timings[i], learning->timings[0])) {
+      if (i) {
+        memmove(ordinary->timings, ordinary->timings + i, (ordinary->count - i) * sizeof(ordinary->timings[0]));
+        ordinary->count -= i;
+      }
+      return 1;
+    }
+  }
+  return 0;
+}
+
 /// The state of irReceive()
 typedef struct {
   const char *const *names;
@@ -260,12 +290,21 @@ static int deliver(receiveT *r) {
         (ordinary < 0 || r->done[i].count > r->done[ordinary].count))
       ordinary = (int) i;
 
+  // With the learning receiver's code beside it, the ordinary receiver's
+  // must begin as it does: what doesn't is that receiver's noise. The
+  // learning receiver's code then waits for the ordinary receiver's next one.
+  if (ordinary >= 0 && carrier >= 0 && r->hasDone[carrier] && !fitToLearning(&r->done[ordinary], &r->done[carrier])) {
+    log_debug("Dropped %s's code, unlike %s's: noise", r->names[ordinary], r->names[carrier]);
+    r->hasDone[ordinary] = 0;
+    irTransmissionReset(&r->done[ordinary]);
+    return 0;
+  }
+
   int stop = 0;
   for (size_t i = 0; i < r->count && !stop; i++) {
     if (!r->hasDone[i])
       continue;
     irTransmissionT *t = &r->done[i];
-    int isCarrier = (int) i == carrier || irTransmissionIsCarrier(t);
     if (ordinary >= 0 && (int) i != ordinary)
       continue;  // the code comes from that ordinary receiver
     size_t count = t->count;

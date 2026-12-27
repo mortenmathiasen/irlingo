@@ -349,7 +349,7 @@ if(NOT CMAKE_CROSSCOMPILING)
   irlingo_cli_test(ssh_without_command EXIT nonzero ARGS --ssh MATCH "from SSH_ORIGINAL_COMMAND")
 endif()
 
-# --record, --identify and --share are handed over to tools/irlingo_cli.py,
+# --record, --identify, --share and --fingerprint are handed over to tools/irlingo_cli.py,
 # which runs on the build machine
 if(NOT CMAKE_CROSSCOMPILING)
   irlingo_cli_test(share_hands_over EXIT nonzero
@@ -360,6 +360,11 @@ if(NOT CMAKE_CROSSCOMPILING)
     ENV IRLINGO_HELPER=${PROJECT_SOURCE_DIR}/tools/irlingo_cli.py
     ARGS --record acme/x
     MATCH "--record needs the keys or settings to record")
+  # the fingerprint of --serve's certificate, made by openssl the first time
+  irlingo_cli_test(fingerprint_hands_over EXIT 0
+    ENV IRLINGO_HELPER=${PROJECT_SOURCE_DIR}/tools/irlingo_cli.py
+    ARGS --fingerprint --token-file ${CMAKE_CURRENT_BINARY_DIR}/state/fingerprint_hands_over/token
+    MATCH "([0-9A-F][0-9A-F]:)+[0-9A-F][0-9A-F]")
   irlingo_cli_test(helper_missing EXIT nonzero
     ENV IRLINGO_HELPER=/nonexistent/irlingo_cli.py
     ARGS --identify

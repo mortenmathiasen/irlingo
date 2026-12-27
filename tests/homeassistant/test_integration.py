@@ -37,8 +37,9 @@ async def test_flow_without_emitters(hass: HomeAssistant) -> None:
     Raspberry Pi can be added as one."""
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     assert result["type"] is FlowResultType.MENU
-    assert result["step_id"] == "no_emitter"
+    assert result["step_id"] == "user"
     assert result["menu_options"] == ["raspberry_pi"]
+    assert result["description_placeholders"] == {"emitters": "- none", "receivers": "- none"}
 
 
 def options(result, field: str) -> list[str]:
@@ -52,7 +53,11 @@ async def test_flow(hass: HomeAssistant, emitter) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     assert result["type"] is FlowResultType.MENU
     assert result["step_id"] == "user"
-    assert result["menu_options"] == ["manufacturer", "device_type", "identify", "record", "raspberry_pi"]
+    assert result["menu_options"] == ["add_remote", "raspberry_pi"]
+    assert result["description_placeholders"]["emitters"] == "- Fake emitter"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "add_remote"})
+    assert result["step_id"] == "add_remote"
+    assert result["menu_options"] == ["manufacturer", "device_type", "identify", "record"]
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "manufacturer"})
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "manufacturer"
@@ -80,6 +85,7 @@ async def test_flow(hass: HomeAssistant, emitter) -> None:
 async def test_flow_by_type(hass: HomeAssistant, emitter) -> None:
     """Filtered by a type of device: the manufacturers and remotes of that type only."""
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "add_remote"})
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "device_type"})
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "device_type"

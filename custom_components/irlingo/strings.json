@@ -33,14 +33,21 @@
     },
     "step": {
       "user": {
+        "title": "Infrared emitters and receivers",
+        "description": "irlingo sends a remote's codes through an infrared emitter, and finds or records remotes with an infrared receiver. Home Assistant has these:\n\n**Emitters**\n{emitters}\n\n**Receivers**\n{receivers}\n\nESPHome devices and other integrations add their own emitters and receivers; a Raspberry Pi with irlingo is added here.",
+        "menu_options": {
+          "add_remote": "Add a remote",
+          "raspberry_pi": "Add a Raspberry Pi as infrared emitter and receiver"
+        }
+      },
+      "add_remote": {
         "title": "Add a remote",
-        "description": "Choose the manufacturer of the device you want to control, or first filter the remotes by type of device. With an infrared receiver, irlingo can also find the remote from a key you press, or record a remote it does not have. A Raspberry Pi with irlingo can be added as an infrared emitter and receiver too.",
+        "description": "Choose the manufacturer of the device you want to control, or first filter the remotes by type of device. With an infrared receiver, irlingo can also find the remote from a key you press, or record a remote it does not have.",
         "menu_options": {
           "manufacturer": "Choose the manufacturer",
           "device_type": "Filter by type of device",
           "identify": "Find the remote with an infrared receiver",
-          "record": "Record a remote with an infrared receiver",
-          "raspberry_pi": "Add a Raspberry Pi as infrared emitter and receiver"
+          "record": "Record a remote with an infrared receiver"
         }
       },
       "device_type": {
@@ -211,13 +218,6 @@
         "title": "Set the remote: {number} of {total}",
         "description": "Set the remote to **{state}** (changed: {changed}), aimed at the receiver, then select **Next**. The code received last counts, so pressing a button more than once is fine.",
         "submit": "Next"
-      },
-      "no_emitter": {
-        "title": "Add a Raspberry Pi",
-        "description": "Home Assistant has no infrared emitter yet. Add a Raspberry Pi with irlingo as one, or first set up another integration that provides one, e.g. an ESPHome device with an IR transmitter or a Broadlink remote.",
-        "menu_options": {
-          "raspberry_pi": "Add a Raspberry Pi as infrared emitter and receiver"
-        }
       },
       "raspberry_pi": {
         "title": "Add a Raspberry Pi",

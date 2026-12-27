@@ -147,8 +147,9 @@ A Raspberry Pi with irlingo 4.0 or newer, an IR LED and, for recording, an IR
 receiver (see [Raspberry Pi](hardware.md#raspberry-pi)) becomes an infrared
 emitter and receiver in Home Assistant. With a TSMP receiver its receiver
 measures the carrier too. In **Settings → Devices & services → Add
-integration → irlingo**, choose **Add a Raspberry Pi as infrared emitter and
-receiver**, then one of:
+integration → irlingo**, the first screen lists the infrared emitters and
+receivers Home Assistant has; choose **Add a Raspberry Pi as infrared emitter
+and receiver** there, then one of:
 
 - **Over SSH:** give the Pi's address and user (in the `video` group, for the
   IR devices). Home Assistant makes a key of its own and shows a line to add
@@ -157,7 +158,8 @@ receiver**, then one of:
   first connection, and a changed one refused.
 - **Through `irlingo --serve`:** run `irlingo --serve` on the Pi as a service,
   see [Serving Home Assistant](usage.md#serving-home-assistant); Home
-  Assistant then finds the Pi by itself and asks only for its token.
+  Assistant then finds the Pi by itself, like an ESPHome device: it shows it
+  as *Discovered*, and asks only for its token.
 
 The Pi is then offered as emitter when you add a remote, and as receiver when
 you find or record one. The entities are `infrared.raspberry_pi_..._ir_emitter`
@@ -217,6 +219,9 @@ Click this button, or go to Settings → Devices & services → Add integration 
 *irlingo*:
 
 [![Open your Home Assistant instance and add irlingo.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=irlingo)
+
+The first screen lists Home Assistant's infrared emitters and receivers, and
+which integration provides each; choose *Add a remote*. Then:
 
 1. Choose the manufacturer of your device. Or, to shorten the lists, filter
    the remotes by type of device first: an air conditioner, TV, set-top box,
@@ -288,7 +293,8 @@ then both sends and receives.
 
 ### Finding the remote
 
-Add integration → *irlingo* → *Find the remote with an infrared receiver*:
+Add integration → *irlingo* → *Add a remote* → *Find the remote with an
+infrared receiver*:
 
 1. Choose the receiver.
 2. Point the remote at the receiver and briefly press a key, e.g. power.
@@ -306,8 +312,8 @@ remotes were found from one key press.
 
 ### Recording a remote
 
-When irlingo does not have your remote: Add integration → *irlingo* →
-*Record a remote with an infrared receiver*:
+When irlingo does not have your remote: Add integration → *irlingo* → *Add a
+remote* → *Record a remote with an infrared receiver*:
 
 1. Choose the receiver, and name the remote: its manufacturer (`generic` for a
    remote without a brand), the model printed on it, and the type of device.

@@ -107,7 +107,8 @@ def fake_transport():
 
 async def test_ssh_flow(hass: HomeAssistant) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    assert result["step_id"] == "no_emitter"
+    assert result["step_id"] == "user"
+    assert result["menu_options"] == ["raspberry_pi"]
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "raspberry_pi"})
     assert result["menu_options"] == ["pi_ssh", "pi_serve"]
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "pi_ssh"})
@@ -214,6 +215,13 @@ async def test_emitter_and_receiver(hass: HomeAssistant, fake_transport) -> None
     emitter = component.get_entity("infrared.raspberry_pi_pi_local_ir_emitter")
     receiver = component.get_entity("infrared.raspberry_pi_pi_local_ir_receiver")
     assert emitter is not None and receiver is not None
+    menu = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    assert menu["menu_options"] == ["add_remote", "raspberry_pi"]
+    assert menu["description_placeholders"] == {
+        "emitters": "- Raspberry Pi pi.local IR emitter (Raspberry Pi)",
+        "receivers": "- Raspberry Pi pi.local IR receiver (Raspberry Pi)",
+    }
+    hass.config_entries.flow.async_abort(menu["flow_id"])
 
     command = IrlingoCommand(NEC, 38000)
     command.repeat_count = 1

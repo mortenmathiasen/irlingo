@@ -130,7 +130,7 @@ irlingo is in the default catalog of the Marketplace, which Home Assistant 2026.
 
 1. **An infrared emitter.** Install irlingo's [ready-made firmware](https://mortenmathiasen.github.io/irlingo/install.html) on a Tuya IR blaster or an ESP32, with no configuration to write; use one Home Assistant already has, e.g. a Broadlink; flash a Tuya IR blaster with ESPHome, no soldering, see [A Tuya IR blaster as emitter](doc/tuya-ir-blaster.md); or set up a common microcontroller with an IR LED: [Connecting an IR LED](doc/hardware.md#common-microcontrollers), then [Setting up an infrared emitter](doc/home-assistant.md#setting-up-an-infrared-emitter).
 2. **Install irlingo.** Click the *Open in the Marketplace* button above, or search for *irlingo* in the Marketplace; then *Download*, and restart Home Assistant.
-3. **Add your remotes.** Click the button below, or go to Settings → Devices & services → Add integration → *irlingo*; then choose the manufacturer, the remote and the emitter. Air conditioners become climate entities, other remotes get a button per key.
+3. **Add your remotes.** Click the button below, or go to Settings → Devices & services → Add integration → *irlingo*; then choose *Add a remote*, the manufacturer, the remote and the emitter. Air conditioners become climate entities, other remotes get a button per key.
 
    [![Open your Home Assistant instance and add irlingo.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=irlingo)
 

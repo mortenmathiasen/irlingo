@@ -14,8 +14,9 @@ from homeassistant.components.infrared import (
     async_get_receivers,
 )
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult
-from homeassistant.const import CONF_NAME
+from homeassistant.const import CONF_NAME, STATE_UNAVAILABLE
 from homeassistant.core import callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     EntitySelector,
@@ -104,6 +105,10 @@ def _matches(directories: list[Path], durations: list[int]) -> list[tuple[str, s
     return found
 
 
+# the integrations that provide infrared emitters and receivers, by name
+PROVIDERS = {"esphome": "ESPHome", DOMAIN: "Raspberry Pi", "broadlink": "Broadlink"}
+
+
 def _model_name(text: str) -> str:
     """A name for a manufacturer's folder or a remote's file."""
     return "_".join(text.strip().split()).replace("/", "_").replace("\\", "_")
@@ -149,18 +154,42 @@ class IrlingoConfigFlow(RecordingSteps, ConfigFlow, domain=DOMAIN):
         self._authorized_key = ""
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Choose the manufacturer, or first filter the remotes by type of
-        device, or identify or record the remote with an infrared receiver."""
+        """The infrared emitters and receivers Home Assistant has: add a remote
+        that uses them, or a Raspberry Pi as another."""
         set_config_dir(self.hass.config.config_dir)
-        if not async_get_emitters(self.hass):
-            return await self.async_step_no_emitter()
+        emitters = async_get_emitters(self.hass)
         return self.async_show_menu(
-            step_id="user", menu_options=["manufacturer", "device_type", "identify", "record", "raspberry_pi"]
+            step_id="user",
+            menu_options=(["add_remote"] if emitters else []) + ["raspberry_pi"],
+            description_placeholders={
+                "emitters": self._listed(emitters),
+                "receivers": self._listed(async_get_receivers(self.hass)),
+            },
         )
 
-    async def async_step_no_emitter(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Without an infrared emitter, a Raspberry Pi can be added as one."""
-        return self.async_show_menu(step_id="no_emitter", menu_options=["raspberry_pi"])
+    def _listed(self, entity_ids: list[str]) -> str:
+        """The entities as a Markdown list, each with the integration that
+        provides it; "none" without any."""
+        registry = er.async_get(self.hass)
+        lines = []
+        for entity_id in sorted(entity_ids):
+            state = self.hass.states.get(entity_id)
+            name = state.name if state is not None else entity_id
+            entry = registry.async_get(entity_id)
+            platform = entry.platform if entry is not None else ""
+            via = PROVIDERS.get(platform)
+            line = f"- {name}" + (f" ({via})" if via else "")
+            if state is None or state.state == STATE_UNAVAILABLE:
+                line += ", unavailable"
+            lines.append(line)
+        return "\n".join(lines) if lines else "- none"
+
+    async def async_step_add_remote(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Choose the manufacturer, or first filter the remotes by type of
+        device, or identify or record the remote with an infrared receiver."""
+        return self.async_show_menu(
+            step_id="add_remote", menu_options=["manufacturer", "device_type", "identify", "record"]
+        )
 
     async def async_step_raspberry_pi(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Add a Raspberry Pi with irlingo as an infrared emitter and receiver."""

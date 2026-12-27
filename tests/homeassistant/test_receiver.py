@@ -39,6 +39,7 @@ def received(remote: str, key: str, seed: int = 1, toggled: bool = False) -> lis
 async def start(hass: HomeAssistant, step: str):
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     assert result["type"] is FlowResultType.MENU
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "add_remote"})
     return await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": step})
 
 

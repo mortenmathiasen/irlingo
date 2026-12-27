@@ -1,6 +1,9 @@
 # Installation
 
-This guide installs the `irlingo` command on a Raspberry Pi. For a common microcontroller see
+This guide installs the `irlingo` command on a Raspberry Pi. On Windows, macOS
+or another Linux computer, through a Pi or an ESPHome device on the network,
+`pipx install irlingo` installs it, see
+[The irlingo command on Windows, macOS and Linux](cli-remote-devices.md). For a common microcontroller see
 [irlingo on ESPHome](esphome.md), for Home Assistant
 [irlingo in Home Assistant](home-assistant.md), and to choose between them
 [Getting started](getting-started.md).
@@ -53,11 +56,11 @@ If you are unsure, run `dpkg --print-architecture` on the Pi: `arm64` needs the 
 
 Download the package from the release page and install it, e.g. on a 64-bit Pi:
 ```
-sudo apt install ./irlingo_4.1.1_aarch64.deb
+sudo apt install ./irlingo_4.1.2_aarch64.deb
 ```
 Or, without `apt`, extract the tarball into `/`:
 ```
-sudo tar -xzf irlingo-4.1.1-aarch64.tar.gz -C / --strip-components=1
+sudo tar -xzf irlingo-4.1.2-aarch64.tar.gz -C / --strip-components=1
 ```
 
 The packages install `irlingo`, `irlingo-remotes` and irlingo's own remotes: the 86 air conditioner remotes, e.g. `panasonic/hvac_panasonic` or `daikin/hvac_daikin`. The more than 3000 remotes converted from the LIRC database are not included; add the ones you need with `irlingo-remotes`, see [Managing remotes](remotes.md#adding-remotes-to-an-installation).

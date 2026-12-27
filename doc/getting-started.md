@@ -88,6 +88,11 @@ for a detailed comparison.
 3. Find your remote and send, see [Usage](usage.md); for scripts, cron, Home
    Assistant and Node-RED see [Integration](integration.md).
 
+**The `irlingo` command on Windows, macOS or Linux**, through a Pi with
+irlingo or an ESPHome device on the network: `pipx install irlingo`, then
+`irlingo --discover` and `irlingo --add-device`, see
+[The irlingo command on Windows, macOS and Linux](cli-remote-devices.md).
+
 **The device is in another place**, e.g. a summer house, and Home Assistant at
 home: a common microcontroller there connects home through WireGuard, see
 [A microcontroller in another place](remote-location.md).

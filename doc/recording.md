@@ -120,7 +120,7 @@ an infrared **receiver** entity, a part of its
 |--------|-------------|-------|
 | Tuya IR blaster with irlingo's firmware | [ESPHome](https://www.home-assistant.io/integrations/esphome/) | emitter and receiver, see [Ready-made firmware](tuya-ir-blaster.md#ready-made-firmware); tested with irlingo |
 | ESP32 with irlingo's firmware | ESPHome | emitter, receiver and, with a TSMP receiver, the carrier; tested with irlingo |
-| Raspberry Pi with irlingo | irlingo | emitter and receiver over `irlingo --serve` or SSH, see [A Raspberry Pi](home-assistant.md#a-raspberry-pi); with a TSMP receiver the carrier too; tested with irlingo |
+| Raspberry Pi with irlingo | irlingo | emitter and receiver over `irlingo --serve` or SSH, see [A Raspberry Pi](home-assistant.md#a-raspberry-pi); an ordinary receiver for the timings, and a TSMP beside it for the carrier (a TSMP alone loses long marks); tested with irlingo |
 | Other ready-made ESPHome IR devices | ESPHome | devices with ESPHome's [IR/RF proxy](https://esphome.io/components/ir_rf_proxy/) receiver, see ESPHome's [IR/RF projects](https://esphome.io/projects/?type=irrf) |
 | SMLIGHT SLZB-Ultima | [SMLIGHT SLZB](https://www.home-assistant.io/integrations/smlight/) | a Zigbee coordinator with an infrared emitter and receiver |
 
@@ -290,12 +290,24 @@ transmitter; irlingo finds them by itself.
 marks and spaces as you press a key at the receiver, with
 `measured_frequency` when a TSMP is connected; stop it with Ctrl+C.
 
-A TSMP alone records everything, timings and carrier, so with one the other
-receiver is not needed. Leave its overlay out if `irlingo --receive` prints
-lines while no key is pressed: short lines of one to five marks, many a
-second, are noise from that receiver, and Home Assistant would log every one
-of them as a received code. Some real remotes send codes that short, so
-irlingo can't tell them from noise; leaving out the noisy receiver can.
+**Use an ordinary receiver and a TSMP together.** The ordinary receiver
+(e.g. a pHAT's, or a VS1838B) gives the timings, the TSMP the carrier:
+
+- **A TSMP alone loses long marks.** It passes the carrier on, about 76,000
+  edges a second, and the kernel's IR driver keeps only 512 of them before
+  it reads them: a mark longer than about 6.7 ms is cut short, and what
+  follows it lost, e.g. the 9 ms header of NEC remotes, and with it their
+  first bits. `sudo dmesg` then shows `IR event FIFO is full!`. Remotes with
+  shorter marks, e.g. Sony's, are received whole.
+- **The TSMP filters the ordinary receiver's noise.** Some receivers, e.g. a
+  pHAT's, pick up short bursts while no key is pressed. With several
+  receivers, irlingo drops every code only one of them got, since a remote
+  reaches them all; and a code must begin as the TSMP's does, so a burst
+  during a press is cut off or dropped. Point the remote at both receivers, within the TSMP's
+  range of about a metre. To use one receiver alone, give it with
+  `--receiver`. irlingo counts a receiver for each `gpio-ir` overlay in
+  `config.txt`, wired or not: remove the overlay of a receiver you take off,
+  or every code is dropped (irlingo then logs which receiver got them).
 
 ### Record the keys
 

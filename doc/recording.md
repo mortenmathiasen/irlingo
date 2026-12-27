@@ -286,6 +286,13 @@ transmitter; irlingo finds them by itself.
 marks and spaces as you press a key at the receiver, with
 `measured_frequency` when a TSMP is connected; stop it with Ctrl+C.
 
+A TSMP alone records everything, timings and carrier, so with one the other
+receiver is not needed. Leave its overlay out if `irlingo --receive` prints
+lines while no key is pressed: short lines of one to five marks, many a
+second, are noise from that receiver, and Home Assistant would log every one
+of them as a received code. Some real remotes send codes that short, so
+irlingo can't tell them from noise; leaving out the noisy receiver can.
+
 ### Record the keys
 
 First check whether irlingo knows the remote: `sudo irlingo --identify`,

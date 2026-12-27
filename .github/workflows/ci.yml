@@ -391,7 +391,10 @@ jobs:
   # sometimes short, and a job no runner takes would hold the release back
   macos:
     name: Command on macOS
-    runs-on: macos-15
+    # GitHub's macOS arm64 runners were short ("not acquired by Runner of
+    # type hosted"); the Intel ones come from another pool
+    runs-on: macos-15-intel
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 

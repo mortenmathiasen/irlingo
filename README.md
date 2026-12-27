@@ -39,8 +39,7 @@ Something with an IR LED has to be within sight of the device, usually in the sa
 
 | Software | Runs on | Best when |
 |----------|---------|-----------|
-| [The irlingo CLI](#the-irlingo-cli-on-a-raspberry-pi) | a Raspberry Pi | scripts, cron, Node-RED and other software call it to send |
-| [The irlingo command elsewhere](doc/cli-remote-devices.md) | Windows, macOS or Linux, with a Pi or an ESPHome device on the network | sending, receiving and recording remotes from your own computer |
+| [The irlingo CLI](#the-irlingo-cli-on-a-raspberry-pi) | a Raspberry Pi with an IR LED; or [Windows, macOS or Linux](doc/cli-remote-devices.md), through a Pi or an ESPHome device on the network | scripts, cron, Node-RED and other software call it to send, receive and record remotes |
 | [ESPHome](#esphome-remotes-on-the-microcontroller-itself) | a microcontroller | the device must also work on its own: schedules, push buttons, a web page, MQTT, or when the network is down |
 | [Home Assistant](#home-assistant-install-from-the-marketplace) | Home Assistant, with a microcontroller, a Broadlink or any emitter Home Assistant has | you use Home Assistant: the quickest setup, every remote added from the user interface, thermostat and remote cards on the dashboard |
 | [openHAB](#openhab-through-esphome) | openHAB, with a microcontroller running ESPHome | you use openHAB: air conditioners as thermostats and keys as switches, without Home Assistant or an MQTT broker |

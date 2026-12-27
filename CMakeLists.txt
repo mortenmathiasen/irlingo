@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.13)
 
 project(irlingo
-  VERSION 4.0.3
+  VERSION 4.0.4
   DESCRIPTION "Infrared remote control transmitter with a database of remotes"
   HOMEPAGE_URL "https://github.com/mortenmathiasen/irlingo"
   LANGUAGES C)

@@ -533,7 +533,7 @@ def record_page(out: Path) -> None:
              "none: flashed over Wi-Fi"),
             ('ESP32 with <a href="install.html">irlingo\'s firmware</a> and a TSOP receiver, e.g. a VS1838B',
              "Home Assistant", f"{yes} with a TSMP receiver on GPIO14", "jumper wires"),
-            ('Raspberry Pi with irlingo, a TSOP receiver, the ANAVI pHAT or a TSMP',
+            ('Raspberry Pi with irlingo: a TSOP or the ANAVI pHAT\'s receiver, and a TSMP for the carrier',
              '<a href="cli.html">the irlingo command</a>, and Home Assistant through irlingo --serve or SSH',
              f"{yes} with a TSMP receiver", "the pHAT on the header, or jumper wires"),
             ('An ESPHome device of your own, with <code>remote_receiver</code> and the IR/RF proxy',
@@ -675,7 +675,7 @@ or <code>armv6</code>.</p>
 LED and receivers, and reboot:</p>
 <pre>dtoverlay=gpio-ir-tx,gpio_pin=17   # the IR LED: /dev/lirc0
 dtoverlay=gpio-ir,gpio_pin=18      # an IR receiver, for receiving and recording
-dtoverlay=gpio-ir,gpio_pin=15      # a TSMP learning receiver, which also measures the carrier</pre>
+dtoverlay=gpio-ir,gpio_pin=27      # a TSMP learning receiver, which also measures the carrier</pre>
 <p>Only the LED is needed for sending. For recording use both receivers: the ordinary one gives the
 timings, the TSMP the carrier, and filters the ordinary one's noise; a TSMP alone loses the long marks of
 many remotes. Run irlingo with <code>sudo</code>, or add your user to the

@@ -120,7 +120,7 @@ an infrared **receiver** entity, a part of its
 |--------|-------------|-------|
 | Tuya IR blaster with irlingo's firmware | [ESPHome](https://www.home-assistant.io/integrations/esphome/) | emitter and receiver, see [Ready-made firmware](tuya-ir-blaster.md#ready-made-firmware); tested with irlingo |
 | ESP32 with irlingo's firmware | ESPHome | emitter, receiver and, with a TSMP receiver, the carrier; tested with irlingo |
-| Raspberry Pi with irlingo | irlingo | emitter and receiver over `irlingo --serve` or SSH, see [A Raspberry Pi](home-assistant.md#a-raspberry-pi); with a TSMP receiver the carrier too; tested with irlingo |
+| Raspberry Pi with irlingo | irlingo | emitter and receiver over `irlingo --serve` or SSH, see [A Raspberry Pi](home-assistant.md#a-raspberry-pi); an ordinary receiver for the timings, and a TSMP beside it for the carrier (a TSMP alone loses long marks); tested with irlingo |
 | Other ready-made ESPHome IR devices | ESPHome | devices with ESPHome's [IR/RF proxy](https://esphome.io/components/ir_rf_proxy/) receiver, see ESPHome's [IR/RF projects](https://esphome.io/projects/?type=irrf) |
 | SMLIGHT SLZB-Ultima | [SMLIGHT SLZB](https://www.home-assistant.io/integrations/smlight/) | a Zigbee coordinator with an infrared emitter and receiver |
 

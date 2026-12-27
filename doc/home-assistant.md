@@ -198,19 +198,20 @@ Whichever way, the emitter should:
 
 ## Installing
 
-irlingo is in the default catalog of [HACS](https://hacs.xyz/), which Home
-Assistant 2026.11 and newer have built in as the Marketplace. The easiest way:
+irlingo is in the default catalog of the Marketplace, which Home Assistant
+2026.11 and newer have built in (formerly [HACS](https://hacs.xyz/), the Home
+Assistant Community Store). The easiest way:
 
-1. Click this button. It opens irlingo in HACS in your own Home Assistant; the
-   first time, it asks for your Home Assistant's address.
+1. Click this button. It opens irlingo in the Marketplace in your own Home
+   Assistant; the first time, it asks for your Home Assistant's address.
 
-   [![Open your Home Assistant instance and open irlingo in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mortenmathiasen&repository=irlingo&category=integration)
+   [![Open your Home Assistant instance and open irlingo in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mortenmathiasen&repository=irlingo&category=integration)
 
-   Or open HACS yourself and search for *irlingo*.
+   Or open the Marketplace yourself and search for *irlingo*.
 2. Click *Download*, and download the latest version.
 3. Restart Home Assistant: Settings → System → the power button → Restart.
 
-Without HACS, download `irlingo-homeassistant.zip` from the
+Without the Marketplace, download `irlingo-homeassistant.zip` from the
 [latest release](https://github.com/mortenmathiasen/irlingo/releases/latest),
 extract it into `config/custom_components/irlingo/` and restart Home Assistant.
 

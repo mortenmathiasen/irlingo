@@ -236,7 +236,10 @@ and added it. No PC, no git and no configuration were needed.
 
 ## Path 2: Raspberry Pi
 
-- **Interface:** a shell on the Pi.
+- **Interface:** a shell on the Pi; or your own computer, Windows, macOS or
+  Linux, with `irlingo --device` and the Pi, or an ESPHome device with a
+  receiver, on the network (see
+  [The irlingo command on Windows, macOS and Linux](cli-remote-devices.md)).
 - **Software:** `irlingo --record`, which asks for each key or setting,
   checks the presses, finds the remote's code layout and checksums, and
   writes the remote, as Home Assistant's *Record a remote* does. `irlingo

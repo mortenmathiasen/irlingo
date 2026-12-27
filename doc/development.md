@@ -175,7 +175,7 @@ also runs when `tools/build_site.py` or the workflow changes on `master`, or by
 hand. To build the website locally:
 
 ```
-tools/build_site.py --version 4.0.4 -o _site
+tools/build_site.py --version 4.1.0 -o _site
 ```
 
 Its `install.html` installs the release's ready-made ESP32 firmware from the
@@ -205,7 +205,7 @@ CI's `firmware` job builds them on every run, and releases attach them.
 
 ## Continuous integration
 
-GitHub Actions runs the tests, also with AddressSanitizer and UndefinedBehaviorSanitizer, measures coverage, runs the tests of the `armv6`, `armv7` and `aarch64` builds under qemu, checks the formatting with clang-format, builds the API documentation, tests the Home Assistant integration and runs hassfest and HACS's checks on it, and runs
+GitHub Actions runs the tests, also with AddressSanitizer and UndefinedBehaviorSanitizer, measures coverage, runs the tests of the `armv6`, `armv7` and `aarch64` builds under qemu, checks the formatting with clang-format, builds the API documentation, tests the Home Assistant integration and runs hassfest and HACS's checks on it (HACS's twice when its first run fails, which it does now and then on an unchanged `hacs.json`), tests the `irlingo` command's devices on the network (`tests/test_irlingo_net.py`) on Linux, macOS and Windows, builds the Python package and the Windows program and tries them on each (macOS apart from the release, since its runners are sometimes short), and runs
 `tests/esphome/check.sh --compile` with the ESPHome version given in the
 workflow, followed by `tools/clang-tidy.py`. A separate workflow converts the LIRC database again with `tools/lirc2irlingo.py` and fails if `conf/remotes` differs from the result, and compares the converter with LIRC's own `irsimsend`.
 
@@ -223,12 +223,12 @@ The 44 air conditioner remotes for arduino-heatpumpir's models were derived with
 
 Update `VERSION` in `CMakeLists.txt` and `version` in `custom_components/irlingo/manifest.json` (CI fails when they differ), and in `firmware/*.yaml` the `project:` `version` and the `@v<version>` of `package_import_url` (the release's `firmware` job fails when they differ), commit, and push a matching signed tag:
 ```
-git commit -S -m "Release 4.0.4"
-git tag -s v4.0.4 -m "irlingo 4.0.4"
-git push origin master v4.0.4
+git commit -S -m "Release 4.1.0"
+git tag -s v4.1.0 -m "irlingo 4.1.0"
+git push origin master v4.1.0
 ```
 
-GitHub Actions then runs all tests, builds the packages for every Raspberry Pi architecture, the archive of all remotes (`irlingo-remotes-<version>.tar.gz`), the API documentation (`irlingo-api-docs-<version>.tar.gz`), the Home Assistant integration (`irlingo-homeassistant.zip`) and the ready-made firmware (see [Ready-made firmware](#ready-made-firmware)), and publishes them with checksums as a GitHub release.
+GitHub Actions then runs all tests, builds the packages for every Raspberry Pi architecture, the archive of all remotes (`irlingo-remotes-<version>.tar.gz`), the API documentation (`irlingo-api-docs-<version>.tar.gz`), the Home Assistant integration (`irlingo-homeassistant.zip`) the ready-made firmware (see [Ready-made firmware](#ready-made-firmware)), the Python package of the `irlingo` command (`irlingo-<version>-py3-none-any.whl`, made by `tools/package_python.py`) and the command for Windows (`irlingo-<version>-windows-x64.exe`, with PyInstaller), and publishes them with checksums as a GitHub release. The `pypi` job then uploads the Python package to [PyPI](https://pypi.org/project/irlingo/) with trusted publishing: PyPI trusts `ci.yml` in the `pypi` environment of this repository, so no token is kept anywhere.
 
 The release commit and tag are signed, so GitHub shows them as verified. This
 needs a signing key: with an SSH key, set git up once
@@ -245,4 +245,4 @@ and add the same public key to your GitHub account as a **signing key**
 `gh ssh-key add ~/.ssh/id_ed25519.pub --type signing`). To check a signature
 locally, list your key in an allowed signers file
 (`git config --global gpg.ssh.allowedSignersFile ~/.ssh/allowed_signers`) and
-run `git verify-tag v4.0.4`.
+run `git verify-tag v4.1.0`.

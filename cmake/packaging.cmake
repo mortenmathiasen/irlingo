@@ -44,6 +44,7 @@ set(CPACK_DEBIAN_PACKAGE_REPLACES piir)
 # --record, --identify, --share and --serve run in Python, and --serve makes
 # its certificate with openssl; sending needs neither
 set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "python3, openssl")
+set(CPACK_DEBIAN_PACKAGE_SUGGESTS "python3-aiohttp, python3-asyncssh, python3-zeroconf")
 set(CPACK_DEBIAN_PACKAGE_DESCRIPTION
   "irlingo is a CLI that sends and records infrared remote control codes, e.g. to control TVs and air conditioners.")
 if(NOT IRLINGO_STATIC AND NOT CMAKE_CROSSCOMPILING)

@@ -17,6 +17,7 @@ New to irlingo? Start with [Getting started](getting-started.md), which helps yo
 | [A microcontroller in another place](remote-location.md) | Controlling a microcontroller on another network, e.g. a summer house, from Home Assistant through WireGuard |
 | [Connecting an IR LED](hardware.md) | Circuits, parts and pins for a Raspberry Pi or a common microcontroller, finding the right pins on your board, testing with a visible LED, checking that the LED sends |
 | [Usage](usage.md) | The `irlingo` command: finding a remote, sending keys and air conditioner settings, output, exit codes |
+| [The irlingo command on Windows, macOS and Linux](cli-remote-devices.md) | `pipx install irlingo`, adding a Pi or an ESPHome device on the network, and sending, receiving and recording through it |
 | [Managing remotes](remotes.md) | Adding remotes to an installation, converting LIRC files, deriving a remote from recorded codes |
 | [Recording a remote](recording.md) | Recording a remote's buttons with an ESP32 and two IR receivers: the parts, wiring, ESPHome configuration and `tools/ircapture.py` |
 | [Remote file format](remote-format.md) | Every setting of a remote JSON file, with a worked example |
@@ -31,7 +32,7 @@ For Home Assistant, openHAB or a common microcontroller, see [Getting started](g
 
 ```
 # 1. Install the package for your Pi (see Installation for which one)
-sudo apt install ./irlingo_4.0.4_aarch64.deb
+sudo apt install ./irlingo_4.1.0_aarch64.deb
 
 # 2. Enable the kernel IR transmitter and reboot
 echo 'dtoverlay=gpio-ir-tx,gpio_pin=17' | sudo tee -a /boot/firmware/config.txt

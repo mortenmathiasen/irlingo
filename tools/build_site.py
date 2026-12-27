@@ -399,8 +399,8 @@ thermostats. No emitter yet?
 <a href="{REPO}/blob/master/doc/openhab.md">How</a></div>
 <div><b>ESPHome</b>Put remotes on a common microcontroller, which then works with or
 without Home Assistant. <a href="{REPO}/blob/master/doc/esphome.md">How</a></div>
-<div><b>Raspberry Pi and Linux</b>The <code>irlingo</code> command, for scripts, cron and Node-RED: send, receive,
-record and find remotes, or be Home Assistant's emitter and receiver.
+<div><b>Command line</b>The <code>irlingo</code> command on a Raspberry Pi, or on Windows, macOS and Linux
+through a Pi or an ESPHome device: send, receive, record and find remotes from scripts, cron and Node-RED.
 <a href="cli.html">How</a></div>
 </div>
 <h2 id="search">Find your remote</h2>
@@ -610,9 +610,9 @@ step for each path: <a href="{guide}/recording.md">Recording a remote</a>.</p>
 
 
 def cli_page(out: Path, version: str, remotes_dir: Path) -> None:
-    """cli.html: the irlingo command on Linux, a Raspberry Pi above all, from installing it to
-    sending, receiving, recording, identifying and serving Home Assistant;
-    the examples use remotes the release has."""
+    """cli.html: the irlingo command on a Raspberry Pi and Linux, and on Windows and macOS through a
+    Pi or an ESPHome device, from installing it to sending, receiving, recording, identifying and
+    serving Home Assistant; the examples use remotes the release has."""
     files = f"{REPO}/releases/download/v{version}"
     guide = f"{REPO}/blob/master/doc"
     tv, aircon = "sony/RM-ED011", "panasonic/hvac_panasonic"
@@ -648,6 +648,11 @@ def cli_page(out: Path, version: str, remotes_dir: Path) -> None:
             ("--share MANUFACTURER/NAME", "a link to share a recorded remote with everyone"),
             ("--serve", "serve the emitter and receiver to Home Assistant over HTTPS"),
             ("--fingerprint", "the fingerprint of <code>--serve</code>'s certificate"),
+            ("--device, -d DEVICE", "send, receive, record or identify through a Pi or an ESPHome device on "
+             "the network: a name from <code>--add-device</code>, or a URL"),
+            ("--discover", "the Pis with <code>irlingo --serve</code> and the ESPHome devices on the network"),
+            ("--add-device NAME URL", "name a device, keep its token or key and pin its certificate"),
+            ("--devices, --remove-device NAME", "the devices added; forget one"),
             ("--verbose, -v LEVEL", "how much to log, from <code>TRACE</code> to <code>NOTHING</code>"),
         )
     )  # fmt: skip
@@ -656,7 +661,8 @@ def cli_page(out: Path, version: str, remotes_dir: Path) -> None:
 line, scripts, cron or Node-RED. With an IR receiver it also prints the codes it picks up, records your
 own remotes, finds which remote a key belongs to, and serves as Home Assistant's infrared emitter and
 receiver. It talks to the kernel's IR drivers (<code>/dev/lirc</code>): on a Raspberry Pi, an LED and
-receivers on its GPIO pins; on another Linux computer, e.g. a USB IR transceiver.</p>
+receivers on its GPIO pins; on another Linux computer, e.g. a USB IR transceiver. On Windows, macOS and
+Linux it also works through <a href="#devices">a Pi or an ESPHome device on the network</a>.</p>
 
 <h2>Install on a Raspberry Pi</h2>
 <p>Download the package for your Pi from release {e(version)}; <code>dpkg --print-architecture</code> on the
@@ -681,6 +687,23 @@ second receiver that picks up noise. Run irlingo with <code>sudo</code>, or add 
 <pre>git clone https://github.com/mortenmathiasen/irlingo.git && cd irlingo
 cmake -B build && cmake --build build && sudo cmake --install build</pre>
 <p>See <a href="{guide}/installation.md#building-from-source">Building from source</a>.</p>
+
+<h2 id="devices">On Windows, macOS and Linux, through the network</h2>
+<p>On any computer with Python, <code>irlingo</code> sends, receives, records and identifies through an
+infrared emitter and receiver on the network: a Raspberry Pi with irlingo, through
+<code>irlingo --serve</code> or SSH, or an ESPHome device such as a
+<a href="{guide}/tuya-ir-blaster.md">Tuya IR blaster</a>, through ESPHome's encrypted API. The computer
+has every remote and sends the codes.</p>
+<pre>pipx install irlingo
+irlingo --discover
+irlingo --add-device stue esphome://ir-blaster.local
+irlingo --device stue --remote {e(tv)} --feature key={e(key)}
+irlingo --device stue --identify</pre>
+<p>On Windows, <a href="{REPO}/releases/latest"><code>irlingo-{e(version)}-windows-x64.exe</code></a> from
+the release needs no Python. <code>--add-device</code> asks for the device's token or encryption key,
+keeps it in the system's keyring, and pins the Pi's certificate or SSH host key at the first
+connection. See <a href="{guide}/cli-remote-devices.md">The irlingo command on Windows, macOS and
+Linux</a>.</p>
 
 <h2>Send a key</h2>
 <pre>irlingo --remote {e(tv)} --help
@@ -739,9 +762,10 @@ receive commands.</li>
 """
     (out / "cli.html").write_text(
         page(
-            "The irlingo command: infrared from Linux and the Raspberry Pi – irlingo",
-            "Send, receive and record infrared remote codes on Linux and the Raspberry Pi with the irlingo "
-            "command, and use the Pi as Home Assistant's infrared emitter and receiver.",
+            "The irlingo command: infrared from the Raspberry Pi, Linux, Windows and macOS – irlingo",
+            "Send, receive and record infrared remote codes with the irlingo command on a Raspberry Pi, or "
+            "from Windows, macOS and Linux through a Pi or an ESPHome device, and use the Pi as Home "
+            "Assistant's infrared emitter and receiver.",
             body,
             0,
             "cli.html",

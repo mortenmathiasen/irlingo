@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.13)
 
 project(irlingo
-  VERSION 4.0.4
+  VERSION 4.1.0
   DESCRIPTION "Infrared remote control transmitter with a database of remotes"
   HOMEPAGE_URL "https://github.com/mortenmathiasen/irlingo"
   LANGUAGES C)
@@ -66,18 +66,20 @@ target_compile_definitions(irlingo_linux PUBLIC
 
 target_compile_definitions(irlingo_linux PUBLIC LIRC_DEVICE="${IRLINGO_LIRC_DEVICE}" VERSION="${PROJECT_VERSION}")
 
-# --record, --identify and --share are done by a Python helper, installed with
-# the Home Assistant integration's modules it uses (record.py, identify.py,
-# share.py, encoder.py) and ir2irlingo.py
+# --record, --identify, --share, --serve and --device are done by a Python
+# helper, installed with its devices on the network (irlingo_net.py) and the
+# Home Assistant integration's modules it uses (record.py, identify.py,
+# share.py, encoder.py, raspberry_pi.py) and ir2irlingo.py
 set(IRLINGO_PYTHON_DIR ${CMAKE_INSTALL_DATADIR}/irlingo/python)
 target_compile_definitions(irlingo_linux PUBLIC
   HELPER="${CMAKE_INSTALL_FULL_DATADIR}/irlingo/python/irlingo_cli.py")
-install(FILES tools/irlingo_cli.py DESTINATION ${IRLINGO_PYTHON_DIR})
+install(FILES tools/irlingo_cli.py tools/irlingo_net.py DESTINATION ${IRLINGO_PYTHON_DIR})
 install(FILES
   custom_components/irlingo/record.py
   custom_components/irlingo/identify.py
   custom_components/irlingo/share.py
   custom_components/irlingo/encoder.py
+  custom_components/irlingo/raspberry_pi.py
   tools/ir2irlingo.py
   DESTINATION ${IRLINGO_PYTHON_DIR}/irlingo_ha)
 # irlingo --serve as a service, announced on the network for Home Assistant

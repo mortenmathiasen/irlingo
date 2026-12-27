@@ -384,8 +384,8 @@ static void writeStream(int fd, const streamT *s) {
 }
 
 static void test_receive_noise_dropped(void) {
-  // With a learning receiver that has received a code, a code only the
-  // ordinary receiver got is noise: a code, a burst, a code, in time
+  // With several receivers, a code only one of them got is noise: a burst,
+  // a code, a burst, a code, in time
   int code[2], learn[2];
   CHECK_EQ_INT(0, pipe(code));
   CHECK_EQ_INT(0, pipe(learn));
@@ -402,6 +402,8 @@ static void test_receive_noise_dropped(void) {
     close(code[0]);
     close(learn[0]);
     const struct timespec pause = {0, 150000000};  // longer than IR_IDLE_US
+    writeStream(code[1], &noise);                  // before the TSMP has received anything
+    nanosleep(&pause, NULL);
     writeStream(code[1], &stream);
     writeStream(learn[1], &carrierStream);
     nanosleep(&pause, NULL);
@@ -440,6 +442,8 @@ static void test_receive_learning_only(void) {
 }
 
 static void test_receive_carrier_missing(void) {
+  // A receiver that gets nothing, e.g. one disconnected: the other's codes
+  // are dropped as noise (--receiver uses one)
   stream.count = 0;
   ordinary(&stream);
   writeFile(codeFile, &stream);
@@ -447,9 +451,7 @@ static void test_receive_carrier_missing(void) {
   const char *names[] = {codeFile, emptyFile};
   receivedT r = {0};
   CHECK_EQ_INT(0, receiveFiles(names, 2, 1, &r));
-  CHECK_EQ_INT(1, r.calls);
-  CHECK(sameAsCode(&r.last));
-  CHECK_EQ_INT(0, r.last.hasCarrier);
+  CHECK_EQ_INT(0, r.calls);
 }
 
 static void test_receive_read_error(void) {

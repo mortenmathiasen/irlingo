@@ -300,10 +300,11 @@ marks and spaces as you press a key at the receiver, with
   first bits. `sudo dmesg` then shows `IR event FIFO is full!`. Remotes with
   shorter marks, e.g. Sony's, are received whole.
 - **The TSMP filters the ordinary receiver's noise.** Some receivers, e.g. a
-  pHAT's, pick up short bursts while no key is pressed. Once the TSMP has
-  received a code, irlingo drops every code only the ordinary receiver got,
-  since a remote reaches both. Point the remote at both receivers, within
-  the TSMP's range of about a metre.
+  pHAT's, pick up short bursts while no key is pressed. With several
+  receivers, irlingo drops every code only one of them got, since a remote
+  reaches them all. Point the remote at both receivers, within the TSMP's
+  range of about a metre. To use one receiver alone, give it with
+  `--receiver`.
 
 ### Record the keys
 

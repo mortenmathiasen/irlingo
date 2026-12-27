@@ -18,7 +18,7 @@ irlingo sends infrared signals the way remote controls do: to TVs, receivers, ai
 - **The irlingo command on Windows, macOS and Linux**: `pipx install irlingo` (or the Windows program from the release) sends the keys and settings of every remote, receives codes, finds the remote of a key pressed and records remotes, through a Raspberry Pi with irlingo or an ESPHome device on the network. `irlingo --discover` finds them, and `irlingo --add-device` keeps the device's token or key in the system's keyring and pins its certificate or host key. See [The irlingo command on Windows, macOS and Linux](doc/cli-remote-devices.md).
 - **The Raspberry Pi command takes `--device` too**, to use another Pi or an ESPHome device.
 - 4.1.1: `irlingo --identify` through a device no longer reports a held key's repeat codes as unknown codes, and `--receive` leaves out an ESPHome receiver's glitch readings.
-- 4.1.2: on a Raspberry Pi with a TSMP and an ordinary receiver, irlingo drops the codes only the ordinary receiver got, its noise; use both, since a TSMP alone loses the 9 ms header of NEC remotes on the Pi (`IR event FIFO is full!`). See [Recording on a Raspberry Pi](doc/recording.md#path-2-raspberry-pi).
+- 4.1.2: on a Raspberry Pi with a TSMP and an ordinary receiver, irlingo drops the codes only one receiver got, e.g. a pHAT receiver's noise; use both, since a TSMP alone loses the 9 ms header of NEC remotes on the Pi (`IR event FIFO is full!`). See [Recording on a Raspberry Pi](doc/recording.md#path-2-raspberry-pi).
 - **Upgrading from 4.0**: nothing to change. On a Raspberry Pi, `--device` needs `sudo apt install python3-aiohttp python3-asyncssh python3-zeroconf`.
 
 All releases and their changes: [releases](https://github.com/mortenmathiasen/irlingo/releases).

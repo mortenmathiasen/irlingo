@@ -17,6 +17,7 @@ irlingo sends infrared signals the way remote controls do: to TVs, receivers, ai
 
 - **The irlingo command on Windows, macOS and Linux**: `pipx install irlingo` (or the Windows program from the release) sends the keys and settings of every remote, receives codes, finds the remote of a key pressed and records remotes, through a Raspberry Pi with irlingo or an ESPHome device on the network. `irlingo --discover` finds them, and `irlingo --add-device` keeps the device's token or key in the system's keyring and pins its certificate or host key. See [The irlingo command on Windows, macOS and Linux](doc/cli-remote-devices.md).
 - **The Raspberry Pi command takes `--device` too**, to use another Pi or an ESPHome device.
+- 4.1.1: `irlingo --identify` through a device no longer reports a held key's repeat codes as unknown codes, and `--receive` leaves out an ESPHome receiver's glitch readings.
 - **Upgrading from 4.0**: nothing to change. On a Raspberry Pi, `--device` needs `sudo apt install python3-aiohttp python3-asyncssh python3-zeroconf`.
 
 All releases and their changes: [releases](https://github.com/mortenmathiasen/irlingo/releases).
@@ -49,7 +50,7 @@ Something with an IR LED has to be within sight of the device, usually in the sa
 2. **Install the package** for your Pi from the [latest release](https://github.com/mortenmathiasen/irlingo/releases/latest), e.g. on a 64-bit Pi (see [Installation](doc/installation.md) for which one):
 
    ```
-   sudo apt install ./irlingo_4.1.0_aarch64.deb
+   sudo apt install ./irlingo_4.1.1_aarch64.deb
    ```
 
 3. **Enable the kernel IR transmitter** for the GPIO pin of the LED, and for recording the kernel IR receiver for each receiver's pin (e.g. a VS1838B on GPIO 18 and a TSMP on GPIO 27), then reboot:
@@ -79,7 +80,7 @@ More in [Usage](doc/usage.md) and [Integration](doc/integration.md) (scripts, cr
 
    ```yaml
    external_components:
-     - source: github://mortenmathiasen/irlingo@v4.1.0
+     - source: github://mortenmathiasen/irlingo@v4.1.1
        components: [irlingo]
 
    remote_transmitter:

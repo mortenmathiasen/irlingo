@@ -45,6 +45,9 @@ TIMEOUT = 15
 CARRIER_AGE = 2.0
 # Names of the carrier sensors of irlingo's ESP32 firmware
 CARRIER_SENSORS = {"ir_carrier_frequency": "measured_frequency", "ir_carrier_duty_cycle": "measured_dutycycle"}
+# Microseconds no mark or space of a code lasts: longer, it is a receiver's
+# glitch, e.g. the first reading of an ESPHome receiver after connecting
+MAX_DURATION = 1_000_000
 # keyring's service name for the secrets of the devices
 KEYRING_SERVICE = "irlingo"
 
@@ -252,6 +255,8 @@ class NetworkReceiver:
     async def _listen(self) -> None:
         try:
             async for code in self._device.codes():
+                if any(abs(duration) > MAX_DURATION for duration in code["timings"]):
+                    continue
                 self._codes.put((time.monotonic(), code, None))
             self._codes.put((time.monotonic(), None, "the device stopped sending codes"))
         except asyncio.CancelledError:

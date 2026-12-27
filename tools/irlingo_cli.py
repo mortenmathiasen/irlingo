@@ -671,7 +671,7 @@ def identify(args: argparse.Namespace, receiver: Receiver | None = None) -> int:
     Assistant's Find the remote does: each new key narrows them down, a
     held or repeated key changes nothing, and a key none of them sends
     starts again."""
-    _, identify_module, _ = integration()
+    record, identify_module, _ = integration()
     directories = remote_directories()
     if not directories:
         raise CliError("no remotes installed; add some with irlingo-remotes")
@@ -693,6 +693,8 @@ def identify(args: argparse.Namespace, receiver: Receiver | None = None) -> int:
             except (CliError, net.DeviceError):
                 break
             since = time.monotonic()
+            if record.received_code(code["timings"]) is None:
+                continue  # a repeat code of a held key, or a stray pulse
             matches = matcher.match(code["timings"])
             carrier = f" (carrier {code['measured_frequency']} Hz)" if "measured_frequency" in code else ""
             if not matches:

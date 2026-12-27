@@ -211,7 +211,7 @@ class FakeDevice(net.Device):
 
 class TestReceiver(unittest.TestCase):
     def test_codes_then_end(self):
-        device = FakeDevice([{"timings": NEC}])
+        device = FakeDevice([{"timings": [315, 1132574136]}, {"timings": NEC}])
         receiver = device.receiver()
         self.assertEqual({"timings": NEC}, receiver.next(0, timeout=5))
         with self.assertRaisesRegex(net.DeviceError, "stopped sending"):
@@ -627,10 +627,12 @@ class TestCommand(Folder):
     def test_identify_through_device(self):
         remote = cli.load_remote("sony/RM-ED011")
         code = {"timings": remote.timings(remote.encode({"key": "KEY_POWER"}))}
-        self.device = FakeDevice([code], delay=0.3)
+        repeat = {"timings": [9000, -2250, 560, -40000]}
+        self.device = FakeDevice([code, repeat], delay=0.3)
         net.open_device.return_value = self.device
         self.assertEqual(0, cli.main(["-d", "x", "--identify", "--timeout", "2"]), self.err.getvalue())
         self.assertIn("sent every key so far", self.out.getvalue())
+        self.assertNotIn("No remote sends this code", self.out.getvalue())  # the repeat code
 
     def test_record_through_device(self):
         device = FakeDevice([{"timings": nec(1)}] * 2, delay=0.3)

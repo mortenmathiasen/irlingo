@@ -96,6 +96,7 @@ void usage() {
   printf("            --identify [--receiver RECEIVER]\n");
   printf("            --share MANUFACTURER/NAME\n");
   printf("            --serve [--port PORT]\n");
+  printf("            --fingerprint\n");
   printf("\nREMOTE is a remote name from --list, e.g. sony/RM-ED011, a file name\n");
   printf("that is unique among the remotes, e.g. RM-ED011, or a path to a JSON file.\n");
   printf("\nTRANSMITTER is where to send, default %s, or set IRLINGO_TRANSMITTER:\n", LIRC_DEVICE);
@@ -387,14 +388,15 @@ static int receive(void) {
   return result;
 }
 
-/// Hand --record, --identify and --share over to the Python helper
+/// Hand --record, --identify, --share, --serve and --fingerprint over to the Python helper
 /// (tools/irlingo_cli.py), if one of them is given; returns otherwise, or
 /// when the helper cannot be run
 static int runHelper(int argc, char *argv[]) {
   int found = 0;
   for (int i = 1; i < argc; i++)
     if (!strcmp(argv[i], "--record") || !strcmp(argv[i], "--identify") || !strcmp(argv[i], "--share") ||
-        !strcmp(argv[i], "--serve") || !strncmp(argv[i], "--record=", 9) || !strncmp(argv[i], "--share=", 8))
+        !strcmp(argv[i], "--serve") || !strcmp(argv[i], "--fingerprint") || !strncmp(argv[i], "--record=", 9) ||
+        !strncmp(argv[i], "--share=", 8))
       found = 1;
   if (!found)
     return 0;

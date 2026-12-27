@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build irlingo's website from conf/remotes: a searchable list of the remotes,
 a page per manufacturer and a page per remote, with its keys or settings and
-how to send it from Home Assistant, ESPHome and the irlingo command.
+how to send it from Home Assistant, ESPHome and the irlingo command; and the
+pages for installing ready-made firmware and the irlingo command.
 
     tools/build_site.py --version 3.10.0 -o _site
 
@@ -141,7 +142,8 @@ def page(title: str, description: str, body: str, depth: int, path: str) -> str:
 <body>
 <header><a class="brand" href="{up}index.html">irlingo</a>
 <nav><a href="{up}index.html#search">Find a remote</a><a href="{up}manufacturers.html">Manufacturers</a>\
-<a href="{up}install.html">Install</a><a href="{up}api/">API</a><a href="{REPO}">GitHub</a></nav></header>
+<a href="{up}install.html">Install</a><a href="{up}cli.html">Command line</a><a href="{up}api/">API</a>\
+<a href="{REPO}">GitHub</a></nav></header>
 <main>
 {body}
 </main>
@@ -284,6 +286,7 @@ def remote_page(manufacturer: str, name: str, data: dict, photo: str | None, ver
         example = " ".join(f"--feature {f}={v}" for f, v in example_settings(features).items())
         command = f"irlingo --remote {full} {example}"
     parts.append(f"<pre>irlingo --remote {e(full)} --help\n{e(command)}</pre>")
+    parts.append('<p class="muted">See <a href="../../cli.html">the irlingo command</a> for installing it.</p>')
 
     source = f"conf/remotes/{manufacturer}/{name}.json"
     parts.append(
@@ -315,7 +318,7 @@ def build(remotes_dir: Path, out: Path, version: str) -> int:
         data = json.loads(path.read_text())
         by_manufacturer.setdefault(path.parent.name, []).append((path.stem, data))
 
-    urls = ["index.html", "manufacturers.html", "install.html"]
+    urls = ["index.html", "manufacturers.html", "install.html", "cli.html"]
     for manufacturer, remotes in by_manufacturer.items():
         folder = out / "m" / manufacturer
         folder.mkdir()
@@ -394,8 +397,9 @@ a common microcontroller or a Broadlink. Air conditioners become thermostats. No
 <a href="{REPO}/blob/master/doc/openhab.md">How</a></div>
 <div><b>ESPHome</b>Put remotes on a common microcontroller, which then works with or
 without Home Assistant. <a href="{REPO}/blob/master/doc/esphome.md">How</a></div>
-<div><b>Raspberry Pi</b>The <code>irlingo</code> command, for scripts, cron and Node-RED.
-<a href="{REPO}/blob/master/doc/installation.md">How</a></div>
+<div><b>Raspberry Pi</b>The <code>irlingo</code> command, for scripts, cron and Node-RED: send, receive,
+record and find remotes, or be Home Assistant's emitter and receiver.
+<a href="cli.html">How</a></div>
 </div>
 <h2 id="search">Find your remote</h2>
 <input type="search" id="q" placeholder="Manufacturer or model, e.g. Sony RM-ED011, Panasonic, Daikin"
@@ -514,6 +518,137 @@ the carrier when recording remotes, wired as in <a href="{guide}/recording.md#wi
     )
 
 
+def cli_page(out: Path, version: str, remotes_dir: Path) -> None:
+    """cli.html: the irlingo command on a Raspberry Pi, from installing it to
+    sending, receiving, recording, identifying and serving Home Assistant;
+    the examples use remotes the release has."""
+    files = f"{REPO}/releases/download/v{version}"
+    guide = f"{REPO}/blob/master/doc"
+    tv, aircon = "sony/RM-ED011", "panasonic/hvac_panasonic"
+    keys = list(json.loads((remotes_dir / f"{tv}.json").read_text())["features"]["key"])
+    key = "KEY_POWER" if "KEY_POWER" in keys else keys[0]
+    volume = "KEY_VOLUMEUP" if "KEY_VOLUMEUP" in keys else keys[-1]
+    settings = example_settings(json.loads((remotes_dir / f"{aircon}.json").read_text())["features"])
+    aircon_command = f"irlingo --remote {aircon} " + " ".join(f"--feature {f}={v}" for f, v in settings.items())
+    packages = "".join(
+        f'<tr><td><a href="{files}/irlingo_{version}_{arch}.deb"><code>irlingo_{version}_{arch}.deb</code></a></td>'
+        f"<td>{e(models)}</td><td>{e(os_)}</td></tr>"
+        for arch, models, os_ in (
+            ("aarch64", "Pi 3, 4, 400, 5, 500, Zero 2 W", "64-bit"),
+            ("armv7", "Pi 2, 3, 4, 400, Zero 2 W", "32-bit"),
+            ("armv6", "Pi 1, Zero, Zero W, and every other model", "32-bit"),
+        )
+    )
+    options = "".join(
+        f"<tr><td><code>{e(option)}</code></td><td>{text}</td></tr>"
+        for option, text in (
+            ("--remote, -r REMOTE", "the remote: <code>manufacturer/model</code> as <code>--list</code> prints it, "
+             "a unique file name, or a path to a JSON file"),
+            ("--feature, -f NAME=VALUE", "a key or setting to send, once per feature, after <code>--remote</code>"),
+            ("--remote REMOTE --help", "the keys or settings of that remote"),
+            ("--list, -l", "every remote irlingo finds"),
+            ("--transmitter, -t DEVICE", "the LIRC device of the IR LED, <code>/dev/lirc0</code> by default, "
+             "or <code>IRLINGO_TRANSMITTER</code>"),
+            ("--send-raw HZ DURATIONS", "any code without a remote: the carrier, then marks and spaces in µs"),
+            ("--receive", "print every code an IR receiver picks up, one JSON line each"),
+            ("--receiver, --carrier DEVICE", "the receivers for <code>--receive</code>; by default every one found"),
+            ("--record MANUFACTURER/NAME", "record a remote, key by key or state by state"),
+            ("--identify", "find the remotes that send the keys you press"),
+            ("--share MANUFACTURER/NAME", "a link to share a recorded remote with everyone"),
+            ("--serve", "serve the emitter and receiver to Home Assistant over HTTPS"),
+            ("--fingerprint", "the fingerprint of <code>--serve</code>'s certificate"),
+            ("--verbose, -v LEVEL", "how much to log, from <code>TRACE</code> to <code>NOTHING</code>"),
+        )
+    )  # fmt: skip
+    body = f"""<h1>The irlingo command on a Raspberry Pi</h1>
+<p class="lead">On a Raspberry Pi with an IR LED, <code>irlingo</code> sends any of irlingo's remotes from
+the command line, scripts, cron or Node-RED. With an IR receiver it also prints the codes it picks up,
+records your own remotes, finds which remote a key belongs to, and serves as Home Assistant's
+infrared emitter and receiver.</p>
+
+<h2>Install</h2>
+<p>Download the package for your Pi from release {e(version)}; <code>dpkg --print-architecture</code> on the
+Pi says which: <code>arm64</code> needs <code>aarch64</code>, <code>armhf</code> needs <code>armv7</code>
+or <code>armv6</code>.</p>
+<table><tr><th>Package</th><th>Raspberry Pi models</th><th>Raspberry Pi OS</th></tr>{packages}</table>
+<pre>sudo apt install ./irlingo_{e(version)}_aarch64.deb</pre>
+<p>Then enable the kernel's IR drivers in <code>/boot/firmware/config.txt</code>, with the GPIO pins of your
+LED and receivers, and reboot:</p>
+<pre>dtoverlay=gpio-ir-tx,gpio_pin=17   # the IR LED: /dev/lirc0
+dtoverlay=gpio-ir,gpio_pin=18      # an IR receiver, for receiving and recording
+dtoverlay=gpio-ir,gpio_pin=15      # a TSMP learning receiver, which also measures the carrier</pre>
+<p>Only the LED is needed for sending. A TSMP alone records everything, timings and carrier; leave out a
+second receiver that picks up noise. Run irlingo with <code>sudo</code>, or add your user to the
+<code>video</code> group. Wiring: <a href="{guide}/hardware.md#raspberry-pi">Raspberry Pi</a>; details:
+<a href="{guide}/installation.md">Installation</a>.</p>
+
+<h2>Send a key</h2>
+<pre>irlingo --remote {e(tv)} --help
+sudo irlingo --remote {e(tv)} --feature key={e(key)}
+for i in 1 2 3 4 5; do sudo irlingo -r {e(tv)} -f key={e(volume)}; sleep 0.3; done</pre>
+<p>Each run is one press, with the repeats the remote sends. <a href="index.html#search">Find your remote</a>:
+its page shows the command for it.</p>
+
+<h2>Set an air conditioner</h2>
+<p>An air conditioner's remote sends all its settings in every code, so one command sets everything:</p>
+<pre>irlingo --remote {e(aircon)} --help
+sudo {e(aircon_command)}</pre>
+<p>The packages include irlingo's 86 air conditioner remotes; add others from the more than 3000 LIRC
+remotes with <code>irlingo-remotes</code>, see <a href="{guide}/remotes.md">Managing remotes</a>.</p>
+
+<h2>Receive and send raw codes</h2>
+<pre>$ sudo irlingo --receive
+Receiving from /dev/lirc1; press the remote's keys, Ctrl+C to stop
+{{"timings": [9000, -4500, 560, -560, 560, -1690, 560], "measured_frequency": 38018, "measured_dutycycle": 0.34}}
+$ sudo irlingo --send-raw 38000 9000,-4500,560,-560,560,-1690,560</pre>
+<p>One JSON line per code, marks positive and spaces negative in µs; with a TSMP also the carrier. A
+line can be sent back as it is. Other programs can read the lines, e.g.
+<code>ssh pi@raspberrypi sudo irlingo --receive</code>.</p>
+
+<h2>Record, identify and share a remote</h2>
+<pre>sudo irlingo --identify
+sudo irlingo --record mybrand/my_tv --type tv --feature key=KEY_POWER,KEY_MUTE
+sudo irlingo --record mybrand/heat_pump --feature mode=HEAT,COOL --feature temperature=16-30
+sudo irlingo --share mybrand/my_tv</pre>
+<p><code>--identify</code> lists the remotes that send every key pressed so far, narrowing the list with
+each key. <code>--record</code> asks for each key twice, or each state of an air conditioner, and makes
+the remote, sendable at once. <code>--share</code> prints a link to a filled-in form that turns your
+recording into a remote for everyone. They need Python 3, see
+<a href="{guide}/recording.md#path-2-raspberry-pi">Recording on a Raspberry Pi</a>.</p>
+
+<h2>Home Assistant's emitter and receiver</h2>
+<p>The Pi can be an infrared emitter and receiver in Home Assistant, for every remote and for finding and
+recording them there. Home Assistant reaches it in one of two ways:</p>
+<ul>
+<li><b>irlingo --serve</b>, as a service: Home Assistant finds the Pi by itself and asks for its token.
+It answers only over HTTPS, with a certificate Home Assistant keeps at the first connection;
+<code>sudo irlingo --fingerprint</code> prints it, to compare.
+<pre>sudo cp /usr/share/irlingo/service/irlingo-serve.service /etc/systemd/system/
+sudo systemctl enable --now irlingo-serve
+sudo cp /usr/share/irlingo/service/irlingo.avahi.service /etc/avahi/services/irlingo.service
+sudo cat /etc/irlingo/token</pre></li>
+<li><b>SSH</b>: Home Assistant makes a key of its own, which the Pi lets run only irlingo's send and
+receive commands.</li>
+</ul>
+<p>See <a href="{guide}/home-assistant.md#a-raspberry-pi">A Raspberry Pi</a> and
+<a href="{guide}/usage.md#serving-home-assistant">Serving Home Assistant</a>.</p>
+
+<h2>Options</h2>
+<table><tr><th>Option</th><th>Meaning</th></tr>{options}</table>
+<p>Everything else, from toggle bits to exit codes: <a href="{guide}/usage.md">Usage</a>.</p>
+"""
+    (out / "cli.html").write_text(
+        page(
+            "The irlingo command: infrared from a Raspberry Pi – irlingo",
+            "Send, receive and record infrared remote codes on a Raspberry Pi with the irlingo command, "
+            "and use the Pi as Home Assistant's infrared emitter and receiver.",
+            body,
+            0,
+            "cli.html",
+        )
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--version", required=True, help="the irlingo release, e.g. 3.10.0")
@@ -524,6 +659,7 @@ def main() -> int:
     version = args.version.removeprefix("v")
     count = build(args.remotes, args.output, version)
     install_page(args.output, version, args.firmware)
+    cli_page(args.output, version, args.remotes)
     print(f"{count} remotes written to {args.output}", file=sys.stderr)
     return 0
 

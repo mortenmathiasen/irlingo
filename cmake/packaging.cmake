@@ -41,8 +41,9 @@ set(CPACK_DEBIAN_PACKAGE_SECTION utils)
 # irlingo was called PIIR before 3.0.0: installing it removes the piir package
 set(CPACK_DEBIAN_PACKAGE_CONFLICTS piir)
 set(CPACK_DEBIAN_PACKAGE_REPLACES piir)
-# --record, --identify and --share run in Python; sending does not need it
-set(CPACK_DEBIAN_PACKAGE_RECOMMENDS python3)
+# --record, --identify, --share and --serve run in Python, and --serve makes
+# its certificate with openssl; sending needs neither
+set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "python3, openssl")
 set(CPACK_DEBIAN_PACKAGE_DESCRIPTION
   "irlingo is a CLI that sends and records infrared remote control codes, e.g. to control TVs and air conditioners.")
 if(NOT IRLINGO_STATIC AND NOT CMAKE_CROSSCOMPILING)

@@ -2,10 +2,14 @@
 codes of a receiver given as lists instead of read from `irlingo --receive`."""
 
 import contextlib
+import hashlib
+import http.client
 import io
 import json
 import os
 from pathlib import Path
+import socket
+import ssl
 import sys
 import tempfile
 import threading
@@ -509,14 +513,18 @@ class TestServe(Environment):
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.shutdown)
         self.token = self.token_file.read_text().strip()
-        self.base = f"http://127.0.0.1:{self.server.server_address[1]}"
+        self.base = f"https://127.0.0.1:{self.server.server_address[1]}"
+        # the certificate is self-signed: pinned by its fingerprint, as clients do
+        self.context = ssl.create_default_context()
+        self.context.check_hostname = False
+        self.context.verify_mode = ssl.CERT_NONE
 
     def request(self, path, body=None, token=None, raw=None):
         data = raw if raw is not None else (json.dumps(body).encode() if body is not None else None)
         headers = {"Authorization": f"Bearer {token or self.token}"}
         request = urllib.request.Request(self.base + path, data=data, headers=headers)
         try:
-            with urllib.request.urlopen(request, timeout=10) as response:
+            with urllib.request.urlopen(request, timeout=10, context=self.context) as response:
                 return response.status, response.read().decode()
         except urllib.error.HTTPError as err:
             return err.code, err.read().decode()
@@ -528,6 +536,33 @@ class TestServe(Environment):
         status, body = self.request("/version", token="wrong")
         self.assertEqual(401, status)
         self.assertIn("token", json.loads(body)["error"])
+
+    def test_certificate(self):
+        certificate = self.token_file.parent / "serve.crt"
+        key = self.token_file.parent / "serve.key"
+        self.assertEqual(0o600, key.stat().st_mode & 0o777)
+        printed = cli.fingerprint(certificate)
+        self.assertRegex(printed, r"^([0-9A-F]{2}:){31}[0-9A-F]{2}$")
+        self.assertIn(printed, self.out.getvalue())
+        with (
+            socket.create_connection(("127.0.0.1", self.server.server_address[1]), timeout=10) as raw,
+            self.context.wrap_socket(raw) as tls,
+        ):
+            served = hashlib.sha256(tls.getpeercert(binary_form=True)).hexdigest()
+        self.assertEqual(printed.replace(":", "").lower(), served)
+        self.assertEqual(certificate, cli.serve_certificate(self.token_file)[0])  # kept
+        self.assertEqual(printed, cli.fingerprint(certificate))
+        with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            self.assertEqual(0, cli.main(["--fingerprint", "--token-file", str(self.token_file)]))
+        self.assertEqual(printed + "\n", out.getvalue())
+
+    def test_plain_http_refused(self):
+        request = urllib.request.Request(
+            self.base.replace("https:", "http:") + "/version", headers={"Authorization": f"Bearer {self.token}"}
+        )
+        with self.assertRaises((urllib.error.URLError, ConnectionError, http.client.HTTPException)):
+            urllib.request.urlopen(request, timeout=10).read()
+        self.assertEqual(200, self.request("/version")[0])  # still serving
 
     def test_version(self):
         self.assertEqual((200, '{"version": "4.0.0"}'), self.request("/version"))

@@ -29,7 +29,8 @@
       "press_again": "Briefly press the same key again. Two presses sending the same code show that it was received whole; a remote sending two codes in turn, as RC5 and RC6 remotes do, needs a third press. Waiting {seconds} seconds."
     },
     "create_entry": {
-      "recorded": "The remote is saved as {remote_file}, and the codes it was made from as {capture_file}. Share it so that everyone with the same remote gets it in the next release: open {share_url} and paste the capture file."
+      "recorded": "The remote is saved as {remote_file}, and the codes it was made from as {capture_file}. Share it so that everyone with the same remote gets it in the next release: open {share_url} and paste the capture file.",
+      "pi_serve": "Added. irlingo --serve on the Pi answers over HTTPS with a certificate of its own, and Home Assistant now accepts only that one. Its fingerprint:\n\n`{fingerprint}`\n\nTo be sure it's your Pi's, compare it with what `sudo irlingo --fingerprint` prints on the Pi."
     },
     "step": {
       "user": {

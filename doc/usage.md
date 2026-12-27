@@ -330,10 +330,17 @@ one of two ways:
   `~/.ssh/authorized_keys` to `command="irlingo --ssh"`. `--ssh` runs only
   `irlingo --version`, `irlingo --send-raw` and `irlingo --receive` from
   `SSH_ORIGINAL_COMMAND`, and refuses anything else.
-- **`--serve`:** a small HTTP server on port 8237 (`--port`, `--bind` to
+- **`--serve`:** a small HTTPS server on port 8237 (`--port`, `--bind` to
   change), for Home Assistant on the local network. Every request needs the
   token from `/etc/irlingo/token` (`--token-file`), made and printed at the
-  first start. `GET /version`, `POST /send` with
+  first start. It answers only over HTTPS, with a certificate it makes at its
+  first start with `openssl`, next to the token: `serve.crt`, and its key
+  `serve.key`, readable by root only. The certificate is self-signed, as no
+  public authority can certify a Pi on a home network: Home Assistant keeps
+  its fingerprint at the first connection, as SSH keeps a host key, and
+  refuses another certificate afterwards. Home Assistant shows the
+  fingerprint when the Pi is added; `sudo irlingo --fingerprint` on the Pi
+  prints it, to compare. `GET /version`, `POST /send` with
   `{"frequency": 38000, "timings": [...]}`, and `GET /receive`, a stream of
   the JSON lines of `--receive`. `--transmitter` and `--receiver` choose the
   devices. Run it as a service, announced on the network so Home Assistant
@@ -346,8 +353,10 @@ one of two ways:
   sudo journalctl -u irlingo-serve   # shows the token
   ```
 
-  The token is sent unencrypted: use `--serve` only on a network you trust,
-  else SSH.
+  Everything, the token included, goes encrypted. Setting irlingo up again on
+  the Pi with a new certificate (e.g. a new SD card) needs the Pi added again
+  in Home Assistant; until then Home Assistant refuses it. Don't expose port
+  8237 to the internet: from outside, use a VPN or SSH.
 
 `irlingo --version` prints irlingo's version.
 

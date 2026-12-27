@@ -9,6 +9,8 @@ import asyncio
 from collections.abc import AsyncIterator
 from ipaddress import ip_address
 import json
+import ssl
+import subprocess
 from typing import Any
 from unittest.mock import patch
 
@@ -29,6 +31,7 @@ from custom_components.irlingo import infrared, raspberry_pi
 from custom_components.irlingo.const import DOMAIN
 from custom_components.irlingo.device import IrlingoCommand
 from custom_components.irlingo.raspberry_pi import (
+    CONF_FINGERPRINT,
     CONF_HOST,
     CONF_HOST_KEY,
     CONF_PI,
@@ -58,6 +61,7 @@ class FakeTransport(raspberry_pi.PiTransport):
         self.receiving = 0  # streams open
         self.fail_version = False
         self.host_key = "ssh-ed25519 AAAAseen"
+        self.fingerprint = data.get(CONF_FINGERPRINT) or "AA:BB"  # the certificate seen
         FakeTransport.last = self
 
     async def version(self) -> str:
@@ -155,8 +159,16 @@ async def test_serve_flow(hass: HomeAssistant, emitter) -> None:
             await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"] == {
-        CONF_PI: {CONF_TRANSPORT: SERVE, CONF_HOST: "10.0.0.9", CONF_PORT: 8237, CONF_TOKEN: "good"}
+        CONF_PI: {
+            CONF_TRANSPORT: SERVE,
+            CONF_HOST: "10.0.0.9",
+            CONF_PORT: 8237,
+            CONF_TOKEN: "good",
+            CONF_FINGERPRINT: "AA:BB",  # kept at the first connection
+        }
     }
+    assert result["description"] == "pi_serve"
+    assert result["description_placeholders"] == {"fingerprint": "AA:BB"}
 
 
 def discovery(address: str = "10.0.0.9") -> ZeroconfServiceInfo:
@@ -272,6 +284,17 @@ async def test_one_stream_after_a_rename(hass: HomeAssistant, fake_transport) ->
     await hass.config_entries.async_unload(entry.entry_id)
 
 
+async def test_certificate_kept(hass: HomeAssistant, fake_transport) -> None:
+    """A Pi added before irlingo --serve had HTTPS keeps its certificate at
+    the first connection, as SSH keeps the host key."""
+    entry = pi_entry(hass)
+    assert CONF_FINGERPRINT not in entry.data[CONF_PI]
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.data[CONF_PI][CONF_FINGERPRINT] == "AA:BB"
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
 async def test_receiver_reconnects(hass: HomeAssistant, fake_transport, monkeypatch) -> None:
     monkeypatch.setattr(infrared, "RETRY", 0)
     entry = pi_entry(hass, SSH)
@@ -311,7 +334,23 @@ def test_received_lines() -> None:
     assert raspberry_pi.send_command(38000, [9000, -4500, 560]) == "irlingo --send-raw 38000 9000,-4500,560"
 
 
-async def serve_app(aiohttp_server, token: str = "secret"):
+@pytest.fixture(scope="module")
+def certificate(tmp_path_factory) -> tuple[ssl.SSLContext, str]:
+    """A self-signed certificate like irlingo --serve's, made the same way,
+    as a server's TLS context, and its fingerprint."""
+    folder = tmp_path_factory.mktemp("serve")
+    key, crt = folder / "serve.key", folder / "serve.crt"
+    subprocess.run(
+        ["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes",
+         "-days", "1", "-subj", "/CN=irlingo", "-keyout", str(key), "-out", str(crt)],
+        check=True, capture_output=True,
+    )  # fmt: skip
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(crt, key)
+    return context, raspberry_pi.fingerprint(ssl.PEM_cert_to_DER_cert(crt.read_text()))
+
+
+async def serve_app(aiohttp_server, context: ssl.SSLContext | None, token: str = "secret"):
     sent: list[dict] = []
 
     def authorized(request: web.Request) -> bool:
@@ -343,16 +382,19 @@ async def serve_app(aiohttp_server, token: str = "secret"):
     app.router.add_get("/version", version)
     app.router.add_post("/send", send)
     app.router.add_get("/receive", receive)
-    return await aiohttp_server(app), sent
+    return await aiohttp_server(app, ssl=context), sent
 
 
 @pytest.mark.usefixtures("socket_enabled")
-async def test_serve_transport(aiohttp_server) -> None:
-    server, sent = await serve_app(aiohttp_server)
+async def test_serve_transport(aiohttp_server, certificate) -> None:
+    context, served = certificate
+    server, sent = await serve_app(aiohttp_server, context)
     data = {CONF_HOST: "127.0.0.1", CONF_PORT: server.port, CONF_TOKEN: "secret"}
     async with ClientSession() as session:
         transport = ServeTransport(data, session)
+        assert transport.fingerprint is None
         assert await transport.version() == "4.0.0"
+        assert transport.fingerprint == served  # kept at the first connection
         await transport.send(38000, NEC)
         assert sent == [{"frequency": 38000, "timings": NEC}]
         with pytest.raises(PiError, match="Cannot open /dev/lirc0"):
@@ -370,8 +412,29 @@ async def test_serve_transport(aiohttp_server) -> None:
         gone = ServeTransport(data | {CONF_PORT: 1}, session)
         with pytest.raises(PiError, match="cannot reach"):
             await gone.version()
-        with pytest.raises(PiError, match="receiving from"):
+        with pytest.raises(PiError, match="cannot reach"):
             [line async for line in gone.receive()]
+
+        pinned = ServeTransport(data | {CONF_FINGERPRINT: served}, session)
+        assert await pinned.version() == "4.0.0"
+        assert [line async for line in pinned.receive()][-1] == json.dumps({"timings": NEC}) + "\n"
+        other = ServeTransport(data | {CONF_FINGERPRINT: "00:" * 31 + "00"}, session)
+        with pytest.raises(PiError, match="not the one kept"):
+            await other.version()
+        with pytest.raises(PiError, match="not the one kept"):
+            [line async for line in other.receive()]
+
+
+@pytest.mark.usefixtures("socket_enabled")
+async def test_serve_transport_needs_https(aiohttp_server) -> None:
+    """A server without TLS, like irlingo --serve before 4.0.3, is not talked to."""
+    server, _ = await serve_app(aiohttp_server, None)
+    async with ClientSession() as session:
+        transport = ServeTransport({CONF_HOST: "127.0.0.1", CONF_PORT: server.port, CONF_TOKEN: "secret"}, session)
+        with pytest.raises(PiError, match="cannot reach"):
+            await transport.version()
+        with pytest.raises(PiError, match="cannot reach"):
+            [line async for line in transport.receive()]
 
 
 class IrlingoOnPi(asyncssh.SSHServer):

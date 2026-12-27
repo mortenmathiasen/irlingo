@@ -222,7 +222,7 @@ flashing:
      name: ir-blaster-a1b2c3
      friendly_name: IR blaster a1b2c3
    packages:
-     mortenmathiasen.irlingo-tuya-ir-blaster: github://mortenmathiasen/irlingo/firmware/tuya-ir-blaster.yaml@v4.0.2
+     mortenmathiasen.irlingo-tuya-ir-blaster: github://mortenmathiasen/irlingo/firmware/tuya-ir-blaster.yaml@v4.0.3
    esphome:
      name: ${name}
      name_add_mac_suffix: false
@@ -245,7 +245,7 @@ flashing:
 
 The package keeps the emitter, receiver and status LED of the ready-made
 firmware, so the device works the same in Home Assistant, and a later
-release only needs its tag (`@v4.0.2`) changed and an install through the
+release only needs its tag (`@v4.0.3`) changed and an install through the
 tunnel. The firmware's hotspot and web page stay too: if the device cannot
 join any network listed, it opens its hotspot again.
 

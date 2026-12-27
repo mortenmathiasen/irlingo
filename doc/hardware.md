@@ -127,8 +127,10 @@ dtoverlay=gpio-ir,gpio_pin=18
 dtoverlay=gpio-ir,gpio_pin=27
 ```
 
-With a TSMP, the other receiver is optional: leave its overlay out if it
-picks up noise, see [Recording on a Raspberry Pi](recording.md#path-2-raspberry-pi).
+Use both: the ordinary receiver gives the timings, the TSMP the carrier. A
+TSMP alone loses the long marks of many remotes on the Pi, and the TSMP
+filters the ordinary receiver's noise, see
+[Recording on a Raspberry Pi](recording.md#path-2-raspberry-pi).
 Any free GPIO pin works; use its number wherever 17, 18 or 27 appears. See
 [Finding the right pins](#finding-the-right-pins) for how to find the pins on
 your board and which are free.

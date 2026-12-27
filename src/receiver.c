@@ -214,19 +214,34 @@ typedef struct {
   irReceivedCallback callback;
   void *context;
   int warned;
+  int carrierHeard;  // the learning receiver has received a code
 } receiveT;
 
 /// Give the complete transmission to the callback, with the carrier: an
 /// ordinary receiver's, the longest when several received it, or, with only a
 /// learning receiver, its own demodulated one. Returns the callback's result.
+///
+/// Once the learning receiver has received a code, a code only an ordinary
+/// receiver got is noise and is dropped: a real remote reaches both, while
+/// e.g. a pHAT's receiver picks up bursts of light and interference.
 static int deliver(receiveT *r) {
   int carrier = r->carrier;
   if (carrier < 0)
     for (size_t i = 0; i < r->count; i++)
       if (r->hasDone[i] && irTransmissionIsCarrier(&r->done[i])) {
-        carrier = (int) i;
+        carrier = r->carrier = (int) i;  // known from now on
         break;
       }
+  if (carrier >= 0 && r->hasDone[carrier])
+    r->carrierHeard = 1;
+  else if (carrier >= 0 && r->carrierHeard) {
+    log_debug("Dropped a code %s did not receive: noise", r->names[carrier]);
+    for (size_t i = 0; i < r->count; i++) {
+      r->hasDone[i] = 0;
+      irTransmissionReset(&r->done[i]);
+    }
+    return 0;
+  }
 
   irReceivedT code = {0};
   if (carrier >= 0 && r->hasDone[carrier])
@@ -301,6 +316,7 @@ int irReceiveWatching(const int *fds, const char *const *names, size_t count, in
                 calloc(count, sizeof(int)),
                 callback,
                 context,
+                0,
                 0};
   int ended[IR_MAX_RECEIVERS] = {0};
   int result = 0, stop = 0;

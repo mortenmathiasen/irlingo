@@ -4,6 +4,8 @@
 // values, and ioctl() is replaced at link time (-Wl,--wrap).
 #include <errno.h>
 #include <fcntl.h>
+#include <time.h>
+#include <sys/wait.h>
 #include <math.h>
 #include <stdarg.h>
 #include <stdlib.h>
@@ -375,6 +377,55 @@ static void test_receive_with_carrier(void) {
   CHECK_EQ_INT(1, n.last.hasCarrier);
 }
 
+/// Write a stream to a pipe, as a receiver gives it in time
+static void writeStream(int fd, const streamT *s) {
+  if (write(fd, s->values, s->count * sizeof(s->values[0])) < 0)
+    exit(2);
+}
+
+static void test_receive_noise_dropped(void) {
+  // With a learning receiver that has received a code, a code only the
+  // ordinary receiver got is noise: a code, a burst, a code, in time
+  int code[2], learn[2];
+  CHECK_EQ_INT(0, pipe(code));
+  CHECK_EQ_INT(0, pipe(learn));
+  stream.count = 0;
+  ordinary(&stream);
+  carrierStream.count = 0;
+  learning(&carrierStream, 38000, 0.33, 0, 0);
+  streamT noise = {.count = 0};
+  put(&noise, LIRC_SPACE(1000000));
+  put(&noise, LIRC_PULSE(300));  // which the TSMP doesn't see
+  put(&noise, LIRC_SPACE(100000));
+  pid_t writer = fork();
+  if (!writer) {
+    close(code[0]);
+    close(learn[0]);
+    const struct timespec pause = {0, 150000000};  // longer than IR_IDLE_US
+    writeStream(code[1], &stream);
+    writeStream(learn[1], &carrierStream);
+    nanosleep(&pause, NULL);
+    writeStream(code[1], &noise);
+    nanosleep(&pause, NULL);
+    writeStream(code[1], &stream);
+    writeStream(learn[1], &carrierStream);
+    nanosleep(&pause, NULL);
+    _exit(0);
+  }
+  close(code[1]);
+  close(learn[1]);
+  int fds[] = {code[0], learn[0]};
+  const char *names[] = {"ordinary", "learning"};
+  receivedT r = {0};
+  CHECK_EQ_INT(0, irReceive(fds, names, 2, -1, collect, &r));
+  waitpid(writer, NULL, 0);
+  close(code[0]);
+  close(learn[0]);
+  CHECK_EQ_INT(2, r.calls);
+  CHECK(sameAsCode(&r.last));
+  CHECK_EQ_INT(1, r.last.hasCarrier);
+}
+
 static void test_receive_learning_only(void) {
   carrierStream.count = 0;
   learning(&carrierStream, 36000, 0.5, 0, 0);
@@ -495,6 +546,7 @@ int main(void) {
   RUN_TEST(test_receive_two_ordinary);
   RUN_TEST(test_reader_gone);
   RUN_TEST(test_receive_with_carrier);
+  RUN_TEST(test_receive_noise_dropped);
   RUN_TEST(test_receive_learning_only);
   RUN_TEST(test_receive_carrier_missing);
   RUN_TEST(test_receive_read_error);

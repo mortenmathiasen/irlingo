@@ -290,12 +290,20 @@ transmitter; irlingo finds them by itself.
 marks and spaces as you press a key at the receiver, with
 `measured_frequency` when a TSMP is connected; stop it with Ctrl+C.
 
-A TSMP alone records everything, timings and carrier, so with one the other
-receiver is not needed. Leave its overlay out if `irlingo --receive` prints
-lines while no key is pressed: short lines of one to five marks, many a
-second, are noise from that receiver, and Home Assistant would log every one
-of them as a received code. Some real remotes send codes that short, so
-irlingo can't tell them from noise; leaving out the noisy receiver can.
+**Use an ordinary receiver and a TSMP together.** The ordinary receiver
+(e.g. a pHAT's, or a VS1838B) gives the timings, the TSMP the carrier:
+
+- **A TSMP alone loses long marks.** It passes the carrier on, about 76,000
+  edges a second, and the kernel's IR driver keeps only 512 of them before
+  it reads them: a mark longer than about 6.7 ms is cut short, and what
+  follows it lost, e.g. the 9 ms header of NEC remotes, and with it their
+  first bits. `sudo dmesg` then shows `IR event FIFO is full!`. Remotes with
+  shorter marks, e.g. Sony's, are received whole.
+- **The TSMP filters the ordinary receiver's noise.** Some receivers, e.g. a
+  pHAT's, pick up short bursts while no key is pressed. Once the TSMP has
+  received a code, irlingo drops every code only the ordinary receiver got,
+  since a remote reaches both. Point the remote at both receivers, within
+  the TSMP's range of about a metre.
 
 ### Record the keys
 

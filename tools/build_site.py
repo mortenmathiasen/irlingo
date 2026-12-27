@@ -576,8 +576,9 @@ remote</a>.</p>
 sudo irlingo --record mybrand/my_tv --type tv --feature key=KEY_POWER,KEY_MUTE
 sudo irlingo --record mybrand/heat_pump --feature mode=HEAT,COOL --feature temperature=16-30</pre>
 <p><code>--record</code> asks for each key twice, or for each state of an air conditioner, finds the code
-layout and checksums, and writes the remote, ready to send. A TSMP alone records everything; leave out a
-second receiver that picks up noise. Details: <a href="{guide}/recording.md#path-2-raspberry-pi">Path 2:
+layout and checksums, and writes the remote, ready to send. Use an ordinary receiver for the timings and a
+TSMP for the carrier: a TSMP alone loses the long marks of many remotes on the Pi. Details:
+<a href="{guide}/recording.md#path-2-raspberry-pi">Path 2:
 Raspberry Pi</a>.</p>
 
 <h2>With ESPHome and a PC</h2>
@@ -675,8 +676,9 @@ LED and receivers, and reboot:</p>
 <pre>dtoverlay=gpio-ir-tx,gpio_pin=17   # the IR LED: /dev/lirc0
 dtoverlay=gpio-ir,gpio_pin=18      # an IR receiver, for receiving and recording
 dtoverlay=gpio-ir,gpio_pin=15      # a TSMP learning receiver, which also measures the carrier</pre>
-<p>Only the LED is needed for sending. A TSMP alone records everything, timings and carrier; leave out a
-second receiver that picks up noise. Run irlingo with <code>sudo</code>, or add your user to the
+<p>Only the LED is needed for sending. For recording use both receivers: the ordinary one gives the
+timings, the TSMP the carrier, and filters the ordinary one's noise; a TSMP alone loses the long marks of
+many remotes. Run irlingo with <code>sudo</code>, or add your user to the
 <code>video</code> group. Wiring: <a href="{guide}/hardware.md#raspberry-pi">Raspberry Pi</a>; details:
 <a href="{guide}/installation.md">Installation</a>.</p>
 

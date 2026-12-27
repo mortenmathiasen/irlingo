@@ -306,7 +306,11 @@ jobs:
             python: "3.11"
     runs-on: ${{ matrix.os }}
     steps:
-      # Windows has no room for a folder named aux, conf/remotes/aux/
+      # Windows has no room for a folder named aux: git, which refuses the
+      # path there, checks out everything but conf/remotes/aux/
+      - if: runner.os == 'Windows'
+        run: git config --global core.protectNTFS false
+
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
@@ -388,7 +392,11 @@ jobs:
     needs: python-package
     runs-on: windows-2025
     steps:
-      # Windows has no room for a folder named aux, conf/remotes/aux/
+      # Windows has no room for a folder named aux: git, which refuses the
+      # path there, checks out everything but conf/remotes/aux/
+      - if: runner.os == 'Windows'
+        run: git config --global core.protectNTFS false
+
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |

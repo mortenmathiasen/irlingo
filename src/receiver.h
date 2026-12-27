@@ -40,6 +40,9 @@
 /// A pause (µs) after which an ordinary receiver's noise may be followed by
 /// the code itself, in one transmission
 #define IR_NOISE_PAUSE_US 10000
+/// Seconds a learning receiver's code witnesses the ordinary receivers'
+/// codes: a press, its repeats, and the kernel's delays
+#define IR_WITNESS_S 0.3
 
 // What Linux loses of each carrier cycle of a TSMP on gpio-ir (ns): every
 // duration is cut to whole µs, and the falling edge's interrupt comes later

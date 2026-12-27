@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
+#include <time.h>
 #include <unistd.h>
 #include <linux/lirc.h>
 #include "log.h"
@@ -244,7 +245,16 @@ typedef struct {
   irReceivedCallback callback;
   void *context;
   int warned;
+  irTransmissionT *witness;  // the learning receiver's first code of a press
+  double witnessAt;          // when it last received one, s; 0 for never
 } receiveT;
+
+/// Monotonic time, in seconds
+static double now(void) {
+  struct timespec t;
+  clock_gettime(CLOCK_MONOTONIC, &t);
+  return (double) t.tv_sec + t.tv_nsec / 1e9;
+}
 
 /// Give the complete transmission to the callback, with the carrier: an
 /// ordinary receiver's, the longest when several received it, or, with only a
@@ -254,65 +264,70 @@ typedef struct {
 /// dropped: a remote reaches every receiver, while e.g. a pHAT's receiver
 /// picks up bursts of light and interference the TSMP beside it doesn't.
 static int deliver(receiveT *r) {
-  size_t got = 0, only = 0;
-  for (size_t i = 0; i < r->count; i++)
-    if (r->hasDone[i]) {
-      got++;
-      only = i;
-    }
-  if (r->count > 1 && got == 1) {
-    if (!r->warned)
-      log_info("Dropped a code only %s received, as noise; a remote reaches every receiver (--receiver uses one)",
-               r->names[only]);
-    r->warned = 1;
-    r->hasDone[only] = 0;
-    irTransmissionReset(&r->done[only]);
-    return 0;
-  }
-
-  int carrier = r->carrier;
-  if (carrier < 0)
+  double t = now();
+  // With several receivers, a learning receiver's codes are the witness of a
+  // press: kept, the first of a press, since the kernel may split its codes
+  if (r->count > 1)
     for (size_t i = 0; i < r->count; i++)
-      if (r->hasDone[i] && irTransmissionIsCarrier(&r->done[i])) {
-        carrier = (int) i;
-        break;
+      if (r->hasDone[i] && ((int) i == r->carrier || irTransmissionIsCarrier(&r->done[i]))) {
+        if (!r->witnessAt || t - r->witnessAt > IR_WITNESS_S)
+          memcpy(r->witness, &r->done[i], sizeof(irTransmissionT));
+        r->witnessAt = t;
+        r->hasDone[i] = 0;
+        irTransmissionReset(&r->done[i]);
       }
-
-  irReceivedT code = {0};
-  if (carrier >= 0 && r->hasDone[carrier])
-    code.hasCarrier = irMeasureCarrier(&r->done[carrier], &code.frequency, &code.dutyCycle);
 
   // Of the ordinary receivers that received the code, the one that got most
   // of it: e.g. a pHAT's receiver and a second one beside it get the same
   int ordinary = -1;
+  size_t got = 0;
   for (size_t i = 0; i < r->count; i++)
-    if (r->hasDone[i] && (int) i != carrier && !irTransmissionIsCarrier(&r->done[i]) &&
-        (ordinary < 0 || r->done[i].count > r->done[ordinary].count))
-      ordinary = (int) i;
+    if (r->hasDone[i]) {
+      got++;
+      if (ordinary < 0 || r->done[i].count > r->done[ordinary].count)
+        ordinary = (int) i;
+    }
+  if (ordinary < 0)
+    return 0;  // only the witness
 
-  // With the learning receiver's code beside it, the ordinary receiver's
-  // must begin as it does: what doesn't is that receiver's noise. The
-  // learning receiver's code then waits for the ordinary receiver's next one.
-  if (ordinary >= 0 && carrier >= 0 && r->hasDone[carrier] && !fitToLearning(&r->done[ordinary], &r->done[carrier])) {
-    log_debug("Dropped %s's code, unlike %s's: noise", r->names[ordinary], r->names[carrier]);
+  irReceivedT code = {0};
+  int witnessed = r->witnessAt && t - r->witnessAt <= IR_WITNESS_S;
+  if (witnessed) {
+    // The code must begin as the witness does: what doesn't is noise
+    if (!fitToLearning(&r->done[ordinary], r->witness)) {
+      log_debug("Dropped %s's code, unlike the learning receiver's: noise", r->names[ordinary]);
+      for (size_t i = 0; i < r->count; i++) {
+        r->hasDone[i] = 0;
+        irTransmissionReset(&r->done[i]);
+      }
+      return 0;
+    }
+    code.hasCarrier = irMeasureCarrier(r->witness, &code.frequency, &code.dutyCycle);
+  } else if (r->count > 1 && got == 1) {
+    // A remote reaches every receiver; this one alone got noise
+    if (!r->warned)
+      log_info("Dropped a code only %s received, as noise; a remote reaches every receiver (--receiver uses one)",
+               r->names[ordinary]);
+    r->warned = 1;
     r->hasDone[ordinary] = 0;
     irTransmissionReset(&r->done[ordinary]);
     return 0;
-  }
+  } else if (r->count == 1 && irTransmissionIsCarrier(&r->done[ordinary]))
+    code.hasCarrier = irMeasureCarrier(&r->done[ordinary], &code.frequency, &code.dutyCycle);
 
   int stop = 0;
   for (size_t i = 0; i < r->count && !stop; i++) {
     if (!r->hasDone[i])
       continue;
-    irTransmissionT *t = &r->done[i];
-    if (ordinary >= 0 && (int) i != ordinary)
+    irTransmissionT *got = &r->done[i];
+    if ((int) i != ordinary)
       continue;  // the code comes from that ordinary receiver
-    size_t count = t->count;
-    if (count && t->timings[count - 1] < 0)
+    size_t count = got->count;
+    if (count && got->timings[count - 1] < 0)
       count--;  // a trailing space
-    code.timings = t->timings;
+    code.timings = got->timings;
     code.count = count;
-    code.truncated = t->truncated;
+    code.truncated = got->truncated;
     code.device = r->names[i];
     stop = r->callback(&code, r->context);
   }
@@ -356,10 +371,12 @@ int irReceiveWatching(const int *fds, const char *const *names, size_t count, in
                 calloc(count, sizeof(int)),
                 callback,
                 context,
+                0,
+                calloc(1, sizeof(irTransmissionT)),
                 0};
   int ended[IR_MAX_RECEIVERS] = {0};
   int result = 0, stop = 0;
-  if (!r.current || !r.done || !r.hasDone) {
+  if (!r.current || !r.done || !r.hasDone || !r.witness) {
     log_fatal("Out of memory");
     result = 1;
     goto cleanup;
@@ -440,5 +457,6 @@ cleanup:
   free(r.current);
   free(r.done);
   free(r.hasDone);
+  free(r.witness);
   return result;
 }

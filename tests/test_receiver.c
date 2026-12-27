@@ -494,6 +494,33 @@ static void test_receive_noise_during_code(void) {
   CHECK_EQ_INT(1, r.last.hasCarrier);
 }
 
+static void test_receive_learning_split(void) {
+  // The kernel splits the learning receiver's code in two (its FIFO full):
+  // the ordinary receiver's code is still delivered, with the carrier of
+  // the first part, and none is dropped
+  carrierStream.count = 0;
+  learning(&carrierStream, 38000, 0.33, 0, 0);
+  // the second part: what came after the lost edges, a new transmission
+  streamT rest = {.count = 0};
+  put(&rest, LIRC_SPACE(50000));
+  put(&rest, LIRC_PULSE(560));
+  put(&rest, LIRC_SPACE(560));
+  put(&rest, LIRC_PULSE(560));
+  put(&rest, LIRC_SPACE(100000));
+  for (size_t i = 0; i < rest.count; i++)
+    put(&carrierStream, rest.values[i]);
+  writeFile(carrierFile, &carrierStream);
+  stream.count = 0;
+  ordinary(&stream);
+  writeFile(codeFile, &stream);
+  const char *names[] = {carrierFile, codeFile};
+  receivedT r = {0};
+  CHECK_EQ_INT(0, receiveFiles(names, 2, -1, &r));
+  CHECK_EQ_INT(1, r.calls);
+  CHECK(sameAsCode(&r.last));
+  CHECK_EQ_INT(1, r.last.hasCarrier);
+}
+
 static void test_receive_learning_only(void) {
   carrierStream.count = 0;
   learning(&carrierStream, 36000, 0.5, 0, 0);
@@ -617,6 +644,7 @@ int main(void) {
   RUN_TEST(test_receive_noise_dropped);
   RUN_TEST(test_receive_noise_before_code);
   RUN_TEST(test_receive_noise_during_code);
+  RUN_TEST(test_receive_learning_split);
   RUN_TEST(test_receive_learning_only);
   RUN_TEST(test_receive_carrier_missing);
   RUN_TEST(test_receive_read_error);

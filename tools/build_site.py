@@ -20,7 +20,7 @@ from urllib.parse import quote
 
 REPO = "https://github.com/mortenmathiasen/irlingo"
 SITE = "https://mortenmathiasen.github.io/irlingo"
-HACS_URL = (
+MARKETPLACE_URL = (
     "https://my.home-assistant.io/redirect/hacs_repository/"
     "?owner=mortenmathiasen&amp;repository=irlingo&amp;category=integration"
 )
@@ -142,7 +142,8 @@ def page(title: str, description: str, body: str, depth: int, path: str) -> str:
 <body>
 <header><a class="brand" href="{up}index.html">irlingo</a>
 <nav><a href="{up}index.html#search">Find a remote</a><a href="{up}manufacturers.html">Manufacturers</a>\
-<a href="{up}install.html">Install</a><a href="{up}cli.html">Command line</a><a href="{up}api/">API</a>\
+<a href="{up}install.html">Install</a><a href="{up}record.html">Record</a><a href="{up}cli.html">Command line</a>\
+<a href="{up}api/">API</a>\
 <a href="{REPO}">GitHub</a></nav></header>
 <main>
 {body}
@@ -246,7 +247,7 @@ def remote_page(manufacturer: str, name: str, data: dict, photo: str | None, ver
 
     parts.append("<h2>Home Assistant</h2>")
     parts.append(
-        f'<p><a href="{HACS_URL}">Install irlingo from HACS</a>, restart Home Assistant, then '
+        f'<p><a href="{MARKETPLACE_URL}">Install irlingo from the marketplace</a>, restart Home Assistant, then '
         f'<a href="{ADD_URL}">add the irlingo integration</a> and choose '
         f"<b>{e(manufacturer)}</b>, <b>{e(full)}</b> and your infrared "
         "emitter, e.g. an IR blaster or ESP32 running ESPHome. "
@@ -298,7 +299,7 @@ def remote_page(manufacturer: str, name: str, data: dict, photo: str | None, ver
         parts.append(f", converted from <code>{e(origin)}</code> in the LIRC remote database")
     parts.append(
         f'. Wrong or missing keys? <a href="{REPO}/issues/new">Open an issue</a> or '
-        f'<a href="{REPO}/blob/master/doc/recording.md">record your remote</a>.</p>'
+        f'<a href="../../record.html">record your remote</a>.</p>'
     )
     return page(title, meta, "\n".join(parts), 2, f"m/{quote(manufacturer)}/{quote(name)}.html")
 
@@ -318,7 +319,7 @@ def build(remotes_dir: Path, out: Path, version: str) -> int:
         data = json.loads(path.read_text())
         by_manufacturer.setdefault(path.parent.name, []).append((path.stem, data))
 
-    urls = ["index.html", "manufacturers.html", "install.html", "cli.html"]
+    urls = ["index.html", "manufacturers.html", "install.html", "record.html", "cli.html"]
     for manufacturer, remotes in by_manufacturer.items():
         folder = out / "m" / manufacturer
         folder.mkdir()
@@ -389,15 +390,16 @@ def build(remotes_dir: Path, out: Path, version: str) -> int:
 {climate} of them for air conditioners and heat pumps, and sends them from Home Assistant,
 openHAB, ESPHome or a Raspberry Pi.</p>
 <div class="ways">
-<div><b>Home Assistant</b><a href="{HACS_URL}">Install from HACS</a>, add a remote, and send through an IR blaster,
-a common microcontroller or a Broadlink. Air conditioners become thermostats. No emitter yet?
+<div><b>Home Assistant</b><a href="{MARKETPLACE_URL}">Install from the marketplace</a>, add a remote,
+and send through an IR blaster, a common microcontroller or a Broadlink. Air conditioners become
+thermostats. No emitter yet?
 <a href="install.html">Install a ready-made one</a>.
 <a href="{REPO}/blob/master/doc/home-assistant.md">How</a></div>
 <div><b>openHAB</b>Thermostats and buttons in openHAB, through a microcontroller running ESPHome.
 <a href="{REPO}/blob/master/doc/openhab.md">How</a></div>
 <div><b>ESPHome</b>Put remotes on a common microcontroller, which then works with or
 without Home Assistant. <a href="{REPO}/blob/master/doc/esphome.md">How</a></div>
-<div><b>Raspberry Pi</b>The <code>irlingo</code> command, for scripts, cron and Node-RED: send, receive,
+<div><b>Raspberry Pi and Linux</b>The <code>irlingo</code> command, for scripts, cron and Node-RED: send, receive,
 record and find remotes, or be Home Assistant's emitter and receiver.
 <a href="cli.html">How</a></div>
 </div>
@@ -407,8 +409,8 @@ record and find remotes, or be Home Assistant's emitter and receiver.
 <div class="chips">{chips}</div>
 <div id="results"></div>
 <p class="muted">Not there? Remotes of the same manufacturer often share codes, so try
-another of its models. Or <a href="{REPO}/blob/master/doc/recording.md">record your remote</a>
-with an ESP32 and two IR receivers, and share it for everyone.</p>
+another of its models. Or <a href="record.html">record your remote</a>
+with an IR blaster, an ESP32 or a Raspberry Pi, and share it for everyone.</p>
 <p>Browse all <a href="manufacturers.html">{len(by_manufacturer)} manufacturers</a>.</p>
 <script>const TYPES = {json.dumps(TYPE_NAMES)};{SEARCH_JS}</script>
 """
@@ -453,7 +455,7 @@ def install_page(out: Path, version: str, firmware: Path | None) -> None:
 Join it with a phone; a page asks for your Wi-Fi network and its password.</li>
 <li><b>Home Assistant</b> finds it: Settings → Devices &amp; services shows it as discovered. Click
 <i>Add</i>; its infrared emitter and receiver show up.</li>
-<li><b>Remotes.</b> <a href="{HACS_URL}">Install irlingo from HACS</a>, then
+<li><b>Remotes.</b> <a href="{MARKETPLACE_URL}">Install irlingo from the marketplace</a>, then
 <a href="{ADD_URL}">add a remote</a>: choose it from the list, find it with a key press, or record it.</li>
 </ol>
 <p>The blue LED tells how far it has come: a fast blink while the hotspot is open, a slow blink while it
@@ -518,8 +520,97 @@ the carrier when recording remotes, wired as in <a href="{guide}/recording.md#wi
     )
 
 
+def record_page(out: Path) -> None:
+    """record.html: recording a remote irlingo does not have, with every kind
+    of receiver irlingo records from, from Home Assistant, the irlingo command
+    or ESPHome and a PC."""
+    guide = f"{REPO}/blob/master/doc"
+    yes, no = "measured", "the manufacturer's, or 38 kHz"
+    receivers = "".join(
+        f"<tr><td>{device}</td><td>{where}</td><td>{carrier}</td><td>{wiring}</td></tr>"
+        for device, where, carrier, wiring in (
+            ('Tuya IR blaster with <a href="install.html">irlingo\'s firmware</a>', "Home Assistant", no,
+             "none: flashed over Wi-Fi"),
+            ('ESP32 with <a href="install.html">irlingo\'s firmware</a> and a TSOP receiver, e.g. a VS1838B',
+             "Home Assistant", f"{yes} with a TSMP receiver on GPIO14", "jumper wires"),
+            ('Raspberry Pi with irlingo, a TSOP receiver, the ANAVI pHAT or a TSMP',
+             '<a href="cli.html">the irlingo command</a>, and Home Assistant through irlingo --serve or SSH',
+             f"{yes} with a TSMP receiver", "the pHAT on the header, or jumper wires"),
+            ('An ESPHome device of your own, with <code>remote_receiver</code> and the IR/RF proxy',
+             "Home Assistant", f"{yes} with a TSMP and irlingo's <code>ir_carrier</code> receiver", "your own"),
+            ("Other ready-made ESPHome IR devices, the SMLIGHT SLZB-Ultima", "Home Assistant", no, "none"),
+            ("Tuya IR blaster with ESPHome and ircapture", "ircapture on a PC", "38 kHz", "none"),
+            ("Self-built recorder: an ESP32 with a TSOP and a TSMP receiver", "ircapture on a PC", yes,
+             "a breadboard"),
+        )
+    )  # fmt: skip
+    body = f"""<h1>Record a remote irlingo does not have</h1>
+<p class="lead">irlingo records a remote from its own key presses, through an infrared receiver, and makes
+an irlingo remote of it: for your own setup, and once shared, for everyone with the same remote.</p>
+<p><b>Maybe you need not record.</b> <a href="index.html#search">Search irlingo's remotes</a> by manufacturer
+and model. In Home Assistant, irlingo can also <a href="{guide}/home-assistant.md#finding-the-remote">find
+the remote from a key you press</a>, and on a Raspberry Pi <code>sudo irlingo --identify</code> does the
+same.</p>
+
+<h2>The receivers</h2>
+<p>Every receiver below records the marks and spaces of each code. The carrier frequency, which most
+remotes send at 38 kHz but Sony at 40 and Philips at 36, needs a TSMP learning receiver, such as Vishay's
+TSMP98000 or TSMP58000: it passes the carrier on instead of removing it, as a TSOP receiver does. Without
+one, irlingo uses the manufacturer's carrier, which is right for nearly every remote.</p>
+<table><tr><th>Receiver</th><th>Records from</th><th>Carrier</th><th>Wiring</th></tr>{receivers}</table>
+<p class="muted">A Broadlink remote is an emitter in Home Assistant, but not a receiver: it learns codes
+with its own <code>remote</code> entity, which irlingo does not record from.</p>
+
+<h2>In Home Assistant</h2>
+<p>With a few clicks, testing keys as you go: with a receiver above as an <i>IR receiver</i> entity, go to
+Settings → Devices &amp; services → <a href="{ADD_URL}">Add integration → irlingo</a> → <i>Add a remote</i>
+→ <i>Record a remote with an infrared receiver</i>. Choose the receiver and name the remote, then press
+each key twice and name it. Air conditioners are recorded setting by setting. <i>Done: make the remote</i>
+shows the carrier, makes the remote, and gives it a button per key. irlingo can also add missing keys
+to one of its own remotes. Details: <a href="{guide}/home-assistant.md#recording-a-remote">Recording a
+remote</a>.</p>
+
+<h2>On a Raspberry Pi</h2>
+<p>With <a href="cli.html">the irlingo command</a> and a <code>gpio-ir</code> overlay for each receiver:</p>
+<pre>sudo irlingo --identify
+sudo irlingo --record mybrand/my_tv --type tv --feature key=KEY_POWER,KEY_MUTE
+sudo irlingo --record mybrand/heat_pump --feature mode=HEAT,COOL --feature temperature=16-30</pre>
+<p><code>--record</code> asks for each key twice, or for each state of an air conditioner, finds the code
+layout and checksums, and writes the remote, ready to send. A TSMP alone records everything; leave out a
+second receiver that picks up noise. Details: <a href="{guide}/recording.md#path-2-raspberry-pi">Path 2:
+Raspberry Pi</a>.</p>
+
+<h2>With ESPHome and a PC</h2>
+<p>Without Home Assistant: an ESPHome device writes every code into its log, and ircapture on a Linux, macOS
+or Windows PC records each button twice. ir2irlingo then makes the remote:</p>
+<pre>tools/ircapture.py --config doc/examples/ircapture-esphome.yaml --device /dev/ttyUSB0 -o candles.jsonl
+tools/ir2irlingo.py candles.jsonl --dutycycle 0.37 -o conf/remotes/mybrand/candles.json</pre>
+<p>With a Tuya IR blaster, give <code>doc/examples/ircapture-tuya.yaml</code> and leave out
+<code>--device</code>. The self-built recorder, an ESP32 with a TSOP and a TSMP receiver on a breadboard,
+measures the carrier too. Details: <a href="{guide}/recording.md#path-3-esphome-and-a-pc">Path 3: ESPHome
+and a PC</a>, <a href="{guide}/recording.md#a-self-built-recorder-with-ircapture">A self-built
+recorder</a>.</p>
+
+<h2>Share it</h2>
+<p>Home Assistant's <i>Share the remote</i> and <code>irlingo --share</code> open a filled-in form; submitted,
+it becomes an irlingo remote for everyone. Or open an issue or a pull request with the remote file, see
+<a href="{guide}/recording.md#sharing-a-recorded-remote">Sharing a recorded remote</a>. The full guide, step by
+step for each path: <a href="{guide}/recording.md">Recording a remote</a>.</p>
+"""
+    (out / "record.html").write_text(
+        page(
+            "Record an infrared remote – irlingo",
+            "Record an infrared remote irlingo does not have: in Home Assistant with an IR blaster, an ESP32 "
+            "or a Raspberry Pi, with the irlingo command on a Pi, or with ESPHome and a PC.",
+            body,
+            0,
+            "record.html",
+        )
+    )
+
+
 def cli_page(out: Path, version: str, remotes_dir: Path) -> None:
-    """cli.html: the irlingo command on a Raspberry Pi, from installing it to
+    """cli.html: the irlingo command on Linux, a Raspberry Pi above all, from installing it to
     sending, receiving, recording, identifying and serving Home Assistant;
     the examples use remotes the release has."""
     files = f"{REPO}/releases/download/v{version}"
@@ -560,13 +651,14 @@ def cli_page(out: Path, version: str, remotes_dir: Path) -> None:
             ("--verbose, -v LEVEL", "how much to log, from <code>TRACE</code> to <code>NOTHING</code>"),
         )
     )  # fmt: skip
-    body = f"""<h1>The irlingo command on a Raspberry Pi</h1>
-<p class="lead">On a Raspberry Pi with an IR LED, <code>irlingo</code> sends any of irlingo's remotes from
-the command line, scripts, cron or Node-RED. With an IR receiver it also prints the codes it picks up,
-records your own remotes, finds which remote a key belongs to, and serves as Home Assistant's
-infrared emitter and receiver.</p>
+    body = f"""<h1>The irlingo command</h1>
+<p class="lead">On Linux with an IR LED, <code>irlingo</code> sends any of irlingo's remotes from the command
+line, scripts, cron or Node-RED. With an IR receiver it also prints the codes it picks up, records your
+own remotes, finds which remote a key belongs to, and serves as Home Assistant's infrared emitter and
+receiver. It talks to the kernel's IR drivers (<code>/dev/lirc</code>): on a Raspberry Pi, an LED and
+receivers on its GPIO pins; on another Linux computer, e.g. a USB IR transceiver.</p>
 
-<h2>Install</h2>
+<h2>Install on a Raspberry Pi</h2>
 <p>Download the package for your Pi from release {e(version)}; <code>dpkg --print-architecture</code> on the
 Pi says which: <code>arm64</code> needs <code>aarch64</code>, <code>armhf</code> needs <code>armv7</code>
 or <code>armv6</code>.</p>
@@ -581,6 +673,14 @@ dtoverlay=gpio-ir,gpio_pin=15      # a TSMP learning receiver, which also measur
 second receiver that picks up noise. Run irlingo with <code>sudo</code>, or add your user to the
 <code>video</code> group. Wiring: <a href="{guide}/hardware.md#raspberry-pi">Raspberry Pi</a>; details:
 <a href="{guide}/installation.md">Installation</a>.</p>
+
+<h2>Install on another Linux computer</h2>
+<p>Build it from source with CMake and a C compiler; it then uses any IR device the kernel has as
+<code>/dev/lirc0</code>, <code>/dev/lirc1</code> and so on, with <code>--transmitter</code>,
+<code>--receiver</code> and <code>--carrier</code> to choose them:</p>
+<pre>git clone https://github.com/mortenmathiasen/irlingo.git && cd irlingo
+cmake -B build && cmake --build build && sudo cmake --install build</pre>
+<p>See <a href="{guide}/installation.md#building-from-source">Building from source</a>.</p>
 
 <h2>Send a key</h2>
 <pre>irlingo --remote {e(tv)} --help
@@ -639,9 +739,9 @@ receive commands.</li>
 """
     (out / "cli.html").write_text(
         page(
-            "The irlingo command: infrared from a Raspberry Pi – irlingo",
-            "Send, receive and record infrared remote codes on a Raspberry Pi with the irlingo command, "
-            "and use the Pi as Home Assistant's infrared emitter and receiver.",
+            "The irlingo command: infrared from Linux and the Raspberry Pi – irlingo",
+            "Send, receive and record infrared remote codes on Linux and the Raspberry Pi with the irlingo "
+            "command, and use the Pi as Home Assistant's infrared emitter and receiver.",
             body,
             0,
             "cli.html",
@@ -660,6 +760,7 @@ def main() -> int:
     count = build(args.remotes, args.output, version)
     install_page(args.output, version, args.firmware)
     cli_page(args.output, version, args.remotes)
+    record_page(args.output)
     print(f"{count} remotes written to {args.output}", file=sys.stderr)
     return 0
 

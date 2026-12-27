@@ -20,6 +20,7 @@ irlingo sends infrared signals the way remote controls do: to TVs, receivers, ai
 - **New commands**: `irlingo --receive` prints the codes the Pi receives, `irlingo --send-raw` sends any code, `irlingo --version`. See [Usage](doc/usage.md).
 - **Sony remotes recorded with their repeats**: a recorded Sony remote, in Home Assistant or on the Pi, sends each code three times, as the remote does and Sony devices want.
 - 4.0.1: a Raspberry Pi's receiver in Home Assistant gave every code twice once the Pi was placed in an area (or its entity renamed); it keeps one connection now.
+- 4.0.2: irlingo's Add screen in Home Assistant first lists the infrared emitters and receivers, from ESPHome, a Raspberry Pi and others, then adds a remote or a Raspberry Pi.
 - **Upgrading from 3.x**: only the Raspberry Pi command line changes. irlingo now sends only through the kernel's IR driver: if you built with the `gpiod` or `pigpio` backend, or gave `--transmitter` a pin number, add `dtoverlay=gpio-ir-tx,gpio_pin=17` to `/boot/firmware/config.txt`, reboot, and give `--transmitter` a device such as `/dev/lirc0`. `"transmitter"` in your own remote files is ignored: use `--transmitter` or `IRLINGO_TRANSMITTER`. Home Assistant, ESPHome and openHAB users have nothing to change.
 
 All releases and their changes: [releases](https://github.com/mortenmathiasen/irlingo/releases).
@@ -51,7 +52,7 @@ Something with an IR LED has to be within sight of the device, usually in the sa
 2. **Install the package** for your Pi from the [latest release](https://github.com/mortenmathiasen/irlingo/releases/latest), e.g. on a 64-bit Pi (see [Installation](doc/installation.md) for which one):
 
    ```
-   sudo apt install ./irlingo_4.0.1_aarch64.deb
+   sudo apt install ./irlingo_4.0.2_aarch64.deb
    ```
 
 3. **Enable the kernel IR transmitter** for the GPIO pin of the LED, and for recording the kernel IR receiver for each receiver's pin (e.g. a VS1838B on GPIO 18 and a TSMP on GPIO 27), then reboot:
@@ -81,7 +82,7 @@ More in [Usage](doc/usage.md) and [Integration](doc/integration.md) (scripts, cr
 
    ```yaml
    external_components:
-     - source: github://mortenmathiasen/irlingo@v4.0.1
+     - source: github://mortenmathiasen/irlingo@v4.0.2
        components: [irlingo]
 
    remote_transmitter:
@@ -130,7 +131,7 @@ irlingo is in the default catalog of the Marketplace, which Home Assistant 2026.
 
 1. **An infrared emitter.** Install irlingo's [ready-made firmware](https://mortenmathiasen.github.io/irlingo/install.html) on a Tuya IR blaster or an ESP32, with no configuration to write; use one Home Assistant already has, e.g. a Broadlink; flash a Tuya IR blaster with ESPHome, no soldering, see [A Tuya IR blaster as emitter](doc/tuya-ir-blaster.md); or set up a common microcontroller with an IR LED: [Connecting an IR LED](doc/hardware.md#common-microcontrollers), then [Setting up an infrared emitter](doc/home-assistant.md#setting-up-an-infrared-emitter).
 2. **Install irlingo.** Click the *Open in the Marketplace* button above, or search for *irlingo* in the Marketplace; then *Download*, and restart Home Assistant.
-3. **Add your remotes.** Click the button below, or go to Settings → Devices & services → Add integration → *irlingo*; then choose the manufacturer, the remote and the emitter. Air conditioners become climate entities, other remotes get a button per key.
+3. **Add your remotes.** Click the button below, or go to Settings → Devices & services → Add integration → *irlingo*; then choose *Add a remote*, the manufacturer, the remote and the emitter. Air conditioners become climate entities, other remotes get a button per key.
 
    [![Open your Home Assistant instance and add irlingo.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=irlingo)
 

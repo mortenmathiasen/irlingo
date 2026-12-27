@@ -122,6 +122,7 @@ async def add(hass: HomeAssistant, tmp_path: Path, remote: str = CALENDAR):
     """Add one of irlingo's remotes; its config entry."""
     hass.config.config_dir = str(tmp_path)
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "add_remote"})
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "manufacturer"})
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"manufacturer": remote.split("/")[0]})
     result = await hass.config_entries.flow.async_configure(

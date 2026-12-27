@@ -299,7 +299,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15, windows-2025]
+        os: [ubuntu-24.04, windows-2025]
         python: ["3.13"]
         include:
           - os: ubuntu-24.04
@@ -364,7 +364,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15, windows-2025]
+        os: [ubuntu-24.04, windows-2025]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/setup-python@v5
@@ -383,6 +383,40 @@ jobs:
           irlingo --version
           test "$(irlingo --list | wc -l)" -gt 3000
           irlingo --remote sony/RM-ED011 --help | grep -q KEY_POWER
+          irlingo --remote aux/hvac_aux --help | grep -q temperature
+          irlingo --devices | grep -q "No devices yet"
+          ! irlingo --send-raw 38000 9000
+
+  # The same on macOS, apart from the release: GitHub's macOS runners are
+  # sometimes short, and a job no runner takes would hold the release back
+  macos:
+    name: Command on macOS
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install the package's libraries
+        run: pip install aiohttp asyncssh aioesphomeapi zeroconf keyring
+
+      - name: Tests
+        working-directory: tests
+        env:
+          PYTHONPATH: ../tools
+        run: python -m unittest -v test_irlingo_net
+
+      - name: Build, install with pipx and run
+        run: |
+          version=$(sed -n '/^project(/,/)/s/^ *VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          python tools/package_python.py --version "$version" --out "$RUNNER_TEMP/package"
+          pip install --quiet build
+          python -m build --wheel "$RUNNER_TEMP/package" --outdir "$RUNNER_TEMP/dist"
+          pipx install --python python "$RUNNER_TEMP"/dist/*.whl
+          irlingo --version
+          test "$(irlingo --list | wc -l)" -gt 3000
           irlingo --remote aux/hvac_aux --help | grep -q temperature
           irlingo --devices | grep -q "No devices yet"
           ! irlingo --send-raw 38000 9000

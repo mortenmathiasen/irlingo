@@ -205,7 +205,7 @@ CI's `firmware` job builds them on every run, and releases attach them.
 
 ## Continuous integration
 
-GitHub Actions runs the tests, also with AddressSanitizer and UndefinedBehaviorSanitizer, measures coverage, runs the tests of the `armv6`, `armv7` and `aarch64` builds under qemu, checks the formatting with clang-format, builds the API documentation, tests the Home Assistant integration and runs hassfest and HACS's checks on it (HACS's twice when its first run fails, which it does now and then on an unchanged `hacs.json`), tests the `irlingo` command's devices on the network (`tests/test_irlingo_net.py`) on Linux, macOS and Windows, builds the Python package and the Windows program and tries them on each, and runs
+GitHub Actions runs the tests, also with AddressSanitizer and UndefinedBehaviorSanitizer, measures coverage, runs the tests of the `armv6`, `armv7` and `aarch64` builds under qemu, checks the formatting with clang-format, builds the API documentation, tests the Home Assistant integration and runs hassfest and HACS's checks on it (HACS's twice when its first run fails, which it does now and then on an unchanged `hacs.json`), tests the `irlingo` command's devices on the network (`tests/test_irlingo_net.py`) on Linux, macOS and Windows, builds the Python package and the Windows program and tries them on each (macOS apart from the release, since its runners are sometimes short), and runs
 `tests/esphome/check.sh --compile` with the ESPHome version given in the
 workflow, followed by `tools/clang-tidy.py`. A separate workflow converts the LIRC database again with `tools/lirc2irlingo.py` and fails if `conf/remotes` differs from the result, and compares the converter with LIRC's own `irsimsend`.
 

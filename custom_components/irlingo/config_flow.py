@@ -44,6 +44,7 @@ from .encoder import EncodeError
 from .identify import load_matcher
 from .options_flow import IrlingoOptionsFlow
 from .raspberry_pi import (
+    CONF_FINGERPRINT,
     CONF_HOST,
     CONF_HOST_KEY,
     CONF_PI,
@@ -308,12 +309,15 @@ class IrlingoConfigFlow(RecordingSteps, ConfigFlow, domain=DOMAIN):
 
     async def _async_check_serve(self, errors: dict[str, str], placeholders: dict[str, str]) -> ConfigFlowResult | None:
         """Ask irlingo --serve for its version; the new entry when it answers."""
+        transport = ServeTransport(self._pi, async_get_clientsession(self.hass))
         try:
-            version = await ServeTransport(self._pi, async_get_clientsession(self.hass)).version()
+            version = await transport.version()
         except PiError as err:
             errors["base"] = "pi_cannot_connect"
             placeholders["error"] = str(err)
             return None
+        if transport.fingerprint:
+            self._pi[CONF_FINGERPRINT] = transport.fingerprint
         return await self._async_create_pi(version)
 
     async def _async_create_pi(self, version: str) -> ConfigFlowResult:
@@ -322,10 +326,15 @@ class IrlingoConfigFlow(RecordingSteps, ConfigFlow, domain=DOMAIN):
             await self.async_set_unique_id(self._pi[CONF_HOST])
         self._abort_if_unique_id_configured(updates={CONF_PI: self._pi})
         name = self.unique_id or self._pi[CONF_HOST]
-        return self.async_create_entry(
-            title=f"Raspberry Pi {name}",
-            data={CONF_PI: self._pi},
-        )
+        if CONF_FINGERPRINT in self._pi:
+            # the certificate kept, for comparing with `irlingo --fingerprint`
+            return self.async_create_entry(
+                title=f"Raspberry Pi {name}",
+                data={CONF_PI: self._pi},
+                description="pi_serve",
+                description_placeholders={"fingerprint": self._pi[CONF_FINGERPRINT]},
+            )
+        return self.async_create_entry(title=f"Raspberry Pi {name}", data={CONF_PI: self._pi})
 
     async def async_step_device_type(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Choose the type of device the remote is for."""

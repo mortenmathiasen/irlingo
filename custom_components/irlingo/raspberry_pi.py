@@ -4,15 +4,21 @@ receiver: codes sent with `irlingo --send-raw`, codes received from
 
 Over SSH, Home Assistant's key is restricted on the Pi to `irlingo --ssh`,
 which lets through only those two commands and `--version`. `irlingo --serve`
-takes a token, made on the Pi at its first start.
+answers only over HTTPS, with a certificate it makes at its first start, and
+takes a token made then too. Its certificate is self-signed: Home Assistant
+keeps its fingerprint at the first connection, as SSH keeps the Pi's host
+key, and refuses another one afterwards.
 """
 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+import asyncio
 from collections.abc import AsyncIterator, Sequence
+import hashlib
 import json
 import logging
+import ssl
 from typing import Any
 
 import aiohttp
@@ -27,6 +33,7 @@ CONF_USERNAME = "username"
 CONF_PRIVATE_KEY = "private_key"
 CONF_HOST_KEY = "host_key"
 CONF_TOKEN = "token"
+CONF_FINGERPRINT = "fingerprint"
 SSH = "ssh"
 SERVE = "serve"
 SSH_PORT = 22
@@ -170,14 +177,58 @@ class SshTransport(PiTransport):
             self._connection = None
 
 
+def fingerprint(der: bytes) -> str:
+    """The SHA-256 fingerprint of a certificate, as AA:BB:..., the way
+    `irlingo --fingerprint` prints it on the Pi."""
+    return ":".join(f"{byte:02X}" for byte in hashlib.sha256(der).digest())
+
+
 class ServeTransport(PiTransport):
-    """irlingo --serve over HTTP, with its token."""
+    """irlingo --serve over HTTPS, with its token; its certificate pinned."""
 
     def __init__(self, data: dict[str, Any], session: aiohttp.ClientSession) -> None:
         self._data = data
         self._session = session
-        self._base = f"http://{data[CONF_HOST]}:{data.get(CONF_PORT, SERVE_PORT)}"
+        self._base = f"https://{data[CONF_HOST]}:{data.get(CONF_PORT, SERVE_PORT)}"
         self._headers = {"Authorization": f"Bearer {data[CONF_TOKEN]}"}
+        # the certificate's fingerprint, kept at the first connection
+        self.fingerprint: str | None = data.get(CONF_FINGERPRINT)
+
+    async def _ssl(self) -> aiohttp.Fingerprint:
+        """Only the certificate kept; at the first connection, the one the Pi
+        shows is kept."""
+        if not self.fingerprint:
+            self.fingerprint = await self._certificate()
+        return aiohttp.Fingerprint(bytes.fromhex(self.fingerprint.replace(":", "")))
+
+    async def _certificate(self) -> str:
+        """The fingerprint of the certificate irlingo --serve shows."""
+        context = ssl.create_default_context()
+        context.check_hostname = False
+        context.verify_mode = ssl.CERT_NONE  # self-signed: kept by its fingerprint instead
+        try:
+            async with asyncio.timeout(TIMEOUT):
+                _, writer = await asyncio.open_connection(
+                    self._data[CONF_HOST], self._data.get(CONF_PORT, SERVE_PORT), ssl=context
+                )
+        except (OSError, TimeoutError, ssl.SSLError) as err:
+            raise PiError(f"cannot reach irlingo --serve at {self._base}: {err}") from err
+        try:
+            ssl_object = writer.get_extra_info("ssl_object")
+            der = ssl_object.getpeercert(binary_form=True) if ssl_object is not None else None
+        finally:
+            writer.close()
+        if not der:
+            raise PiError(f"irlingo --serve at {self._base} showed no certificate")
+        return fingerprint(der)
+
+    def _error(self, err: Exception, doing: str) -> PiError:
+        if isinstance(err, aiohttp.ServerFingerprintMismatch):
+            return PiError(
+                f"the certificate of irlingo --serve at {self._base} is not the one kept at the first connection; "
+                "if irlingo was set up again on the Pi, delete the Pi in Home Assistant and add it again"
+            )
+        return PiError(f"{doing} {self._base}: {err}")
 
     async def _request(self, method: str, path: str, body: dict[str, Any] | None = None) -> Any:
         try:
@@ -187,6 +238,7 @@ class ServeTransport(PiTransport):
                 json=body,
                 headers=self._headers,
                 timeout=aiohttp.ClientTimeout(total=TIMEOUT),
+                ssl=await self._ssl(),
             ) as response:
                 text = await response.text()
                 if response.status == 401:
@@ -199,7 +251,7 @@ class ServeTransport(PiTransport):
                     raise PiError(f"irlingo on {self._data[CONF_HOST]}: {message}")
                 return json.loads(text) if text else None
         except (aiohttp.ClientError, TimeoutError, ValueError) as err:
-            raise PiError(f"cannot reach irlingo --serve at {self._base}: {err}") from err
+            raise self._error(err, "cannot reach irlingo --serve at") from err
 
     async def version(self) -> str:
         return str((await self._request("GET", "/version") or {}).get("version", ""))
@@ -213,10 +265,11 @@ class ServeTransport(PiTransport):
                 self._base + "/receive",
                 headers=self._headers,
                 timeout=aiohttp.ClientTimeout(total=None, sock_connect=TIMEOUT, sock_read=READ_TIMEOUT),
+                ssl=await self._ssl(),
             ) as response:
                 if response.status != 200:
                     raise PiError(f"irlingo --serve answered {response.status} to /receive")
                 async for line in response.content:
                     yield line.decode(errors="replace")
         except (aiohttp.ClientError, TimeoutError) as err:
-            raise PiError(f"receiving from {self._base}: {err}") from err
+            raise self._error(err, "receiving from") from err

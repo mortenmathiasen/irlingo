@@ -28,6 +28,7 @@ from .encoder import EncodeError
 from .improve import ImproveError, alternatives, improve as improve_remote, improve_settings
 from .infrared import PiDevice
 from .raspberry_pi import (
+    CONF_FINGERPRINT,
     CONF_HOST_KEY,
     CONF_PI,
     CONF_TRANSPORT,
@@ -95,9 +96,18 @@ async def _async_setup_pi(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     except PiError as err:
         await transport.close()
         raise ConfigEntryNotReady(str(err)) from err
+    # what the first connection kept: the Pi's SSH host key, or its certificate
+    kept: dict[str, str] = {}
     if isinstance(transport, SshTransport) and transport.host_key and not entry.data[CONF_PI].get(CONF_HOST_KEY):
-        pi = entry.data[CONF_PI] | {CONF_HOST_KEY: transport.host_key}
-        hass.config_entries.async_update_entry(entry, data=entry.data | {CONF_PI: pi})
+        kept[CONF_HOST_KEY] = transport.host_key
+    if (
+        isinstance(transport, ServeTransport)
+        and transport.fingerprint
+        and not entry.data[CONF_PI].get(CONF_FINGERPRINT)
+    ):
+        kept[CONF_FINGERPRINT] = transport.fingerprint
+    if kept:
+        hass.config_entries.async_update_entry(entry, data=entry.data | {CONF_PI: entry.data[CONF_PI] | kept})
     entry.runtime_data = PiDevice(transport, version)
     await hass.config_entries.async_forward_entry_setups(entry, [Platform.INFRARED])
     return True

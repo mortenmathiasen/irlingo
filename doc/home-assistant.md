@@ -159,7 +159,11 @@ and receiver** there, then one of:
 - **Through `irlingo --serve`:** run `irlingo --serve` on the Pi as a service,
   see [Serving Home Assistant](usage.md#serving-home-assistant); Home
   Assistant then finds the Pi by itself, like an ESPHome device: it shows it
-  as *Discovered*, and asks only for its token.
+  as *Discovered*, and asks only for its token. The connection is HTTPS: Home
+  Assistant keeps the Pi's certificate at the first connection and shows its
+  fingerprint, which `sudo irlingo --fingerprint` prints on the Pi to
+  compare. A Pi whose irlingo was set up again with a new certificate must be
+  added again.
 
 The Pi is then offered as emitter when you add a remote, and as receiver when
 you find or record one. The entities are `infrared.raspberry_pi_..._ir_emitter`

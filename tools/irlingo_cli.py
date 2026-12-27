@@ -22,9 +22,12 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Sequence
+import contextlib
+import hashlib
 import hmac
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import importlib
+import io
 import json
 import os
 from pathlib import Path
@@ -32,6 +35,7 @@ import queue
 import re
 import secrets
 import select
+import ssl
 from statistics import median
 import subprocess
 import sys
@@ -496,9 +500,15 @@ def share(args: argparse.Namespace) -> str:
 
 SERVE_PORT = 8237
 TOKEN_FILE = Path("/etc/irlingo/token")
+# The certificate --serve answers with, and its key: made at the first start,
+# next to the token; clients keep its fingerprint at their first connection
+CERTIFICATE = "serve.crt"
+CERTIFICATE_KEY = "serve.key"
 # Seconds between empty lines on a quiet /receive stream, so both ends notice
 # a connection that is gone
 KEEPALIVE = 30
+# Seconds a client may take to start TLS
+HANDSHAKE_TIMEOUT = 15
 MAX_BODY = 65536
 
 
@@ -518,16 +528,59 @@ def serve_token(path: Path) -> str:
     return token
 
 
+def serve_certificate(token_file: Path) -> tuple[Path, Path]:
+    """The certificate and key of --serve, next to the token file: a
+    self-signed one made with openssl the first time, for 100 years (a
+    certificate on the local network cannot come from a public authority;
+    clients pin it instead)."""
+    certificate = token_file.parent / CERTIFICATE
+    key = token_file.parent / CERTIFICATE_KEY
+    if certificate.is_file() and key.is_file():
+        return certificate, key
+    certificate.parent.mkdir(parents=True, exist_ok=True)
+    key.unlink(missing_ok=True)
+    os.close(os.open(key, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))  # private before openssl writes it
+    command = [
+        "openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1",
+        "-nodes", "-days", "36500", "-subj", "/CN=irlingo", "-keyout", str(key), "-out", str(certificate),
+    ]  # fmt: skip
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, check=False)
+    except FileNotFoundError:
+        raise CliError("--serve needs openssl to make its certificate: sudo apt install openssl") from None
+    if result.returncode:
+        key.unlink(missing_ok=True)
+        raise CliError(f"openssl could not make the certificate: {result.stderr.strip()}")
+    key.chmod(0o600)
+    say(f"New certificate, in {certificate}; its fingerprint:")
+    say(f"  {fingerprint(certificate)}")
+    return certificate, key
+
+
+def fingerprint(certificate: Path) -> str:
+    """The SHA-256 fingerprint of a PEM certificate, as AA:BB:..."""
+    der = ssl.PEM_cert_to_DER_cert(certificate.read_text(encoding="ascii"))
+    return ":".join(f"{byte:02X}" for byte in hashlib.sha256(der).digest())
+
+
 class IrlingoServer(ThreadingHTTPServer):
     """irlingo's emitter and receiver on the local network, for Home Assistant
     and others: GET /version, POST /send {"frequency": HZ, "timings": [...]}
-    and GET /receive, a stream of the codes received as JSON lines. Every
-    request carries the token: "Authorization: Bearer TOKEN"."""
+    and GET /receive, a stream of the codes received as JSON lines. Only over
+    HTTPS, and every request carries the token: "Authorization: Bearer TOKEN"."""
 
     daemon_threads = True
 
-    def __init__(self, address: tuple[str, int], token: str, args: argparse.Namespace) -> None:
+    def __init__(
+        self, address: tuple[str, int], token: str, certificate: tuple[Path, Path], args: argparse.Namespace
+    ) -> None:
         super().__init__(address, ServeHandler)
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
+        context.load_cert_chain(*certificate)
+        # the handshake happens in the request's thread, so a slow client
+        # does not hold up the others
+        self.socket = context.wrap_socket(self.socket, server_side=True, do_handshake_on_connect=False)
         self.token = token
         self.args = args
 
@@ -535,6 +588,20 @@ class IrlingoServer(ThreadingHTTPServer):
 class ServeHandler(BaseHTTPRequestHandler):
     server: IrlingoServer
     server_version = "irlingo"
+
+    def setup(self) -> None:
+        super().setup()
+        try:
+            self.request.settimeout(HANDSHAKE_TIMEOUT)
+            self.request.do_handshake()
+            self.request.settimeout(None)
+        except (OSError, ssl.SSLError):
+            self.close_connection = True
+            self.rfile = io.BytesIO()  # nothing to handle: plain HTTP, or a client gone
+
+    def handle(self) -> None:
+        with contextlib.suppress(ssl.SSLError, ConnectionError):  # a client gone mid-request
+            super().handle()
 
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
         if self.server.args.verbose:
@@ -625,8 +692,9 @@ class ServeHandler(BaseHTTPRequestHandler):
 def serve(args: argparse.Namespace) -> IrlingoServer:
     """The server of --serve, listening, not yet serving."""
     token = serve_token(Path(args.token_file))
-    server = IrlingoServer((args.bind, args.port), token, args)
-    say(f"irlingo serves its emitter and receiver on port {server.server_address[1]}; Ctrl+C to stop")
+    certificate = serve_certificate(Path(args.token_file))
+    server = IrlingoServer((args.bind, args.port), token, certificate, args)
+    say(f"irlingo serves its emitter and receiver over HTTPS on port {server.server_address[1]}; Ctrl+C to stop")
     return server
 
 
@@ -637,6 +705,7 @@ def parser() -> argparse.ArgumentParser:
     what.add_argument("--identify", action="store_true", help="find the remotes sending a key's code")
     what.add_argument("--share", metavar="MANUFACTURER/NAME", help="print the link to share a recorded remote")
     what.add_argument("--serve", action="store_true", help="serve the emitter and receiver on the local network")
+    what.add_argument("--fingerprint", action="store_true", help="print the fingerprint of --serve's certificate")
     p.add_argument("--port", type=int, default=SERVE_PORT, help="the port --serve listens on")
     p.add_argument("--bind", default="", help="the address --serve listens on, default every one")
     p.add_argument("--token-file", default=str(TOKEN_FILE), help="where --serve keeps its token")
@@ -663,6 +732,9 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.identify:
             return identify(args)
+        if args.fingerprint:
+            print(fingerprint(serve_certificate(Path(args.token_file))[0]))
+            return 0
         if args.serve:
             with serve(args) as server:
                 server.serve_forever()

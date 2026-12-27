@@ -105,6 +105,31 @@ def remote_directories() -> list[Path]:
     return [directory for directory in found if directory.is_dir()]
 
 
+# Names Windows keeps for devices, which no folder may have there: a
+# manufacturer of that name, e.g. aux, is kept in the folder aux_ in the
+# Python package and on Windows
+RESERVED = {"con", "prn", "aux", "nul"} | {f"{port}{n}" for port in ("com", "lpt") for n in range(1, 10)}
+
+
+def folder(manufacturer: str, windows: bool | None = None) -> str:
+    """The folder of a manufacturer's remotes."""
+    windows = sys.platform == "win32" if windows is None else windows
+    return f"{manufacturer}_" if windows and manufacturer.lower() in RESERVED else manufacturer
+
+
+def manufacturer_of(folder_name: str) -> str:
+    """The manufacturer whose remotes are in a folder."""
+    if folder_name.endswith("_") and folder_name[:-1].lower() in RESERVED:
+        return folder_name[:-1]
+    return folder_name
+
+
+def shown(name: str) -> str:
+    """manufacturer/model, of a name made from the remote's folder."""
+    manufacturer, _, model = name.rpartition("/")
+    return f"{manufacturer_of(manufacturer)}/{model}" if manufacturer else name
+
+
 def find_remote(text: str) -> Path:
     """The remote --remote names, as the C program finds it: a path to a
     file, manufacturer/model, or a file name unique among the remotes."""
@@ -113,13 +138,15 @@ def find_remote(text: str) -> Path:
         return given
     directories = remote_directories()
     if "/" in text:
+        manufacturer, _, model = text.rpartition("/")
         for directory in directories:
-            path = directory / f"{text}.json"
-            if path.is_file():
-                return path
+            for name in dict.fromkeys((manufacturer, folder(manufacturer, windows=True))):
+                path = directory / name / f"{model}.json"
+                if path.is_file():
+                    return path
         raise CliError(f"no remote {text}; irlingo --list lists them")
     found = [path for directory in directories for path in sorted(directory.glob(f"*/{text}.json"))]
-    names = list(dict.fromkeys(f"{path.parent.name}/{path.stem}" for path in found))
+    names = list(dict.fromkeys(f"{manufacturer_of(path.parent.name)}/{path.stem}" for path in found))
     if not found:
         raise CliError(f"no remote {text}; irlingo --list lists them")
     if len(names) > 1:
@@ -334,7 +361,7 @@ def record_remote(args: argparse.Namespace, receiver: Receiver | None = None) ->
     description = args.description or f"{manufacturer} {name}, recorded with irlingo --record"
     where = f"through {args.device}" if getattr(args, "device", None) else "on a Raspberry Pi"
     header = f"{manufacturer} {name}, recorded {where}, with irlingo --record"
-    directory = user_remotes() / manufacturer
+    directory = user_remotes() / folder(manufacturer)
     path = directory / f"{name}.json"
     if path.exists() and not args.replace:
         raise CliError(f"{path} exists: give another name, or --replace to record it again")
@@ -507,7 +534,7 @@ def list_remotes() -> None:
     seen: set[str] = set()
     for directory in remote_directories():
         for path in sorted(directory.glob("*/*.json")):
-            name = f"{path.parent.name}/{path.stem}"
+            name = f"{manufacturer_of(path.parent.name)}/{path.stem}"
             if name not in seen:
                 seen.add(name)
                 print(name)
@@ -691,7 +718,7 @@ def identify(args: argparse.Namespace, receiver: Receiver | None = None) -> int:
             candidates = keys
             say(f"{len(candidates)} remote{'s' if len(candidates) != 1 else ''} sent every key so far{carrier}:")
             for name, names in list(candidates.items())[: args.limit]:
-                say(f"  {name}" + (f"  {', '.join(names)}" if names else ""))
+                say(f"  {shown(name)}" + (f"  {', '.join(names)}" if names else ""))
             if len(candidates) > args.limit:
                 say(f"  and {len(candidates) - args.limit} more; press another key to narrow them down")
     finally:
@@ -707,7 +734,7 @@ def share(args: argparse.Namespace) -> str:
     """Print the link to share a recorded remote."""
     _, _, share_module = integration()
     manufacturer, name = remote_name(args.share)
-    path = user_remotes() / manufacturer / f"{name}.json"
+    path = user_remotes() / folder(manufacturer) / f"{name}.json"
     captures_path = path.with_suffix(".jsonl")
     if not captures_path.is_file():
         raise CliError(f"{manufacturer}/{name} was not recorded with irlingo --record: {captures_path} is missing")

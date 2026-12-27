@@ -10,10 +10,13 @@ irlingo_ha/, the Home Assistant integration's modules it uses, which need no
 Home Assistant (record, identify, share, encoder, raspberry_pi) and
 tools/ir2irlingo.py; and in irlingo_data/conf/remotes/, every remote without
 its test vectors, minified, with identify.json, the fingerprints of their
-codes. irlingo_cli.py finds them next to itself, as on a Raspberry Pi.
+codes. irlingo_cli.py finds them next to itself, as on a Raspberry Pi. A
+manufacturer's folder with a name Windows keeps for devices (aux) gets an
+underscore (aux_), so the package installs on Windows too.
 """
 
 import argparse
+import importlib.util
 import json
 from pathlib import Path
 import shutil
@@ -84,6 +87,14 @@ and [irlingo's site](https://mortenmathiasen.github.io/irlingo/).
 """
 
 
+def cli_module():
+    """tools/irlingo_cli.py, for its folder names."""
+    spec = importlib.util.spec_from_file_location("irlingo_cli", ROOT / "tools" / "irlingo_cli.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def identify_module():
     """identify.py of the integration, without Home Assistant."""
     sys.path.insert(0, str(ROOT / "tools"))
@@ -111,17 +122,19 @@ def main():
     shutil.copy2(ROOT / "tools" / "ir2irlingo.py", src / "irlingo_ha" / "ir2irlingo.py")
 
     remotes = src / "irlingo_data" / "conf" / "remotes"
+    # a folder Windows has no room for, e.g. aux, goes in aux_
+    folder = cli_module().folder
     count = 0
     for path in sorted(REMOTES.glob("*/*.json")):
         remote = json.loads(path.read_text(encoding="utf-8"))
         remote.pop("tests", None)
-        target = remotes / path.parent.name / path.name
+        target = remotes / folder(path.parent.name, windows=True) / path.name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(remote, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
         count += 1
     identify = identify_module()
     (remotes / identify.INDEX).write_text(
-        json.dumps(identify.build_index(REMOTES), separators=(",", ":")), encoding="utf-8"
+        json.dumps(identify.build_index(remotes), separators=(",", ":")), encoding="utf-8"
     )
 
     (out / "pyproject.toml").write_text(

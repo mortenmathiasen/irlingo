@@ -665,6 +665,25 @@ class TestCommand(Folder):
         with self.assertRaisesRegex(cli.CliError, "cannot read"):
             cli.load_remote(str(broken))
 
+    def test_windows_folders(self):
+        self.assertEqual("aux_", cli.folder("aux", windows=True))
+        self.assertEqual("AUX_", cli.folder("AUX", windows=True))
+        self.assertEqual("aux", cli.folder("aux", windows=False))
+        self.assertEqual("sony", cli.folder("sony", windows=True))
+        self.assertEqual("aux", cli.manufacturer_of("aux_"))
+        self.assertEqual("sony_", cli.manufacturer_of("sony_"))
+        self.assertEqual("aux/hvac_aux", cli.shown("aux_/hvac_aux"))
+        self.assertEqual("hvac_aux", cli.shown("hvac_aux"))
+        packaged = self.folder / "data" / "conf" / "remotes" / "aux_"
+        packaged.mkdir(parents=True)
+        # Windows has no conf/remotes/aux/ (CI leaves it out): any remote does
+        (packaged / "hvac_aux.json").write_text((ROOT / "conf/remotes/sony/RM-ED011.json").read_text())
+        with mock.patch.dict(os.environ, {"IRLINGO_DATADIR": str(self.folder / "data")}):
+            self.assertEqual(packaged / "hvac_aux.json", cli.find_remote("aux/hvac_aux"))
+            self.assertEqual(packaged / "hvac_aux.json", cli.find_remote("hvac_aux"))
+            self.assertEqual(0, cli.main(["--list"]))
+        self.assertIn("aux/hvac_aux\n", self.out.getvalue())
+
     def test_devices(self):
         store = net.DeviceStore()
         self.assertEqual(0, cli.main(["--devices"]))

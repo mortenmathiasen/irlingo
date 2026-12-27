@@ -306,7 +306,13 @@ jobs:
             python: "3.11"
     runs-on: ${{ matrix.os }}
     steps:
+      # Windows has no room for a folder named aux, conf/remotes/aux/
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/conf/remotes/aux/
+          sparse-checkout-cone-mode: false
 
       - uses: actions/setup-python@v5
         with:
@@ -373,6 +379,7 @@ jobs:
           irlingo --version
           test "$(irlingo --list | wc -l)" -gt 3000
           irlingo --remote sony/RM-ED011 --help | grep -q KEY_POWER
+          irlingo --remote aux/hvac_aux --help | grep -q temperature
           irlingo --devices | grep -q "No devices yet"
           ! irlingo --send-raw 38000 9000
 
@@ -381,7 +388,13 @@ jobs:
     needs: python-package
     runs-on: windows-2025
     steps:
+      # Windows has no room for a folder named aux, conf/remotes/aux/
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/conf/remotes/aux/
+          sparse-checkout-cone-mode: false
 
       - uses: actions/setup-python@v5
         with:
@@ -416,6 +429,7 @@ jobs:
           "$exe" --version
           test "$("$exe" --list | wc -l)" -gt 3000
           "$exe" --remote sony/RM-ED011 --help | grep -q KEY_POWER
+          "$exe" --remote aux/hvac_aux --help | grep -q temperature
 
       - uses: actions/upload-artifact@v4
         with:

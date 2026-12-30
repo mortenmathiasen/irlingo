@@ -14,6 +14,7 @@ import argparse
 import html
 import json
 from pathlib import Path
+import re
 import shutil
 import sys
 from urllib.parse import quote
@@ -319,7 +320,7 @@ def build(remotes_dir: Path, out: Path, version: str) -> int:
         data = json.loads(path.read_text())
         by_manufacturer.setdefault(path.parent.name, []).append((path.stem, data))
 
-    urls = ["index.html", "manufacturers.html", "install.html", "record.html", "cli.html"]
+    urls = ["index.html", "manufacturers.html", "install.html", "record.html", "cli.html", "smartir.html"]
     for manufacturer, remotes in by_manufacturer.items():
         folder = out / "m" / manufacturer
         folder.mkdir()
@@ -411,7 +412,8 @@ through a Pi or an ESPHome device: send, receive, record and find remotes from s
 <p class="muted">Not there? Remotes of the same manufacturer often share codes, so try
 another of its models. Or <a href="record.html">record your remote</a>
 with an IR blaster, an ESP32 or a Raspberry Pi, and share it for everyone.</p>
-<p>Browse all <a href="manufacturers.html">{len(by_manufacturer)} manufacturers</a>.</p>
+<p>Browse all <a href="manufacturers.html">{len(by_manufacturer)} manufacturers</a>.
+Coming from SmartIR? See <a href="smartir.html">irlingo compared with SmartIR</a>.</p>
 <script>const TYPES = {json.dumps(TYPE_NAMES)};{SEARCH_JS}</script>
 """
     (out / "index.html").write_text(
@@ -775,6 +777,78 @@ receive commands.</li>
     )
 
 
+def inline(text: str) -> str:
+    """Markdown's inline marks in a line of doc/smartir.md, as HTML: code,
+    bold, italics and links, the docs' relative links to the guide on GitHub."""
+    out = []
+    for part in re.split(r"(`[^`]+`)", text):
+        if part.startswith("`") and part.endswith("`") and len(part) > 1:
+            out.append(f"<code>{e(part[1:-1])}</code>")
+            continue
+        part = e(part)
+        part = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", part)
+        part = re.sub(r"\*(.+?)\*", r"<i>\1</i>", part)
+
+        def link(m: re.Match) -> str:
+            url = m.group(2)
+            if not re.match(r"https?:", url):
+                url = f"{REPO}/blob/master/doc/{url}"
+            return f'<a href="{url}">{m.group(1)}</a>'
+
+        out.append(re.sub(r"\[([^\]]+)\]\(([^)]+)\)", link, part))
+    return "".join(out)
+
+
+def markdown(text: str) -> str:
+    """The little Markdown doc/smartir.md uses, as HTML: headings, paragraphs
+    and one table."""
+    blocks, rows, para = [], [], []
+
+    def flush() -> None:
+        if para:
+            blocks.append(f"<p>{inline(' '.join(para))}</p>")
+            para.clear()
+        if rows:
+            head, body = rows[0], rows[2:]
+            th = "".join(f"<th>{inline(c)}</th>" for c in head)
+            tr = "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>" for r in body)
+            blocks.append(f"<table><tr>{th}</tr>{tr}</table>")
+            rows.clear()
+
+    for line in text.splitlines():
+        if line.startswith("|"):
+            if para:
+                flush()
+            rows.append([c.strip() for c in line.strip().strip("|").split("|")])
+        elif not line.strip():
+            flush()
+        elif line.startswith("#"):
+            flush()
+            level = len(line) - len(line.lstrip("#"))
+            blocks.append(f"<h{level}>{inline(line[level:].strip())}</h{level}>")
+        else:
+            if rows:
+                flush()
+            para.append(line.strip())
+    flush()
+    return "\n".join(blocks)
+
+
+def smartir_page(out: Path) -> None:
+    """smartir.html: irlingo compared with SmartIR, from doc/smartir.md."""
+    body = markdown((ROOT / "doc" / "smartir.md").read_text())
+    (out / "smartir.html").write_text(
+        page(
+            "irlingo compared with SmartIR – infrared remotes in Home Assistant",
+            "irlingo or SmartIR for air conditioners, heat pumps and TVs in Home Assistant: codes built "
+            "from the remote's protocol or recorded one by one, the IR blasters, setting up, and which suits you.",
+            body,
+            0,
+            "smartir.html",
+        )
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--version", required=True, help="the irlingo release, e.g. 3.10.0")
@@ -787,6 +861,7 @@ def main() -> int:
     install_page(args.output, version, args.firmware)
     cli_page(args.output, version, args.remotes)
     record_page(args.output)
+    smartir_page(args.output)
     print(f"{count} remotes written to {args.output}", file=sys.stderr)
     return 0
 

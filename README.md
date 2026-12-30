@@ -161,6 +161,7 @@ The [documentation](doc/README.md) has a guide for each step:
 * [Connecting an IR LED](doc/hardware.md): circuits, parts and pins for a Raspberry Pi or a common microcontroller
 * [irlingo on ESPHome](doc/esphome.md): sending irlingo remotes from an ESP32, ESP32-S2, -S3, -C2, -C3, -C5, -C6, -C61, -H2 or -P4, an ESP8266, an RP2040, or a Tuya IR blaster (BK7231N)
 * [irlingo in Home Assistant](doc/home-assistant.md): the Home Assistant integration, through any infrared emitter, and which to choose
+* [irlingo compared with SmartIR](doc/smartir.md): built codes or recorded ones, and which suits you
 * [irlingo with openHAB](doc/openhab.md): irlingo's remotes in openHAB, through ESPHome, without Home Assistant
 * [A Tuya IR blaster as emitter](doc/tuya-ir-blaster.md): a Tuya "AI Universal remote" flashed with ESPHome over Wi-Fi, no soldering
 * [A microcontroller in another place](doc/remote-location.md): a microcontroller on another network, e.g. a summer house, through WireGuard

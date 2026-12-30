@@ -791,6 +791,42 @@ class TestCommand(Folder):
         ):
             self.assertEqual("unknown", cli.version())
 
+    def test_output_closed(self):
+        """irlingo --list | head: the reader stops, as a broken pipe, or on
+        Windows as EINVAL; another EINVAL is an error."""
+        import errno
+
+        class Closed(io.StringIO):
+            def flush(self):
+                raise OSError(errno.EINVAL, "Invalid argument")
+
+        for error, out in (
+            (BrokenPipeError(), io.StringIO()),
+            (OSError(errno.EINVAL, "Invalid argument"), Closed()),
+        ):
+            with (
+                mock.patch.object(cli, "main", side_effect=error),
+                mock.patch.object(cli.sys, "stdout", out),
+                mock.patch.object(out, "fileno", return_value=1, create=True),
+                mock.patch.object(cli.os, "open", return_value=99),
+                mock.patch.object(cli.os, "dup2") as dup2,
+                self.assertRaises(SystemExit) as stop,
+            ):
+                cli.run()
+            self.assertEqual(1, stop.exception.code)
+            dup2.assert_called_once_with(99, 1)
+        with (
+            mock.patch.object(cli, "main", side_effect=OSError(errno.EINVAL, "Invalid argument")),
+            mock.patch.object(cli.sys, "stdout", io.StringIO()),
+            self.assertRaises(OSError),
+        ):
+            cli.run()
+        with (
+            mock.patch.object(cli, "main", side_effect=PermissionError(errno.EACCES, "denied")),
+            self.assertRaises(PermissionError),
+        ):
+            cli.run()
+
 
 if __name__ == "__main__":
     unittest.main()

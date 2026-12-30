@@ -52,8 +52,39 @@ class RemoteTypesTest(unittest.TestCase):
         build_site = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(build_site)
         with tempfile.TemporaryDirectory() as out:
-            count = build_site.build(REMOTES, Path(out) / "site", "0.0.0")
+            site = Path(out) / "site"
+            count = build_site.build(REMOTES, site, "0.0.0")
+            build_site.install_page(site, "0.0.0", None)
+            build_site.cli_page(site, "0.0.0", REMOTES)
+            build_site.record_page(site)
+            build_site.smartir_page(site)
+            pages = {name: (site / name).read_text() for name in ("install.html", "cli.html", "record.html")}
+            smartir = (site / "smartir.html").read_text()
+            home = (site / "index.html").read_text()
         self.assertEqual(count, len(list(remotes())))
+        for name, text in pages.items():
+            self.assertIn("</main>", text, name)
+        # smartir.html is doc/smartir.md: no Markdown left, the guide's links on GitHub
+        self.assertIn("<h1>irlingo compared with SmartIR</h1>", smartir)
+        self.assertIn("<table>", smartir)
+        self.assertIn('href="https://github.com/mortenmathiasen/irlingo/blob/master/doc/home-assistant.md"', smartir)
+        self.assertNotRegex(smartir, r"\*\*|\]\(|`")
+        self.assertIn('href="smartir.html"', home)
+
+    def test_markdown(self):
+        spec = importlib.util.spec_from_file_location("build_site", ROOT / "tools" / "build_site.py")
+        build_site = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(build_site)
+        self.assertEqual(
+            '<code>a*b*</code> <b>bold</b> <i>it</i> <a href="https://x.org">x</a> &lt;',
+            build_site.inline("`a*b*` **bold** *it* [x](https://x.org) <"),
+        )
+        html = build_site.markdown("# T\n\none\ntwo\n| a | b |\n|---|---|\n| 1 | 2 |\nafter\n\n## S")
+        self.assertEqual(
+            "<h1>T</h1>\n<p>one two</p>\n<table><tr><th>a</th><th>b</th></tr><tr><td>1</td><td>2</td></tr></table>"
+            "\n<p>after</p>\n<h2>S</h2>",
+            html,
+        )
 
 
 if __name__ == "__main__":

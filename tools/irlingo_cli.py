@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 from collections.abc import Sequence
 import contextlib
+import errno
 import hashlib
 import hmac
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -1124,7 +1125,18 @@ def run() -> None:
     """The console script of the Python package."""
     try:
         sys.exit(main())
-    except BrokenPipeError:  # e.g. irlingo --list | head
+    except OSError as err:
+        # The reader of the output stopped, e.g. irlingo --list | head: a
+        # broken pipe, on Windows "Invalid argument" (EINVAL)
+        if not isinstance(err, BrokenPipeError):
+            if err.errno != errno.EINVAL:
+                raise
+            try:
+                sys.stdout.flush()
+            except OSError:
+                pass
+            else:
+                raise  # not the output
         os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
         sys.exit(1)
 

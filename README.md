@@ -1,6 +1,6 @@
 # irlingo
 
-[![CI](https://github.com/mortenmathiasen/irlingo/actions/workflows/ci.yml/badge.svg)](https://github.com/mortenmathiasen/irlingo/actions/workflows/ci.yml) [![Downloads](https://img.shields.io/github/downloads/mortenmathiasen/irlingo/total?label=downloads&color=41BDF5)](https://github.com/mortenmathiasen/irlingo/releases)
+[![CI](https://github.com/mortenmathiasen/irlingo/actions/workflows/ci.yml/badge.svg)](https://github.com/mortenmathiasen/irlingo/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/mortenmathiasen/irlingo?label=release&color=41BDF5)](https://github.com/mortenmathiasen/irlingo/releases/latest) [![PyPI](https://img.shields.io/pypi/v/irlingo?label=pypi&color=41BDF5)](https://pypi.org/project/irlingo/) [![Downloads](https://img.shields.io/github/downloads/mortenmathiasen/irlingo/total?label=downloads&color=41BDF5)](https://github.com/mortenmathiasen/irlingo/releases)
 
 irlingo sends infrared signals the way remote controls do: to TVs, receivers, air conditioners, heat pumps, candles and anything else with an IR receiver. It comes with more than 3000 remotes, 86 of them for air conditioners and heat pumps, and builds the code for any key or setting, e.g. *heat, 21 °C, fan auto*, including the long codes of air conditioners. The same remotes and the same encoder run in four places, and send the same code in each:
 

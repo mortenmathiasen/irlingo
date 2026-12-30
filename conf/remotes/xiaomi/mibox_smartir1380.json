@@ -1,0 +1,122 @@
+{
+    "description": "Xiaomi MiBox, MItv. Converted from SmartIR's media_player/1380.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "media_player/1380.json"},
+    "types": ["tv"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 722, "space": 558},
+        "1": {"mark": 722, "space": 1248},
+        "H": {"mark": 1149, "space": 558},
+        "W": {"mark": 722, "space": 13069},
+        "A": {"mark": 722, "space": 887},
+        "B": {"mark": 722, "space": 72767},
+        "C": {"mark": 427, "space": 0}
+    },
+    "template": "H-01101010-11-WH-011010-10110",
+    "features": {
+        "key": {"OFF": "", "ON": "", "KEY_VOLUMEDOWN": "", "KEY_VOLUMEUP": "", "UP": "", "DOWN": "", "LEFT": "", "RIGHT": "", "OK": "", "HOME": "", "BACK": ""}
+    },
+    "variants": [
+        {
+            "when": {"key": "KEY_VOLUMEUP"},
+            "template": "H-10-A-100110-0-WH-10-A-10011-000",
+            "features": {
+                "key": {"KEY_VOLUMEUP": "           1  0             1  0 ", "RIGHT": "           0  1             0  1 "}
+            }
+        },
+        {
+            "when": {"key": "RIGHT"},
+            "template": "H-10-A-100110-0-WH-10-A-10011-000",
+            "features": {
+                "key": {"KEY_VOLUMEUP": "           1  0             1  0 ", "RIGHT": "           0  1             0  1 "}
+            }
+        },
+        {
+            "when": {"key": "UP"},
+            "template": "H-10-A-100-AA-11-WH-1-0-A-100-AA-110"
+        },
+        {
+            "when": {"key": "DOWN"},
+            "template": "H-10-A-100-AA-11-WH-1-0-A-100-AA-110"
+        },
+        {
+            "when": {"key": "KEY_VOLUMEDOWN"},
+            "template": "H-10-A-100110-AWH-10-A-100110-A-0"
+        },
+        {
+            "when": {"key": "LEFT"},
+            "template": "10-A-10011-AAWH-1-0-A-10011-AABC"
+        },
+        {
+            "when": {"key": "OK"},
+            "template": "H-10-A-1001-A-01-WH-10-A-1001-A-01-0"
+        },
+        {
+            "when": {"key": "HOME"},
+            "template": "H-10-A-10010-A-1-WH-10-A-10010-A-1-0"
+        },
+        {
+            "when": {"key": "BACK"},
+            "template": "H-10-A-100-A-11-AWH-1-0-A-100-A-11-A-0"
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "OFF"},
+            "outcome": "H-01101010-11-WH-011010-10110"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "ON"},
+            "outcome": "H-01101010-11-WH-011010-10110"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"key": "KEY_VOLUMEDOWN"},
+            "outcome": "H-10-A-100110-AWH-10-A-100110-A-0"
+        },
+        {
+            "description": "Capture 4",
+            "features": {"key": "KEY_VOLUMEUP"},
+            "outcome": "H-10-A-100110-0-WH-10-A-10011-000"
+        },
+        {
+            "description": "Capture 5",
+            "features": {"key": "UP"},
+            "outcome": "H-10-A-100-AA-11-WH-1-0-A-100-AA-110"
+        },
+        {
+            "description": "Capture 6",
+            "features": {"key": "DOWN"},
+            "outcome": "H-10-A-100-AA-11-WH-1-0-A-100-AA-110"
+        },
+        {
+            "description": "Capture 7",
+            "features": {"key": "LEFT"},
+            "outcome": "10-A-10011-AAWH-1-0-A-10011-AABC"
+        },
+        {
+            "description": "Capture 8",
+            "features": {"key": "RIGHT"},
+            "outcome": "H-10-A-100100-1-WH-10-A-10010-010"
+        },
+        {
+            "description": "Capture 9",
+            "features": {"key": "OK"},
+            "outcome": "H-10-A-1001-A-01-WH-10-A-1001-A-01-0"
+        },
+        {
+            "description": "Capture 10",
+            "features": {"key": "HOME"},
+            "outcome": "H-10-A-10010-A-1-WH-10-A-10010-A-1-0"
+        },
+        {
+            "description": "Capture 11",
+            "features": {"key": "BACK"},
+            "outcome": "H-10-A-100-A-11-AWH-1-0-A-100-A-11-A-0"
+        }
+    ]
+}

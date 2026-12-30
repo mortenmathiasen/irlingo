@@ -1,0 +1,102 @@
+{
+    "description": "Edifier R1280DB; also R2000DB. Converted from SmartIR's media_player/1460.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "media_player/1460.json"},
+    "types": ["tv"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 624, "space": 624},
+        "1": {"mark": 624, "space": 1839},
+        "H": {"mark": 9753, "space": 4893},
+        "W": {"mark": 624, "space": 43969},
+        "A": {"mark": 9753, "space": 1839},
+        "B": {"mark": 624, "space": 103929},
+        "C": {"mark": 296, "space": 1839}
+    },
+    "checksums": [
+        {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+    ],
+    "template": "H-00001000-11100111-10000000-01111111-WA-0",
+    "features": {
+        "key": {"OFF": "                    1000                  ", "ON": "                    1000                  ", "KEY_VOLUMEDOWN": "                    0011                  ", "KEY_VOLUMEUP": "                    1001                  ", "KEY_MUTE": "                    0000                  ", "OPTICAL": "                    1011                  ", "BLUETOOTH": "                    0111                  ", "STEREO_1": "", "STEREO_2": "", "COAXIAL": ""}
+    },
+    "variants": [
+        {
+            "when": {"key": "STEREO_1"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-00001000-11100111-01010000-10101111-WABABABA-0",
+            "features": {
+                "key": {"STEREO_1": "                    01010                       ", "STEREO_2": "                    10101                       "}
+            }
+        },
+        {
+            "when": {"key": "STEREO_2"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-00001000-11100111-01010000-10101111-WABABABA-0",
+            "features": {
+                "key": {"STEREO_1": "                    01010                       ", "STEREO_2": "                    10101                       "}
+            }
+        },
+        {
+            "when": {"key": "COAXIAL"},
+            "template": "H-00001000-11100111-01101000-1001011-CWA-0"
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "OFF"},
+            "outcome": "H-00001000-11100111-10000000-01111111-WA-0"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "ON"},
+            "outcome": "H-00001000-11100111-10000000-01111111-WA-0"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"key": "KEY_VOLUMEDOWN"},
+            "outcome": "H-00001000-11100111-00110000-11001111-WA-0"
+        },
+        {
+            "description": "Capture 4",
+            "features": {"key": "KEY_VOLUMEUP"},
+            "outcome": "H-00001000-11100111-10010000-01101111-WA-0"
+        },
+        {
+            "description": "Capture 5",
+            "features": {"key": "KEY_MUTE"},
+            "outcome": "H-00001000-11100111-00000000-11111111-WA-0"
+        },
+        {
+            "description": "Capture 6",
+            "features": {"key": "STEREO_1"},
+            "outcome": "H-00001000-11100111-01010000-10101111-WABABABA-0"
+        },
+        {
+            "description": "Capture 7",
+            "features": {"key": "STEREO_2"},
+            "outcome": "H-00001000-11100111-10101000-01010111-WABABABA-0"
+        },
+        {
+            "description": "Capture 8",
+            "features": {"key": "OPTICAL"},
+            "outcome": "H-00001000-11100111-10110000-01001111-WA-0"
+        },
+        {
+            "description": "Capture 9",
+            "features": {"key": "COAXIAL"},
+            "outcome": "H-00001000-11100111-01101000-1001011-CWA-0"
+        },
+        {
+            "description": "Capture 10",
+            "features": {"key": "BLUETOOTH"},
+            "outcome": "H-00001000-11100111-01110000-10001111-WA-0"
+        }
+    ]
+}

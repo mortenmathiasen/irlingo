@@ -1,0 +1,53 @@
+{
+    "description": "AUX iClima ICI-09A. Converted from SmartIR's climate/1962.json (MIT license, github.com/smartHomeHub/SmartIR). SmartIR sends an on code before a setting when the unit is off; here every code with power ON has the on code's power bits (3 symbols, an override), untested on the unit",
+    "source": {"smartir": "climate/1962.json", "whole": 2},
+    "types": ["climate"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 558, "space": 657},
+        "1": {"mark": 558, "space": 1872},
+        "H": {"mark": 9588, "space": 4860}
+    },
+    "checksums": [
+        {"type": "sum", "from": 0, "to": 11, "at": 12}
+    ],
+    "template": "H-11000011-11101110-00000111-00000000-00000101-00000000-00000001-00000000-00000000-00001100-00000000-00000000-01010110-0",
+    "features": {
+        "fan": {"AUTO": "                                           101       0                                                                  ", "HIGH": "                                           100       0                                                                  ", "LOW": "                                           110       0                                                                  ", "MID": "                                           010       0                                                                  ", "TURBO": "                                           100       1                                                                  "},
+        "power": {"ON": "                                                                                        1            0 0                ", "OFF": "               000                                             0                       00            1 1                "},
+        "temperature": {"22": "              01110                                                                                                     ", "16": "              00010                                                                                  1                  ", "17": "              10010                                                                                                     ", "18": "              01010                                                                                                     ", "19": "              11010                                                                                                     ", "20": "              00110                                                                                                     ", "21": "              10110                                                                                                     ", "23": "              11110                                                                                                     ", "24": "              00001                                                                                                     ", "25": "              10001                                                                                                     ", "26": "              01001                                                                                                     ", "27": "              11001                                                                                                     ", "28": "              00101                                                                                                     ", "29": "              10101                                                                                                     ", "30": "              01101                                                                                                     ", "31": "              11101                                                                                                     ", "32": "              00011                                                                                                     "},
+        "mode": {"HEAT": "                                                             001                       1                                ", "AUTO": "              00000                                  0       000                       0               1                ", "COOL": "                                                             100                       0                                ", "DRY": "                                                     0       010                       0                                ", "FAN": "              00000                        010       0       011                       0               1                "}
+    },
+    "overrides": [
+        {
+            "when": {"mode": "AUTO"},
+            "code": "                                                                                                     0"
+        },
+        {
+            "when": {"mode": "FAN"},
+            "code": "                                                                                                     0"
+        },
+        {
+            "when": {"fan": "HIGH"},
+            "code": "                                           10"
+        },
+        {
+            "when": {"fan": "LOW"},
+            "code": "                                           1"
+        },
+        {
+            "when": {"fan": "TURBO"},
+            "code": "                                           10"
+        },
+        {
+            "when": {"power": "OFF", "mode": "HEAT", "temperature": "22", "fan": "AUTO"},
+            "code": "H-11000011-11100000-00000111-00000000-00000101-00000000-00000000-00000000-00000000-00000000-00000000-10100000-11110010-0"
+        },
+        {
+            "when": {"power": "ON"},
+            "code": "                                                                                                     1        1 1"
+        }
+    ]
+}

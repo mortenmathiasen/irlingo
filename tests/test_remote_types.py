@@ -60,6 +60,7 @@ class RemoteTypesTest(unittest.TestCase):
             build_site.smartir_page(site)
             pages = {name: (site / name).read_text() for name in ("install.html", "cli.html", "record.html")}
             smartir = (site / "smartir.html").read_text()
+            codes = (site / "smartir-codes.html").read_text()
             home = (site / "index.html").read_text()
         self.assertEqual(count, len(list(remotes())))
         for name, text in pages.items():
@@ -70,6 +71,10 @@ class RemoteTypesTest(unittest.TestCase):
         self.assertIn('href="https://github.com/mortenmathiasen/irlingo/blob/master/doc/home-assistant.md"', smartir)
         self.assertNotRegex(smartir, r"\*\*|\]\(|`")
         self.assertIn('href="smartir.html"', home)
+        # smartir-codes.html links each remote to its page
+        self.assertIn('<a href="m/panasonic/hvac_panasonic.html"><code>panasonic/hvac_panasonic</code></a>', codes)
+        self.assertNotRegex(codes, r"\]\(|`|<b>|<i>")
+        self.assertNotIn("m/tools/", codes)
 
     def test_markdown(self):
         spec = importlib.util.spec_from_file_location("build_site", ROOT / "tools" / "build_site.py")

@@ -45,6 +45,8 @@ irlingo:
     remote: daikin/hvac_daikin
   - id: amp
     remote: RC4330_01H_Philips_RC433001H_AMP
+  - id: friedrich
+    remote: friedrich/hvac_cp12g10b_smartir3200
   - id: own
     file: ../../doc/examples/example-aircon.json
 
@@ -73,6 +75,10 @@ climate:
       off: {power: OFF}
     fixed: {vertical: AUTO, horizontal: AUTO}
     sensor: room_temperature
+  # Temperatures in Fahrenheit ("temperatureunit": "F"), converted to °C
+  - platform: irlingo
+    remote_id: friedrich
+    name: Friedrich
 
 button:
   - platform: irlingo

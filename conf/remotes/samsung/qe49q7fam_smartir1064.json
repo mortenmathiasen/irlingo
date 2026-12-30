@@ -1,0 +1,30 @@
+{
+    "description": "Samsung QE49Q7FAM; also QE65Q67RAUXRU. Converted from SmartIR's media_player/1064.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "media_player/1064.json"},
+    "types": ["tv"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 657, "space": 558},
+        "1": {"mark": 657, "space": 1773},
+        "H": {"mark": 4860, "space": 4794},
+        "G": {"mark": 0, "space": 48894}
+    },
+    "template": "H-11100000-11100000-01100111-10011000-0GH-11100000-11100000-01100111-10011000-0GH-11100000-11100000-01100111-10011000-0",
+    "features": {
+        "key": {"OFF": "                                       G                                       G", "ON": "                                       G                                       G"}
+    },
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "OFF"},
+            "outcome": "H-11100000-11100000-01100111-10011000-0GH-11100000-11100000-01100111-10011000-0GH-11100000-11100000-01100111-10011000-0"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "ON"},
+            "outcome": "H-11100000-11100000-01100111-10011000-0GH-11100000-11100000-01100111-10011000-0GH-11100000-11100000-01100111-10011000-0"
+        }
+    ]
+}

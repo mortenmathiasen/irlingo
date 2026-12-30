@@ -14,7 +14,7 @@
 
 ## Where remotes come from
 
-irlingo has more than 3000 remotes from over 500 manufacturers in [conf/remotes](../conf/remotes), searchable on the [irlingo website](https://mortenmathiasen.github.io/irlingo/):
+irlingo has more than 3400 remotes from over 600 manufacturers in [conf/remotes](../conf/remotes), searchable on the [irlingo website](https://mortenmathiasen.github.io/irlingo/):
 
 - **irlingo's own air conditioner remotes**, named `hvac_*`: `panasonic/hvac_panasonic`, reverse engineered from the remote, 46 remotes for the models of [arduino-heatpumpir](#air-conditioners-supported-by-arduino-heatpumpir) 5 from [infrared-protocols](#air-conditioners-from-infrared-protocols) and 34 from [ESPHome](#air-conditioners-from-esphome), listed in [Usage](usage.md#setting-an-air-conditioner).
 - **Remotes converted from the [LIRC remote database](https://sourceforge.net/p/lirc-remotes/code/ci/master/tree/remotes)**, for TVs, receivers, set-top boxes, projectors and much more.
@@ -26,6 +26,7 @@ If your device is not among them, make a remote:
 | You have | Use |
 |----------|-----|
 | a `lircd.conf` file for the remote | [lirc2irlingo.py](#converting-a-lirc-configuration) |
+| a SmartIR code file | [smartir2irlingo.py](#converting-smartirs-code-files) |
 | the remote, an ESP32 and two IR receivers | [ircapture.py](recording.md), then [ir2irlingo.py](#deriving-a-remote-from-recorded-codes) |
 | the remote and an IR receiver, or software that generates the codes | [ir2irlingo.py](#deriving-a-remote-from-recorded-codes) |
 | a description of the protocol | [write the remote file](#writing-a-remote-by-hand) |
@@ -210,6 +211,26 @@ A remote with a toggle bit (RC5, RC6) sends one of two codes in turn for each ke
 {"features": {"key": "POWER"}, "durations": [889, 1778, 889, ...], "toggled": true}
 ```
 The remote, of keys only, then sends every code as recorded, the toggled codes in its [toggle](remote-format.md#toggle) section. [Recording in Home Assistant](home-assistant.md#recording-a-remote) writes such captures for these remotes.
+
+## Converting SmartIR's code files
+
+[tools/smartir2irlingo.py](../tools/smartir2irlingo.py) converts the code files of [SmartIR](https://github.com/smartHomeHub/SmartIR) (MIT license) to irlingo remotes. irlingo's remotes with `"source": {"smartir": ...}` are converted from SmartIR 1.18.3 with it; [SmartIR's code files in irlingo](smartir-codes.md) lists the remote of each file. It needs only Python 3:
+
+```sh
+git clone --depth 1 https://github.com/smartHomeHub/SmartIR
+tools/smartir2irlingo.py -j 8 --known conf/remotes -o conf/remotes --report report.jsonl \
+    --markdown doc/smartir-codes.md SmartIR/codes/climate SmartIR/codes/media_player SmartIR/codes/fan SmartIR/codes/light
+```
+
+It decodes the codes (Broadlink's Base64, Hex and Pronto, ESPHome's and LOOKin's raw timings) and derives a remote from them with ir2irlingo, as recording a remote in Home Assistant does, and writes it only when it sends every code of the file:
+
+- An air conditioner gets the features `power` (when the file has an off code), `mode`, `temperature`, `fan` and `swing`, its codes built from the protocol ir2irlingo finds. Codes it cannot explain are kept as recorded, as [overrides](remote-format.md#overrides); the report counts them. A few odd codes, at most 5 % of a file, recordings with bits wrong or cut short, are left out as glitches, their settings built from the protocol. Temperatures above 40 are Fahrenheit: the remote gets `"temperatureunit": "F"`.
+- An *on* code, which SmartIR sends before a setting when the unit is off, becomes an override of power ON with its power bits where the settings' codes lack them, and is left out where it is a frame of its own or adds nothing; the remote's description says which.
+- TVs, fans and lights get a key per command, e.g. `KEY_VOLUMEUP`, a TV's sources (`HDMI_1`) and a fan's speeds (`FORWARD_HIGH`).
+- The carrier is that of most of irlingo's remotes of the manufacturer, e.g. 36.7 kHz for Panasonic's air conditioners, else 38 kHz, as Broadlink's codes have none.
+- With `--known`, a remote that sends at least half of its codes like one of irlingo's remotes (other than those converted from SmartIR before), or like another converted one, is left out as a duplicate; the one with more codes is kept, with the other's models.
+
+Files of Xiaomi's IR remote (a compressed format) and of MQTT, and radio remotes, are reported as not convertible.
 
 ## Air conditioners supported by arduino-heatpumpir
 

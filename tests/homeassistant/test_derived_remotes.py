@@ -6,6 +6,7 @@ the library version they come from."""
 import pytest
 
 from custom_components.irlingo.device import climate_mapping
+from custom_components.irlingo.encoder import Remote
 from custom_components.irlingo.remotes import load_remote
 
 
@@ -29,3 +30,17 @@ def test_climate_mapping(name: str, modes: set[str], temperatures: tuple[float, 
     assert (numbers[0], numbers[-1]) == temperatures
     assert numbers[1] - numbers[0] == step
     assert mapping.fan_values[0] == "AUTO"
+
+
+def test_climate_mapping_heat_cool_and_auto() -> None:
+    """A remote with both AUTO and HEAT_COOL modes (e.g. one converted from
+    SmartIR) has both Home Assistant modes, heat_cool and auto; with AUTO
+    alone, AUTO is heat_cool as before."""
+    remote = load_remote("daikin/hvac_daikin")
+    assert climate_mapping(remote).modes["heat_cool"]["mode"] == "AUTO"
+    data = dict(remote.data)
+    data["features"] = {**remote.data["features"], "mode": {**remote.data["features"]["mode"]}}
+    data["features"]["mode"]["HEAT_COOL"] = data["features"]["mode"]["AUTO"]
+    mapping = climate_mapping(Remote(data, "both"))
+    assert mapping.modes["heat_cool"]["mode"] == "HEAT_COOL"
+    assert mapping.modes["auto"]["mode"] == "AUTO"

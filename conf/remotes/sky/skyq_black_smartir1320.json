@@ -1,0 +1,252 @@
+{
+    "description": "Sky SkyQ black, SkyQ mini. Converted from SmartIR's media_player/1320.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "media_player/1320.json"},
+    "types": ["tv"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 460, "space": 525},
+        "1": {"mark": 2857, "space": 525},
+        "H": {"mark": 1806, "space": 525},
+        "W": {"mark": 230, "space": 525}
+    },
+    "template": "10000000-00000000-00000000-000000",
+    "features": {
+        "key": {"OFF": "", "ON": "", "KEY_CHANNELDOWN": "", "KEY_CHANNELUP": "", "KEY_VOLUMEDOWN": "", "KEY_VOLUMEUP": "", "KEY_MUTE": "", "SEARCH": "", "PAUSE": "", "FAST_FORWARD": "", "REARWARD": "", "OK": "", "UP_ARROW": "", "DOWN_ARROW": "", "RIGHT_ARROW": "", "LEFT_ARROW": "", "BACK": "", "HOME": "", "KEY": "", "INFORMATION": "", "REC": "", "RED_BUTTON": "", "GREEN_BUTTON": "", "YELLOW_BUTTON": "", "BLUE_BUTTON": "", "CHANNEL_0": "", "CHANNEL_1": "", "CHANNEL_2": "", "CHANNEL_3": "", "CHANNEL_4": "", "CHANNEL_5": "", "CHANNEL_6": "", "CHANNEL_7": "", "CHANNEL_8": "", "CHANNEL_9": "", "INPUT": "", "KEY_2": ""}
+    },
+    "variants": [
+        {
+            "when": {"key": "KEY_CHANNELDOWN"},
+            "template": "10000000-00000000-00000000-00000"
+        },
+        {
+            "when": {"key": "KEY_VOLUMEDOWN"},
+            "template": "10000000-00000000-00000000-00000"
+        },
+        {
+            "when": {"key": "KEY_MUTE"},
+            "template": "10000000-00000000-00000000-00000"
+        },
+        {
+            "when": {"key": "FAST_FORWARD"},
+            "template": "10000000-00000000-00000000-00000"
+        },
+        {
+            "when": {"key": "REARWARD"},
+            "template": "10000000-00000000-00000000-00000"
+        },
+        {
+            "when": {"key": "OK"},
+            "template": "10000000-00000000-00000000-00000"
+        },
+        {
+            "when": {"key": "UP_ARROW"},
+            "template": "10000000-00000000-00000000-00000"
+        },
+        {
+            "when": {"key": "HOME"},
+            "template": "10000000-00000000-00000000-00000"
+        },
+        {
+            "when": {"key": "KEY"},
+            "template": "10000000-00000000-00000000-00000"
+        },
+        {
+            "when": {"key": "INFORMATION"},
+            "template": "10000000-00000000-00000000-00000"
+        },
+        {
+            "when": {"key": "GREEN_BUTTON"},
+            "template": "10000000-00000000-00000000-00000"
+        },
+        {
+            "when": {"key": "CHANNEL_5"},
+            "template": "10000000-00000000-00000000-00000"
+        },
+        {
+            "when": {"key": "CHANNEL_9"},
+            "template": "10000000-00000000-00000000-00000"
+        },
+        {
+            "when": {"key": "DOWN_ARROW"},
+            "template": "10000000-00000000-00000000-0000"
+        },
+        {
+            "when": {"key": "RIGHT_ARROW"},
+            "template": "10000000-00000000-00000000-0000"
+        },
+        {
+            "when": {"key": "RED_BUTTON"},
+            "template": "10000000-00000000-00000000-0000"
+        },
+        {
+            "when": {"key": "INPUT"},
+            "template": "10000000-00000000-00000000-0000"
+        },
+        {
+            "when": {"key": "LEFT_ARROW"},
+            "template": "H-00000000-00000000-00000000-0000"
+        },
+        {
+            "when": {"key": "YELLOW_BUTTON"},
+            "template": "10000000-00000000-W-00000000-0000"
+        },
+        {
+            "when": {"key": "CHANNEL_0"},
+            "template": "10000000-00000000-00000000-0000000"
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "OFF"},
+            "outcome": "10000000-00000000-00000000-000000"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "ON"},
+            "outcome": "10000000-00000000-00000000-000000"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"key": "KEY_CHANNELDOWN"},
+            "outcome": "10000000-00000000-00000000-00000"
+        },
+        {
+            "description": "Capture 4",
+            "features": {"key": "KEY_CHANNELUP"},
+            "outcome": "10000000-00000000-00000000-000000"
+        },
+        {
+            "description": "Capture 5",
+            "features": {"key": "KEY_VOLUMEDOWN"},
+            "outcome": "10000000-00000000-00000000-00000"
+        },
+        {
+            "description": "Capture 6",
+            "features": {"key": "KEY_VOLUMEUP"},
+            "outcome": "10000000-00000000-00000000-000000"
+        },
+        {
+            "description": "Capture 7",
+            "features": {"key": "KEY_MUTE"},
+            "outcome": "10000000-00000000-00000000-00000"
+        },
+        {
+            "description": "Capture 8",
+            "features": {"key": "SEARCH"},
+            "outcome": "10000000-00000000-00000000-000000"
+        },
+        {
+            "description": "Capture 9",
+            "features": {"key": "PAUSE"},
+            "outcome": "10000000-00000000-00000000-000000"
+        },
+        {
+            "description": "Capture 10",
+            "features": {"key": "FAST_FORWARD"},
+            "outcome": "10000000-00000000-00000000-00000"
+        },
+        {
+            "description": "Capture 11",
+            "features": {"key": "REARWARD"},
+            "outcome": "10000000-00000000-00000000-00000"
+        },
+        {
+            "description": "Capture 12",
+            "features": {"key": "OK"},
+            "outcome": "10000000-00000000-00000000-00000"
+        },
+        {
+            "description": "Capture 13",
+            "features": {"key": "UP_ARROW"},
+            "outcome": "10000000-00000000-00000000-00000"
+        },
+        {
+            "description": "Capture 14",
+            "features": {"key": "DOWN_ARROW"},
+            "outcome": "10000000-00000000-00000000-0000"
+        },
+        {
+            "description": "Capture 15",
+            "features": {"key": "RIGHT_ARROW"},
+            "outcome": "10000000-00000000-00000000-0000"
+        },
+        {
+            "description": "Capture 16",
+            "features": {"key": "LEFT_ARROW"},
+            "outcome": "H-00000000-00000000-00000000-0000"
+        },
+        {
+            "description": "Capture 17",
+            "features": {"key": "BACK"},
+            "outcome": "10000000-00000000-00000000-000000"
+        },
+        {
+            "description": "Capture 18",
+            "features": {"key": "HOME"},
+            "outcome": "10000000-00000000-00000000-00000"
+        },
+        {
+            "description": "Capture 19",
+            "features": {"key": "KEY"},
+            "outcome": "10000000-00000000-00000000-00000"
+        },
+        {
+            "description": "Capture 20",
+            "features": {"key": "INFORMATION"},
+            "outcome": "10000000-00000000-00000000-00000"
+        },
+        {
+            "description": "Capture 21",
+            "features": {"key": "REC"},
+            "outcome": "10000000-00000000-00000000-000000"
+        },
+        {
+            "description": "Capture 22",
+            "features": {"key": "RED_BUTTON"},
+            "outcome": "10000000-00000000-00000000-0000"
+        },
+        {
+            "description": "Capture 23",
+            "features": {"key": "GREEN_BUTTON"},
+            "outcome": "10000000-00000000-00000000-00000"
+        },
+        {
+            "description": "Capture 24",
+            "features": {"key": "YELLOW_BUTTON"},
+            "outcome": "10000000-00000000-W-00000000-0000"
+        },
+        {
+            "description": "Capture 25",
+            "features": {"key": "BLUE_BUTTON"},
+            "outcome": "10000000-00000000-00000000-000000"
+        },
+        {
+            "description": "Capture 26",
+            "features": {"key": "CHANNEL_0"},
+            "outcome": "10000000-00000000-00000000-0000000"
+        },
+        {
+            "description": "Capture 27",
+            "features": {"key": "CHANNEL_1"},
+            "outcome": "10000000-00000000-00000000-000000"
+        },
+        {
+            "description": "Capture 28",
+            "features": {"key": "CHANNEL_2"},
+            "outcome": "10000000-00000000-00000000-000000"
+        },
+        {
+            "description": "Capture 29",
+            "features": {"key": "CHANNEL_3"},
+            "outcome": "10000000-00000000-00000000-000000"
+        },
+        {
+            "description": "Capture 30",
+            "features": {"key": "CHANNEL_4"},
+            "outcome": "10000000-00000000-00000000-000000"
+        }
+    ]
+}

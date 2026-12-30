@@ -1,0 +1,166 @@
+{
+    "description": "Yamaha AS201. Converted from SmartIR's media_player/1123.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "media_player/1123.json"},
+    "types": ["tv"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 624, "space": 591},
+        "1": {"mark": 624, "space": 1806},
+        "H": {"mark": 9687, "space": 4827},
+        "W": {"mark": 624, "space": 44625},
+        "A": {"mark": 9687, "space": 2397},
+        "B": {"mark": 624, "space": 103600},
+        "C": {"mark": 9687, "space": 27714},
+        "D": {"mark": 263, "space": 0},
+        "E": {"mark": 427, "space": 0}
+    },
+    "checksums": [
+        {"type": "xor", "from": 0, "to": 0, "at": 1, "invert": true},
+        {
+            "type": "xor",
+            "unit": "nibble",
+            "data": [0, 2, 5],
+            "at": 7
+        }
+    ],
+    "template": "H-01111110-10000001-01010100-00101011-WABA-0",
+    "features": {
+        "key": {"OFF": "  011               010101   0010           ", "ON": "  011               010101   0010           ", "KEY_CHANNELDOWN": "  100               001000   1101           ", "KEY_CHANNELUP": "  100               111000   0001           ", "KEY_VOLUMEUP": "  010               010110   0010           ", "KEY_MUTE": "  010               001110   0100           ", "AV2": "  010               000110   0110           ", "CD": "  010               101010   1101           ", "KEY_VOLUMEDOWN": "", "BASSUP": "", "BASSDOWN": "", "TREBLEUP": "", "TREBLEDOWN": "", "AV1": "", "PHONO": "", "TUNER": ""}
+    },
+    "variants": [
+        {
+            "when": {"key": "KEY_VOLUMEDOWN"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "init": 254}
+            ],
+            "template": "H-01011110-10100001-11011000-10100111-WA-0",
+            "features": {
+                "key": {"KEY_VOLUMEDOWN": "                    11011 00              ", "AV1": "                    10000 11              ", "PHONO": "                    00101 00              "}
+            }
+        },
+        {
+            "when": {"key": "AV1"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "init": 254}
+            ],
+            "template": "H-01011110-10100001-11011000-10100111-WA-0",
+            "features": {
+                "key": {"KEY_VOLUMEDOWN": "                    11011 00              ", "AV1": "                    10000 11              ", "PHONO": "                    00101 00              "}
+            }
+        },
+        {
+            "when": {"key": "PHONO"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "init": 254}
+            ],
+            "template": "H-01011110-10100001-11011000-10100111-WA-0",
+            "features": {
+                "key": {"KEY_VOLUMEDOWN": "                    11011 00              ", "AV1": "                    10000 11              ", "PHONO": "                    00101 00              "}
+            }
+        },
+        {
+            "when": {"key": "BASSUP"},
+            "template": "D"
+        },
+        {
+            "when": {"key": "BASSDOWN"},
+            "template": "D"
+        },
+        {
+            "when": {"key": "TREBLEDOWN"},
+            "template": "D"
+        },
+        {
+            "when": {"key": "TREBLEUP"},
+            "template": "E"
+        },
+        {
+            "when": {"key": "TUNER"},
+            "template": "H-01011110-10100001-01101000-00010111-WCH-01011110-10100001-011010"
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "OFF"},
+            "outcome": "H-01111110-10000001-01010100-00101011-WABA-0"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "ON"},
+            "outcome": "H-01111110-10000001-01010100-00101011-WABA-0"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"key": "KEY_CHANNELDOWN"},
+            "outcome": "H-10011110-01100001-00100000-11011111-WABA-0"
+        },
+        {
+            "description": "Capture 4",
+            "features": {"key": "KEY_CHANNELUP"},
+            "outcome": "H-10011110-01100001-11100000-00011111-WABA-0"
+        },
+        {
+            "description": "Capture 5",
+            "features": {"key": "KEY_VOLUMEDOWN"},
+            "outcome": "H-01011110-10100001-11011000-10100111-WA-0"
+        },
+        {
+            "description": "Capture 6",
+            "features": {"key": "KEY_VOLUMEUP"},
+            "outcome": "H-01011110-10100001-01011000-00100111-WABA-0"
+        },
+        {
+            "description": "Capture 7",
+            "features": {"key": "KEY_MUTE"},
+            "outcome": "H-01011110-10100001-00111000-01000111-WABA-0"
+        },
+        {
+            "description": "Capture 8",
+            "features": {"key": "BASSUP"},
+            "outcome": "D"
+        },
+        {
+            "description": "Capture 9",
+            "features": {"key": "BASSDOWN"},
+            "outcome": "D"
+        },
+        {
+            "description": "Capture 10",
+            "features": {"key": "TREBLEUP"},
+            "outcome": "E"
+        },
+        {
+            "description": "Capture 11",
+            "features": {"key": "TREBLEDOWN"},
+            "outcome": "D"
+        },
+        {
+            "description": "Capture 12",
+            "features": {"key": "AV1"},
+            "outcome": "H-01011110-10100001-10000011-11111100-WA-0"
+        },
+        {
+            "description": "Capture 13",
+            "features": {"key": "AV2"},
+            "outcome": "H-01011110-10100001-00011000-01100111-WABA-0"
+        },
+        {
+            "description": "Capture 14",
+            "features": {"key": "PHONO"},
+            "outcome": "H-01011110-10100001-00101000-01010111-WA-0"
+        },
+        {
+            "description": "Capture 15",
+            "features": {"key": "CD"},
+            "outcome": "H-01011110-10100001-10101000-11010111-WABA-0"
+        },
+        {
+            "description": "Capture 16",
+            "features": {"key": "TUNER"},
+            "outcome": "H-01011110-10100001-01101000-00010111-WCH-01011110-10100001-011010"
+        }
+    ]
+}

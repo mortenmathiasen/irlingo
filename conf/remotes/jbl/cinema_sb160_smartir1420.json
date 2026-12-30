@@ -1,0 +1,182 @@
+{
+    "description": "JBL Cinema SB160. Converted from SmartIR's media_player/1420.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "media_player/1420.json"},
+    "types": ["tv"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 690, "space": 558},
+        "1": {"mark": 690, "space": 1740},
+        "H": {"mark": 9753, "space": 4794},
+        "W": {"mark": 690, "space": 43936},
+        "A": {"mark": 9753, "space": 2364},
+        "B": {"mark": 690, "space": 103305},
+        "C": {"mark": 164, "space": 0}
+    },
+    "checksums": [
+        {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+    ],
+    "template": "H-01000000-10111101-11001010-00110101-WA-0",
+    "features": {
+        "key": {"OFF": "                    11 0101               ", "ON": "                    11 0101               ", "KEY_VOLUMEDOWN": "                    00 1010               ", "BLUETOOTH": "                    11 1100               ", "NEWS": "                    11 1011               ", "KEY_MUTE": "", "KEY_VOLUMEUP": "", "KEY_CHANNELDOWN": "", "KEY_CHANNELUP": "", "PLAY": "", "OPTICAL": "", "HDMI": "", "MOVIE": "", "MUSIC": ""}
+    },
+    "variants": [
+        {
+            "when": {"key": "KEY_MUTE"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "01000000-10111101-10110101-01001010-WA-0",
+            "features": {
+                "key": {"KEY_MUTE": "                  1 1  1 1              ", "PLAY": "                  1 1  0 0              ", "MOVIE": "                  0 0  0 0              "}
+            }
+        },
+        {
+            "when": {"key": "PLAY"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "01000000-10111101-10110101-01001010-WA-0",
+            "features": {
+                "key": {"KEY_MUTE": "                  1 1  1 1              ", "PLAY": "                  1 1  0 0              ", "MOVIE": "                  0 0  0 0              "}
+            }
+        },
+        {
+            "when": {"key": "MOVIE"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "01000000-10111101-10110101-01001010-WA-0",
+            "features": {
+                "key": {"KEY_MUTE": "                  1 1  1 1              ", "PLAY": "                  1 1  0 0              ", "MOVIE": "                  0 0  0 0              "}
+            }
+        },
+        {
+            "when": {"key": "KEY_VOLUMEUP"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-01000000-10111101-01100100-10011011-WABA-0",
+            "features": {
+                "key": {"KEY_VOLUMEUP": "                    011                     ", "KEY_CHANNELUP": "                    111                     ", "MUSIC": "                    000                     "}
+            }
+        },
+        {
+            "when": {"key": "KEY_CHANNELUP"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-01000000-10111101-01100100-10011011-WABA-0",
+            "features": {
+                "key": {"KEY_VOLUMEUP": "                    011                     ", "KEY_CHANNELUP": "                    111                     ", "MUSIC": "                    000                     "}
+            }
+        },
+        {
+            "when": {"key": "MUSIC"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-01000000-10111101-01100100-10011011-WABA-0",
+            "features": {
+                "key": {"KEY_VOLUMEUP": "                    011                     ", "KEY_CHANNELUP": "                    111                     ", "MUSIC": "                    000                     "}
+            }
+        },
+        {
+            "when": {"key": "KEY_CHANNELDOWN"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "01000000-10111101-10100100-01011011-WABA-0",
+            "features": {
+                "key": {"KEY_CHANNELDOWN": "                     0 10                 ", "OPTICAL": "                     1 01                 "}
+            }
+        },
+        {
+            "when": {"key": "OPTICAL"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "01000000-10111101-10100100-01011011-WABA-0",
+            "features": {
+                "key": {"KEY_CHANNELDOWN": "                     0 10                 ", "OPTICAL": "                     1 01                 "}
+            }
+        },
+        {
+            "when": {"key": "HDMI"},
+            "template": "H-01000000-10111101-10110110-01001001-WABC"
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "OFF"},
+            "outcome": "H-01000000-10111101-11001010-00110101-WA-0"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "ON"},
+            "outcome": "H-01000000-10111101-11001010-00110101-WA-0"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"key": "KEY_MUTE"},
+            "outcome": "01000000-10111101-10110101-01001010-WA-0"
+        },
+        {
+            "description": "Capture 4",
+            "features": {"key": "KEY_VOLUMEUP"},
+            "outcome": "H-01000000-10111101-01100100-10011011-WABA-0"
+        },
+        {
+            "description": "Capture 5",
+            "features": {"key": "KEY_VOLUMEDOWN"},
+            "outcome": "H-01000000-10111101-00010100-11101011-WA-0"
+        },
+        {
+            "description": "Capture 6",
+            "features": {"key": "KEY_CHANNELDOWN"},
+            "outcome": "01000000-10111101-10100100-01011011-WABA-0"
+        },
+        {
+            "description": "Capture 7",
+            "features": {"key": "KEY_CHANNELUP"},
+            "outcome": "H-01000000-10111101-11100100-00011011-WABA-0"
+        },
+        {
+            "description": "Capture 8",
+            "features": {"key": "PLAY"},
+            "outcome": "01000000-10111101-10110000-01001111-WA-0"
+        },
+        {
+            "description": "Capture 9",
+            "features": {"key": "BLUETOOTH"},
+            "outcome": "H-01000000-10111101-11011000-00100111-WA-0"
+        },
+        {
+            "description": "Capture 10",
+            "features": {"key": "OPTICAL"},
+            "outcome": "01000000-10111101-10110010-01001101-WABA-0"
+        },
+        {
+            "description": "Capture 11",
+            "features": {"key": "HDMI"},
+            "outcome": "H-01000000-10111101-10110110-01001001-WABC"
+        },
+        {
+            "description": "Capture 12",
+            "features": {"key": "MOVIE"},
+            "outcome": "01000000-10111101-00010000-11101111-WA-0"
+        },
+        {
+            "description": "Capture 13",
+            "features": {"key": "MUSIC"},
+            "outcome": "H-01000000-10111101-00000100-11111011-WABA-0"
+        },
+        {
+            "description": "Capture 14",
+            "features": {"key": "NEWS"},
+            "outcome": "H-01000000-10111101-11010110-00101001-WA-0"
+        }
+    ]
+}

@@ -1,0 +1,172 @@
+{
+    "description": "Cambridge Audio AXR100. Converted from SmartIR's media_player/8100.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "media_player/8100.json"},
+    "types": ["audio"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 624, "space": 591},
+        "1": {"mark": 624, "space": 1806},
+        "H": {"mark": 9654, "space": 4827},
+        "W": {"mark": 624, "space": 42622},
+        "A": {"mark": 9654, "space": 2430},
+        "B": {"mark": 624, "space": 103239}
+    },
+    "checksums": [
+        {"type": "xor", "from": 0, "to": 2, "at": 3}
+    ],
+    "template": "H-00000011-11111100-01100000-10011111-WABA-0",
+    "features": {
+        "key": {"OFF": "                    01100 0                 ", "ON": "                    01100 0                 ", "KEY_MUTE": "                    00000 0                 ", "A2": "                    00011 1                 ", "D1": "                    11101 0                 ", "D2": "                    00101 1                 ", "PHONO": "                    11111 0                 ", "RADIO": "                    10111 1                 ", "KEY_VOLUMEUP": "", "KEY_VOLUMEDOWN": "", "AM_FM": "", "A1": "", "A3": "", "D3": "", "BLUETOOTH": ""}
+    },
+    "variants": [
+        {
+            "when": {"key": "KEY_VOLUMEUP"},
+            "checksums": [
+                {"type": "xor", "from": 0, "to": 2, "at": 3}
+            ],
+            "template": "H-00000011-11111100-10111000-01000111-WA-0",
+            "features": {
+                "key": {"KEY_VOLUMEUP": "                    1011  0               ", "KEY_VOLUMEDOWN": "                    0111  1               ", "AM_FM": "                    1011  1               ", "A1": "                    1101  0               ", "A3": "                    1001  1               ", "D3": "                    1010  1               ", "BLUETOOTH": "                    0011  1               "}
+            }
+        },
+        {
+            "when": {"key": "KEY_VOLUMEDOWN"},
+            "checksums": [
+                {"type": "xor", "from": 0, "to": 2, "at": 3}
+            ],
+            "template": "H-00000011-11111100-10111000-01000111-WA-0",
+            "features": {
+                "key": {"KEY_VOLUMEUP": "                    1011  0               ", "KEY_VOLUMEDOWN": "                    0111  1               ", "AM_FM": "                    1011  1               ", "A1": "                    1101  0               ", "A3": "                    1001  1               ", "D3": "                    1010  1               ", "BLUETOOTH": "                    0011  1               "}
+            }
+        },
+        {
+            "when": {"key": "AM_FM"},
+            "checksums": [
+                {"type": "xor", "from": 0, "to": 2, "at": 3}
+            ],
+            "template": "H-00000011-11111100-10111000-01000111-WA-0",
+            "features": {
+                "key": {"KEY_VOLUMEUP": "                    1011  0               ", "KEY_VOLUMEDOWN": "                    0111  1               ", "AM_FM": "                    1011  1               ", "A1": "                    1101  0               ", "A3": "                    1001  1               ", "D3": "                    1010  1               ", "BLUETOOTH": "                    0011  1               "}
+            }
+        },
+        {
+            "when": {"key": "A1"},
+            "checksums": [
+                {"type": "xor", "from": 0, "to": 2, "at": 3}
+            ],
+            "template": "H-00000011-11111100-10111000-01000111-WA-0",
+            "features": {
+                "key": {"KEY_VOLUMEUP": "                    1011  0               ", "KEY_VOLUMEDOWN": "                    0111  1               ", "AM_FM": "                    1011  1               ", "A1": "                    1101  0               ", "A3": "                    1001  1               ", "D3": "                    1010  1               ", "BLUETOOTH": "                    0011  1               "}
+            }
+        },
+        {
+            "when": {"key": "A3"},
+            "checksums": [
+                {"type": "xor", "from": 0, "to": 2, "at": 3}
+            ],
+            "template": "H-00000011-11111100-10111000-01000111-WA-0",
+            "features": {
+                "key": {"KEY_VOLUMEUP": "                    1011  0               ", "KEY_VOLUMEDOWN": "                    0111  1               ", "AM_FM": "                    1011  1               ", "A1": "                    1101  0               ", "A3": "                    1001  1               ", "D3": "                    1010  1               ", "BLUETOOTH": "                    0011  1               "}
+            }
+        },
+        {
+            "when": {"key": "D3"},
+            "checksums": [
+                {"type": "xor", "from": 0, "to": 2, "at": 3}
+            ],
+            "template": "H-00000011-11111100-10111000-01000111-WA-0",
+            "features": {
+                "key": {"KEY_VOLUMEUP": "                    1011  0               ", "KEY_VOLUMEDOWN": "                    0111  1               ", "AM_FM": "                    1011  1               ", "A1": "                    1101  0               ", "A3": "                    1001  1               ", "D3": "                    1010  1               ", "BLUETOOTH": "                    0011  1               "}
+            }
+        },
+        {
+            "when": {"key": "BLUETOOTH"},
+            "checksums": [
+                {"type": "xor", "from": 0, "to": 2, "at": 3}
+            ],
+            "template": "H-00000011-11111100-10111000-01000111-WA-0",
+            "features": {
+                "key": {"KEY_VOLUMEUP": "                    1011  0               ", "KEY_VOLUMEDOWN": "                    0111  1               ", "AM_FM": "                    1011  1               ", "A1": "                    1101  0               ", "A3": "                    1001  1               ", "D3": "                    1010  1               ", "BLUETOOTH": "                    0011  1               "}
+            }
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "OFF"},
+            "outcome": "H-00000011-11111100-01100000-10011111-WABA-0"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "ON"},
+            "outcome": "H-00000011-11111100-01100000-10011111-WABA-0"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"key": "KEY_VOLUMEUP"},
+            "outcome": "H-00000011-11111100-10111000-01000111-WA-0"
+        },
+        {
+            "description": "Capture 4",
+            "features": {"key": "KEY_VOLUMEDOWN"},
+            "outcome": "H-00000011-11111100-01111010-10000101-WA-0"
+        },
+        {
+            "description": "Capture 5",
+            "features": {"key": "KEY_MUTE"},
+            "outcome": "H-00000011-11111100-00000000-11111111-WABA-0"
+        },
+        {
+            "description": "Capture 6",
+            "features": {"key": "AM_FM"},
+            "outcome": "H-00000011-11111100-10111010-01000101-WA-0"
+        },
+        {
+            "description": "Capture 7",
+            "features": {"key": "A1"},
+            "outcome": "H-00000011-11111100-11011000-00100111-WA-0"
+        },
+        {
+            "description": "Capture 8",
+            "features": {"key": "A2"},
+            "outcome": "H-00000011-11111100-00011010-11100101-WABA-0"
+        },
+        {
+            "description": "Capture 9",
+            "features": {"key": "A3"},
+            "outcome": "H-00000011-11111100-10011010-01100101-WA-0"
+        },
+        {
+            "description": "Capture 10",
+            "features": {"key": "D1"},
+            "outcome": "H-00000011-11111100-11101000-00010111-WABA-0"
+        },
+        {
+            "description": "Capture 11",
+            "features": {"key": "D2"},
+            "outcome": "H-00000011-11111100-00101010-11010101-WABA-0"
+        },
+        {
+            "description": "Capture 12",
+            "features": {"key": "D3"},
+            "outcome": "H-00000011-11111100-10101010-01010101-WA-0"
+        },
+        {
+            "description": "Capture 13",
+            "features": {"key": "PHONO"},
+            "outcome": "H-00000011-11111100-11111000-00000111-WABA-0"
+        },
+        {
+            "description": "Capture 14",
+            "features": {"key": "RADIO"},
+            "outcome": "H-00000011-11111100-10111010-01000101-WABA-0"
+        },
+        {
+            "description": "Capture 15",
+            "features": {"key": "BLUETOOTH"},
+            "outcome": "H-00000011-11111100-00111010-11000101-WA-0"
+        }
+    ]
+}

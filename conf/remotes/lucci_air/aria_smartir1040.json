@@ -1,0 +1,54 @@
+{
+    "description": "Lucci Air Aria. Converted from SmartIR's fan/1040.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "fan/1040.json"},
+    "types": ["fan"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 394, "space": 1379},
+        "1": {"mark": 1346, "space": 493},
+        "H": {"mark": 394, "space": 7914},
+        "W": {"mark": 1346, "space": 854}
+    },
+    "checksums": [
+        {"type": "xor", "from": 0, "to": 0, "at": 1, "restart": "H"},
+        {"type": "xor", "from": 0, "to": 0, "at": 2, "restart": "H"},
+        {"type": "xor", "from": 0, "to": 0, "at": 3, "restart": "H"},
+        {"type": "xor", "from": 0, "to": 0, "at": 4, "restart": "H"},
+        {"type": "xor", "from": 0, "to": 0, "at": 5, "restart": "H"},
+        {"type": "crc", "unit": "nibble", "poly": 8, "from": 11, "to": 11, "at": 12, "bitorder": "msb", "restart": "H"}
+    ],
+    "template": "11011001-000-H-11011-001000-H-11-01100100-0-H-1101100-1000-H-1101-1001000-H-1-10110010-000",
+    "features": {
+        "key": {"LOW": "      01 0              0              0               0              0                   ", "MEDIUM": "      00 1              1              1               1              1                   ", "HIGH": "      10 0              0              0               0              0                   ", "OFF": ""}
+    },
+    "variants": [
+        {
+            "when": {"key": "OFF"},
+            "template": "11011100-011-H-11011-100011-H-11-011-W-00011-H-11011100-011-H-11011-1000110"
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "OFF"},
+            "outcome": "11011100-011-H-11011-100011-H-11-011-W-00011-H-11011100-011-H-11011-1000110"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "LOW"},
+            "outcome": "11011001-000-H-11011-001000-H-11-01100100-0-H-1101100-1000-H-1101-1001000-H-1-10110010-000"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"key": "MEDIUM"},
+            "outcome": "11011000-100-H-11011-000100-H-11-01100010-0-H-1101100-0100-H-1101-1000100-H-1-10110001-000"
+        },
+        {
+            "description": "Capture 4",
+            "features": {"key": "HIGH"},
+            "outcome": "11011010-000-H-11011-010000-H-11-01101000-0-H-1101101-0000-H-1101-1010000-H-1-10110100-000"
+        }
+    ]
+}

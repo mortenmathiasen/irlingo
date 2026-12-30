@@ -1,0 +1,53 @@
+{
+    "description": "Mallory Air Timer TS+. Converted from SmartIR's fan/1240.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "fan/1240.json"},
+    "types": ["fan"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 427, "space": 1412},
+        "1": {"mark": 1346, "space": 493},
+        "H": {"mark": 427, "space": 9063},
+        "W": {"mark": 1346, "space": 9063}
+    },
+    "checksums": [
+        {"type": "xor", "from": 0, "to": 0, "at": 1, "restart": "H"},
+        {"type": "xor", "from": 0, "to": 0, "at": 2, "restart": "H"},
+        {"type": "xor", "from": 0, "to": 0, "at": 3, "restart": "H"},
+        {"type": "xor", "from": 0, "to": 0, "at": 4, "restart": "H"},
+        {"type": "xor", "from": 0, "to": 0, "at": 5, "restart": "H"}
+    ],
+    "template": "11011001-000-H-11011-001000-H-11-01100100-0-H-1101100-1000-H-1101-1001000-H-1-10110010-000",
+    "features": {
+        "key": {"OFF": "       1  00             00             0 0             00             00              00 ", "LOW": "       0  01             01             0 1             01             01              01 ", "MEDIUM": "       0  10             10             1 0             10             10              10 ", "HIGH": ""}
+    },
+    "variants": [
+        {
+            "when": {"key": "HIGH"},
+            "template": "11011000-000-W-11011-000000-W-11-01100000-0-W-1101100-0000-W-1101-1000000-W-1-10110000-001"
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "OFF"},
+            "outcome": "11011001-000-H-11011-001000-H-11-01100100-0-H-1101100-1000-H-1101-1001000-H-1-10110010-000"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "LOW"},
+            "outcome": "11011000-001-H-11011-000001-H-11-01100000-1-H-1101100-0001-H-1101-1000001-H-1-10110000-010"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"key": "MEDIUM"},
+            "outcome": "11011000-010-H-11011-000010-H-11-01100001-0-H-1101100-0010-H-1101-1000010-H-1-10110000-100"
+        },
+        {
+            "description": "Capture 4",
+            "features": {"key": "HIGH"},
+            "outcome": "11011000-000-W-11011-000000-W-11-01100000-0-W-1101100-0000-W-1101-1000000-W-1-10110000-001"
+        }
+    ]
+}

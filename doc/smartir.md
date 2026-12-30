@@ -30,28 +30,49 @@ remote control.
 | | irlingo | SmartIR |
 |---|---|---|
 | **How codes are made** | built from the remote's protocol, for any setting | recorded, one per combination of settings |
-| **Remotes included** | more than 3000; 86 of them for air conditioners and heat pumps | 424 climate, 58 media player, 22 fan and 8 light code files |
+| **Remotes included** | more than 3400; 302 of them for air conditioners and heat pumps, among them the codes of 476 of SmartIR's 512 code files (see [SmartIR's code files in irlingo](smartir-codes.md)) | 424 climate, 58 media player, 22 fan and 8 light code files |
 | **Emitters** | any infrared emitter Home Assistant has, e.g. ESPHome, a Tuya IR blaster with irlingo's firmware, a Broadlink, or a Raspberry Pi with irlingo | Broadlink, Xiaomi IR remote, LOOKin, ESPHome (a user-defined action) and MQTT; each code file is for one of them |
 | **Setting up** | in Home Assistant's interface: *Add a remote*, then the manufacturer, the remote and the emitter | in `configuration.yaml`, with the code file's number and the emitter |
-| **Air conditioners** | a thermostat (climate entity): modes, temperature and fan speed | a thermostat (climate entity): modes, temperature and fan speed |
+| **Air conditioners** | a thermostat (climate entity): modes, temperature, fan speed and swing | a thermostat (climate entity): modes, temperature, fan speed and swing |
 | **Other devices** | a button for each key, and a remote entity for `remote.send_command` | a media player, fan or light entity |
 | **Room temperature and power sensor** | no | yes: a temperature sensor for the thermostat, and a sensor that tells whether the device is on |
 | **A device that isn't included** | record it in Home Assistant's interface with an infrared receiver: an air conditioner in about 30 states, from which irlingo works out its protocol and sends the combinations not recorded too; then share it with everyone | record every combination, e.g. with BroadlinkIRTools, into a code file |
 | **Finding which remote you have** | with an infrared receiver, press a key or two on the remote, and irlingo lists its remotes that send them | look up the device in the list of code files, and try them |
 | **Outside Home Assistant** | the same remotes on ESPHome devices on their own or with openHAB, and the `irlingo` command on a Raspberry Pi, Windows, macOS and Linux | Home Assistant only |
 
+## SmartIR's code files in irlingo
+
+irlingo has the codes of 476 of SmartIR's 512 code files. 252 files are
+converted to remotes of their own (216 of them air conditioners), and 224 send
+the same codes as a remote irlingo already had: every Panasonic file is
+`panasonic/hvac_panasonic`, for example. [SmartIR's code files in
+irlingo](smartir-codes.md) lists the irlingo remote of each file by its
+number, the one in your `configuration.yaml`, or why there is none: 13 files
+are of Xiaomi's IR remote, whose format irlingo cannot read, 15 are radio
+remotes, and 8 have other faults, e.g. codes longer than irlingo sends.
+
+A converted remote sends every code of its file, as SmartIR recorded it.
+Where irlingo finds the protocol, the remote builds its codes from it, like
+irlingo's own remotes; codes it cannot explain are kept as recorded. A few
+files send an *on* code before a setting when the unit is off: their remotes
+put its power bits into every code instead, which the remote's description
+says is untested, or leave it out where the settings' codes switch the unit
+on already.
+
 ## Which to choose
 
-**SmartIR suits you** when a code file exists for your device and your kind of
-IR blaster, or when you want a media player, fan or light entity, or a room
-temperature or power sensor on the thermostat.
+**SmartIR suits you** when you want a media player, fan or light entity, or a
+room temperature or power sensor on the thermostat, or when your device is
+among the files irlingo has no remote for.
 
-**irlingo suits you** when your air conditioner or heat pump is among its 86
-remotes, when your device has no SmartIR code file for your IR blaster, when
-you'd rather set it up in Home Assistant's interface than in YAML, or when you
-also want the remotes on ESPHome devices, in openHAB or on the command line.
+**irlingo suits you** when you'd rather set it up in Home Assistant's
+interface than in YAML, when your IR blaster has no code file of your device,
+since irlingo builds the code for any emitter, when you want any combination of settings on the thermostat
+where irlingo knows the protocol, or when you also want the
+remotes on ESPHome devices, in openHAB or on the command line.
 
-**To find out**, search for your remote on the
+**To find out**, look up your SmartIR code file's number in [SmartIR's code
+files in irlingo](smartir-codes.md), or search for your remote on the
 [irlingo website](https://mortenmathiasen.github.io/irlingo/). Or install
 irlingo, choose *Add a remote* → *Find the remote with an infrared receiver*,
 and press a key or two on the remote. Both integrations can stay installed

@@ -298,6 +298,12 @@ def remote_page(manufacturer: str, name: str, data: dict, photo: str | None, ver
     origin = data.get("source", {}).get("lirc-remotes")
     if origin:
         parts.append(f", converted from <code>{e(origin)}</code> in the LIRC remote database")
+    smartir = data.get("source", {}).get("smartir")
+    if smartir:
+        parts.append(
+            f", converted from <code>{e(smartir)}</code> of "
+            '<a href="https://github.com/smartHomeHub/SmartIR">SmartIR</a> (MIT license)'
+        )
     parts.append(
         f'. Wrong or missing keys? <a href="{REPO}/issues/new">Open an issue</a> or '
         f'<a href="../../record.html">record your remote</a>.</p>'
@@ -320,7 +326,15 @@ def build(remotes_dir: Path, out: Path, version: str) -> int:
         data = json.loads(path.read_text())
         by_manufacturer.setdefault(path.parent.name, []).append((path.stem, data))
 
-    urls = ["index.html", "manufacturers.html", "install.html", "record.html", "cli.html", "smartir.html"]
+    urls = [
+        "index.html",
+        "manufacturers.html",
+        "install.html",
+        "record.html",
+        "cli.html",
+        "smartir.html",
+        "smartir-codes.html",
+    ]
     for manufacturer, remotes in by_manufacturer.items():
         folder = out / "m" / manufacturer
         folder.mkdir()
@@ -619,6 +633,8 @@ def cli_page(out: Path, version: str, remotes_dir: Path) -> None:
     files = f"{REPO}/releases/download/v{version}"
     guide = f"{REPO}/blob/master/doc"
     tv, aircon = "sony/RM-ED011", "panasonic/hvac_panasonic"
+    aircons = len(list(remotes_dir.glob("*/hvac_*.json")))
+    others = len(list(remotes_dir.glob("*/*.json"))) - aircons
     keys = list(json.loads((remotes_dir / f"{tv}.json").read_text())["features"]["key"])
     key = "KEY_POWER" if "KEY_POWER" in keys else keys[0]
     volume = "KEY_VOLUMEUP" if "KEY_VOLUMEUP" in keys else keys[-1]
@@ -720,7 +736,7 @@ its page shows the command for it.</p>
 <p>An air conditioner's remote sends all its settings in every code, so one command sets everything:</p>
 <pre>irlingo --remote {e(aircon)} --help
 sudo {e(aircon_command)}</pre>
-<p>The packages include irlingo's 86 air conditioner remotes; add others from the more than 3000 LIRC
+<p>The packages include irlingo's {aircons} air conditioner remotes; add others of the {others} other
 remotes with <code>irlingo-remotes</code>, see <a href="{guide}/remotes.md">Managing remotes</a>.</p>
 
 <h2>Receive and send raw codes</h2>
@@ -777,6 +793,10 @@ receive commands.</li>
     )
 
 
+# The docs that are pages of the website too
+SITE_DOCS = {"smartir.md": "smartir.html", "smartir-codes.md": "smartir-codes.html"}
+
+
 def inline(text: str) -> str:
     """Markdown's inline marks in a line of doc/smartir.md, as HTML: code,
     bold, italics and links, the docs' relative links to the guide on GitHub."""
@@ -785,13 +805,17 @@ def inline(text: str) -> str:
         if part.startswith("`") and part.endswith("`") and len(part) > 1:
             out.append(f"<code>{e(part[1:-1])}</code>")
             continue
-        part = e(part)
+        # \* is a star, not bold or italics
+        part = e(part).replace("\\*", "\0")
         part = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", part)
         part = re.sub(r"\*(.+?)\*", r"<i>\1</i>", part)
+        part = part.replace("\0", "*")
 
         def link(m: re.Match) -> str:
             url = m.group(2)
-            if not re.match(r"https?:", url):
+            if url in SITE_DOCS:
+                url = SITE_DOCS[url]
+            elif not re.match(r"https?:", url):
                 url = f"{REPO}/blob/master/doc/{url}"
             return f'<a href="{url}">{m.group(1)}</a>'
 
@@ -800,8 +824,8 @@ def inline(text: str) -> str:
 
 
 def markdown(text: str) -> str:
-    """The little Markdown doc/smartir.md uses, as HTML: headings, paragraphs
-    and one table."""
+    """The little Markdown doc/smartir.md and doc/smartir-codes.md use, as
+    HTML: headings, paragraphs and tables."""
     blocks, rows, para = [], [], []
 
     def flush() -> None:
@@ -835,7 +859,28 @@ def markdown(text: str) -> str:
 
 
 def smartir_page(out: Path) -> None:
-    """smartir.html: irlingo compared with SmartIR, from doc/smartir.md."""
+    """smartir.html: irlingo compared with SmartIR, from doc/smartir.md; and
+    smartir-codes.html, the irlingo remote of each SmartIR code file, from
+    doc/smartir-codes.md, its remotes linked to their pages."""
+    codes = markdown((ROOT / "doc" / "smartir-codes.md").read_text())
+    codes = re.sub(
+        r"<td><code>([^<\s/]+)/([^<\s/]+)</code></td>",
+        lambda m: (
+            f'<td><a href="m/{quote(m.group(1))}/{quote(m.group(2))}.html">'
+            f"<code>{m.group(1)}/{m.group(2)}</code></a></td>"
+        ),
+        codes,
+    )
+    (out / "smartir-codes.html").write_text(
+        page(
+            "SmartIR's code files in irlingo – infrared remotes in Home Assistant",
+            "The irlingo remote that sends the codes of each SmartIR code file: air conditioners, TVs, fans "
+            "and lights, for Home Assistant, ESPHome and the command line.",
+            codes,
+            0,
+            "smartir-codes.html",
+        )
+    )
     body = markdown((ROOT / "doc" / "smartir.md").read_text())
     (out / "smartir.html").write_text(
         page(

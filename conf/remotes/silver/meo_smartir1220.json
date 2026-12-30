@@ -1,0 +1,215 @@
+{
+    "description": "Silver MEO. Converted from SmartIR's media_player/1220.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "media_player/1220.json"},
+    "types": ["tv"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 624, "space": 624},
+        "1": {"mark": 624, "space": 1806},
+        "H": {"mark": 9687, "space": 4794},
+        "W": {"mark": 624, "space": 44166},
+        "A": {"mark": 9687, "space": 2430},
+        "B": {"mark": 624, "space": 103699}
+    },
+    "checksums": [
+        {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+    ],
+    "template": "H-00000000-11101111-00100000-11011111-WABABA-0",
+    "features": {
+        "key": {"KEY_4": "                    00100                     ", "KEY_7": "                    11100                     ", "KEY_8": "                    00010                     ", "KEY_CHANNELDOWN": "                    00101                     ", "KEY_CHANNELUP": "                    11001                     ", "KEY_VOLUMEDOWN": "                    11110                     ", "KEY_VOLUMEUP": "                    00001                     ", "KEY_0": "", "KEY_1": "", "KEY_2": "", "KEY_3": "", "KEY_5": "", "KEY_6": "", "KEY_9": "", "OFF": "", "ON": "", "KEY_MUTE": "", "HDMI": ""}
+    },
+    "variants": [
+        {
+            "when": {"key": "KEY_1"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-00000000-11101111-10000000-01111111-WABABABA-0",
+            "features": {
+                "key": {"KEY_1": "                    10000                       ", "KEY_5": "                    10100                       ", "KEY_6": "                    01100                       ", "OFF": "                    00110                       ", "ON": "                    00110                       ", "KEY_MUTE": "                    10001                       "}
+            }
+        },
+        {
+            "when": {"key": "KEY_5"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-00000000-11101111-10000000-01111111-WABABABA-0",
+            "features": {
+                "key": {"KEY_1": "                    10000                       ", "KEY_5": "                    10100                       ", "KEY_6": "                    01100                       ", "OFF": "                    00110                       ", "ON": "                    00110                       ", "KEY_MUTE": "                    10001                       "}
+            }
+        },
+        {
+            "when": {"key": "KEY_6"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-00000000-11101111-10000000-01111111-WABABABA-0",
+            "features": {
+                "key": {"KEY_1": "                    10000                       ", "KEY_5": "                    10100                       ", "KEY_6": "                    01100                       ", "OFF": "                    00110                       ", "ON": "                    00110                       ", "KEY_MUTE": "                    10001                       "}
+            }
+        },
+        {
+            "when": {"key": "OFF"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-00000000-11101111-10000000-01111111-WABABABA-0",
+            "features": {
+                "key": {"KEY_1": "                    10000                       ", "KEY_5": "                    10100                       ", "KEY_6": "                    01100                       ", "OFF": "                    00110                       ", "ON": "                    00110                       ", "KEY_MUTE": "                    10001                       "}
+            }
+        },
+        {
+            "when": {"key": "ON"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-00000000-11101111-10000000-01111111-WABABABA-0",
+            "features": {
+                "key": {"KEY_1": "                    10000                       ", "KEY_5": "                    10100                       ", "KEY_6": "                    01100                       ", "OFF": "                    00110                       ", "ON": "                    00110                       ", "KEY_MUTE": "                    10001                       "}
+            }
+        },
+        {
+            "when": {"key": "KEY_MUTE"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-00000000-11101111-10000000-01111111-WABABABA-0",
+            "features": {
+                "key": {"KEY_1": "                    10000                       ", "KEY_5": "                    10100                       ", "KEY_6": "                    01100                       ", "OFF": "                    00110                       ", "ON": "                    00110                       ", "KEY_MUTE": "                    10001                       "}
+            }
+        },
+        {
+            "when": {"key": "KEY_3"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-00000000-11101111-11000000-00111111-WABABABABA-0",
+            "features": {
+                "key": {"KEY_3": "                    11 00                         ", "KEY_9": "                    10 10                         ", "HDMI": "                    00 11                         "}
+            }
+        },
+        {
+            "when": {"key": "KEY_9"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-00000000-11101111-11000000-00111111-WABABABABA-0",
+            "features": {
+                "key": {"KEY_3": "                    11 00                         ", "KEY_9": "                    10 10                         ", "HDMI": "                    00 11                         "}
+            }
+        },
+        {
+            "when": {"key": "HDMI"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-00000000-11101111-11000000-00111111-WABABABABA-0",
+            "features": {
+                "key": {"KEY_3": "                    11 00                         ", "KEY_9": "                    10 10                         ", "HDMI": "                    00 11                         "}
+            }
+        },
+        {
+            "when": {"key": "KEY_0"},
+            "template": "H-00000000-11101111-00000000-11111111-0"
+        },
+        {
+            "when": {"key": "KEY_2"},
+            "template": "H-00000000-11101111-01000000-10111111-WABABABABABA-0"
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "KEY_0"},
+            "outcome": "H-00000000-11101111-00000000-11111111-0"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "KEY_1"},
+            "outcome": "H-00000000-11101111-10000000-01111111-WABABABA-0"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"key": "KEY_2"},
+            "outcome": "H-00000000-11101111-01000000-10111111-WABABABABABA-0"
+        },
+        {
+            "description": "Capture 4",
+            "features": {"key": "KEY_3"},
+            "outcome": "H-00000000-11101111-11000000-00111111-WABABABABA-0"
+        },
+        {
+            "description": "Capture 5",
+            "features": {"key": "KEY_4"},
+            "outcome": "H-00000000-11101111-00100000-11011111-WABABA-0"
+        },
+        {
+            "description": "Capture 6",
+            "features": {"key": "KEY_5"},
+            "outcome": "H-00000000-11101111-10100000-01011111-WABABABA-0"
+        },
+        {
+            "description": "Capture 7",
+            "features": {"key": "KEY_6"},
+            "outcome": "H-00000000-11101111-01100000-10011111-WABABABA-0"
+        },
+        {
+            "description": "Capture 8",
+            "features": {"key": "KEY_7"},
+            "outcome": "H-00000000-11101111-11100000-00011111-WABABA-0"
+        },
+        {
+            "description": "Capture 9",
+            "features": {"key": "KEY_8"},
+            "outcome": "H-00000000-11101111-00010000-11101111-WABABA-0"
+        },
+        {
+            "description": "Capture 10",
+            "features": {"key": "KEY_9"},
+            "outcome": "H-00000000-11101111-10010000-01101111-WABABABABA-0"
+        },
+        {
+            "description": "Capture 11",
+            "features": {"key": "OFF"},
+            "outcome": "H-00000000-11101111-00110000-11001111-WABABABA-0"
+        },
+        {
+            "description": "Capture 12",
+            "features": {"key": "ON"},
+            "outcome": "H-00000000-11101111-00110000-11001111-WABABABA-0"
+        },
+        {
+            "description": "Capture 13",
+            "features": {"key": "KEY_CHANNELDOWN"},
+            "outcome": "H-00000000-11101111-00101000-11010111-WABABA-0"
+        },
+        {
+            "description": "Capture 14",
+            "features": {"key": "KEY_CHANNELUP"},
+            "outcome": "H-00000000-11101111-11001000-00110111-WABABA-0"
+        },
+        {
+            "description": "Capture 15",
+            "features": {"key": "KEY_VOLUMEDOWN"},
+            "outcome": "H-00000000-11101111-11110000-00001111-WABABA-0"
+        },
+        {
+            "description": "Capture 16",
+            "features": {"key": "KEY_VOLUMEUP"},
+            "outcome": "H-00000000-11101111-00001000-11110111-WABABA-0"
+        },
+        {
+            "description": "Capture 17",
+            "features": {"key": "KEY_MUTE"},
+            "outcome": "H-00000000-11101111-10001000-01110111-WABABABA-0"
+        },
+        {
+            "description": "Capture 18",
+            "features": {"key": "HDMI"},
+            "outcome": "H-00000000-11101111-00011000-11100111-WABABABABA-0"
+        }
+    ]
+}

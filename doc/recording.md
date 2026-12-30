@@ -6,7 +6,7 @@ remote. Follow the tour: look for the remote, choose your path, then follow that
 path's steps from the hardware to using the remote. Each step says how you
 know you are ready for the next.
 
-> **Maybe you need not record at all.** irlingo has more than 3000 remotes:
+> **Maybe you need not record at all.** irlingo has more than 3400 remotes:
 > search them on the [irlingo website](https://mortenmathiasen.github.io/irlingo/),
 > or see [Finding your remote](remotes.md#finding-your-remote). In Home
 > Assistant, adding a remote lists them by manufacturer and type of device,

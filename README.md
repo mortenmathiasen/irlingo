@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/mortenmathiasen/irlingo/actions/workflows/ci.yml/badge.svg)](https://github.com/mortenmathiasen/irlingo/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/mortenmathiasen/irlingo?label=release&color=41BDF5)](https://github.com/mortenmathiasen/irlingo/releases/latest) [![PyPI](https://img.shields.io/pypi/v/irlingo?label=pypi&color=41BDF5)](https://pypi.org/project/irlingo/) [![Downloads](https://img.shields.io/github/downloads/mortenmathiasen/irlingo/total?label=downloads&color=41BDF5)](https://github.com/mortenmathiasen/irlingo/releases)
 
-irlingo sends infrared signals the way remote controls do: to TVs, receivers, air conditioners, heat pumps, candles and anything else with an IR receiver. It comes with more than 3000 remotes, 86 of them for air conditioners and heat pumps, and builds the code for any key or setting, e.g. *heat, 21 °C, fan auto*, including the long codes of air conditioners. The same remotes and the same encoder run in four places, and send the same code in each:
+irlingo sends infrared signals the way remote controls do: to TVs, receivers, air conditioners, heat pumps, candles and anything else with an IR receiver. It comes with more than 3400 remotes, 302 of them for air conditioners and heat pumps, and builds the code for any key or setting, e.g. *heat, 21 °C, fan auto*, including the long codes of air conditioners. The same remotes and the same encoder run in four places, and send the same code in each:
 
 - **[Home Assistant](#home-assistant-install-from-the-marketplace)**: an integration from the Marketplace. Air conditioners become thermostats, other remotes get a button per key, sent through any infrared emitter Home Assistant has.
 - **[ESPHome](#esphome-remotes-on-the-microcontroller-itself)**: a component that puts the remotes on the microcontroller itself, which then works on its own, with Home Assistant or with openHAB.
@@ -13,13 +13,13 @@ irlingo sends infrared signals the way remote controls do: to TVs, receivers, ai
 
 ![A living room where an IR emitter on the coffee table controls the TV, stereo, streaming box, candles, light, curtains, fan and air conditioner, all from a tablet](https://github.com/mortenmathiasen/irlingo/blob/master/doc/irlingo-home.png?raw=true)
 
-## What's new in 4.1
+## What's new in 4.2
 
-- **The irlingo command on Windows, macOS and Linux**: `pipx install irlingo` (or the Windows program from the release) sends the keys and settings of every remote, receives codes, finds the remote of a key pressed and records remotes, through a Raspberry Pi with irlingo or an ESPHome device on the network. `irlingo --discover` finds them, and `irlingo --add-device` keeps the device's token or key in the system's keyring and pins its certificate or host key. See [The irlingo command on Windows, macOS and Linux](doc/cli-remote-devices.md).
-- **The Raspberry Pi command takes `--device` too**, to use another Pi or an ESPHome device.
-- 4.1.1: `irlingo --identify` through a device no longer reports a held key's repeat codes as unknown codes, and `--receive` leaves out an ESPHome receiver's glitch readings.
-- 4.1.2: on a Raspberry Pi with a TSMP and an ordinary receiver, irlingo drops the codes only one receiver got, e.g. a pHAT receiver's noise; use both, since a TSMP alone loses the 9 ms header of NEC remotes on the Pi (`IR event FIFO is full!`). See [Recording on a Raspberry Pi](doc/recording.md#path-2-raspberry-pi).
-- **Upgrading from 4.0**: nothing to change. On a Raspberry Pi, `--device` needs `sudo apt install python3-aiohttp python3-asyncssh python3-zeroconf`.
+- **SmartIR's remotes in irlingo**: 252 remotes converted from [SmartIR](https://github.com/smartHomeHub/SmartIR)'s code files, 216 of them air conditioners, and 224 more of its files whose codes irlingo's remotes already send, e.g. every Panasonic file is `panasonic/hvac_panasonic`. Find yours in [SmartIR's code files in irlingo](doc/smartir-codes.md); `tools/smartir2irlingo.py` converts them, see [Converting SmartIR's code files](doc/remotes.md#converting-smartirs-code-files).
+- **Swing on the thermostat**: Home Assistant's climate entity has swing modes for remotes with a swing, vertical or updown feature, and horizontal swing modes for horizontal or leftright. `panasonic/hvac_panasonic` gains `vertical` and `horizontal`, the common names; `updown` and `leftright` still work.
+- **Fahrenheit**: a remote with `"temperatureunit": "F"` has a thermostat in °F, in Home Assistant and ESPHome.
+- **Both auto and heat/cool**: a remote with the modes AUTO and HEAT_COOL gets Home Assistant's auto and heat_cool.
+- **Upgrading from 4.1**: nothing to change.
 
 All releases and their changes: [releases](https://github.com/mortenmathiasen/irlingo/releases).
 
@@ -50,7 +50,7 @@ Something with an IR LED has to be within sight of the device, usually in the sa
 2. **Install the package** for your Pi from the [latest release](https://github.com/mortenmathiasen/irlingo/releases/latest), e.g. on a 64-bit Pi (see [Installation](doc/installation.md) for which one):
 
    ```
-   sudo apt install ./irlingo_4.1.2_aarch64.deb
+   sudo apt install ./irlingo_4.2.0_aarch64.deb
    ```
 
 3. **Enable the kernel IR transmitter** for the GPIO pin of the LED, and for recording the kernel IR receiver for each receiver's pin (e.g. a VS1838B on GPIO 18 and a TSMP on GPIO 27), then reboot:
@@ -80,7 +80,7 @@ More in [Usage](doc/usage.md) and [Integration](doc/integration.md) (scripts, cr
 
    ```yaml
    external_components:
-     - source: github://mortenmathiasen/irlingo@v4.1.2
+     - source: github://mortenmathiasen/irlingo@v4.2.0
        components: [irlingo]
 
    remote_transmitter:
@@ -162,6 +162,7 @@ The [documentation](doc/README.md) has a guide for each step:
 * [irlingo on ESPHome](doc/esphome.md): sending irlingo remotes from an ESP32, ESP32-S2, -S3, -C2, -C3, -C5, -C6, -C61, -H2 or -P4, an ESP8266, an RP2040, or a Tuya IR blaster (BK7231N)
 * [irlingo in Home Assistant](doc/home-assistant.md): the Home Assistant integration, through any infrared emitter, and which to choose
 * [irlingo compared with SmartIR](doc/smartir.md): built codes or recorded ones, and which suits you
+* [SmartIR's code files in irlingo](doc/smartir-codes.md): the irlingo remote of each SmartIR code file
 * [irlingo with openHAB](doc/openhab.md): irlingo's remotes in openHAB, through ESPHome, without Home Assistant
 * [A Tuya IR blaster as emitter](doc/tuya-ir-blaster.md): a Tuya "AI Universal remote" flashed with ESPHome over Wi-Fi, no soldering
 * [A microcontroller in another place](doc/remote-location.md): a microcontroller on another network, e.g. a summer house, through WireGuard
@@ -196,3 +197,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## Acknowledgments
 
 * Thanks to Leon (https://anavi.technology/) for hardware and encouragement
+* The remotes converted from [SmartIR](https://github.com/smartHomeHub/SmartIR)'s code files (MIT license, see [conf/remotes/LICENSE-SmartIR.txt](conf/remotes/LICENSE-SmartIR.txt)), by its many contributors

@@ -1,0 +1,81 @@
+{
+    "description": "AUX AUX FREEDOM AUX-09FH; also Kendal Split Inverter, FW6-3000. Converted from SmartIR's climate/1961.json (MIT license, github.com/smartHomeHub/SmartIR). SmartIR sends an on code before a setting when the unit is off; here every code with power ON has the on code's power bits (7 symbols, an override), untested on the unit",
+    "source": {"smartir": "climate/1961.json", "whole": 2},
+    "types": ["climate"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 624, "space": 624},
+        "1": {"mark": 624, "space": 1839},
+        "H": {"mark": 9654, "space": 4893}
+    },
+    "checksums": [
+        {"type": "sum", "from": 0, "to": 11, "at": 12}
+    ],
+    "template": "H-11000011-11101110-00000111-00000000-00000101-00000000-00000001-00000000-00000000-00001100-00000000-00000000-01010110-0",
+    "features": {
+        "power": {"ON": "                                                             0                          1            0 0                ", "OFF": "              10                                             1 0                       00            1 1                "},
+        "temperature": {"22": "              01110                 0                                                                                   ", "16": "              00010                 0                                                                1                  ", "16.5": "              00010                 1                                                                                   ", "17": "              10010                 0                                                                                   ", "17.5": "              10010                 1                                                                                   ", "18": "              01010                 0                                                                                   ", "18.5": "              01010                 1                                                                                   ", "19": "              11010                 0                                                                                   ", "19.5": "              11010                 1                                                                                   ", "20": "              00110                 0                                                                                   ", "20.5": "              00110                 1                                                                                   ", "21": "              10110                 0                                                                                   ", "21.5": "              10110                 1                                                                                   ", "22.5": "              01110                 1                                                                                   ", "23": "              11110                 0                                                                                   ", "23.5": "              11110                 1                                                                                   ", "24": "              00001                 0                                                                                   ", "24.5": "              00001                 1                                                                                   ", "25": "              10001                 0                                                                                   ", "25.5": "              10001                 1                                                                                   ", "26": "              01001                 0                                                                                   ", "26.5": "              01001                 1                                                                                   ", "27": "              11001                 0                                                                                   ", "27.5": "              11001                 1                                                                                   ", "28": "              00101                 0                                                                                   ", "28.5": "              00101                 1                                                                                   ", "29": "              10101                 0                                                                                   ", "29.5": "              10101                 1                                                                                   ", "30": "              01101                 0                                                                                   ", "30.5": "              01101                 1                                                                                   ", "31": "              11101                 0                                                                                   ", "31.5": "              11101                 1                                                                                   ", "32": "              00011                 0                                                                                   "},
+        "mode": {"HEAT": "                                           1                  01                       1                0               ", "AUTO": "              00000                 0      1         0        00                       0                1               ", "COOL": "                                           1                 100                       0                0               ", "DRY": "                                           1         0        10                       0                0               ", "FAN": "              00000                 0      010       0        11                       0               10               "},
+        "fan": {"AUTO": "                                            01       00                                                                 ", "HIGH": "                                           100       00                                                 0               ", "LOW": "                                           110       00                                                 0               ", "MID": "                                           010       00                                                 0               ", "SILENCE": "                                           101       01                                                                 ", "TURBO": "                                           100       10                                                 0               "}
+    },
+    "overrides": [
+        {
+            "when": {"mode": "AUTO", "fan": "HIGH"},
+            "code": "                                                                                                       1"
+        },
+        {
+            "when": {"mode": "AUTO", "fan": "LOW"},
+            "code": "                                                                                                       1"
+        },
+        {
+            "when": {"mode": "AUTO", "fan": "MID"},
+            "code": "                                                                                                       1"
+        },
+        {
+            "when": {"mode": "AUTO", "fan": "TURBO"},
+            "code": "                                                                                                       1"
+        },
+        {
+            "when": {"mode": "DRY", "fan": "TURBO"},
+            "code": "                                             1"
+        },
+        {
+            "when": {"fan": "SILENCE", "mode": "FAN"},
+            "code": "                                                                                                        1"
+        },
+        {
+            "when": {"mode": "FAN", "fan": "AUTO"},
+            "code": "                                            1"
+        },
+        {
+            "when": {"mode": "FAN"},
+            "code": "                                             0       0                                               0"
+        },
+        {
+            "when": {"mode": "AUTO"},
+            "code": "                                                     0                                               0"
+        },
+        {
+            "when": {"mode": "DRY"},
+            "code": "                                                     0"
+        },
+        {
+            "when": {"mode": "FAN", "fan": "SILENCE"},
+            "code": "                                            1"
+        },
+        {
+            "when": {"fan": "SILENCE"},
+            "code": "                                                                                                       0"
+        },
+        {
+            "when": {"power": "OFF", "mode": "HEAT", "temperature": "22", "fan": "AUTO"},
+            "code": "H-11000011-11110110-00000111-00000000-00000101-00000000-00000100-00000000-00000000-00000000-00000000-10100000-11101011-0"
+        },
+        {
+            "when": {"power": "ON"},
+            "code": "                                                                                                     1 1      1 101  1"
+        }
+    ]
+}

@@ -126,6 +126,11 @@ def unique_model(model):
     return name
 
 
+# Whether already_in_irlingo() compares with the remotes converted from SmartIR
+# that keep more than 50 codes whole too, which the tests leave out for speed
+KEPT_WHOLE = True
+
+
 def already_in_irlingo(captures):
     """irlingo's remote sending the codes of the captures, if any: the
     remote's key for each recorded one, or for an air conditioner's
@@ -135,7 +140,11 @@ def already_in_irlingo(captures):
         recording = record.SettingsRecording("", [(dict(c["features"]), c["durations"]) for c in captures])
         remotes = []
         for path in sorted((ROOT / "conf" / "remotes").glob("*/hvac_*.json")):
-            remotes.append(("%s/%s" % (path.parent.name, path.stem), json.loads(path.read_text())))
+            data = json.loads(path.read_text())
+            source = data.get("source")
+            if not KEPT_WHOLE and isinstance(source, dict) and source.get("whole", 0) > 50:
+                continue
+            remotes.append(("%s/%s" % (path.parent.name, path.stem), data))
         found = integration_module("improve").alternatives(remotes, recording)
         return (found[0], {}) if found else None
     released = integration_module("released")

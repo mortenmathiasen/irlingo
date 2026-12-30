@@ -135,7 +135,7 @@ def remote_fingerprints(remote: Remote) -> dict[str, Any]:
             entries.append("|".join(found) or "-")
         return {"keys": " ".join(entries)}
     prints: list[str] = []
-    for requested in _settings(features):
+    for requested in _settings(features, remote.data.get("variants")):
         try:
             _, shapes = code_fingerprints(remote.timings(remote.encode(requested)))
         except EncodeError:
@@ -144,12 +144,18 @@ def remote_fingerprints(remote: Remote) -> dict[str, Any]:
     return {"shape": " ".join(prints)}
 
 
-def _settings(features: Mapping[str, Mapping[str, str]]) -> list[dict[str, str]]:
-    """Settings to fingerprint an air conditioner with: its template, and each
-    value of each feature, as some change the length of its code."""
+def _settings(features: Mapping[str, Mapping[str, str]], variants: Any = None) -> list[dict[str, str]]:
+    """Settings to fingerprint an air conditioner with: its template, each
+    value of each feature, as some change the length of its code, and the
+    settings selecting each variant, e.g. a code of its own for one
+    combination of settings."""
     settings: list[dict[str, str]] = [{}]
     for name, values in features.items():
         settings.extend({name: value} for value in values)
+    for variant in variants if isinstance(variants, list) else []:
+        when = variant.get("when") if isinstance(variant, dict) else None
+        if isinstance(when, dict) and when not in settings:
+            settings.append(dict(when))
     return settings
 
 

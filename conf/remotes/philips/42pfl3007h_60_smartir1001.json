@@ -1,0 +1,233 @@
+{
+    "description": "Philips 42PFL3007H/60, 37PF9641D/10; also 26PFL560H. Converted from SmartIR's media_player/1001.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "media_player/1001.json"},
+    "types": ["tv"],
+    "frequency": 36000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 427, "space": 525},
+        "1": {"mark": 952, "space": 952},
+        "H": {"mark": 1970, "space": 952},
+        "W": {"mark": 952, "space": 1905},
+        "A": {"mark": 1970, "space": 1905},
+        "B": {"mark": 2791, "space": 952},
+        "C": {"mark": 427, "space": 952},
+        "D": {"mark": 1379, "space": 1478},
+        "E": {"mark": 952, "space": 525}
+    },
+    "template": "BC-00-CE-000000-00000000-1",
+    "features": {
+        "key": {"CHANNEL_1": "                     000 1", "CHANNEL_2": "                     001 0", "CHANNEL_4": "                     010 0", "CHANNEL_8": "                     100 0", "OFF": "", "ON": "", "KEY_CHANNELDOWN": "", "KEY_CHANNELUP": "", "KEY_VOLUMEDOWN": "", "KEY_VOLUMEUP": "", "KEY_MUTE": "", "TV": "", "SCART": "", "YPBPR": "", "VGA": "", "HDMI_1": "", "HDMI_2": "", "HDMI_SIDE": "", "CHANNEL_3": "", "CHANNEL_5": "", "CHANNEL_6": "", "CHANNEL_7": "", "CHANNEL_9": "", "CHANNEL_0": ""}
+    },
+    "variants": [
+        {
+            "when": {"key": "CHANNEL_5"},
+            "template": "BC-00-D-000000-00000011",
+            "features": {
+                "key": {"CHANNEL_5": "                    01 ", "CHANNEL_9": "                    10 "}
+            }
+        },
+        {
+            "when": {"key": "CHANNEL_9"},
+            "template": "BC-00-D-000000-00000011",
+            "features": {
+                "key": {"CHANNEL_5": "                    01 ", "CHANNEL_9": "                    10 "}
+            }
+        },
+        {
+            "when": {"key": "OFF"},
+            "template": "1-H-1111-W-111-A-1"
+        },
+        {
+            "when": {"key": "ON"},
+            "template": "11-H-111-W-111-111"
+        },
+        {
+            "when": {"key": "KEY_CHANNELDOWN"},
+            "template": "11-H-111-WH-11-W-1"
+        },
+        {
+            "when": {"key": "KEY_CHANNELUP"},
+            "template": "11-H-111-WH-111-1"
+        },
+        {
+            "when": {"key": "KEY_VOLUMEDOWN"},
+            "template": "1-H-11111-WH-1-W-1"
+        },
+        {
+            "when": {"key": "KEY_VOLUMEUP"},
+            "template": "1-H-11111-WH-11-1"
+        },
+        {
+            "when": {"key": "KEY_MUTE"},
+            "template": "1-H-111111-W-1-A-1"
+        },
+        {
+            "when": {"key": "TV"},
+            "template": "BC-00-D-000000-010-E-0000"
+        },
+        {
+            "when": {"key": "SCART"},
+            "template": "11-H-1-W-1-H-1-WH-1"
+        },
+        {
+            "when": {"key": "YPBPR"},
+            "template": "1-H-1111-W-11-HW-1"
+        },
+        {
+            "when": {"key": "VGA"},
+            "template": "11-H-1-W-1111-H-1-1"
+        },
+        {
+            "when": {"key": "HDMI_1"},
+            "template": "11-H-1-W-1111-HW-1"
+        },
+        {
+            "when": {"key": "HDMI_2"},
+            "template": "AH-1-W-1111-A-11"
+        },
+        {
+            "when": {"key": "HDMI_SIDE"},
+            "template": "1-H-11-W-1-H-1-W-1-H"
+        },
+        {
+            "when": {"key": "CHANNEL_3"},
+            "template": "BC-00-D-000000-0000000-E-0"
+        },
+        {
+            "when": {"key": "CHANNEL_6"},
+            "template": "BC-00-CE-000000-000000-EC-0"
+        },
+        {
+            "when": {"key": "CHANNEL_7"},
+            "template": "BC-00-D-000000-000000-E-00"
+        },
+        {
+            "when": {"key": "CHANNEL_0"},
+            "template": "BC-00-CE-000000-00000000-00"
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "OFF"},
+            "outcome": "1-H-1111-W-111-A-1"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "ON"},
+            "outcome": "11-H-111-W-111-111"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"key": "KEY_CHANNELDOWN"},
+            "outcome": "11-H-111-WH-11-W-1"
+        },
+        {
+            "description": "Capture 4",
+            "features": {"key": "KEY_CHANNELUP"},
+            "outcome": "11-H-111-WH-111-1"
+        },
+        {
+            "description": "Capture 5",
+            "features": {"key": "KEY_VOLUMEDOWN"},
+            "outcome": "1-H-11111-WH-1-W-1"
+        },
+        {
+            "description": "Capture 6",
+            "features": {"key": "KEY_VOLUMEUP"},
+            "outcome": "1-H-11111-WH-11-1"
+        },
+        {
+            "description": "Capture 7",
+            "features": {"key": "KEY_MUTE"},
+            "outcome": "1-H-111111-W-1-A-1"
+        },
+        {
+            "description": "Capture 8",
+            "features": {"key": "TV"},
+            "outcome": "BC-00-D-000000-010-E-0000"
+        },
+        {
+            "description": "Capture 9",
+            "features": {"key": "SCART"},
+            "outcome": "11-H-1-W-1-H-1-WH-1"
+        },
+        {
+            "description": "Capture 10",
+            "features": {"key": "YPBPR"},
+            "outcome": "1-H-1111-W-11-HW-1"
+        },
+        {
+            "description": "Capture 11",
+            "features": {"key": "VGA"},
+            "outcome": "11-H-1-W-1111-H-1-1"
+        },
+        {
+            "description": "Capture 12",
+            "features": {"key": "HDMI_1"},
+            "outcome": "11-H-1-W-1111-HW-1"
+        },
+        {
+            "description": "Capture 13",
+            "features": {"key": "HDMI_2"},
+            "outcome": "AH-1-W-1111-A-11"
+        },
+        {
+            "description": "Capture 14",
+            "features": {"key": "HDMI_SIDE"},
+            "outcome": "1-H-11-W-1-H-1-W-1-H"
+        },
+        {
+            "description": "Capture 15",
+            "features": {"key": "CHANNEL_1"},
+            "outcome": "BC-00-CE-000000-00000000-1"
+        },
+        {
+            "description": "Capture 16",
+            "features": {"key": "CHANNEL_2"},
+            "outcome": "BC-00-CE-000000-00000001-0"
+        },
+        {
+            "description": "Capture 17",
+            "features": {"key": "CHANNEL_3"},
+            "outcome": "BC-00-D-000000-0000000-E-0"
+        },
+        {
+            "description": "Capture 18",
+            "features": {"key": "CHANNEL_4"},
+            "outcome": "BC-00-CE-000000-00000010-0"
+        },
+        {
+            "description": "Capture 19",
+            "features": {"key": "CHANNEL_5"},
+            "outcome": "BC-00-D-000000-00000011"
+        },
+        {
+            "description": "Capture 20",
+            "features": {"key": "CHANNEL_6"},
+            "outcome": "BC-00-CE-000000-000000-EC-0"
+        },
+        {
+            "description": "Capture 21",
+            "features": {"key": "CHANNEL_7"},
+            "outcome": "BC-00-D-000000-000000-E-00"
+        },
+        {
+            "description": "Capture 22",
+            "features": {"key": "CHANNEL_8"},
+            "outcome": "BC-00-CE-000000-00000100-0"
+        },
+        {
+            "description": "Capture 23",
+            "features": {"key": "CHANNEL_9"},
+            "outcome": "BC-00-D-000000-00000101"
+        },
+        {
+            "description": "Capture 24",
+            "features": {"key": "CHANNEL_0"},
+            "outcome": "BC-00-CE-000000-00000000-00"
+        }
+    ]
+}

@@ -25,6 +25,7 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 INTEGRATION = ROOT / "custom_components" / "irlingo"
 REMOTES = ROOT / "conf" / "remotes"
+NOTICE = "LICENSE-SmartIR.txt"
 MODULES = ("record", "identify", "share", "encoder", "raspberry_pi")
 DEPENDENCIES = ("aiohttp>=3.9", "asyncssh>=2.14", "aioesphomeapi>=46.6", "zeroconf>=0.132", "keyring>=24")
 
@@ -132,6 +133,8 @@ def main():
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(remote, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
         count += 1
+    # The notice the remotes converted from SmartIR need (MIT license)
+    shutil.copy2(REMOTES / NOTICE, remotes / NOTICE)
     identify = identify_module()
     (remotes / identify.INDEX).write_text(
         json.dumps(identify.build_index(remotes), separators=(",", ":")), encoding="utf-8"

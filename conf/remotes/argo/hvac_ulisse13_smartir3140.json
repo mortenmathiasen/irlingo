@@ -1,0 +1,370 @@
+{
+    "description": "Argo Ulisse13. Converted from SmartIR's climate/3140.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "climate/3140.json", "whole": 1},
+    "types": ["climate"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 493, "space": 887},
+        "1": {"mark": 493, "space": 2266},
+        "H": {"mark": 6863, "space": 3415}
+    },
+    "template": "H-00110101-10101111-00000010-00101100-11100000-00000111-00000000-11110101-00011000-00000100-01101001-110",
+    "features": {
+        "power": {"ON": "                                    0 1                                    0            1 0      0      ", "OFF": "                           1     0  1 0                             0     11            0 1    1 1   00 "},
+        "mode": {"COOL": "                       00         1                                   10  0 0 1                    1    ", "DRY": "                       10       001 1 0                               11  110 1           1    1 110 00 ", "FAN": "                       11 00 111  0                                 1100  1 1 0               10   0 0  "},
+        "fan": {"MID": "                                01                                  10                            0     ", "AUTO": "                                00                                  11                            0     ", "HIGH": "                                11                                  01                            1     ", "LOW": "                                10                                  00                            1     "},
+        "temperature": {"21": "                          10 001                                                              10     11 ", "16": "                          00 110                                     0                        00     01 ", "17": "                          10 110                                                              00     11 ", "18": "                          01 110                                                              00     00 ", "19": "                          11 110                                                              00     10 ", "20": "                          00 001                                                              10     01 ", "22": "                          01 001                                                              10     00 ", "23": "                          11 001                                                              10     10 ", "24": "                          00 101                                                              01     01 ", "25": "                          10 101                                                              01     11 ", "26": "                          01 101                                                              01     00 ", "27": "                          11 101                                                              01     10 ", "28": "                          00 011                                                              11     01 ", "29": "                          10 011                                                              11     11 ", "30": "                          01 011                                                              11     00 "}
+    },
+    "overrides": [
+        {
+            "when": {"fan": "LOW", "temperature": "28"},
+            "code": "                                                                                                   1"
+        },
+        {
+            "when": {"fan": "LOW", "temperature": "29"},
+            "code": "                                                                                                   1"
+        },
+        {
+            "when": {"fan": "LOW", "temperature": "30"},
+            "code": "                                                                                                   1"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "21"},
+            "code": "                                                                    10"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "16"},
+            "code": "                                                                    1"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "17"},
+            "code": "                                                                    10"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "18"},
+            "code": "                                                                    10"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "19"},
+            "code": "                                                                    10"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "20"},
+            "code": "                                                                    10"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "22"},
+            "code": "                                                                    10"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "23"},
+            "code": "                                                                    10"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "24"},
+            "code": "                                                                    10                             1"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "25"},
+            "code": "                                                                    10                             1"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "26"},
+            "code": "                                                                    10                             1"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "27"},
+            "code": "                                                                    10                             1"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "28"},
+            "code": "                                                                    01                             1"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "29"},
+            "code": "                                                                    01                             1"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "30"},
+            "code": "                                                                    01                             1"
+        },
+        {
+            "when": {"mode": "FAN", "fan": "HIGH"},
+            "code": "                                                                                                 10   1"
+        },
+        {
+            "when": {"mode": "FAN", "fan": "LOW"},
+            "code": "                                                                                                 1    0"
+        },
+        {
+            "when": {"mode": "FAN", "fan": "MID"},
+            "code": "                                                                                                      1"
+        },
+        {
+            "when": {"mode": "FAN", "fan": "AUTO"},
+            "code": "                                                                                                  11  0"
+        },
+        {
+            "when": {"temperature": "24", "fan": "LOW"},
+            "code": "                                                                    1                            1"
+        },
+        {
+            "when": {"temperature": "25", "fan": "LOW"},
+            "code": "                                                                    1                            1"
+        },
+        {
+            "when": {"temperature": "26", "fan": "LOW"},
+            "code": "                                                                    1                            1"
+        },
+        {
+            "when": {"temperature": "27", "fan": "LOW"},
+            "code": "                                                                    1                            1"
+        },
+        {
+            "when": {"mode": "COOL", "fan": "LOW"},
+            "code": "                                                                                                   0"
+        },
+        {
+            "when": {"mode": "DRY"},
+            "code": "                                00"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "21"},
+            "code": "                                                                                               1  1  00"
+        },
+        {
+            "when": {"mode": "FAN"},
+            "code": "                          00 111                                    11                        10"
+        },
+        {
+            "when": {"mode": "FAN", "fan": "MID"},
+            "code": "                                                                                                     0"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "16"},
+            "code": "                                                                                               1  1  1"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "17"},
+            "code": "                                                                                               1  1  00"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "18"},
+            "code": "                                                                                               1  1  1"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "19"},
+            "code": "                                                                                               1  1  01"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "20"},
+            "code": "                                                                                               1  1  1"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "22"},
+            "code": "                                                                                               1  1  1"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "23"},
+            "code": "                                                                                               1  1  01"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "24"},
+            "code": "                                                                                               0000  1"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "25"},
+            "code": "                                                                                               0000  00"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "26"},
+            "code": "                                                                                               0000  1"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "27"},
+            "code": "                                                                                               0000  01"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "28"},
+            "code": "                                                                                               00 0  1"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "29"},
+            "code": "                                                                                               00 0  00"
+        },
+        {
+            "when": {"mode": "DRY", "temperature": "30"},
+            "code": "                                                                                               00 0  1"
+        },
+        {
+            "when": {"mode": "FAN", "fan": "HIGH"},
+            "code": "                                                                                                     0"
+        },
+        {
+            "when": {"mode": "FAN", "fan": "LOW"},
+            "code": "                                                                                                   1 1"
+        },
+        {
+            "when": {"mode": "FAN", "fan": "AUTO"},
+            "code": "                                                                                                     1"
+        },
+        {
+            "when": {"power": "OFF", "mode": "COOL", "temperature": "21", "fan": "MID"},
+            "code": "H-00110101-10101111-00000011-00100101-01100000-00000111-00000000-11100101-11011000-00000001-01111101-000"
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "21", "fan": "MID"},
+            "outcome": "H-00110101-10101111-00000010-00101100-11100000-00000111-00000000-11110101-00011000-00000100-01101001-110"
+        },
+        {
+            "description": "Capture 6",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "20", "fan": "MID"},
+            "outcome": "H-00110101-10101111-00000000-00101100-11100000-00000111-00000000-11110101-00011000-00000100-01101001-010"
+        },
+        {
+            "description": "Capture 11",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "23", "fan": "MID"},
+            "outcome": "H-00110101-10101111-00000011-00101100-11100000-00000111-00000000-11110101-00011000-00000100-01101001-100"
+        },
+        {
+            "description": "Capture 16",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "28", "fan": "MID"},
+            "outcome": "H-00110101-10101111-00000000-01101100-11100000-00000111-00000000-11110101-00011000-00000100-01111001-010"
+        },
+        {
+            "description": "Capture 21",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "16", "fan": "LOW"},
+            "outcome": "H-00110101-10101111-00000000-11010100-11100000-00000111-00000000-11100101-00011000-00000100-01001010-010"
+        },
+        {
+            "description": "Capture 26",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "19", "fan": "AUTO"},
+            "outcome": "H-00110101-10101111-00000011-11000100-11100000-00000111-00000000-11111101-00011000-00000100-01001001-100"
+        },
+        {
+            "description": "Capture 31",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "22", "fan": "HIGH"},
+            "outcome": "H-00110101-10101111-00000001-00111100-11100000-00000111-00000000-11101101-00011000-00000100-01101011-000"
+        },
+        {
+            "description": "Capture 36",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "24", "fan": "LOW"},
+            "outcome": "H-00110101-10101111-00000000-10110100-11100000-00000111-00000000-11110101-00011000-00000100-01011110-010"
+        },
+        {
+            "description": "Capture 41",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "26", "fan": "HIGH"},
+            "outcome": "H-00110101-10101111-00000001-10111100-11100000-00000111-00000000-11101101-00011000-00000100-01011011-000"
+        },
+        {
+            "description": "Capture 46",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "28", "fan": "AUTO"},
+            "outcome": "H-00110101-10101111-00000000-01100100-11100000-00000111-00000000-11111101-00011000-00000100-01111001-010"
+        },
+        {
+            "description": "Capture 51",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "30", "fan": "HIGH"},
+            "outcome": "H-00110101-10101111-00000001-01111100-11100000-00000111-00000000-11101101-00011000-00000100-01111011-000"
+        },
+        {
+            "description": "Capture 56",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "20", "fan": "MID"},
+            "outcome": "H-00110101-10101111-00010000-00100101-01100000-00000111-00000000-11110111-11011000-00000101-01111110-110"
+        },
+        {
+            "description": "Capture 61",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "23", "fan": "MID"},
+            "outcome": "H-00110101-10101111-00010011-00100101-01100000-00000111-00000000-11110111-11011000-00000101-01111110-010"
+        },
+        {
+            "description": "Capture 66",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "28", "fan": "MID"},
+            "outcome": "H-00110101-10101111-00010000-01100101-01100000-00000111-00000000-11101111-11011000-00000101-01100101-110"
+        },
+        {
+            "description": "Capture 71",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "18", "fan": "MID"},
+            "outcome": "H-00110101-10101111-00011000-11101000-11100000-00000111-00000000-11111001-10110000-00000100-01101000-010"
+        },
+        {
+            "description": "Capture 76",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "21", "fan": "LOW"},
+            "outcome": "H-00110101-10101111-00011000-11110000-11100000-00000111-00000000-11111001-10110000-00000100-01101111-100"
+        },
+        {
+            "description": "Capture 81",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "26", "fan": "MID"},
+            "outcome": "H-00110101-10101111-00011000-11101000-11100000-00000111-00000000-11111001-10110000-00000100-01101000-010"
+        },
+        {
+            "description": "Capture 86",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "16", "fan": "AUTO"},
+            "outcome": "H-00110101-10101111-00010000-11000101-01100000-00000111-00000000-11110111-11011000-00000101-01011110-110"
+        },
+        {
+            "description": "Capture 91",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "17", "fan": "LOW"},
+            "outcome": "H-00110101-10101111-00010010-11000101-01100000-00000111-00000000-11110111-11011000-00000101-01011110-000"
+        },
+        {
+            "description": "Capture 96",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "19", "fan": "HIGH"},
+            "outcome": "H-00110101-10101111-00010011-11000101-01100000-00000111-00000000-11110111-11011000-00000101-01011110-010"
+        },
+        {
+            "description": "Capture 101",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "22", "fan": "AUTO"},
+            "outcome": "H-00110101-10101111-00010001-00100101-01100000-00000111-00000000-11110111-11011000-00000101-01111110-100"
+        },
+        {
+            "description": "Capture 106",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "23", "fan": "LOW"},
+            "outcome": "H-00110101-10101111-00010011-00100101-01100000-00000111-00000000-11110111-11011000-00000101-01111110-010"
+        },
+        {
+            "description": "Capture 111",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "25", "fan": "HIGH"},
+            "outcome": "H-00110101-10101111-00010010-10100101-01100000-00000111-00000000-11110111-11011000-00000101-01000001-000"
+        },
+        {
+            "description": "Capture 116",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "27", "fan": "AUTO"},
+            "outcome": "H-00110101-10101111-00010011-10100101-01100000-00000111-00000000-11110111-11011000-00000101-01000001-010"
+        },
+        {
+            "description": "Capture 121",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "28", "fan": "LOW"},
+            "outcome": "H-00110101-10101111-00010000-01100101-01100000-00000111-00000000-11101111-11011000-00000101-01100101-110"
+        },
+        {
+            "description": "Capture 126",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "30", "fan": "HIGH"},
+            "outcome": "H-00110101-10101111-00010001-01100101-01100000-00000111-00000000-11101111-11011000-00000101-01100101-100"
+        },
+        {
+            "description": "Capture 131",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "17", "fan": "AUTO"},
+            "outcome": "H-00110101-10101111-00011000-11100000-11100000-00000111-00000000-11111001-10110000-00000100-01101011-100"
+        },
+        {
+            "description": "Capture 136",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "18", "fan": "LOW"},
+            "outcome": "H-00110101-10101111-00011000-11110000-11100000-00000111-00000000-11111001-10110000-00000100-01101111-100"
+        },
+        {
+            "description": "Capture 141",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "20", "fan": "HIGH"},
+            "outcome": "H-00110101-10101111-00011000-11111000-11100000-00000111-00000000-11111001-10110000-00000100-01101100-010"
+        },
+        {
+            "description": "Capture 146",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "23", "fan": "AUTO"},
+            "outcome": "H-00110101-10101111-00011000-11100000-11100000-00000111-00000000-11111001-10110000-00000100-01101011-100"
+        }
+    ]
+}

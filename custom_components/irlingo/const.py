@@ -40,6 +40,7 @@ DEFAULT_FREQUENCY: Final = 38000
 # Home Assistant HVAC modes for a remote's mode values (as the ESPHome component guesses them)
 MODE_GUESSES: Final = {
     "AUTO": "heat_cool",
+    "HEAT_COOL": "heat_cool",
     "HEAT": "heat",
     "COOL": "cool",
     "DRY": "dry",

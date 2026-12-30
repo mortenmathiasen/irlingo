@@ -1,0 +1,57 @@
+{
+    "description": "Mitsubishi C56-RW5. Converted from SmartIR's fan/1220.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "fan/1220.json"},
+    "types": ["fan"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 427, "space": 460},
+        "1": {"mark": 427, "space": 1313},
+        "H": {"mark": 3481, "space": 1708}
+    },
+    "checksums": [
+        {"type": "crc", "poly": 16, "from": 0, "to": 6, "at": 7}
+    ],
+    "template": "H-11000100-11010011-01101000-00100010-00000001-11101000-10000000-00000111-0",
+    "features": {
+        "key": {"OFF": "                                                        100  0             ", "1": "                                                        100  0             ", "2": "                                                        010  1             ", "3": "                                                        110  1             ", "4": "                                                        001  1             ", "5": "                                                        101  1             ", "RHYTHM": "                                                        101  0             "}
+    },
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "OFF"},
+            "outcome": "H-11000100-11010011-01101000-00100010-00000001-11101000-10000000-00000111-0"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "1"},
+            "outcome": "H-11000100-11010011-01101000-00100010-00000001-11101000-10000000-00000111-0"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"key": "2"},
+            "outcome": "H-11000100-11010011-01101000-00100010-00000001-11101000-01000100-00001111-0"
+        },
+        {
+            "description": "Capture 4",
+            "features": {"key": "3"},
+            "outcome": "H-11000100-11010011-01101000-00100010-00000001-11101000-11000100-00000111-0"
+        },
+        {
+            "description": "Capture 5",
+            "features": {"key": "4"},
+            "outcome": "H-11000100-11010011-01101000-00100010-00000001-11101000-00100100-00001001-0"
+        },
+        {
+            "description": "Capture 6",
+            "features": {"key": "5"},
+            "outcome": "H-11000100-11010011-01101000-00100010-00000001-11101000-10100100-00000001-0"
+        },
+        {
+            "description": "Capture 7",
+            "features": {"key": "RHYTHM"},
+            "outcome": "H-11000100-11010011-01101000-00100010-00000001-11101000-10100000-00000101-0"
+        }
+    ]
+}

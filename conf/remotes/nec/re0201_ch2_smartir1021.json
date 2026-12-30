@@ -1,0 +1,73 @@
+{
+    "description": "NEC RE0201-CH2. Converted from SmartIR's light/1021.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "light/1021.json"},
+    "types": ["light"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 624, "space": 591},
+        "1": {"mark": 624, "space": 1806},
+        "H": {"mark": 9687, "space": 4827},
+        "W": {"mark": 624, "space": 45184},
+        "A": {"mark": 9687, "space": 2397},
+        "B": {"mark": 624, "space": 103633},
+        "G": {"mark": 0, "space": 103042}
+    },
+    "checksums": [
+        {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+    ],
+    "template": "H-01000001-10110110-10111100-01000011-0GH-01000001-10110110-10111100-01000011-0",
+    "features": {
+        "key": {"ON": "                    1                  G                    1", "OFF": "                    1                  G                    1", "NIGHT": "                    0                  G                    0", "BRIGHTEN": "                                       ----------------------------------------", "DIM": "                                       ----------------------------------------"}
+    },
+    "variants": [
+        {
+            "when": {"key": "BRIGHTEN"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-01000001-10110110-01011100-10100011-WABA-0",
+            "features": {
+                "key": {"BRIGHTEN": "                    0                       ", "DIM": "                    1                       "}
+            }
+        },
+        {
+            "when": {"key": "DIM"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-01000001-10110110-01011100-10100011-WABA-0",
+            "features": {
+                "key": {"BRIGHTEN": "                    0                       ", "DIM": "                    1                       "}
+            }
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "ON"},
+            "outcome": "H-01000001-10110110-10111100-01000011-0GH-01000001-10110110-10111100-01000011-0"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "OFF"},
+            "outcome": "H-01000001-10110110-10111100-01000011-0GH-01000001-10110110-10111100-01000011-0"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"key": "BRIGHTEN"},
+            "outcome": "H-01000001-10110110-01011100-10100011-WABA-0"
+        },
+        {
+            "description": "Capture 4",
+            "features": {"key": "DIM"},
+            "outcome": "H-01000001-10110110-11011100-00100011-WABA-0"
+        },
+        {
+            "description": "Capture 5",
+            "features": {"key": "NIGHT"},
+            "outcome": "H-01000001-10110110-00111100-11000011-0GH-01000001-10110110-00111100-01000011-0"
+        }
+    ]
+}

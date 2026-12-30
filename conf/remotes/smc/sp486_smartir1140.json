@@ -1,0 +1,71 @@
+{
+    "description": "SMC SP486, SP483. Converted from SmartIR's fan/1140.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "fan/1140.json"},
+    "types": ["fan"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 460, "space": 1346},
+        "1": {"mark": 1379, "space": 427},
+        "H": {"mark": 460, "space": 8636},
+        "W": {"mark": 1379, "space": 8636}
+    },
+    "checksums": [
+        {"type": "xor", "from": 0, "to": 0, "at": 1, "restart": "H"},
+        {"type": "xor", "from": 0, "to": 0, "at": 2, "restart": "H"},
+        {"type": "crc", "unit": "nibble", "poly": 6, "from": 1, "to": 5, "at": 6, "bitorder": "msb", "restart": "H"}
+    ],
+    "template": "11000001-000-H-11000-001000-H-11-00000100-00",
+    "features": {
+        "key": {"OFF": "       1  0              0                  ", "MEDIUM": "       0  1              1                  ", "LOW": "", "HIGH": ""}
+    },
+    "variants": [
+        {
+            "when": {"key": "LOW"},
+            "checksums": [
+                {"type": "xor", "from": 0, "to": 0, "at": 1, "restart": "W"},
+                {"type": "xor", "from": 0, "to": 0, "at": 2, "restart": "W"},
+                {"type": "crc", "unit": "nibble", "poly": 10, "from": 0, "to": 5, "at": 6, "restart": "W"}
+            ],
+            "template": "11000100-001-W-11000-100001-W-11-00010000-11",
+            "features": {
+                "key": {"LOW": "     1     1              1                 ", "HIGH": "     0     0              0                 "}
+            }
+        },
+        {
+            "when": {"key": "HIGH"},
+            "checksums": [
+                {"type": "xor", "from": 0, "to": 0, "at": 1, "restart": "W"},
+                {"type": "xor", "from": 0, "to": 0, "at": 2, "restart": "W"},
+                {"type": "crc", "unit": "nibble", "poly": 10, "from": 0, "to": 5, "at": 6, "restart": "W"}
+            ],
+            "template": "11000100-001-W-11000-100001-W-11-00010000-11",
+            "features": {
+                "key": {"LOW": "     1     1              1                 ", "HIGH": "     0     0              0                 "}
+            }
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "OFF"},
+            "outcome": "11000001-000-H-11000-001000-H-11-00000100-00"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "LOW"},
+            "outcome": "11000100-001-W-11000-100001-W-11-00010000-11"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"key": "MEDIUM"},
+            "outcome": "11000000-010-H-11000-000010-H-11-00000001-00"
+        },
+        {
+            "description": "Capture 4",
+            "features": {"key": "HIGH"},
+            "outcome": "11000000-000-W-11000-000000-W-11-00000000-01"
+        }
+    ]
+}

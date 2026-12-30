@@ -165,7 +165,7 @@ A feature you leave out keeps the value in the remote's template, which is the r
 
 Features are applied in the order they appear in the remote file, not the order on the command line, so where two features set the same bits the one later in the file wins. Remotes use this to copy the real remote's behaviour, e.g. for `hvac_panasonic` `mode=FAN` always sends 27 degrees and `option=QUIET` sets the fan speed. Some remotes also have *overrides* that apply only to combinations, e.g. a fan mode that is forced only while the power is on. Giving the same feature twice uses the last value.
 
-irlingo has 86 air conditioner and heat pump remotes, named `hvac_*`. The release packages contain all of them.
+irlingo has 302 air conditioner and heat pump remotes, named `hvac_*`; 216 of them are converted from SmartIR, named `*_smartirNNNN`. The release packages contain all of them.
 
 Since irlingo 3.3.0: the 44 remotes for arduino-heatpumpir's models besides `hvac_nibe` and `hvac_carrier_nqv`. With an older version, copy the JSON file from [conf/remotes](../conf/remotes) and give its path to `--remote`.
 

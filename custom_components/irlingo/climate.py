@@ -1,13 +1,16 @@
 """The climate entity of an air conditioner remote.
 
 Every change sends one code with the features of the mode, the target
-temperature (the remote's nearest value) and the fan speed, as the ESPHome
-component does. The remote's fan value AUTO becomes Home Assistant's "auto";
+temperature (the remote's nearest value), the fan speed and the swing (the
+remote's swing, vertical or updown feature, and its horizontal or leftright
+one), as the ESPHome
+component does for all but the swing. The remote's fan value AUTO becomes Home Assistant's "auto";
 its other values are offered by name. The state is assumed: the mode,
 temperature and fan speed of the last code sent, through this entity or with
 remote.send_command, as far as the code holds them (an override of the remote
 can send another fan speed than the one asked for), restored after a restart
-without sending it.
+without sending it. A remote with "temperatureunit": "F" has its
+temperatures in Fahrenheit.
 """
 
 from __future__ import annotations
@@ -17,6 +20,8 @@ from typing import Any
 from homeassistant.components.climate import (
     ATTR_FAN_MODE,
     ATTR_HVAC_MODE,
+    ATTR_SWING_HORIZONTAL_MODE,
+    ATTR_SWING_MODE,
     FAN_AUTO,
     ClimateEntity,
     ClimateEntityFeature,
@@ -26,6 +31,7 @@ from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
+from homeassistant.util.unit_conversion import TemperatureConverter
 
 from . import IrlingoConfigEntry
 from .device import ClimateMapping, climate_mapping
@@ -46,6 +52,14 @@ def _fan_mode(value: str) -> str:
     return FAN_AUTO if value.upper() == "AUTO" else value
 
 
+# Swing values Home Assistant has names for in every language
+SWING_NAMES = ("OFF", "ON", "BOTH", "VERTICAL", "HORIZONTAL")
+
+
+def _swing_mode(value: str) -> str:
+    return value.lower() if value.upper() in SWING_NAMES else value
+
+
 class IrlingoClimate(IrlingoEntity, ClimateEntity, RestoreEntity):
     """An air conditioner controlled by its infrared remote."""
 
@@ -57,6 +71,8 @@ class IrlingoClimate(IrlingoEntity, ClimateEntity, RestoreEntity):
         """The climate entity of entry."""
         super().__init__(entry)
         self.mapping = mapping
+        if mapping.fahrenheit:
+            self._attr_temperature_unit = UnitOfTemperature.FAHRENHEIT
         self._attr_hvac_modes = [HVACMode(mode) for mode in mapping.modes]
         features = ClimateEntityFeature(0)
         if HVACMode.OFF in self._attr_hvac_modes and len(self._attr_hvac_modes) > 1:
@@ -67,12 +83,23 @@ class IrlingoClimate(IrlingoEntity, ClimateEntity, RestoreEntity):
             self._attr_max_temp = mapping.temperatures[-1][0]
             whole = all(number == int(number) for number, _ in mapping.temperatures)
             self._attr_target_temperature_step = 1.0 if whole else 0.5
-            self._attr_target_temperature = self._nearest(21.0)[0]
+            self._attr_target_temperature = self._nearest(70.0 if mapping.fahrenheit else 21.0)[0]
         self._fan_values = {_fan_mode(value): value for value in mapping.fan_values}
         if self._fan_values:
             features |= ClimateEntityFeature.FAN_MODE
             self._attr_fan_modes = list(self._fan_values)
             self._attr_fan_mode = FAN_AUTO if FAN_AUTO in self._fan_values else self._attr_fan_modes[0]
+        self._swing_values = {_swing_mode(value): value for value in mapping.swing_values}
+        if self._swing_values:
+            features |= ClimateEntityFeature.SWING_MODE
+            self._attr_swing_modes = list(self._swing_values)
+            self._attr_swing_mode = _swing_mode(mapping.swing_default) if mapping.swing_default else None
+        self._swing_horizontal_values = {_swing_mode(value): value for value in mapping.swing_horizontal_values}
+        if self._swing_horizontal_values:
+            features |= ClimateEntityFeature.SWING_HORIZONTAL_MODE
+            self._attr_swing_horizontal_modes = list(self._swing_horizontal_values)
+            default = mapping.swing_horizontal_default
+            self._attr_swing_horizontal_mode = _swing_mode(default) if default else None
         self._attr_supported_features = features
         self._attr_hvac_mode = HVACMode.OFF if HVACMode.OFF in self._attr_hvac_modes else self._attr_hvac_modes[0]
         self._last_on_mode = next((m for m in self._attr_hvac_modes if m != HVACMode.OFF), None)
@@ -109,9 +136,17 @@ class IrlingoClimate(IrlingoEntity, ClimateEntity, RestoreEntity):
             if self._attr_hvac_mode != HVACMode.OFF:
                 self._last_on_mode = self._attr_hvac_mode
         if self.mapping.temperatures and (temperature := state.attributes.get(ATTR_TEMPERATURE)) is not None:
-            self._attr_target_temperature = self._nearest(float(temperature))[0]
+            # The state has it in the system's unit, e.g. °C for a remote in °F
+            temperature = TemperatureConverter.convert(
+                float(temperature), self.hass.config.units.temperature_unit, self.temperature_unit
+            )
+            self._attr_target_temperature = self._nearest(temperature)[0]
         if state.attributes.get(ATTR_FAN_MODE) in self._fan_values:
             self._attr_fan_mode = state.attributes[ATTR_FAN_MODE]
+        if state.attributes.get(ATTR_SWING_MODE) in self._swing_values:
+            self._attr_swing_mode = state.attributes[ATTR_SWING_MODE]
+        if state.attributes.get(ATTR_SWING_HORIZONTAL_MODE) in self._swing_horizontal_values:
+            self._attr_swing_horizontal_mode = state.attributes[ATTR_SWING_HORIZONTAL_MODE]
 
     async def _async_send_state(self) -> None:
         """Send the code for the current mode, temperature and fan speed."""
@@ -122,6 +157,14 @@ class IrlingoClimate(IrlingoEntity, ClimateEntity, RestoreEntity):
             features[self.mapping.temperature] = value
         if self.mapping.fan is not None and self._attr_fan_mode in self._fan_values:
             features[self.mapping.fan] = self._fan_values[self._attr_fan_mode]
+        # A swing never chosen nor known is left to the remote's template
+        if self.mapping.swing is not None and self._attr_swing_mode in self._swing_values:
+            features[self.mapping.swing] = self._swing_values[self._attr_swing_mode]
+        if (
+            self.mapping.swing_horizontal is not None
+            and self._attr_swing_horizontal_mode in self._swing_horizontal_values
+        ):
+            features[self.mapping.swing_horizontal] = self._swing_horizontal_values[self._attr_swing_horizontal_mode]
         await self.device.async_send(self, features)
 
     @callback
@@ -153,6 +196,19 @@ class IrlingoClimate(IrlingoEntity, ClimateEntity, RestoreEntity):
         fan_modes = [fan_mode for fan_mode, value in self._fan_values.items() if value in fans]
         if fan_modes and self._attr_fan_mode not in fan_modes:
             self._attr_fan_mode = fan_modes[0]
+        # The swing is only ever the one chosen here: a code sent otherwise,
+        # e.g. Panasonic's frost mode, may set the vanes its own way, which
+        # would then be sent with every later code
+        if (swing := requested.get(self.mapping.swing or "")) is not None:
+            self._attr_swing_mode = next(
+                (m for m, v in self._swing_values.items() if v == swing), self._attr_swing_mode
+            )
+        horizontal = requested.get(self.mapping.swing_horizontal or "")
+        if horizontal is not None:
+            self._attr_swing_horizontal_mode = next(
+                (m for m, v in self._swing_horizontal_values.items() if v == horizontal),
+                self._attr_swing_horizontal_mode,
+            )
         self.async_write_ha_state()
 
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
@@ -175,6 +231,16 @@ class IrlingoClimate(IrlingoEntity, ClimateEntity, RestoreEntity):
     async def async_set_fan_mode(self, fan_mode: str) -> None:
         """Set the fan speed."""
         self._attr_fan_mode = fan_mode
+        await self._async_send_state()
+
+    async def async_set_swing_mode(self, swing_mode: str) -> None:
+        """Set the swing (the vertical vanes)."""
+        self._attr_swing_mode = swing_mode
+        await self._async_send_state()
+
+    async def async_set_swing_horizontal_mode(self, swing_horizontal_mode: str) -> None:
+        """Set the horizontal swing."""
+        self._attr_swing_horizontal_mode = swing_horizontal_mode
         await self._async_send_state()
 
     async def async_turn_on(self) -> None:

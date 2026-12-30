@@ -58,6 +58,12 @@ endif()
 list(LENGTH _irlingo_selected _count)
 message(STATUS "irlingo remotes to install: ${_count}")
 
+# The notice the remotes converted from SmartIR need (MIT license)
+if(_irlingo_selected)
+  install(FILES ${IRLINGO_REMOTES_DIR}/LICENSE-SmartIR.txt
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/irlingo/conf/remotes)
+endif()
+
 foreach(_remote IN LISTS _irlingo_selected)
   get_filename_component(_dir ${_remote} DIRECTORY)
   install(FILES ${IRLINGO_REMOTES_DIR}/${_remote}
@@ -85,7 +91,7 @@ endif()
 # Archive with every remote, attached to releases: only the remotes, not
 # the photos of remotes next to them
 set(IRLINGO_REMOTES_ARCHIVE ${PROJECT_BINARY_DIR}/irlingo-remotes-${PROJECT_VERSION}.tar.gz)
-string(REPLACE ";" "\n" _irlingo_remote_list "${_irlingo_all_remotes}")
+string(REPLACE ";" "\n" _irlingo_remote_list "LICENSE-SmartIR.txt;${_irlingo_all_remotes}")
 file(WRITE ${PROJECT_BINARY_DIR}/irlingo-remotes-files.txt "${_irlingo_remote_list}\n")
 add_custom_target(remotes_archive
   COMMAND ${CMAKE_COMMAND} -E tar czf ${IRLINGO_REMOTES_ARCHIVE}

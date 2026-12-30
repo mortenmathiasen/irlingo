@@ -77,6 +77,21 @@ def main():
         args.remote = os.path.join(args.out, "original.json")
         with open(args.remote, "w") as f:
             json.dump(remote, f, indent=1)
+    # A feature setting the same bits as an earlier one, value for value
+    # (e.g. hvac_panasonic's vertical, the common name of its updown), is an
+    # alias: two features of one field cannot be told apart from captures
+    seen, aliases = [], set()
+    for n, v in remote["features"].items():
+        overlays = sorted(v.values())
+        if overlays in seen:
+            aliases.add(n)
+        seen.append(overlays)
+    if aliases:
+        for n in aliases:
+            remote["features"].pop(n)
+        args.remote = os.path.join(args.out, "without-aliases.json")
+        with open(args.remote, "w") as f:
+            json.dump(remote, f, indent=1)
     values = OrderedDict((n, list(v)) for n, v in remote["features"].items())
     tests = remote.get("tests")
     if tests:

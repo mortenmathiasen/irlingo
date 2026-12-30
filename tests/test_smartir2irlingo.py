@@ -158,17 +158,17 @@ class TestClimate(Files):
         self.sends(report["remote"], wanted, glitched)
 
     def test_odd_recording_among_many(self):
-        """A code of the same length unlike the protocol of the others is sent
-        as recorded."""
+        """A code of the same length unlike the protocol of the others, one of
+        few, is a recording with bits wrong: left out as a glitch."""
         data = climate(modes=("heat", "cool", "dry", "fan_only"), fans=("low", "high"), temperatures=range(18, 25))
         bad = whynter({"power": "ON", "mode": "DRY", "fan": "LOW", "temperature": "19"})
         bad[21] = -abs(bad[21]) * 3
         data["commands"]["dry"]["low"]["19"] = b64(bad)
         report = self.converted(data)
-        self.assertEqual(57, report["codes"])  # the off code too
-        # sent as recorded: ir2irlingo explains it as a code of its own
+        self.assertEqual((56, 1, 0), (report["codes"], report["glitches"], report["whole"]))
+        # built from the features, as the protocol has it
         wanted = {"power": "ON", "mode": "DRY", "fan": "LOW", "temperature": "19"}
-        self.sends(report["remote"], wanted, bad)
+        self.sends(report["remote"], wanted, whynter(wanted))
 
     def test_heat_cool_and_auto(self):
         """Both modes: heat_cool becomes HEAT_COOL, auto AUTO, which the
@@ -192,7 +192,6 @@ class TestClimate(Files):
 
     def test_not_convertible(self):
         """Each kind of file irlingo cannot have, with the reason."""
-        fahrenheit = climate(temperatures=(70, 71, 72))
         on_code = climate()
         on_code["commands"]["on"] = on_code["commands"]["off"]
         xiaomi = climate(supportedController="Xiaomi", commandsEncoding="Raw")
@@ -204,9 +203,8 @@ class TestClimate(Files):
         mqtt = climate(supportedController="MQTT", commandsEncoding="Raw")
         unknown = climate(supportedController="Other", commandsEncoding="Raw")
         broken = climate()
-        broken["commands"]["heat"]["low"]["20"] = "not base64!"
+        broken["commands"]["heat"]["low"]["20"] = "%%%"
         cases = [
-            (fahrenheit, "Fahrenheit"),
             (on_code, "on code"),
             (xiaomi, "Xiaomi (Raw) cannot be decoded"),
             (radio, "not an infrared code (Broadlink type 0xb2"),
@@ -214,7 +212,7 @@ class TestClimate(Files):
             (empty, "no codes of settings"),
             (mqtt, "MQTT"),
             (unknown, "codes of Other (Raw) cannot be decoded"),
-            (broken, "cannot be decoded"),
+            (broken, "too short to be one"),
             ("{not json", "cannot be read"),
             ("[1, 2]", "not a SmartIR code file"),
             ({"commands": "none"}, "no commands"),
@@ -226,6 +224,19 @@ class TestClimate(Files):
                 self.assertIn(reason, report["reason"])
         report = s.convert(self.file(climate(), platform="vacuum"))
         self.assertIn("not in a SmartIR platform's directory", report["reason"])
+
+    def test_fahrenheit(self):
+        """Temperatures above 40 are in °F: the remote says so."""
+        data = climate(temperatures=(20, 21, 22))
+        for mode in data["commands"].values():
+            if isinstance(mode, dict):
+                for fan, by_temperature in mode.items():
+                    mode[fan] = {str(round(int(t) * 9 / 5 + 32)): code for t, code in by_temperature.items()}
+        remote = self.converted(data)["remote"]
+        self.assertEqual("F", remote["temperatureunit"])
+        self.assertEqual({"68", "70", "72"}, set(remote["features"]["temperature"]))
+        wanted = {"power": "ON", "mode": "HEAT", "fan": "LOW", "temperature": "70"}
+        self.sends(remote, wanted, whynter({**wanted, "temperature": "21"}))
 
     def test_whole_codes_rejected(self):
         """Codes that share no protocol would be kept whole, one per
@@ -239,6 +250,21 @@ class TestClimate(Files):
                     data["commands"][mode][fan][t] = b64(nec(rng.randrange(256))[: length * 2 + 1])
         report = s.convert(self.file(data))
         self.assertEqual("not converted", report["result"])
+
+    def test_sloppy_base64(self):
+        """Characters after the padding, too much padding or none: the
+        Broadlink packet is still read, as far as it says it goes."""
+        code = b64([9000, -4500, 560, -560, 560])
+        timings = s.decode(code, "Broadlink", "Base64")[0]
+        for sloppy in (code + "v", code.rstrip("=") + "====", code.rstrip("="), " " + code + "\n"):
+            with self.subTest(sloppy=sloppy):
+                self.assertEqual(timings, s.decode(sloppy, "Broadlink", "Base64")[0])
+        self.assertEqual(b"\x26\x00\x01", s.lenient_base64("JgAB" + "x"))
+
+    def test_noise_before_the_code(self):
+        """A pulse a Broadlink picked up before the code is dropped."""
+        self.assertEqual([9000, 4500, 560], s.without_noise([263, 58581, 9000, 4500, 560]))
+        self.assertEqual([9000, 4500, 560], s.without_noise([9000, 4500, 560]))
 
     def test_decode_errors(self):
         for value, reason in ((None, "without a code"), ([], "empty list"), (b64([9000]), "too short")):
@@ -295,6 +321,34 @@ class TestKeys(Files):
         self.assertIn("no commands", s.convert(self.file(data, "light"))["reason"])
 
 
+class TestDuplicates(Files):
+    def test_duplicates(self):
+        """A remote sending the codes of one of irlingo's is left out, and of
+        two SmartIR files of the same codes the one with more is kept, with
+        the other's models."""
+        known = self.root / "known" / "whynter"
+        known.mkdir(parents=True)
+        (known / "hvac_whynter.json").write_text((ROOT / "conf/remotes/whynter/hvac_whynter.json").read_text())
+        (known / "broken.json").write_text("{")
+        (known / "index.json").write_text("{}")
+        reports = [self.converted(climate())]
+        reports[0]["source"] = "climate/1.json"
+        s.remove_duplicates(reports, self.root / "known")
+        self.assertEqual(("duplicate", "whynter/hvac_whynter"), (reports[0]["result"], reports[0]["duplicate_of"]))
+        bigger = self.converted(climate(temperatures=(20, 21, 22, 23)))
+        bigger["source"] = "climate/2.json"
+        smaller = self.converted(climate(supportedModels=["ARC-122"]))
+        smaller["source"] = "climate/3.json"
+        other = self.converted({"manufacturer": "X", "supportedModels": ["Y"], "supportedController": "Broadlink",
+                                "commandsEncoding": "Base64", "commands": {"on": b64(nec(9))}}, "light")  # fmt: skip
+        reports = [smaller, bigger, other]
+        s.remove_duplicates(reports, None)
+        self.assertEqual("smartir:climate/2.json", smaller["duplicate_of"])
+        self.assertIn("; also ARC-122. Converted from", bigger["remote"]["description"])
+        self.assertEqual("converted", other["result"])
+        self.assertIsNone(s.duplicate_of(set(), {}))
+
+
 class TestNaming(unittest.TestCase):
     def test_names(self):
         self.assertEqual("mitsubishi_electric", s.slug("Mitsubishi Electric"))
@@ -332,7 +386,7 @@ class TestCommand(Files):
     def test_main(self):
         """The remotes go in <manufacturer>/<model>.json, every file in the report."""
         good = self.file(climate(), name="1000.json")
-        self.file(climate(temperatures=(70, 71)), name="1001.json")
+        self.file(climate(supportedController="Xiaomi", commandsEncoding="Raw"), name="1001.json")
         out = self.root / "out"
         report = self.root / "report.jsonl"
         stderr = io.StringIO()
@@ -342,10 +396,15 @@ class TestCommand(Files):
         lines = [json.loads(line) for line in report.read_text().splitlines()]
         self.assertEqual(["converted", "not converted"], [line["result"] for line in lines])
         self.assertIn("1 of 2 files converted", stderr.getvalue())
-        self.assertIn("climate/1001.json: temperatures in Fahrenheit", stderr.getvalue())
+        self.assertIn("climate/1001.json: codes of Xiaomi (Raw) cannot be decoded", stderr.getvalue())
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(1, s.main([str(self.root / "codes" / "climate" / "1001.json"), "-o", str(out)]))
             self.assertEqual(0, s.main([str(self.root / "codes")]))
+        self.file(climate(), name="1002.json")
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            s.main([str(good.parent), "-o", str(out), "--known", str(self.root / "none")])
+        self.assertIn("climate/1002.json: the same codes as smartir:climate/1000.json", stderr.getvalue())
         os.chdir(ROOT)
 
 

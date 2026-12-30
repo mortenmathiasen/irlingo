@@ -47,6 +47,8 @@ class ClimateMapping:
     swing_horizontal: str | None = None
     swing_horizontal_values: list[str] = field(default_factory=list)
     swing_horizontal_default: str | None = None
+    # The temperatures are in Fahrenheit ("temperatureunit": "F")
+    fahrenheit: bool = False
 
 
 def _number(value: str) -> float | None:
@@ -89,6 +91,7 @@ def climate_mapping(remote: Remote) -> ClimateMapping | None:
         if temperatures:
             mapping.temperature = "temperature"
             mapping.temperatures = temperatures
+    mapping.fahrenheit = str(remote.data.get("temperatureunit", "C")).upper() == "F"
     if "fan" in features:
         mapping.fan = "fan"
         mapping.fan_values = list(features["fan"])

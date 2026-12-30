@@ -90,8 +90,13 @@ climate::ClimateTraits IrlingoClimate::traits() {
   if (!this->temperatures_.empty()) {
     traits.set_visual_min_temperature(this->temperatures_.front().first);
     traits.set_visual_max_temperature(this->temperatures_.back().first);
+    // Whole degrees, halves, or a remote in °F, whose values are tenths of °C
     float step = 1.0f;
     for (auto &entry : this->temperatures_) {
+      if (entry.first * 2 != std::floor(entry.first * 2)) {
+        step = 0.1f;
+        break;
+      }
       if (entry.first != std::floor(entry.first))
         step = 0.5f;
     }

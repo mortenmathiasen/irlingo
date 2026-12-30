@@ -9,7 +9,8 @@ its other values are offered by name. The state is assumed: the mode,
 temperature and fan speed of the last code sent, through this entity or with
 remote.send_command, as far as the code holds them (an override of the remote
 can send another fan speed than the one asked for), restored after a restart
-without sending it.
+without sending it. A remote with "temperatureunit": "F" has its
+temperatures in Fahrenheit.
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
+from homeassistant.util.unit_conversion import TemperatureConverter
 
 from . import IrlingoConfigEntry
 from .device import ClimateMapping, climate_mapping
@@ -69,6 +71,8 @@ class IrlingoClimate(IrlingoEntity, ClimateEntity, RestoreEntity):
         """The climate entity of entry."""
         super().__init__(entry)
         self.mapping = mapping
+        if mapping.fahrenheit:
+            self._attr_temperature_unit = UnitOfTemperature.FAHRENHEIT
         self._attr_hvac_modes = [HVACMode(mode) for mode in mapping.modes]
         features = ClimateEntityFeature(0)
         if HVACMode.OFF in self._attr_hvac_modes and len(self._attr_hvac_modes) > 1:
@@ -79,7 +83,7 @@ class IrlingoClimate(IrlingoEntity, ClimateEntity, RestoreEntity):
             self._attr_max_temp = mapping.temperatures[-1][0]
             whole = all(number == int(number) for number, _ in mapping.temperatures)
             self._attr_target_temperature_step = 1.0 if whole else 0.5
-            self._attr_target_temperature = self._nearest(21.0)[0]
+            self._attr_target_temperature = self._nearest(70.0 if mapping.fahrenheit else 21.0)[0]
         self._fan_values = {_fan_mode(value): value for value in mapping.fan_values}
         if self._fan_values:
             features |= ClimateEntityFeature.FAN_MODE
@@ -132,7 +136,11 @@ class IrlingoClimate(IrlingoEntity, ClimateEntity, RestoreEntity):
             if self._attr_hvac_mode != HVACMode.OFF:
                 self._last_on_mode = self._attr_hvac_mode
         if self.mapping.temperatures and (temperature := state.attributes.get(ATTR_TEMPERATURE)) is not None:
-            self._attr_target_temperature = self._nearest(float(temperature))[0]
+            # The state has it in the system's unit, e.g. °C for a remote in °F
+            temperature = TemperatureConverter.convert(
+                float(temperature), self.hass.config.units.temperature_unit, self.temperature_unit
+            )
+            self._attr_target_temperature = self._nearest(temperature)[0]
         if state.attributes.get(ATTR_FAN_MODE) in self._fan_values:
             self._attr_fan_mode = state.attributes[ATTR_FAN_MODE]
         if state.attributes.get(ATTR_SWING_MODE) in self._swing_values:

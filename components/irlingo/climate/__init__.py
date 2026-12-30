@@ -110,7 +110,8 @@ def climate_mapping(remote_conf, config):
     """The modes, temperature and fan feature of a climate entity: as given,
     or guessed from the remote's feature names (mode, power, temperature, fan)"""
     name = remote_name(remote_conf)
-    features = load_remote(remote_conf).get("features", {})
+    remote = load_remote(remote_conf)
+    features = remote.get("features", {})
 
     if CONF_MODES in config:
         modes = {mode: dict(values) for mode, values in config[CONF_MODES].items()}
@@ -145,6 +146,9 @@ def climate_mapping(remote_conf, config):
         )
         if not temperatures:
             raise cv.Invalid(f"Feature '{temperature}' of remote {name} has no numeric values")
+        if str(remote.get("temperatureunit", "C")).upper() == "F":
+            # ESPHome's climate is in °C; Home Assistant shows it in the system's unit
+            temperatures = [(round((number - 32) * 5 / 9, 1), value) for number, value in temperatures]
 
     fan = config.get(CONF_FAN)
     if fan is None and "fan" in features:

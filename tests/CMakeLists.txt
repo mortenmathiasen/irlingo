@@ -490,6 +490,13 @@ if(Python3_FOUND)
   add_test(NAME service.avahi_xml
     COMMAND ${Python3_EXECUTABLE} -c "import sys, xml.dom.minidom as m; d = m.parse(sys.argv[1]); assert d.getElementsByTagName('type')[0].firstChild.data == '_irlingo._tcp'"
       ${PROJECT_SOURCE_DIR}/conf/service/irlingo.avahi.service)
+  # SmartIR's code files, in each of its formats, converted to irlingo
+  # remotes sending the same codes (tools/smartir2irlingo.py)
+  add_test(NAME smartir2irlingo.unit
+    COMMAND ${PYTHON} -m unittest -v test_smartir2irlingo
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+  set_tests_properties(smartir2irlingo.unit PROPERTIES
+    ENVIRONMENT PYTHONPATH=${PROJECT_SOURCE_DIR}/tools)
   # The Home Assistant integration finding remotes by a received code and
   # making remotes from recorded codes
   add_test(NAME identify.unit

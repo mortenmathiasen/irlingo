@@ -51,6 +51,7 @@ MODE_NAMES = ["off", "heat_cool", "cool", "heat", "dry", "fan_only", "auto"]
 # Remote mode values and the Home Assistant mode they become
 MODE_GUESSES = {
     "AUTO": "heat_cool",
+    "HEAT_COOL": "heat_cool",
     "HEAT": "heat",
     "COOL": "cool",
     "DRY": "dry",
@@ -115,8 +116,10 @@ def climate_mapping(remote_conf, config):
         modes = {mode: dict(values) for mode, values in config[CONF_MODES].items()}
     else:
         modes = {}
+        both = {"AUTO", "HEAT_COOL"} <= {value.upper() for value in features.get("mode", {})}
         for value in features.get("mode", {}):
-            mode = MODE_GUESSES.get(value.upper())
+            # A remote with both: HEAT_COOL is Home Assistant's heat_cool, AUTO its auto
+            mode = "auto" if both and value.upper() == "AUTO" else MODE_GUESSES.get(value.upper())
             if mode and mode not in modes:
                 modes[mode] = {"mode": value}
         power = features.get("power", {})

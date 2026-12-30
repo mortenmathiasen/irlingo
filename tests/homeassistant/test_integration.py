@@ -442,3 +442,74 @@ async def test_climate_steps_over_missing_temperatures(hass: HomeAssistant, emit
     assert await set_to(10.4) == 10  # rounds to the nearest within half a step
     assert await set_to(22.4) == 22
     assert await set_to(22.6) == 23
+
+
+async def test_climate_swing(hass: HomeAssistant, emitter) -> None:
+    """A remote's vertical and horizontal features are the swing modes, sent
+    with every code once chosen; until then the remote's own value."""
+    await add_remote(hass, "daikin/hvac_daikin", "Bedroom AC")
+    entity = "climate.bedroom_ac"
+    state = hass.states.get(entity)
+    remote = load_remote("daikin/hvac_daikin")
+    assert state.attributes["swing_modes"] == list(remote.features["vertical"])
+    assert state.attributes["swing_horizontal_modes"] == list(remote.features["horizontal"])
+
+    await hass.services.async_call(
+        "climate", "set_hvac_mode", {"entity_id": entity, "hvac_mode": "cool"}, blocking=True
+    )
+    temperature = str(int(hass.states.get(entity).attributes["temperature"]))
+    base = {"mode": "COOL", "power": "ON", "temperature": temperature, "fan": "AUTO"}
+    assert emitter.commands[-1].get_raw_timings() == expected_timings("daikin/hvac_daikin", base)
+
+    await hass.services.async_call(
+        "climate", "set_swing_mode", {"entity_id": entity, "swing_mode": "SWING"}, blocking=True
+    )
+    assert emitter.commands[-1].get_raw_timings() == expected_timings(
+        "daikin/hvac_daikin", {**base, "vertical": "SWING"}
+    )
+    await hass.services.async_call(
+        "climate", "set_swing_horizontal_mode", {"entity_id": entity, "swing_horizontal_mode": "LEFT"}, blocking=True
+    )
+    await hass.services.async_call(
+        "climate", "set_temperature", {"entity_id": entity, "temperature": 24}, blocking=True
+    )
+    assert emitter.commands[-1].get_raw_timings() == expected_timings(
+        "daikin/hvac_daikin", {**base, "temperature": "24", "vertical": "SWING", "horizontal": "LEFT"}
+    )
+    state = hass.states.get(entity)
+    assert state.attributes["swing_mode"] == "SWING"
+    assert state.attributes["swing_horizontal_mode"] == "LEFT"
+
+
+async def test_climate_swing_restored(hass: HomeAssistant, emitter) -> None:
+    """The swing modes are restored after a restart, without sending."""
+    mock_restore_cache(
+        hass,
+        [
+            State(
+                "climate.bedroom_ac",
+                "cool",
+                {"temperature": 22, "fan_mode": "auto", "swing_mode": "UP", "swing_horizontal_mode": "RIGHT"},
+            )
+        ],
+    )
+    await add_remote(hass, "daikin/hvac_daikin", "Bedroom AC")
+    state = hass.states.get("climate.bedroom_ac")
+    assert state.attributes["swing_mode"] == "UP"
+    assert state.attributes["swing_horizontal_mode"] == "RIGHT"
+    assert not emitter.commands
+
+
+async def test_climate_swing_named_and_toggled(hass: HomeAssistant, emitter) -> None:
+    """Swing values Home Assistant names (OFF, BOTH) are its own; a swing that
+    toggles (KEEP, TOGGLE) is no swing mode, as it would toggle with every code."""
+    await add_remote(hass, "daikin/hvac_daikin_brc", "Office AC")
+    assert hass.states.get("climate.office_ac").attributes["swing_modes"] == ["off", "both"]
+    await add_remote(hass, "midea/hvac_midea_coolix", "Kitchen AC")
+    assert "swing_modes" not in hass.states.get("climate.kitchen_ac").attributes
+    # Panasonic's vanes, by the common names (its updown and leftright set the same bits)
+    await add_remote(hass, "panasonic/hvac_panasonic", "Heat pump")
+    state = hass.states.get("climate.heat_pump")
+    assert state.attributes["swing_modes"] == ["AUTO", "UP", "MUP", "MIDDLE", "MDOWN", "DOWN"]
+    assert state.attributes["swing_horizontal_modes"] == ["AUTO", "LEFT", "MLEFT", "MIDDLE", "MRIGHT", "RIGHT"]
+    assert state.attributes["swing_mode"] == "AUTO"

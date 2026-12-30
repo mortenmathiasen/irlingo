@@ -30,7 +30,7 @@ remote control.
 | | irlingo | SmartIR |
 |---|---|---|
 | **How codes are made** | built from the remote's protocol, for any setting | recorded, one per combination of settings |
-| **Remotes included** | more than 3400; 303 of them for air conditioners and heat pumps, among them the codes of 478 of SmartIR's 512 code files (see [SmartIR's code files in irlingo](smartir-codes.md)) | 424 climate, 58 media player, 22 fan and 8 light code files |
+| **Remotes included** | more than 3400; 302 of them for air conditioners and heat pumps, among them the codes of 476 of SmartIR's 512 code files (see [SmartIR's code files in irlingo](smartir-codes.md)) | 424 climate, 58 media player, 22 fan and 8 light code files |
 | **Emitters** | any infrared emitter Home Assistant has, e.g. ESPHome, a Tuya IR blaster with irlingo's firmware, a Broadlink, or a Raspberry Pi with irlingo | Broadlink, Xiaomi IR remote, LOOKin, ESPHome (a user-defined action) and MQTT; each code file is for one of them |
 | **Setting up** | in Home Assistant's interface: *Add a remote*, then the manufacturer, the remote and the emitter | in `configuration.yaml`, with the code file's number and the emitter |
 | **Air conditioners** | a thermostat (climate entity): modes, temperature, fan speed and swing | a thermostat (climate entity): modes, temperature, fan speed and swing |
@@ -42,14 +42,14 @@ remote control.
 
 ## SmartIR's code files in irlingo
 
-irlingo has the codes of 478 of SmartIR's 512 code files. 254 files are
-converted to remotes of their own (217 of them air conditioners), and 224 send
+irlingo has the codes of 476 of SmartIR's 512 code files. 252 files are
+converted to remotes of their own (216 of them air conditioners), and 224 send
 the same codes as a remote irlingo already had: every Panasonic file is
 `panasonic/hvac_panasonic`, for example. [SmartIR's code files in
 irlingo](smartir-codes.md) lists the irlingo remote of each file by its
 number, the one in your `configuration.yaml`, or why there is none: 13 files
 are of Xiaomi's IR remote, whose format irlingo cannot read, 15 are radio
-remotes and 6 have other faults.
+remotes, and 8 have other faults, e.g. codes longer than irlingo sends.
 
 A converted remote sends every code of its file, as SmartIR recorded it.
 Where irlingo finds the protocol, the remote builds its codes from it, like

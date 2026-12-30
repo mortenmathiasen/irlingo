@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/mortenmathiasen/irlingo/actions/workflows/ci.yml/badge.svg)](https://github.com/mortenmathiasen/irlingo/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/mortenmathiasen/irlingo?label=release&color=41BDF5)](https://github.com/mortenmathiasen/irlingo/releases/latest) [![PyPI](https://img.shields.io/pypi/v/irlingo?label=pypi&color=41BDF5)](https://pypi.org/project/irlingo/) [![Downloads](https://img.shields.io/github/downloads/mortenmathiasen/irlingo/total?label=downloads&color=41BDF5)](https://github.com/mortenmathiasen/irlingo/releases)
 
-irlingo sends infrared signals the way remote controls do: to TVs, receivers, air conditioners, heat pumps, candles and anything else with an IR receiver. It comes with more than 3400 remotes, 303 of them for air conditioners and heat pumps, and builds the code for any key or setting, e.g. *heat, 21 °C, fan auto*, including the long codes of air conditioners. The same remotes and the same encoder run in four places, and send the same code in each:
+irlingo sends infrared signals the way remote controls do: to TVs, receivers, air conditioners, heat pumps, candles and anything else with an IR receiver. It comes with more than 3400 remotes, 302 of them for air conditioners and heat pumps, and builds the code for any key or setting, e.g. *heat, 21 °C, fan auto*, including the long codes of air conditioners. The same remotes and the same encoder run in four places, and send the same code in each:
 
 - **[Home Assistant](#home-assistant-install-from-the-marketplace)**: an integration from the Marketplace. Air conditioners become thermostats, other remotes get a button per key, sent through any infrared emitter Home Assistant has.
 - **[ESPHome](#esphome-remotes-on-the-microcontroller-itself)**: a component that puts the remotes on the microcontroller itself, which then works on its own, with Home Assistant or with openHAB.
@@ -15,7 +15,7 @@ irlingo sends infrared signals the way remote controls do: to TVs, receivers, ai
 
 ## What's new in 4.2
 
-- **SmartIR's remotes in irlingo**: 254 remotes converted from [SmartIR](https://github.com/smartHomeHub/SmartIR)'s code files, 217 of them air conditioners, and 224 more of its files whose codes irlingo's remotes already send, e.g. every Panasonic file is `panasonic/hvac_panasonic`. Find yours in [SmartIR's code files in irlingo](doc/smartir-codes.md); `tools/smartir2irlingo.py` converts them, see [Converting SmartIR's code files](doc/remotes.md#converting-smartirs-code-files).
+- **SmartIR's remotes in irlingo**: 252 remotes converted from [SmartIR](https://github.com/smartHomeHub/SmartIR)'s code files, 216 of them air conditioners, and 224 more of its files whose codes irlingo's remotes already send, e.g. every Panasonic file is `panasonic/hvac_panasonic`. Find yours in [SmartIR's code files in irlingo](doc/smartir-codes.md); `tools/smartir2irlingo.py` converts them, see [Converting SmartIR's code files](doc/remotes.md#converting-smartirs-code-files).
 - **Swing on the thermostat**: Home Assistant's climate entity has swing modes for remotes with a swing, vertical or updown feature, and horizontal swing modes for horizontal or leftright. `panasonic/hvac_panasonic` gains `vertical` and `horizontal`, the common names; `updown` and `leftright` still work.
 - **Fahrenheit**: a remote with `"temperatureunit": "F"` has a thermostat in °F, in Home Assistant and ESPHome.
 - **Both auto and heat/cool**: a remote with the modes AUTO and HEAT_COOL gets Home Assistant's auto and heat_cool.

@@ -1,5 +1,6 @@
 {
     "description": "Whynter ARC-110WD. Converted from SmartIR's climate/1000.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "climate/1000.json"},
     "types": ["climate"],
     "frequency": 38000,
     "dutycycle": 0.5,

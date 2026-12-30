@@ -298,6 +298,12 @@ def remote_page(manufacturer: str, name: str, data: dict, photo: str | None, ver
     origin = data.get("source", {}).get("lirc-remotes")
     if origin:
         parts.append(f", converted from <code>{e(origin)}</code> in the LIRC remote database")
+    smartir = data.get("source", {}).get("smartir")
+    if smartir:
+        parts.append(
+            f", converted from <code>{e(smartir)}</code> of "
+            '<a href="https://github.com/smartHomeHub/SmartIR">SmartIR</a> (MIT license)'
+        )
     parts.append(
         f'. Wrong or missing keys? <a href="{REPO}/issues/new">Open an issue</a> or '
         f'<a href="../../record.html">record your remote</a>.</p>'

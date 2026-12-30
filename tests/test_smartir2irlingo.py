@@ -109,6 +109,7 @@ class TestClimate(Files):
         remote = report["remote"]
         self.assertEqual(["climate"], remote["types"])
         self.assertIn("SmartIR's climate/1000.json", remote["description"])
+        self.assertEqual({"smartir": "climate/1000.json"}, remote["source"])
         self.assertEqual(38000, remote["frequency"])
         features = remote["features"]
         self.assertEqual({"ON", "OFF"}, set(features["power"]))
@@ -192,8 +193,6 @@ class TestClimate(Files):
 
     def test_not_convertible(self):
         """Each kind of file irlingo cannot have, with the reason."""
-        on_code = climate()
-        on_code["commands"]["on"] = on_code["commands"]["off"]
         xiaomi = climate(supportedController="Xiaomi", commandsEncoding="Raw")
         radio = climate(lambda t: base64.b64encode(b"\xb2" + broadlink(t)[1:]).decode())
         same = climate()
@@ -205,7 +204,6 @@ class TestClimate(Files):
         broken = climate()
         broken["commands"]["heat"]["low"]["20"] = "%%%"
         cases = [
-            (on_code, "on code"),
             (xiaomi, "Xiaomi (Raw) cannot be decoded"),
             (radio, "not an infrared code (Broadlink type 0xb2"),
             (same, "modes of the same name"),
@@ -238,9 +236,63 @@ class TestClimate(Files):
         wanted = {"power": "ON", "mode": "HEAT", "fan": "LOW", "temperature": "70"}
         self.sends(remote, wanted, whynter({**wanted, "temperature": "21"}))
 
-    def test_whole_codes_rejected(self):
-        """Codes that share no protocol would be kept whole, one per
-        combination: not an irlingo remote built from features."""
+    def test_on_code_already_in_the_settings(self):
+        """An on code whose power bits the settings' codes have already (as most
+        of SmartIR's) adds nothing: no override, and every code as recorded."""
+        data = climate()
+        on = {"power": "ON", "mode": "HEAT", "fan": "LOW", "temperature": "21"}
+        data["commands"]["on"] = b64(whynter(on))
+        report = self.converted(data)
+        remote = report["remote"]
+        self.assertEqual((0, 13), (report["on_bits"], report["codes"]))
+        self.assertNotIn("overrides", remote)
+        self.assertNotIn("TURN_ON", remote["features"]["power"])
+        self.assertNotIn("on code", remote["description"])
+        self.sends(remote, on, whynter(on))
+
+    def test_on_code_becomes_an_override(self):
+        """Settings' codes without a power bit the on code has, which SmartIR
+        sends first: an override of power ON adds it, so each code switches the
+        unit on, here Whynter's own codes."""
+        states = [
+            {"power": "ON", "mode": m, "fan": f, "temperature": t}
+            for m in ("HEAT", "COOL")
+            for f in ("LOW", "HIGH")
+            for t in ("20", "21", "22")
+        ]
+        codes = [whynter(st) for st in states]
+        # A long space the same in every code: the settings' codes have it short
+        bit = next(
+            i for i in range(3, len(codes[0]), 2) if codes[0][i] < -1000 and all(c[i] == codes[0][i] for c in codes)
+        )
+
+        def without_bit(timings):
+            return [*timings[:bit], -560, *timings[bit + 1 :]]
+
+        data = climate()
+        for st, code in zip(states, codes, strict=True):
+            data["commands"][st["mode"].lower()][st["fan"].lower()][st["temperature"]] = b64(without_bit(code))
+        data["commands"]["on"] = b64(codes[2])
+        report = self.converted(data)
+        remote = report["remote"]
+        self.assertEqual(1, report["on_bits"])
+        self.assertIn({"when": {"power": "ON"}}, [{"when": o["when"]} for o in remote["overrides"]])
+        self.assertIn("untested on the unit", remote["description"])
+        for st, code in zip(states, codes, strict=True):
+            self.sends(remote, st, code)
+
+    def test_on_code_of_its_own(self):
+        """An on code of another frame is left out, as the description says."""
+        data = climate()
+        data["commands"]["on"] = b64([9000, -4500, *[560, -560] * 40, 560])
+        report = self.converted(data)
+        self.assertIsNone(report["on_bits"])
+        self.assertIn("this remote has no such code", report["remote"]["description"])
+        self.assertNotIn("TURN_ON", report["remote"]["features"]["power"])
+
+    def test_whole_codes(self):
+        """Codes that share no protocol are kept whole, one per combination,
+        as overrides: the report counts them, and every code is sent."""
         rng = random.Random(3)
         data = climate()
         for mode in ("heat", "cool"):
@@ -248,8 +300,12 @@ class TestClimate(Files):
                 for t in ("20", "21", "22"):
                     length = rng.choice((20, 30, 40))
                     data["commands"][mode][fan][t] = b64(nec(rng.randrange(256))[: length * 2 + 1])
-        report = s.convert(self.file(data))
-        self.assertEqual("not converted", report["result"])
+        report = self.converted(data)
+        self.assertGreater(report["whole"], 2)
+        for mode in ("heat", "cool"):
+            code = s.decode(data["commands"][mode]["low"]["21"], "Broadlink", "Base64")[0]
+            wanted = {"power": "ON", "mode": mode.upper(), "fan": "LOW", "temperature": "21"}
+            self.sends(report["remote"], wanted, code)
 
     def test_sloppy_base64(self):
         """Characters after the padding, too much padding or none: the
@@ -353,6 +409,11 @@ class TestNaming(unittest.TestCase):
     def test_names(self):
         self.assertEqual("mitsubishi_electric", s.slug("Mitsubishi Electric"))
         self.assertEqual("unknown", s.slug("—"))
+        self.assertEqual("daikin", s.folder_of("Dalkin"))
+        self.assertEqual("mitsubishi", s.folder_of("Mitsubishi Electric"))
+        self.assertEqual("senville", s.folder_of("Senville (F-native, RG66A2/BGEFU1)"))
+        self.assertEqual("korel", s.folder_of("KOREL"))
+        self.assertEqual("unknown", s.folder_of(None))
         self.assertEqual("HDMI_1", s.key_name("HDMI 1"))
         self.assertEqual("VOL_PLUS", s.key_name("Vol+"))
         self.assertEqual("KEY", s.key_name("!"))

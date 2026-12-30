@@ -10,19 +10,26 @@ raw timings) and derives an irlingo remote from them with ir2irlingo, as
 recording a remote in Home Assistant does:
 
 - an air conditioner becomes a remote with the features power (when the file
-  has an off code), mode, temperature, fan and swing, each code built from the
-  protocol ir2irlingo finds, so the climate entity sends any setting;
+  has an off code), mode, temperature, fan and swing, its codes built from
+  the protocol ir2irlingo finds, so the climate entity sends any setting;
+  codes no template explains are kept whole as overrides (the report counts
+  them), and a few odd ones (at most 5 %), recordings with bits wrong or cut
+  short, are left out as glitches, their settings built from the protocol;
 - other devices become a remote with a key per command, e.g. KEY_VOLUMEUP, a
   TV's sources (HDMI1) and a fan's speeds (LOW, FORWARD_HIGH).
 
 A remote is written only when it sends every code of the file as SmartIR
 recorded it (within ir2irlingo's tolerance); otherwise the file is reported
 with the reason. Files of Xiaomi's controller (a compressed format of its
-own) and of MQTT, and air conditioners whose files have an on code, sent
-before a setting when they are off, are reported as not convertible. An air
-conditioner in Fahrenheit gets "temperatureunit": "F".
+own), of MQTT and of radio remotes are reported as not convertible. An air
+conditioner's on code, sent before a setting when it is off, becomes an
+override of power ON with its power bits when the settings' codes lack them,
+and is left out when it is a frame of its own; the description says so. An
+air conditioner in Fahrenheit gets "temperatureunit": "F". With --known, a
+remote sending the codes of one of irlingo's, or of another converted one, is
+left out as a duplicate.
 
-Usage: smartir2irlingo.py [-o DIR] [--report FILE] PATH...
+Usage: smartir2irlingo.py [-o DIR] [--report FILE] [-j JOBS] [--known DIR] PATH...
   PATH  SmartIR code files (codes/<platform>/<number>.json) or directories
         of them; the platform is the file's directory name
   -o    where to write the remotes, as <manufacturer>/<model>.json (default .)
@@ -56,9 +63,13 @@ BROADLINK_UNIT = 269 / 8.192
 # The pause SmartIR's list of packets gets between them, µs
 PACKET_GAP = 100000
 FREQUENCY = 38000
-# An air conditioner's codes kept whole, one per combination of settings,
-# that a remote may have: e.g. a special mode whose code is a frame of its own
-MAX_WHOLE = 2
+# A run of more files reports its progress every this many
+PROGRESS = 25
+# ir2irlingo's tolerance for durations of the same symbol
+TOLERANCE = 0.2
+# The power value of a file's on code while deriving, which then becomes an
+# override of power ON (power_on_override)
+POWER_ON = "TURN_ON"
 # Codes the remote's features cannot build, at most this share of them, are
 # recordings with bits wrong or cut short: left out, as glitches, their
 # settings built from the features as the protocol has them
@@ -265,7 +276,13 @@ def describe(data: dict[str, Any], source: str) -> str:
     models = ", ".join(str(model).strip() for model in data.get("supportedModels", []) if str(model).strip())
     manufacturer = str(data.get("manufacturer", "")).strip() or "Unknown"
     what = f"{manufacturer} {models}".strip()
-    return f"{what}. Converted from SmartIR's {source} (MIT license, github.com/smartHomeHub/SmartIR)"
+    text = f"{what}. Converted from SmartIR's {source} (MIT license, github.com/smartHomeHub/SmartIR)"
+    return text
+
+
+def _has_on_code(data: dict[str, Any]) -> bool:
+    commands = data.get("commands")
+    return isinstance(commands, dict) and commands.get("on") not in (None, "", [], [""])
 
 
 # --------------------------------------------------------------- climate
@@ -287,8 +304,7 @@ def climate_captures(data: dict[str, Any]) -> list[dict[str, Any]]:
         raise ConvertError(f"modes of the same name: {', '.join(modes)}")
     keys = ["mode", "temperature", "fan"] + (["swing"] if swings else [])
     power = "off" in commands and commands["off"] not in (None, "", [])
-    if commands.get("on") not in (None, "", [], [""]):
-        raise ConvertError("an on code sent before every setting, which irlingo's climate entity does not send")
+    on = _has_on_code(data)
     captures = []
     seen = set()
     for mode in modes:
@@ -316,6 +332,10 @@ def climate_captures(data: dict[str, Any]) -> list[dict[str, Any]]:
         raise ConvertError("no codes of settings")
     if power:
         captures.append({"features": {"power": "OFF"}, "code": commands["off"], "where": "off"})
+    if power and on:
+        # Usually the off code with its power bits set: power_on_override()
+        # makes them an override of power ON
+        captures.append({"features": {"power": POWER_ON}, "code": commands["on"], "where": "on"})
     return captures
 
 
@@ -334,8 +354,8 @@ def order_climate(captures: list[dict[str, Any]]) -> tuple[list[dict[str, Any]],
     capture for every value differing from it in that setting only), then
     the states differing from it in one setting, then the others; off, with
     the base state's other settings, last."""
-    off = [c for c in captures if c["features"].get("power") == "OFF"]
-    states = [c for c in captures if c["features"].get("power") != "OFF"]
+    off = [c for c in captures if c["features"].get("power") in ("OFF", POWER_ON)]
+    states = [c for c in captures if c["features"].get("power") not in ("OFF", POWER_ON)]
     counts: dict[int, int] = {}
     for c in states:
         counts[len(c["durations"])] = counts.get(len(c["durations"]), 0) + 1
@@ -379,29 +399,135 @@ def order_climate(captures: list[dict[str, Any]]) -> tuple[list[dict[str, Any]],
         base = next((st for st in candidates if complete(st)), candidates[0])
         return sorted(group, key=lambda c: (sum(a != b for a, b in zip(state(c), base, strict=True)), c["where"]))
 
-    lengths: dict[int, list[dict[str, Any]]] = {}
-    for c in clean:
-        lengths.setdefault(len(c["durations"]), []).append(c)
-    groups = sorted(lengths.values(), key=len, reverse=True)
+    # ir2irlingo derives each structure of code (its symbols, not only its
+    # length) from its first code: the base must be one of the main structure
+    by_structure: dict[str, list[dict[str, Any]]] = {}
+    for c, key in zip(clean, structures(clean), strict=True):
+        by_structure.setdefault(key, []).append(c)
+    groups = sorted(by_structure.values(), key=len, reverse=True)
     ordered = [c for group in groups for c in ordered_group(group)]
     base = state(ordered[0])
     for c in off:
-        c["features"] = {"power": "OFF", **dict(zip(settings, base, strict=True))}
+        if c["features"]["power"] == POWER_ON and (closest := _closest(c, ordered)) is not None:
+            # The on code differs from the setting closest to it in its power bits
+            c["closest"] = dict(closest["features"])
+        c["features"] = {"power": c["features"]["power"], **dict(zip(settings, base, strict=True))}
     return ordered + off, len(glitch)
+
+
+def structures(captures: list[dict[str, Any]]) -> list[str]:
+    """The structure of each capture's code as ir2irlingo sees it: its
+    symbols, header and separators, which bits aside."""
+    try:
+        _, codes = ir2irlingo.derive_symbols(captures, TOLERANCE)
+    except ir2irlingo.Ir2IrlingoError as err:
+        raise ConvertError(str(err).split("\n")[0]) from None
+    return [ir2irlingo._structure(ir2irlingo.add_separators(code)) for code in codes]  # noqa: SLF001
+
+
+def _closest(capture: dict[str, Any], others: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """The other capture of the same length whose durations differ least from
+    this one's (by more than a third), or None."""
+
+    same = [o for o in others if len(o["durations"]) == len(capture["durations"])]
+    return min(same, key=lambda other: _differences(capture, other)) if same else None
+
+
+def _differences(capture: dict[str, Any], other: dict[str, Any]) -> int:
+    """How many durations of two codes of the same length differ by more than a third."""
+    pairs = zip(capture["durations"], other["durations"], strict=True)
+    return sum(abs(a - b) > max(a, b) / 3 for a, b in pairs)
 
 
 def whole_captures(remote: dict[str, Any], captures: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The codes the remote keeps whole rather than building them from its
-    features: the codes of variants (templates of their own) that build only
-    one or two of the codes, as ir2irlingo writes codes it cannot explain."""
+    features, as ir2irlingo writes codes it cannot explain: those of variants
+    (templates of their own) that build only one or two of the codes, and
+    those an override names a value of every setting for."""
     encoder = irlingo_net.integration_module("encoder")
     loaded = encoder.Remote(remote, "converted")
+    settings = set(remote.get("features", {})) - {"power"}
     by_variant: dict[int, list[dict[str, Any]]] = {}
+    whole = []
     for capture in captures:
-        definition = loaded._select_definition(dict(capture["features"]))  # noqa: SLF001
+        requested = dict(capture["features"])
+        definition = loaded._select_definition(requested)  # noqa: SLF001
         if definition is not remote:
             by_variant.setdefault(id(definition), []).append(capture)
-    return [c for group in by_variant.values() if len(group) <= 2 for c in group]
+        named = {n for n in settings if n in requested}
+        if named and any(
+            named <= set(o.get("when", {})) and all(requested.get(n) == v for n, v in o["when"].items())
+            for o in definition.get("overrides", [])
+        ):
+            whole.append(capture)
+    whole_ids = {id(c) for c in whole}
+    whole += [c for g in by_variant.values() if len(g) <= 2 for c in g if id(c) not in whole_ids]
+    return whole
+
+
+def power_on_override(remote: dict[str, Any], on: dict[str, Any], captures: list[dict[str, Any]]) -> int | None:
+    """Make the file's on code, power TURN_ON while deriving, an override of
+    power ON: the symbols where its code differs from the code of the setting
+    closest to it (order_climate found it), so every
+    code with power ON switches the unit on, in one code; the remote's
+    checksums are computed after it. Usually the codes of the settings have
+    those bits already, and the on code adds nothing: then there is no
+    override. Returns how many symbols the override sets (0 for none), or None
+    when the on code is a frame of its own (a variant), which is left out; the
+    description says so."""
+    encoder = irlingo_net.integration_module("encoder")
+    loaded = encoder.Remote(remote, "converted")
+    turn_on, setting = dict(on["features"]), on.get("closest")
+    count = None
+    if (
+        setting is not None
+        and loaded._select_definition(turn_on) is remote  # noqa: SLF001
+        and loaded._select_definition(setting) is remote  # noqa: SLF001
+    ):
+        # Both codes as recorded (derive() checked them): they differ in the power bits
+        on_code, _ = loaded._featured_code(turn_on, False)  # noqa: SLF001
+        setting_code, _ = loaded._featured_code(setting, False)  # noqa: SLF001
+        code = "".join(a if a != b else " " for a, b in zip(on_code, setting_code, strict=True)).rstrip()
+        count = sum(ch not in " -" for ch in code)
+        override = {"when": {"power": "ON"}, "code": code}
+        with_override = encoder.Remote({**remote, "overrides": [*remote.get("overrides", []), override]}, "on")
+        if count and any(
+            with_override.encode(dict(c["features"])) != loaded.encode(dict(c["features"]))
+            for c in captures
+            if c["features"].get("power") == "ON"
+        ):
+            remote.setdefault("overrides", []).append(override)
+        else:
+            count = 0
+    remote["features"]["power"].pop(POWER_ON, None)
+    remote["overrides"] = [o for o in remote.get("overrides", []) if o.get("when", {}).get("power") != POWER_ON]
+    remote["variants"] = [v for v in remote.get("variants", []) if v.get("when", {}).get("power") != POWER_ON]
+    for key in ("overrides", "variants"):
+        if not remote[key]:
+            del remote[key]
+    # The recorded codes the override changes are no longer the remote's
+    changed = encoder.Remote(remote, "converted")
+    remote["tests"] = [
+        t
+        for t in remote.get("tests", [])
+        if t.get("features", {}).get("power") != POWER_ON and changed.encode(t["features"]) == t["outcome"]
+    ]
+    if not remote["tests"]:
+        del remote["tests"]
+    if count == 0:
+        note = ""  # the settings' codes switch it on as the on code does
+    elif count:
+        note = (
+            ". SmartIR sends an on code before a setting when the unit is off; here every code with power ON"
+            f" has the on code's power bits ({count} symbols, an override), untested on the unit"
+        )
+    else:
+        note = (
+            ". SmartIR sends an on code before a setting when the unit is off; this remote has no such code,"
+            " so if a setting does not switch the unit on, switch it on with its own remote first"
+        )
+    remote["description"] += note
+    return count
 
 
 def builds(remote: dict[str, Any], settings: list[dict[str, str]]) -> None:
@@ -523,15 +649,21 @@ def convert(path: Path) -> dict[str, Any]:
         if frequencies:
             frequency = round(sum(frequencies) / len(frequencies))
         else:
-            frequency = carrier_of(slug(report["manufacturer"]), platform == "climate")
+            frequency = carrier_of(folder_of(report["manufacturer"]), platform == "climate")
         glitches = 0
         if platform == "climate":
+            on = next((c for c in captures if c["features"].get("power") == POWER_ON), None)
+            settings = [c for c in captures if c["features"].get("power") not in ("OFF", POWER_ON)]
+            if on is not None and (closest := _closest(on, settings)) is not None and not _differences(on, closest):
+                # The code of a setting: it switches the unit on as it is
+                captures = [c for c in captures if c is not on]
+                report["on_bits"] = 0
             captures, glitches = order_climate(captures)
         for capture in captures:
             capture["frequency"] = frequency
         remote = derive(platform, captures, describe(data, source), device_types(platform, data), frequency)
         whole = whole_captures(remote, captures) if platform == "climate" else []
-        odd = [c for c in whole if c["features"].get("power") != "OFF"]
+        odd = [c for c in whole if c["features"].get("power") not in ("OFF", POWER_ON)]
         if odd and len(odd) <= ODD_SHARE * len(captures):
             left_out = {id(c) for c in odd}
             captures = [c for c in captures if id(c) not in left_out]
@@ -539,11 +671,20 @@ def convert(path: Path) -> dict[str, Any]:
             builds(remote, [c["features"] for c in odd])
             glitches += len(odd)
             whole = whole_captures(remote, captures)
-        if len(whole) > MAX_WHOLE:
-            raise ConvertError(f"{len(whole)} codes kept whole, not built from the remote's features")
+        # Codes no template explains are kept whole, as overrides or variants:
+        # the report counts them
+        if any(c["features"].get("power") == POWER_ON for c in captures):
+            on = next(c for c in captures if c["features"].get("power") == POWER_ON)
+            on_bits = power_on_override(remote, on, captures)
+            report["on_bits"] = on_bits
+            captures = [c for c in captures if c["features"].get("power") != POWER_ON]
+        # The file it came from, as converted LIRC remotes have theirs
+        remote = {"description": remote.pop("description"), "source": {"smartir": source}, **remote}
         report.update(result="converted", remote=remote, codes=len(captures), glitches=glitches, whole=len(whole))
     except ConvertError as err:
         report.update(result="not converted", reason=str(err))
+    except Exception as err:  # noqa: BLE001 - one file's fault must not end a run of hundreds
+        report.update(result="not converted", reason=f"failed: {type(err).__name__}: {err}")
     return report
 
 
@@ -579,7 +720,7 @@ def derive(
         # One recording in a hundred unlike the protocol of all the others: a
         # glitch too; derived again without it
         kept = [c for c in captures if c not in missed]
-        if not any(c["features"].get("power") == "OFF" for c in missed):
+        if not any(c["features"].get("power") in ("OFF", POWER_ON) for c in missed):
             return derive(platform, kept, description, types, frequency)
     if missed:
         raise ConvertError(
@@ -711,7 +852,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     paths = files(args.paths)
     with ProcessPoolExecutor(args.jobs) if args.jobs > 1 else _Serial() as pool:
-        reports = list(pool.map(convert, paths))
+        reports = []
+        for report in pool.map(convert, paths):
+            reports.append(report)
+            if len(paths) > PROGRESS and len(reports) % PROGRESS == 0:
+                print(f"{len(reports)} of {len(paths)} files", file=sys.stderr, flush=True)
     if args.known is not None:
         remove_duplicates(reports, args.known)
     converted = 0
@@ -719,7 +864,7 @@ def main(argv: list[str] | None = None) -> int:
     for report in reports:
         remote = report.pop("remote", None)
         if remote is not None:
-            target = args.output / slug(report["manufacturer"]) / f"{name_of(report)}.json"
+            target = args.output / folder_of(report["manufacturer"]) / f"{name_of(report)}.json"
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(ir2irlingo.to_json(remote) + "\n")
             report["remote"] = str(target.relative_to(args.output))
@@ -733,6 +878,26 @@ def main(argv: list[str] | None = None) -> int:
         args.report.write_text("\n".join(lines) + "\n")
     print(f"{converted} of {len(reports)} files converted", file=sys.stderr)
     return 0 if converted or not reports else 1
+
+
+# SmartIR's manufacturer names (as slugs) that are irlingo's folders of other
+# names, or misspelt
+FOLDERS = {
+    "dalkin": "daikin",
+    "general_electric": "ge",
+    "ggeneral_electric": "ge",
+    "mitsubishi_electric": "mitsubishi",
+    "mitsubishi_electric_starmex": "mitsubishi",
+    "mitsubishi_heavy_industries": "mitsubishi_heavy",
+    "olimpia_splendid": "olimpia",
+}
+
+
+def folder_of(manufacturer: Any) -> str:
+    """The folder of a manufacturer's remotes: its name without what is in
+    parentheses (e.g. a model), as irlingo names it."""
+    name = slug(re.sub(r"\(.*?\)", "", str(manufacturer or "")))
+    return FOLDERS.get(name, name)
 
 
 def name_of(report: dict[str, Any]) -> str:

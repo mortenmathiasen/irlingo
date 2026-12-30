@@ -3,7 +3,9 @@
 
 usage: test_python_encoder.py [--reference ENCODE_REFERENCE] [REMOTE.json...]
 
-Checks every remote in conf/remotes (or the ones given):
+Checks every remote in conf/remotes (or the ones given), but those converted
+from SmartIR that keep more than 50 of their codes whole ("source": {"whole"}),
+whose many codes take long and test nothing more:
 - each test vector ("tests") gives its outcome, unless listed in
   tests/known_failures.txt
 - with --reference (tests/encode_reference.c), the code and the pulses of the
@@ -24,6 +26,12 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "custom_components" / "irlingo"))
 
 from encoder import EncodeError, Remote  # noqa: E402
+
+
+def kept_whole(data):
+    """Whether a remote converted from SmartIR keeps more than 50 codes whole."""
+    source = data.get("source")
+    return isinstance(source, dict) and source.get("whole", 0) > 50
 
 
 def known_failures():
@@ -108,6 +116,8 @@ def main():
     problems = []
     for path in paths:
         data = json.loads(path.read_text(encoding="utf-8"))
+        if not args.remotes and kept_whole(data):
+            continue
         remote = Remote(data, str(path))
         count, failures = check_vectors(path, remote, data, known)
         vectors += count

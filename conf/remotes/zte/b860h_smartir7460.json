@@ -1,0 +1,147 @@
+{
+    "description": "ZTE B860H. Converted from SmartIR's media_player/7460.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "media_player/7460.json"},
+    "types": ["tv"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 545, "space": 588},
+        "1": {"mark": 545, "space": 1715},
+        "H": {"mark": 8991, "space": 4514}
+    },
+    "checksums": [
+        {"type": "xor", "from": 0, "to": 2, "at": 3}
+    ],
+    "template": "H-01001101-10110010-00111011-11000100-0",
+    "features": {
+        "key": {"OFF": "                    00111 1            ", "ON": "                    00111 1            ", "KEY_MUTE": "                    00111 0            ", "KEY_VOLUMEUP": "                    00000 0            ", "KEY_VOLUMEDOWN": "                    10000 0            ", "UP_ARROW": "                    01010 1            ", "DOWN_ARROW": "                    01001 1            ", "LEFT_ARROW": "                    10011 0            ", "RIGHT_ARROW": "                    10000 1            ", "OK": "                    01110 1            ", "HOME": "                    01000 0            ", "BACK": "                    10100 1            ", "PLAY": "                    10101 0            ", "PAUSE": "                    10101 0            ", "KEY": "                    00010 0            ", "CHANNEL_0": "                    11100 0            ", "CHANNEL_1": "                    01001 0            ", "CHANNEL_2": "                    11001 0            ", "CHANNEL_3": "                    00110 1            ", "CHANNEL_4": "                    01110 0            ", "CHANNEL_5": "                    11110 0            ", "CHANNEL_6": "                    00010 1            ", "CHANNEL_7": "                    01010 0            ", "CHANNEL_8": "                    11010 0            ", "CHANNEL_9": "                    00100 1            "}
+    },
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "OFF"},
+            "outcome": "H-01001101-10110010-00111011-11000100-0"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "ON"},
+            "outcome": "H-01001101-10110010-00111011-11000100-0"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"key": "KEY_MUTE"},
+            "outcome": "H-01001101-10110010-00111001-11000110-0"
+        },
+        {
+            "description": "Capture 4",
+            "features": {"key": "KEY_VOLUMEUP"},
+            "outcome": "H-01001101-10110010-00000001-11111110-0"
+        },
+        {
+            "description": "Capture 5",
+            "features": {"key": "KEY_VOLUMEDOWN"},
+            "outcome": "H-01001101-10110010-10000001-01111110-0"
+        },
+        {
+            "description": "Capture 6",
+            "features": {"key": "UP_ARROW"},
+            "outcome": "H-01001101-10110010-01010011-10101100-0"
+        },
+        {
+            "description": "Capture 7",
+            "features": {"key": "DOWN_ARROW"},
+            "outcome": "H-01001101-10110010-01001011-10110100-0"
+        },
+        {
+            "description": "Capture 8",
+            "features": {"key": "LEFT_ARROW"},
+            "outcome": "H-01001101-10110010-10011001-01100110-0"
+        },
+        {
+            "description": "Capture 9",
+            "features": {"key": "RIGHT_ARROW"},
+            "outcome": "H-01001101-10110010-10000011-01111100-0"
+        },
+        {
+            "description": "Capture 10",
+            "features": {"key": "OK"},
+            "outcome": "H-01001101-10110010-01110011-10001100-0"
+        },
+        {
+            "description": "Capture 11",
+            "features": {"key": "HOME"},
+            "outcome": "H-01001101-10110010-01000001-10111110-0"
+        },
+        {
+            "description": "Capture 12",
+            "features": {"key": "BACK"},
+            "outcome": "H-01001101-10110010-10100011-01011100-0"
+        },
+        {
+            "description": "Capture 13",
+            "features": {"key": "PLAY"},
+            "outcome": "H-01001101-10110010-10101001-01010110-0"
+        },
+        {
+            "description": "Capture 14",
+            "features": {"key": "PAUSE"},
+            "outcome": "H-01001101-10110010-10101001-01010110-0"
+        },
+        {
+            "description": "Capture 15",
+            "features": {"key": "KEY"},
+            "outcome": "H-01001101-10110010-00010001-11101110-0"
+        },
+        {
+            "description": "Capture 16",
+            "features": {"key": "CHANNEL_0"},
+            "outcome": "H-01001101-10110010-11100001-00011110-0"
+        },
+        {
+            "description": "Capture 17",
+            "features": {"key": "CHANNEL_1"},
+            "outcome": "H-01001101-10110010-01001001-10110110-0"
+        },
+        {
+            "description": "Capture 18",
+            "features": {"key": "CHANNEL_2"},
+            "outcome": "H-01001101-10110010-11001001-00110110-0"
+        },
+        {
+            "description": "Capture 19",
+            "features": {"key": "CHANNEL_3"},
+            "outcome": "H-01001101-10110010-00110011-11001100-0"
+        },
+        {
+            "description": "Capture 20",
+            "features": {"key": "CHANNEL_4"},
+            "outcome": "H-01001101-10110010-01110001-10001110-0"
+        },
+        {
+            "description": "Capture 21",
+            "features": {"key": "CHANNEL_5"},
+            "outcome": "H-01001101-10110010-11110001-00001110-0"
+        },
+        {
+            "description": "Capture 22",
+            "features": {"key": "CHANNEL_6"},
+            "outcome": "H-01001101-10110010-00010011-11101100-0"
+        },
+        {
+            "description": "Capture 23",
+            "features": {"key": "CHANNEL_7"},
+            "outcome": "H-01001101-10110010-01010001-10101110-0"
+        },
+        {
+            "description": "Capture 24",
+            "features": {"key": "CHANNEL_8"},
+            "outcome": "H-01001101-10110010-11010001-00101110-0"
+        },
+        {
+            "description": "Capture 25",
+            "features": {"key": "CHANNEL_9"},
+            "outcome": "H-01001101-10110010-00100011-11011100-0"
+        }
+    ]
+}

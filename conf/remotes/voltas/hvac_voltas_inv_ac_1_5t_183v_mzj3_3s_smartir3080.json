@@ -1,0 +1,456 @@
+{
+    "description": "Voltas VOLTAS INV/AC 1.5T 183V MZJ3 3S. Converted from SmartIR's climate/3080.json (MIT license, github.com/smartHomeHub/SmartIR). SmartIR sends an on code before a setting when the unit is off; here every code with power ON has the on code's power bits (3 symbols, an override), untested on the unit",
+    "source": {"smartir": "climate/3080.json", "whole": 87},
+    "types": ["climate"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 1116, "space": 591},
+        "1": {"mark": 1116, "space": 2693},
+        "H": {"mark": 1116, "space": 328},
+        "W": {"mark": 1116, "space": 1379},
+        "A": {"mark": 1116, "space": 197},
+        "B": {"mark": 164, "space": 591},
+        "C": {"mark": 1116, "space": 1675},
+        "D": {"mark": 1116, "space": 164},
+        "E": {"mark": 85343, "space": 591},
+        "F": {"mark": 1116, "space": 37861},
+        "G": {"mark": 1116, "space": 104159},
+        "I": {"mark": 1116, "space": 50700},
+        "J": {"mark": 164, "space": 68268},
+        "K": {"mark": 131, "space": 104159},
+        "L": {"mark": 1116, "space": 10902},
+        "M": {"mark": 1116, "space": 26270},
+        "N": {"mark": 131, "space": 15893},
+        "O": {"mark": 1116, "space": 15893},
+        "P": {"mark": 131, "space": 26270}
+    },
+    "checksums": [
+        {"type": "sum", "from": 0, "to": 3, "at": 9, "init": 195, "negate": true, "bitorder": "msb"}
+    ],
+    "template": "00110011-01001000-10001000-00010110-00111011-00111011-00111011-00010001-00000000-00100100-0",
+    "features": {
+        "temperature": {"22": "                               0110                                                        ", "16": "                               0000                                                        ", "17": "                               0001                                                        ", "18": "                               0010                                                        ", "19": "                               0011                                                        ", "20": "                               0100                                                        ", "21": "                               0101                                                        ", "23": "                               0111                                                        ", "24": "                               1000                                                        ", "25": "                               1001                                                        ", "26": "                               1010                                                        ", "27": "                               1011                                                        ", "28": "                               1100                                                        ", "29": "                               1101                                                        ", "30": "                               1110                                                        "},
+        "fan": {"MEDIUM": "         010                                                                               ", "AUTO": "         111                                                                               ", "HIGH": "         001                                                                               ", "LOW": "         100                                                                               "},
+        "swing": {"HORIZONTAL_SWING": "                       000                                                                 ", "SWING": "                       111                                                                 ", "SWING_OFF": "                       000                                                                 ", "VERTICAL_SWING": "                       111                                                                 "},
+        "power": {"ON": "                  1   1     0                                                              ", "OFF": "                  0   1     0  1                                                           "},
+        "mode": {"COOL": "00  0 1      10 0                                                                          ", "DRY": "00  0 1  100 01 0      000     1000                                                        ", "FAN": "11  1 0      00 1              1100                                                        "}
+    },
+    "overrides": [
+        {
+            "when": {"mode": "FAN", "fan": "AUTO"},
+            "code": "         00"
+        },
+        {
+            "when": {"fan": "AUTO", "swing": "SWING_OFF"},
+            "code": "00  0 1"
+        },
+        {
+            "when": {"fan": "AUTO", "swing": "VERTICAL_SWING"},
+            "code": "00  0 1"
+        },
+        {
+            "when": {"fan": "HIGH", "swing": "SWING_OFF"},
+            "code": "00  0 1"
+        },
+        {
+            "when": {"fan": "HIGH", "swing": "VERTICAL_SWING"},
+            "code": "00  0 1"
+        },
+        {
+            "when": {"fan": "LOW", "swing": "VERTICAL_SWING"},
+            "code": "00  0 1"
+        },
+        {
+            "when": {"temperature": "29", "fan": "MEDIUM", "swing": "VERTICAL_SWING"},
+            "code": "                                  0"
+        },
+        {
+            "when": {"fan": "MEDIUM", "swing": "SWING"},
+            "code": "00  0 1"
+        },
+        {
+            "when": {"mode": "FAN", "fan": "MEDIUM", "swing": "SWING_OFF"},
+            "code": "       0"
+        },
+        {
+            "when": {"mode": "FAN", "fan": "MEDIUM", "swing": "VERTICAL_SWING"},
+            "code": "       0"
+        },
+        {
+            "when": {"temperature": "26", "fan": "AUTO", "swing": "SWING_OFF"},
+            "code": "                                 0"
+        },
+        {
+            "when": {"temperature": "27", "fan": "AUTO", "swing": "SWING_OFF"},
+            "code": "                                 0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "26", "fan": "AUTO", "swing": "HORIZONTAL_SWING"},
+            "code": "00110011-11101000-10001000-00011011-00111011-00111011-00111011-00010001-00000000-01111111-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "29", "fan": "MEDIUM", "swing": "VERTICAL_SWING"},
+            "code": "00110011-01001000-10001111-00011110-00111011-00111011-00111011-00010001-00000000-00010101-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "25", "fan": "AUTO", "swing": "SWING_OFF"},
+            "code": "00110011-11101000-10001000-00011101-00111011-00111011-00111011-00010001-00000000-01111101-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "26", "fan": "AUTO", "swing": "SWING_OFF"},
+            "code": "00110011-11101000-10001000-00011101-00111011-00111011-00111011-00010001-00000000-01111101-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "27", "fan": "AUTO", "swing": "SWING_OFF"},
+            "code": "00110011-11101000-10001000-00011101-00111011-00111011-00111011-00010001-00000000-01111101-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "28", "fan": "AUTO", "swing": "SWING_OFF"},
+            "code": "00110011-11101000-10001000-00011101-00111011-00111011-00111011-00010001-00000000-01111101-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "30", "fan": "LOW", "swing": "SWING"},
+            "code": "11111001-10001000-10001111-00011110-00111011-00111011-00111011-00010001-00000000-00001111-0"
+        },
+        {
+            "when": {"power": "ON"},
+            "code": "                      0     1  1"
+        }
+    ],
+    "variants": [
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "23", "fan": "LOW", "swing": "SWING_OFF"},
+            "template": "01100111-00010001-00010000-00101110-01110110-01110110-01110110-00100010-00000001-11000110"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "29", "fan": "LOW", "swing": "SWING_OFF"},
+            "template": "01100111-00010001-00010000-00111010-01110110-01110110-01110110-00100010-00000001-10111010"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "23", "fan": "LOW", "swing": "SWING_OFF"},
+            "template": "01100111-00000011-00010000-00111000-01110110-01110110-01110110-00100010-00000001-11001010"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "16", "fan": "LOW", "swing": "SWING_OFF"},
+            "template": "01100111-00000011-00010000-00111000-01110110-01110110-01110110-00100010-00000001-11001010"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "17", "fan": "LOW", "swing": "SWING_OFF"},
+            "template": "01100111-00000011-00010000-00111000-01110110-01110110-01110110-00100010-00000001-11001010"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "18", "fan": "LOW", "swing": "SWING_OFF"},
+            "template": "01100111-00000011-00010000-00111000-01110110-01110110-01110110-00100010-00000001-11001010"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "19", "fan": "LOW", "swing": "SWING_OFF"},
+            "template": "01100111-00000011-00010000-00111000-01110110-01110110-01110110-00100010-00000001-11001010"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "20", "fan": "LOW", "swing": "SWING_OFF"},
+            "template": "01100111-00000011-00010000-00111000-01110110-01110110-01110110-00100010-00000001-11001010"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "21", "fan": "LOW", "swing": "SWING_OFF"},
+            "template": "01100111-00000011-00010000-00111000-01110110-01110110-01110110-00100010-00000001-11001010"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "22", "fan": "LOW", "swing": "SWING_OFF"},
+            "template": "01100111-00000011-00010000-00111000-01110110-01110110-01110110-00100010-00000001-11001010"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "23", "fan": "LOW", "swing": "SWING"},
+            "template": "11110011-00000011-00011110-00111000-01110110-01110110-01110110-00100010-00000000-00110000"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "24", "fan": "LOW", "swing": "SWING_OFF"},
+            "template": "01100111-00000011-00010000-00111000-01110110-01110110-01110110-00100010-00000001-11001010"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "25", "fan": "LOW", "swing": "SWING_OFF"},
+            "template": "01100111-00000011-00010000-00111000-01110110-01110110-01110110-00100010-00000001-11001010"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "26", "fan": "LOW", "swing": "SWING_OFF"},
+            "template": "01100111-00000011-00010000-00111000-01110110-01110110-01110110-00100010-00000001-11001010"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "27", "fan": "LOW", "swing": "SWING_OFF"},
+            "template": "01100111-00000011-00010000-00111000-01110110-01110110-01110110-00100010-00000001-11001010"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "28", "fan": "LOW", "swing": "SWING_OFF"},
+            "template": "01100111-00000011-00010000-00111000-01110110-01110110-01110110-00100010-00000001-11001010"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "29", "fan": "LOW", "swing": "SWING_OFF"},
+            "template": "01100111-00000011-00010000-00111000-01110110-01110110-01110110-00100010-00000001-11001010"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "30", "fan": "LOW", "swing": "SWING_OFF"},
+            "template": "01100111-00000011-00010000-00111000-01110110-01110110-01110110-00100010-00000001-11001010"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "16", "fan": "MEDIUM", "swing": "SWING"},
+            "template": "01100110-10010001-00011110-00100000-01110110-01110110-01110110-00100010-00000000-01000110"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "17", "fan": "HIGH", "swing": "HORIZONTAL_SWING"},
+            "template": "01100110-01010001-00010000-00100010-01110110-01110110-01110110-00100010-00000000-10010010"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "19", "fan": "AUTO", "swing": "SWING"},
+            "template": "01100111-11010001-00011110-00100110-01110110-01110110-01110110-00100010-00000001-00000000"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "24", "fan": "AUTO", "swing": "VERTICAL_SWING"},
+            "template": "01100111-11010001-00011110-00110000-01110110-01110110-01110110-00100010-00000000-11110110"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "25", "fan": "MEDIUM", "swing": "VERTICAL_SWING"},
+            "template": "01100110-10010001-00011110-00110010-01110110-01110110-01110110-00100010-00000000-00110100"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "26", "fan": "HIGH", "swing": "SWING"},
+            "template": "01100110-01010001-00011110-00110100-01110110-01110110-01110110-00100010-00000000-01110010"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "27", "fan": "MEDIUM", "swing": "VERTICAL_SWING"},
+            "template": "01100110-10010001-00011110-00110110-01110110-01110110-01110110-00100010-00000000-00110000"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "29", "fan": "HIGH", "swing": "VERTICAL_SWING"},
+            "template": "01100110-01010001-00011110-00111010-01110110-01110110-01110110-00100010-00000000-01101100"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "30", "fan": "HIGH", "swing": "HORIZONTAL_SWING"},
+            "template": "01100110-01010001-00010000-00111100-01110110-01110110-01110110-00100010-00000000-01111000"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "16", "fan": "LOW", "swing": "SWING"},
+            "template": "11110011-00000011-00011110-00111000-01110110-01110110-01110110-00100010-00000000-00110000"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "17", "fan": "LOW", "swing": "SWING"},
+            "template": "11110011-00000011-00011110-00111000-01110110-01110110-01110110-00100010-00000000-00110000"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "18", "fan": "LOW", "swing": "SWING"},
+            "template": "11110011-00000011-00011110-00111000-01110110-01110110-01110110-00100010-00000000-00110000"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "19", "fan": "LOW", "swing": "SWING"},
+            "template": "11110011-00000011-00011110-00111000-01110110-01110110-01110110-00100010-00000000-00110000"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "20", "fan": "LOW", "swing": "SWING"},
+            "template": "11110011-00000011-00011110-00111000-01110110-01110110-01110110-00100010-00000000-00110000"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "21", "fan": "LOW", "swing": "SWING"},
+            "template": "11110011-00000011-00011110-00111000-01110110-01110110-01110110-00100010-00000000-00110000"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "22", "fan": "LOW", "swing": "SWING"},
+            "template": "11110011-00000011-00011110-00111000-01110110-01110110-01110110-00100010-00000000-00110000"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "24", "fan": "LOW", "swing": "SWING"},
+            "template": "11110011-00000011-00011110-00111000-01110110-01110110-01110110-00100010-00000000-00110000"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "25", "fan": "LOW", "swing": "SWING"},
+            "template": "11110011-00000011-00011110-00111000-01110110-01110110-01110110-00100010-00000000-00110000"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "26", "fan": "LOW", "swing": "SWING"},
+            "template": "11110011-00000011-00011110-00111000-01110110-01110110-01110110-00100010-00000000-00110000"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "27", "fan": "LOW", "swing": "SWING"},
+            "template": "11110011-00000011-00011110-00111000-01110110-01110110-01110110-00100010-00000000-00110000"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "28", "fan": "LOW", "swing": "SWING"},
+            "template": "11110011-00000011-00011110-00111000-01110110-01110110-01110110-00100010-00000000-00110000"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "29", "fan": "LOW", "swing": "SWING"},
+            "template": "11110011-00000011-00011110-00111000-01110110-01110110-01110110-00100010-00000000-00110000"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "30", "fan": "LOW", "swing": "SWING"},
+            "template": "11110011-00000011-00011110-00111000-01110110-01110110-01110110-00100010-00000000-00110000"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "22", "fan": "AUTO", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "16", "fan": "AUTO", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "17", "fan": "AUTO", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "18", "fan": "AUTO", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "19", "fan": "AUTO", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "20", "fan": "AUTO", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "21", "fan": "AUTO", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "22", "fan": "HIGH", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "23", "fan": "AUTO", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "24", "fan": "AUTO", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "25", "fan": "AUTO", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "26", "fan": "AUTO", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "27", "fan": "AUTO", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "28", "fan": "AUTO", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "29", "fan": "AUTO", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "30", "fan": "AUTO", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "16", "fan": "HIGH", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "17", "fan": "HIGH", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "18", "fan": "HIGH", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "19", "fan": "HIGH", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "20", "fan": "HIGH", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "21", "fan": "HIGH", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "23", "fan": "HIGH", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "24", "fan": "HIGH", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "25", "fan": "HIGH", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "26", "fan": "HIGH", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "27", "fan": "HIGH", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "28", "fan": "HIGH", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "29", "fan": "HIGH", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "30", "fan": "HIGH", "swing": "SWING"},
+            "template": "00110011-H-00100-W-011-A-00001111-00011100-B-00111011-00111011-00111011-00-C-1000-H-10-10000000-01-D-111100"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "22", "fan": "HIGH", "swing": "VERTICAL_SWING"},
+            "template": "E-01100110-01010001-00011110-00101100-01110110-01110110-01110110-00100010-00000000-01111010"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "17", "fan": "LOW", "swing": "HORIZONTAL_SWING"},
+            "template": "E-01100111-00010001-00010000-00100010-01110110-01110110-01110110-00100010-00000001-11010010"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "23", "fan": "MEDIUM", "swing": "SWING"},
+            "template": "E-01100110-10010001-00011110-00101110-01110110-01110110-01110110-00100010-00000000-00111000"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "18", "fan": "MEDIUM", "swing": "VERTICAL_SWING"},
+            "template": "01100110-10010001-00011110-00100100-01110110-01110110-01110110-00100010-00000000-0100001-F-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "21", "fan": "MEDIUM", "swing": "VERTICAL_SWING"},
+            "template": "01100110-10010001-00011110-00101010-01110110-01110110-01110110-00100010-00000000-0011110-G-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "23", "fan": "MEDIUM", "swing": "VERTICAL_SWING"},
+            "template": "00110011-01001000-10001111-00010111-00111011-00111011-00111011-00010001-00000000-00011100-IJKLB"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "19", "fan": "HIGH", "swing": "SWING_OFF"},
+            "template": "00010000-00000100-01110"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "17", "fan": "HIGH", "swing": "SWING"},
+            "template": "00110011-00101000-10001111-000100-H-10-01110110-01110110-01110110-00100010-00000000-10000100"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "16", "fan": "AUTO", "swing": "SWING"},
+            "template": "L-1-MHNFOMP-0"
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 645",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "24", "fan": "LOW", "swing": "SWING_OFF"},
+            "outcome": "01100111-00000011-00010000-00111000-01110110-01110110-01110110-00100010-00000001-11001010"
+        },
+        {
+            "description": "Capture 668",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "24", "fan": "LOW", "swing": "SWING"},
+            "outcome": "11110011-00000011-00011110-00111000-01110110-01110110-01110110-00100010-00000000-00110000"
+        }
+    ]
+}

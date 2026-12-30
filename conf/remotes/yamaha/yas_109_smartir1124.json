@@ -1,0 +1,240 @@
+{
+    "description": "Yamaha YAS-109. Converted from SmartIR's media_player/1124.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "media_player/1124.json"},
+    "types": ["tv"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 591, "space": 624},
+        "1": {"mark": 591, "space": 1839},
+        "H": {"mark": 9687, "space": 4893},
+        "W": {"mark": 591, "space": 43279},
+        "A": {"mark": 9687, "space": 2463},
+        "B": {"mark": 591, "space": 103929}
+    },
+    "checksums": [
+        {"type": "xor", "from": 0, "to": 2, "at": 3}
+    ],
+    "template": "H-00011110-11100001-11111000-00000111-WABA-0",
+    "features": {
+        "key": {"KEY_VOLUMEDOWN": "                    11111000                ", "KEY_MUTE": "                    00111001                ", "BASSUP": "                    00110010                ", "BASSDOWN": "                    10110010                ", "ALEXA": "                    01010011                ", "TV": "                    11111011                ", "NET": "                    00111101                ", "SOUND_MUSIC": "                    01011011                ", "SOUND_GAME": "                    00111011                ", "SOUND_STEREO": "                    00001010                ", "BASS_EXT": "                    11010001                ", "INFO": "                    01110010                ", "ON": "", "OFF": "", "KEY_VOLUMEUP": "", "HDMI": "", "BLUETOOTH": "", "CLEARVOICE": "", "3DSURROUND": "", "SOUND_MOVIE": "", "SOUND_TV": "", "SOUND_SPORTS": ""}
+    },
+    "variants": [
+        {
+            "when": {"key": "ON"},
+            "checksums": [
+                {"type": "xor", "from": 0, "to": 0, "at": 1, "invert": true},
+                {"type": "xor", "from": 0, "to": 2, "at": 3}
+            ],
+            "template": "H-00011110-11100001-00110011-11001100-WA-0",
+            "features": {
+                "key": {"ON": "   00               00110011              ", "OFF": "   00               00110011              ", "HDMI": "   00               01010010              ", "BLUETOOTH": "   00               10010100              ", "CLEARVOICE": "   00               00111010              ", "3DSURROUND": "   00               10010011              ", "SOUND_MOVIE": "   00               10011011              ", "SOUND_TV": "   11               10001111              ", "SOUND_SPORTS": "   00               11011011              "}
+            }
+        },
+        {
+            "when": {"key": "OFF"},
+            "checksums": [
+                {"type": "xor", "from": 0, "to": 0, "at": 1, "invert": true},
+                {"type": "xor", "from": 0, "to": 2, "at": 3}
+            ],
+            "template": "H-00011110-11100001-00110011-11001100-WA-0",
+            "features": {
+                "key": {"ON": "   00               00110011              ", "OFF": "   00               00110011              ", "HDMI": "   00               01010010              ", "BLUETOOTH": "   00               10010100              ", "CLEARVOICE": "   00               00111010              ", "3DSURROUND": "   00               10010011              ", "SOUND_MOVIE": "   00               10011011              ", "SOUND_TV": "   11               10001111              ", "SOUND_SPORTS": "   00               11011011              "}
+            }
+        },
+        {
+            "when": {"key": "HDMI"},
+            "checksums": [
+                {"type": "xor", "from": 0, "to": 0, "at": 1, "invert": true},
+                {"type": "xor", "from": 0, "to": 2, "at": 3}
+            ],
+            "template": "H-00011110-11100001-00110011-11001100-WA-0",
+            "features": {
+                "key": {"ON": "   00               00110011              ", "OFF": "   00               00110011              ", "HDMI": "   00               01010010              ", "BLUETOOTH": "   00               10010100              ", "CLEARVOICE": "   00               00111010              ", "3DSURROUND": "   00               10010011              ", "SOUND_MOVIE": "   00               10011011              ", "SOUND_TV": "   11               10001111              ", "SOUND_SPORTS": "   00               11011011              "}
+            }
+        },
+        {
+            "when": {"key": "BLUETOOTH"},
+            "checksums": [
+                {"type": "xor", "from": 0, "to": 0, "at": 1, "invert": true},
+                {"type": "xor", "from": 0, "to": 2, "at": 3}
+            ],
+            "template": "H-00011110-11100001-00110011-11001100-WA-0",
+            "features": {
+                "key": {"ON": "   00               00110011              ", "OFF": "   00               00110011              ", "HDMI": "   00               01010010              ", "BLUETOOTH": "   00               10010100              ", "CLEARVOICE": "   00               00111010              ", "3DSURROUND": "   00               10010011              ", "SOUND_MOVIE": "   00               10011011              ", "SOUND_TV": "   11               10001111              ", "SOUND_SPORTS": "   00               11011011              "}
+            }
+        },
+        {
+            "when": {"key": "CLEARVOICE"},
+            "checksums": [
+                {"type": "xor", "from": 0, "to": 0, "at": 1, "invert": true},
+                {"type": "xor", "from": 0, "to": 2, "at": 3}
+            ],
+            "template": "H-00011110-11100001-00110011-11001100-WA-0",
+            "features": {
+                "key": {"ON": "   00               00110011              ", "OFF": "   00               00110011              ", "HDMI": "   00               01010010              ", "BLUETOOTH": "   00               10010100              ", "CLEARVOICE": "   00               00111010              ", "3DSURROUND": "   00               10010011              ", "SOUND_MOVIE": "   00               10011011              ", "SOUND_TV": "   11               10001111              ", "SOUND_SPORTS": "   00               11011011              "}
+            }
+        },
+        {
+            "when": {"key": "3DSURROUND"},
+            "checksums": [
+                {"type": "xor", "from": 0, "to": 0, "at": 1, "invert": true},
+                {"type": "xor", "from": 0, "to": 2, "at": 3}
+            ],
+            "template": "H-00011110-11100001-00110011-11001100-WA-0",
+            "features": {
+                "key": {"ON": "   00               00110011              ", "OFF": "   00               00110011              ", "HDMI": "   00               01010010              ", "BLUETOOTH": "   00               10010100              ", "CLEARVOICE": "   00               00111010              ", "3DSURROUND": "   00               10010011              ", "SOUND_MOVIE": "   00               10011011              ", "SOUND_TV": "   11               10001111              ", "SOUND_SPORTS": "   00               11011011              "}
+            }
+        },
+        {
+            "when": {"key": "SOUND_MOVIE"},
+            "checksums": [
+                {"type": "xor", "from": 0, "to": 0, "at": 1, "invert": true},
+                {"type": "xor", "from": 0, "to": 2, "at": 3}
+            ],
+            "template": "H-00011110-11100001-00110011-11001100-WA-0",
+            "features": {
+                "key": {"ON": "   00               00110011              ", "OFF": "   00               00110011              ", "HDMI": "   00               01010010              ", "BLUETOOTH": "   00               10010100              ", "CLEARVOICE": "   00               00111010              ", "3DSURROUND": "   00               10010011              ", "SOUND_MOVIE": "   00               10011011              ", "SOUND_TV": "   11               10001111              ", "SOUND_SPORTS": "   00               11011011              "}
+            }
+        },
+        {
+            "when": {"key": "SOUND_TV"},
+            "checksums": [
+                {"type": "xor", "from": 0, "to": 0, "at": 1, "invert": true},
+                {"type": "xor", "from": 0, "to": 2, "at": 3}
+            ],
+            "template": "H-00011110-11100001-00110011-11001100-WA-0",
+            "features": {
+                "key": {"ON": "   00               00110011              ", "OFF": "   00               00110011              ", "HDMI": "   00               01010010              ", "BLUETOOTH": "   00               10010100              ", "CLEARVOICE": "   00               00111010              ", "3DSURROUND": "   00               10010011              ", "SOUND_MOVIE": "   00               10011011              ", "SOUND_TV": "   11               10001111              ", "SOUND_SPORTS": "   00               11011011              "}
+            }
+        },
+        {
+            "when": {"key": "SOUND_SPORTS"},
+            "checksums": [
+                {"type": "xor", "from": 0, "to": 0, "at": 1, "invert": true},
+                {"type": "xor", "from": 0, "to": 2, "at": 3}
+            ],
+            "template": "H-00011110-11100001-00110011-11001100-WA-0",
+            "features": {
+                "key": {"ON": "   00               00110011              ", "OFF": "   00               00110011              ", "HDMI": "   00               01010010              ", "BLUETOOTH": "   00               10010100              ", "CLEARVOICE": "   00               00111010              ", "3DSURROUND": "   00               10010011              ", "SOUND_MOVIE": "   00               10011011              ", "SOUND_TV": "   11               10001111              ", "SOUND_SPORTS": "   00               11011011              "}
+            }
+        },
+        {
+            "when": {"key": "KEY_VOLUMEUP"},
+            "template": "H-00011110-11100001-01111000-10000111-WABABABABABA-0"
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "ON"},
+            "outcome": "H-00011110-11100001-00110011-11001100-WA-0"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "OFF"},
+            "outcome": "H-00011110-11100001-00110011-11001100-WA-0"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"key": "KEY_VOLUMEUP"},
+            "outcome": "H-00011110-11100001-01111000-10000111-WABABABABABA-0"
+        },
+        {
+            "description": "Capture 4",
+            "features": {"key": "KEY_VOLUMEDOWN"},
+            "outcome": "H-00011110-11100001-11111000-00000111-WABA-0"
+        },
+        {
+            "description": "Capture 5",
+            "features": {"key": "KEY_MUTE"},
+            "outcome": "H-00011110-11100001-00111001-11000110-WABA-0"
+        },
+        {
+            "description": "Capture 6",
+            "features": {"key": "BASSUP"},
+            "outcome": "H-00011110-11100001-00110010-11001101-WABA-0"
+        },
+        {
+            "description": "Capture 7",
+            "features": {"key": "BASSDOWN"},
+            "outcome": "H-00011110-11100001-10110010-01001101-WABA-0"
+        },
+        {
+            "description": "Capture 8",
+            "features": {"key": "ALEXA"},
+            "outcome": "H-00011110-11100001-01010011-10101100-WABA-0"
+        },
+        {
+            "description": "Capture 9",
+            "features": {"key": "HDMI"},
+            "outcome": "H-00011110-11100001-01010010-10101101-WA-0"
+        },
+        {
+            "description": "Capture 10",
+            "features": {"key": "TV"},
+            "outcome": "H-00011110-11100001-11111011-00000100-WABA-0"
+        },
+        {
+            "description": "Capture 11",
+            "features": {"key": "BLUETOOTH"},
+            "outcome": "H-00011110-11100001-10010100-01101011-WA-0"
+        },
+        {
+            "description": "Capture 12",
+            "features": {"key": "NET"},
+            "outcome": "H-00011110-11100001-00111101-11000010-WABA-0"
+        },
+        {
+            "description": "Capture 13",
+            "features": {"key": "CLEARVOICE"},
+            "outcome": "H-00011110-11100001-00111010-11000101-WA-0"
+        },
+        {
+            "description": "Capture 14",
+            "features": {"key": "3DSURROUND"},
+            "outcome": "H-00011110-11100001-10010011-01101100-WA-0"
+        },
+        {
+            "description": "Capture 15",
+            "features": {"key": "SOUND_MOVIE"},
+            "outcome": "H-00011110-11100001-10011011-01100100-WA-0"
+        },
+        {
+            "description": "Capture 16",
+            "features": {"key": "SOUND_TV"},
+            "outcome": "H-01111110-10000001-10001111-01110000-WA-0"
+        },
+        {
+            "description": "Capture 17",
+            "features": {"key": "SOUND_MUSIC"},
+            "outcome": "H-00011110-11100001-01011011-10100100-WABA-0"
+        },
+        {
+            "description": "Capture 18",
+            "features": {"key": "SOUND_SPORTS"},
+            "outcome": "H-00011110-11100001-11011011-00100100-WA-0"
+        },
+        {
+            "description": "Capture 19",
+            "features": {"key": "SOUND_GAME"},
+            "outcome": "H-00011110-11100001-00111011-11000100-WABA-0"
+        },
+        {
+            "description": "Capture 20",
+            "features": {"key": "SOUND_STEREO"},
+            "outcome": "H-00011110-11100001-00001010-11110101-WABA-0"
+        },
+        {
+            "description": "Capture 21",
+            "features": {"key": "BASS_EXT"},
+            "outcome": "H-00011110-11100001-11010001-00101110-WABA-0"
+        },
+        {
+            "description": "Capture 22",
+            "features": {"key": "INFO"},
+            "outcome": "H-00011110-11100001-01110010-10001101-WABA-0"
+        }
+    ]
+}

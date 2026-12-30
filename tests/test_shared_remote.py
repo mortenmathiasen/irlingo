@@ -12,6 +12,10 @@ import shared_remote
 
 from test_identify import encoder, record, received
 
+# The remotes converted from SmartIR that keep many codes whole take long and
+# test nothing more
+shared_remote.KEPT_WHOLE = False
+
 HERE = Path(__file__).resolve().parent
 CANDLES = HERE.parent / "conf" / "remotes" / "generic" / "led_candles_4.json"
 CALENDAR = HERE.parent / "conf" / "remotes" / "generic" / "led_calendar_candle.json"

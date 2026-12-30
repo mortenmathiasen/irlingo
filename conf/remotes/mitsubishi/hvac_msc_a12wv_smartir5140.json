@@ -1,0 +1,330 @@
+{
+    "description": "Mitsubishi Electric MSC-A12WV; also GDPAC12RC, DL3000. Converted from SmartIR's climate/5140.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "climate/5140.json"},
+    "types": ["climate"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 493, "space": 460},
+        "1": {"mark": 493, "space": 1346},
+        "H": {"mark": 3743, "space": 1346}
+    },
+    "checksums": [
+        {"type": "sum", "from": 0, "to": 12, "at": 13}
+    ],
+    "template": "H-11000100-11010011-01100100-10000000-00000000-00100100-10000000-10010000-00000000-00000000-00000000-00000000-00000000-11000010-0",
+    "features": {
+        "temperature": {"22": "                                                                 1001                                                            ", "16": "                                                                 1111                                                            ", "17": "                                                                 0111                                                            ", "18": "                                                                 1011                                                            ", "19": "                                                                 0011                                                            ", "20": "                                                                 1101                                                            ", "21": "                                                                 0101                                                            ", "23": "                                                                 0001                                                            ", "24": "                                                                 1110                                                            ", "25": "                                                                 0110                                                            ", "26": "                                                                 1010                                                            ", "27": "                                                                 0010                                                            ", "28": "                                                                 1100                                                            ", "29": "                                                                 0100                                                            ", "30": "                                                                 1000                                                            ", "31": "                                                                 0000                                                            "},
+        "mode": {"HEAT": "                                                        10                                                                       ", "COOL": "                                                        11                                                                       ", "DRY": "                                                        01       1110                                                            "},
+        "fan": {"AUTO": "                                                                          000                                                    ", "LEVEL1": "                                                                          010                                                    ", "LEVEL2": "                                                                 0        110                                                    ", "LEVEL3": "                                                                          101                                                    "},
+        "swing": {"AUTO": "                                                                             000                                                 ", "BOTTOM": "                                                                             101                                                 ", "HIGH": "                                                                             010                                                 ", "LOW": "                                                                             001                                                 ", "MID": "                                                                             110                                                 ", "SWING": "                                                                             111                                                 ", "TOP": "                                                                             100                                                 "},
+        "power": {"ON": "                                                 1                                                                               ", "OFF": "                                                 0      01        110     1 1111                                                 "}
+    },
+    "overrides": [
+        {
+            "when": {"mode": "COOL", "temperature": "22"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"mode": "DRY"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "16"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "18"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "20"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "22", "swing": "BOTTOM"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "22", "swing": "HIGH"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "22", "swing": "LOW"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "22", "swing": "SWING"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "22", "swing": "TOP"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"mode": "COOL", "temperature": "24"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"mode": "COOL", "temperature": "26"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"mode": "COOL", "temperature": "28"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"mode": "COOL", "temperature": "30"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "24", "swing": "BOTTOM"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "24", "swing": "HIGH"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "24", "swing": "LOW"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "24", "swing": "MID"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "24", "swing": "SWING"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "24", "swing": "TOP"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "26", "swing": "BOTTOM"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "26", "swing": "HIGH"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "26", "swing": "LOW"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "26", "swing": "MID"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "26", "swing": "SWING"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "26", "swing": "TOP"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "28", "swing": "BOTTOM"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "28", "swing": "HIGH"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "28", "swing": "LOW"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "28", "swing": "MID"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "28", "swing": "SWING"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "28", "swing": "TOP"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "30", "swing": "BOTTOM"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "30", "swing": "HIGH"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "30", "swing": "LOW"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "30", "swing": "MID"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "30", "swing": "SWING"},
+            "code": "                                                                 1"
+        },
+        {
+            "when": {"temperature": "30", "swing": "TOP"},
+            "code": "                                                                 1"
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"power": "ON", "mode": "HEAT", "temperature": "22", "fan": "AUTO", "swing": "AUTO"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-10000000-10010000-00000000-00000000-00000000-00000000-00000000-11000010-0"
+        },
+        {
+            "description": "Capture 43",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "26", "fan": "AUTO", "swing": "AUTO"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-11000000-10100000-00000000-00000000-00000000-00000000-00000000-10000010-0"
+        },
+        {
+            "description": "Capture 85",
+            "features": {"power": "ON", "mode": "HEAT", "temperature": "17", "fan": "AUTO", "swing": "SWING"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-10000000-01110000-00011100-00000000-00000000-00000000-00000000-00000001-0"
+        },
+        {
+            "description": "Capture 127",
+            "features": {"power": "ON", "mode": "HEAT", "temperature": "22", "fan": "LEVEL1", "swing": "HIGH"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-10000000-10010000-01001000-00000000-00000000-00000000-00000000-10101010-0"
+        },
+        {
+            "description": "Capture 169",
+            "features": {"power": "ON", "mode": "HEAT", "temperature": "26", "fan": "LEVEL1", "swing": "AUTO"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-10000000-10100000-01000000-00000000-00000000-00000000-00000000-10000010-0"
+        },
+        {
+            "description": "Capture 211",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "16", "fan": "AUTO", "swing": "HIGH"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-11000000-11110000-00001000-00000000-00000000-00000000-00000000-11011010-0"
+        },
+        {
+            "description": "Capture 253",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "20", "fan": "LEVEL3", "swing": "AUTO"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-11000000-11010000-10100000-00000000-00000000-00000000-00000000-00110010-0"
+        },
+        {
+            "description": "Capture 295",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "24", "fan": "LEVEL2", "swing": "AUTO"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-11000000-11100000-11000000-00000000-00000000-00000000-00000000-01100010-0"
+        },
+        {
+            "description": "Capture 337",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "29", "fan": "LEVEL1", "swing": "AUTO"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-11000000-01000000-01000000-00000000-00000000-00000000-00000000-00000010-0"
+        },
+        {
+            "description": "Capture 379",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "18", "fan": "LEVEL1", "swing": "AUTO"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-01000000-11100000-01000000-00000000-00000000-00000000-00000000-00100010-0"
+        },
+        {
+            "description": "Capture 421",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "22", "fan": "LEVEL3", "swing": "MID"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-01000000-11100000-10111000-00000000-00000000-00000000-00000000-11111010-0"
+        },
+        {
+            "description": "Capture 463",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "27", "fan": "LEVEL3", "swing": "AUTO"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-01000000-11100000-10100000-00000000-00000000-00000000-00000000-11100010-0"
+        },
+        {
+            "description": "Capture 505",
+            "features": {"power": "ON", "mode": "HEAT", "temperature": "16", "fan": "LEVEL2", "swing": "MID"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-10000000-11110000-11011000-00000000-00000000-00000000-00000000-00100110-0"
+        },
+        {
+            "description": "Capture 547",
+            "features": {"power": "ON", "mode": "HEAT", "temperature": "18", "fan": "LEVEL3", "swing": "TOP"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-10000000-10110000-10110000-00000000-00000000-00000000-00000000-00101010-0"
+        },
+        {
+            "description": "Capture 589",
+            "features": {"power": "ON", "mode": "HEAT", "temperature": "21", "fan": "LEVEL2", "swing": "TOP"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-10000000-01010000-11010000-00000000-00000000-00000000-00000000-11110010-0"
+        },
+        {
+            "description": "Capture 631",
+            "features": {"power": "ON", "mode": "HEAT", "temperature": "25", "fan": "LEVEL1", "swing": "HIGH"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-10000000-01100000-01001000-00000000-00000000-00000000-00000000-01001010-0"
+        },
+        {
+            "description": "Capture 673",
+            "features": {"power": "ON", "mode": "HEAT", "temperature": "27", "fan": "LEVEL2", "swing": "LOW"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-10000000-00100000-11000100-00000000-00000000-00000000-00000000-10000110-0"
+        },
+        {
+            "description": "Capture 715",
+            "features": {"power": "ON", "mode": "HEAT", "temperature": "29", "fan": "LEVEL3", "swing": "SWING"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-10000000-01000000-10111100-00000000-00000000-00000000-00000000-10011110-0"
+        },
+        {
+            "description": "Capture 757",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "16", "fan": "LEVEL1", "swing": "SWING"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-11000000-11110000-01011100-00000000-00000000-00000000-00000000-10100001-0"
+        },
+        {
+            "description": "Capture 799",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "18", "fan": "LEVEL3", "swing": "HIGH"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-11000000-10110000-10101000-00000000-00000000-00000000-00000000-01111010-0"
+        },
+        {
+            "description": "Capture 841",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "21", "fan": "LEVEL1", "swing": "MID"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-11000000-01010000-01011000-00000000-00000000-00000000-00000000-00000110-0"
+        },
+        {
+            "description": "Capture 883",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "24", "fan": "LEVEL3", "swing": "HIGH"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-11000000-11100000-10101000-00000000-00000000-00000000-00000000-00011010-0"
+        },
+        {
+            "description": "Capture 925",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "27", "fan": "LEVEL1", "swing": "HIGH"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-11000000-00100000-01001000-00000000-00000000-00000000-00000000-01001010-0"
+        },
+        {
+            "description": "Capture 967",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "29", "fan": "LEVEL2", "swing": "LOW"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-11000000-01000000-11000100-00000000-00000000-00000000-00000000-10000110-0"
+        },
+        {
+            "description": "Capture 1009",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "31", "fan": "LEVEL3", "swing": "SWING"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-11000000-00000000-10111100-00000000-00000000-00000000-00000000-10011110-0"
+        },
+        {
+            "description": "Capture 1051",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "18", "fan": "LEVEL1", "swing": "SWING"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-01000000-11100000-01011100-00000000-00000000-00000000-00000000-00111110-0"
+        },
+        {
+            "description": "Capture 1093",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "20", "fan": "LEVEL2", "swing": "SWING"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-01000000-11100000-11011100-00000000-00000000-00000000-00000000-10111110-0"
+        },
+        {
+            "description": "Capture 1135",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "23", "fan": "LEVEL3", "swing": "SWING"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-01000000-11100000-10111100-00000000-00000000-00000000-00000000-11111110-0"
+        },
+        {
+            "description": "Capture 1177",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "26", "fan": "LEVEL1", "swing": "SWING"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-01000000-11100000-01011100-00000000-00000000-00000000-00000000-00111110-0"
+        },
+        {
+            "description": "Capture 1219",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "28", "fan": "LEVEL2", "swing": "SWING"},
+            "outcome": "H-11000100-11010011-01100100-10000000-00000000-00100100-01000000-11100000-11011100-00000000-00000000-00000000-00000000-10111110-0"
+        }
+    ]
+}

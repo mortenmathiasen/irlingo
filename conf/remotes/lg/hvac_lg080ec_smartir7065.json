@@ -1,0 +1,833 @@
+{
+    "description": "LG LG080EC, LG100EC, LG150EC, LG200EC. Converted from SmartIR's climate/7065.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "climate/7065.json", "whole": 163},
+    "types": ["climate"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 518, "space": 501},
+        "1": {"mark": 562, "space": 501},
+        "H": {"mark": 3137, "space": 9693},
+        "W": {"mark": 562, "space": 1519},
+        "A": {"mark": 518, "space": 1519},
+        "B": {"mark": 487, "space": 501},
+        "C": {"mark": 487, "space": 1519},
+        "D": {"mark": 457, "space": 501},
+        "E": {"mark": 562, "space": 426},
+        "F": {"mark": 562, "space": 396}
+    },
+    "template": "HW-000-A-0-BBB-0-B-0-A-0-ABA-0-C-1-B-0-B-00-C-10-B",
+    "features": {
+        "power": {"ON": "", "OFF": ""},
+        "mode": {"FAN": "", "DRY": "", "AUTO": "", "COOL": ""},
+        "temperature": {"22": "", "16": "", "17": "", "18": "", "19": "", "20": "", "21": "", "23": "", "24": "", "25": "", "26": "", "27": "", "28": "", "29": "", "30": ""},
+        "fan": {"LOW": "", "MID": "", "HIGH": ""}
+    },
+    "variants": [
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "22", "fan": "MID"},
+            "template": "HA-000-A-0-B-0-B-000-C-1-A-0-CBW-10-BA-00-AABB"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "16", "fan": "MID"},
+            "template": "HA-000-A-0-B-0-B-000-C-1-A-0-CBW-10-BA-00-AABB"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "17", "fan": "MID"},
+            "template": "HA-000-A-0-B-0-B-000-C-1-A-0-CBW-10-BA-00-AABB"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "18", "fan": "MID"},
+            "template": "HA-000-A-0-B-0-B-000-C-1-A-0-CBW-10-BA-00-AABB"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "19", "fan": "MID"},
+            "template": "HA-000-A-0-B-0-B-000-C-1-A-0-CBW-10-BA-00-AABB"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "20", "fan": "MID"},
+            "template": "HA-000-A-0-B-0-B-000-C-1-A-0-CBW-10-BA-00-AABB"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "21", "fan": "MID"},
+            "template": "HA-000-A-0-B-0-B-000-C-1-A-0-CBW-10-BA-00-AABB"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "23", "fan": "MID"},
+            "template": "HA-000-A-0-B-0-B-000-C-1-A-0-CBW-10-BA-00-AABB"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "24", "fan": "MID"},
+            "template": "HA-000-A-0-B-0-B-000-C-1-A-0-CBW-10-BA-00-AABB"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "25", "fan": "MID"},
+            "template": "HA-000-A-0-B-0-B-000-C-1-A-0-CBW-10-BA-00-AABB"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "26", "fan": "MID"},
+            "template": "HA-000-A-0-B-0-B-000-C-1-A-0-CBW-10-BA-00-AABB"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "27", "fan": "MID"},
+            "template": "HA-000-A-0-B-0-B-000-C-1-A-0-CBW-10-BA-00-AABB"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "28", "fan": "MID"},
+            "template": "HA-000-A-0-B-0-B-000-C-1-A-0-CBW-10-BA-00-AABB"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "29", "fan": "MID"},
+            "template": "HA-000-A-0-B-0-B-000-C-1-A-0-CBW-10-BA-00-AABB"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "30", "fan": "MID"},
+            "template": "HA-000-A-0-B-0-B-000-C-1-A-0-CBW-10-BA-00-AABB"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "22", "fan": "HIGH"},
+            "template": "HW-011-A-0-B-0-BB-0-BA-0-A-1-CBA-00-C-01-A-1-B-1-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "16", "fan": "HIGH"},
+            "template": "HW-011-A-0-B-0-BB-0-BA-0-A-1-CBA-00-C-01-A-1-B-1-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "17", "fan": "HIGH"},
+            "template": "HW-011-A-0-B-0-BB-0-BA-0-A-1-CBA-00-C-01-A-1-B-1-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "18", "fan": "HIGH"},
+            "template": "HW-011-A-0-B-0-BB-0-BA-0-A-1-CBA-00-C-01-A-1-B-1-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "19", "fan": "HIGH"},
+            "template": "HW-011-A-0-B-0-BB-0-BA-0-A-1-CBA-00-C-01-A-1-B-1-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "20", "fan": "HIGH"},
+            "template": "HW-011-A-0-B-0-BB-0-BA-0-A-1-CBA-00-C-01-A-1-B-1-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "21", "fan": "HIGH"},
+            "template": "HW-011-A-0-B-0-BB-0-BA-0-A-1-CBA-00-C-01-A-1-B-1-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "23", "fan": "HIGH"},
+            "template": "HW-011-A-0-B-0-BB-0-BA-0-A-1-CBA-00-C-01-A-1-B-1-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "24", "fan": "HIGH"},
+            "template": "HW-011-A-0-B-0-BB-0-BA-0-A-1-CBA-00-C-01-A-1-B-1-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "25", "fan": "HIGH"},
+            "template": "HW-011-A-0-B-0-BB-0-BA-0-A-1-CBA-00-C-01-A-1-B-1-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "26", "fan": "HIGH"},
+            "template": "HW-011-A-0-B-0-BB-0-BA-0-A-1-CBA-00-C-01-A-1-B-1-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "27", "fan": "HIGH"},
+            "template": "HW-011-A-0-B-0-BB-0-BA-0-A-1-CBA-00-C-01-A-1-B-1-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "28", "fan": "HIGH"},
+            "template": "HW-011-A-0-B-0-BB-0-BA-0-A-1-CBA-00-C-01-A-1-B-1-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "29", "fan": "HIGH"},
+            "template": "HW-011-A-0-B-0-BB-0-BA-0-A-1-CBA-00-C-01-A-1-B-1-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "FAN", "temperature": "30", "fan": "HIGH"},
+            "template": "HW-011-A-0-B-0-BB-0-BA-0-A-1-CBA-00-C-01-A-1-B-1-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "16", "fan": "HIGH"},
+            "template": "HWB-0-BWB-0-BB-000-AB-0-A-0-BBA-0-B-0-BCBW-0-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "16", "fan": "LOW"},
+            "template": "HWB-0-BWB-0-BB-000-AB-0-A-0-BBA-0-B-0-BCBW-0-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "16", "fan": "MID"},
+            "template": "HWB-0-BWB-0-BB-000-AB-0-A-0-BBA-0-B-0-BCBW-0-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "17", "fan": "HIGH"},
+            "template": "HCB-01-A-000-B-0-B-0-A-1-0-WBBAB-0001-C-0-CW-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "17", "fan": "LOW"},
+            "template": "HCB-01-A-000-B-0-B-0-A-1-0-WBBAB-0001-C-0-CW-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "17", "fan": "MID"},
+            "template": "HCB-01-A-000-B-0-B-0-A-1-0-WBBAB-0001-C-0-CW-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "18", "fan": "HIGH"},
+            "template": "HW-01-BC-01011-B-0-AB-0-W-0-BCCB-010-CA-11-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "18", "fan": "LOW"},
+            "template": "HW-01-BC-01011-B-0-AB-0-W-0-BCCB-010-CA-11-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "18", "fan": "MID"},
+            "template": "HW-01-BC-01011-B-0-AB-0-W-0-BCCB-010-CA-11-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "19", "fan": "HIGH"},
+            "template": "HWB-0-DWB-0-B-0-BB-1-CB-0-C-1-ABB-1-B-0-BWA-0-AB"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "19", "fan": "LOW"},
+            "template": "HWB-0-DWB-0-B-0-BB-1-CB-0-C-1-ABB-1-B-0-BWA-0-AB"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "19", "fan": "MID"},
+            "template": "HWB-0-DWB-0-B-0-BB-1-CB-0-C-1-ABB-1-B-0-BWA-0-AB"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "20", "fan": "HIGH"},
+            "template": "HW-010-AB-01-B-00-BC-0-BABA-0-C-0-D-0-BWAAB-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "20", "fan": "LOW"},
+            "template": "HW-010-AB-01-B-00-BC-0-BABA-0-C-0-D-0-BWAAB-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "20", "fan": "MID"},
+            "template": "HW-010-AB-01-B-00-BC-0-BABA-0-C-0-D-0-BWAAB-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "21", "fan": "HIGH"},
+            "template": "HAE-1-BWB-11011-BAB-1-W-1-WW-1111-EWAWW-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "21", "fan": "LOW"},
+            "template": "HAE-1-BWB-11011-BAB-1-W-1-WW-1111-EWAWW-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "21", "fan": "MID"},
+            "template": "HAE-1-BWB-11011-BAB-1-W-1-WW-1111-EWAWW-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "22", "fan": "HIGH"},
+            "template": "HA-110-WB-11-B-0-B-0-C-0-1-W-1-CWW-1-E-10101-B-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "22", "fan": "LOW"},
+            "template": "HA-110-WB-11-B-0-B-0-C-0-1-W-1-CWW-1-E-10101-B-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "22", "fan": "MID"},
+            "template": "HA-110-WB-11-B-0-B-0-C-0-1-W-1-CWW-1-E-10101-B-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "23", "fan": "HIGH"},
+            "template": "HW-110-C-11111-11-WB-1-AW-0-E-11-B-1-BE-0-1-W-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "23", "fan": "LOW"},
+            "template": "HW-110-C-11111-11-WB-1-AW-0-E-11-B-1-BE-0-1-W-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "23", "fan": "MID"},
+            "template": "HW-110-C-11111-11-WB-1-AW-0-E-11-B-1-BE-0-1-W-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "24", "fan": "HIGH"},
+            "template": "HW-011-W-110-E-11-1-W-1-BWWE-1-W-1111-B-0-C-11"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "24", "fan": "LOW"},
+            "template": "HW-011-W-110-E-11-1-W-1-BWWE-1-W-1111-B-0-C-11"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "24", "fan": "MID"},
+            "template": "HW-011-W-110-E-11-1-W-1-BWWE-1-W-1111-B-0-C-11"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "25", "fan": "HIGH"},
+            "template": "HW-11-EW-111-EB-11-W-1-1-WW-1-W-11-E-11-BBAW-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "25", "fan": "LOW"},
+            "template": "HW-11-EW-111-EB-11-W-1-1-WW-1-W-11-E-11-BBAW-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "25", "fan": "MID"},
+            "template": "HW-11-EW-111-EB-11-W-1-1-WW-1-W-11-E-11-BBAW-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "26", "fan": "HIGH"},
+            "template": "HW-1-B-1-W-110-B-011-A-0-BAWBWC-11111-W-10-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "26", "fan": "LOW"},
+            "template": "HW-1-B-1-W-110-B-011-A-0-BAWBWC-11111-W-10-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "26", "fan": "MID"},
+            "template": "HW-1-B-1-W-110-B-011-A-0-BAWBWC-11111-W-10-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "27", "fan": "HIGH"},
+            "template": "HW-111-W-0-E-1111-1-W-11-WWW-111-B-11-1-W-1-W-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "27", "fan": "LOW"},
+            "template": "HW-111-W-0-E-1111-1-W-11-WWW-111-B-11-1-W-1-W-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "27", "fan": "MID"},
+            "template": "HW-111-W-0-E-1111-1-W-11-WWW-111-B-11-1-W-1-W-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "28", "fan": "HIGH"},
+            "template": "HABB-0-CBB-000-B-0-A-0-BAAABWB-0-B-0-BAA-00"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "28", "fan": "LOW"},
+            "template": "HABB-0-CBB-000-B-0-A-0-BAAABWB-0-B-0-BAA-00"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "28", "fan": "MID"},
+            "template": "HABB-0-CBB-000-B-0-A-0-BAAABWB-0-B-0-BAA-00"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "29", "fan": "HIGH"},
+            "template": "HW-110-ABBB-1111-A-0-0-WAAC-0-B-010-BWCW-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "29", "fan": "LOW"},
+            "template": "HW-110-ABBB-1111-A-0-0-WAAC-0-B-010-BWCW-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "DRY", "temperature": "29", "fan": "MID"},
+            "template": "HW-110-ABBB-1111-A-0-0-WAAC-0-B-010-BWCW-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "16", "fan": "LOW"},
+            "template": "HW-111-W-00111-11-WAW-1111-A-11-11-WWWW-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "17", "fan": "LOW"},
+            "template": "HW-111-WBB-11111-WCW-110-W-1111-B-1-1111"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "18", "fan": "LOW"},
+            "template": "HW-0-B-0-C-111000-BWWA-011-AW-10-B-000-BC-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "19", "fan": "LOW"},
+            "template": "HW-111-W-0-BEEE-11-CWW-11-C-11111-B-1-BA-11"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "20", "fan": "LOW"},
+            "template": "HWEE-1-A-11111-B-1-WWW-0-1-WBA-1-E-1011-WA-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "21", "fan": "LOW"},
+            "template": "HWB-11-WEE-11111-WWW-1-1-WW-111111-W-1-11"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "22", "fan": "LOW"},
+            "template": "HW-111-W-0-B-1-B-110-CAW-11-AWW-0-B-101-W-1-WB"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "23", "fan": "LOW"},
+            "template": "HA-11-BC-11-E-1111-CAA-1-W-11010-B-01-WCB-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "24", "fan": "LOW"},
+            "template": "HCE-11-W-11-B-0-BB-1-WWCEWB-1-W-1-0-E-01-AWW-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "25", "fan": "LOW"},
+            "template": "HW-11-EW-111011-EWWW-1-W-1-W-11111-W-1-111"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "26", "fan": "LOW"},
+            "template": "HW-111-W-1-E-1-E-11-EWWC-1-W-1-WW-10-B-0-C-11-W-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "27", "fan": "LOW"},
+            "template": "HW-0-B-1-W-1111-E-1-EWWW-0-WWE-1111-BA-1-W-11"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "28", "fan": "LOW"},
+            "template": "HW-101-C-1011-EE-1-WWW-1-WW-1-WE-111-W-1-WW-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "29", "fan": "LOW"},
+            "template": "HA-111-W-11111-11-WWW-1-WWW-0-B-011-AWB-0-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "30", "fan": "LOW"},
+            "template": "HW-0-E-1-W-111111-EWWC-1-AWWWB-11-BAA-1-W-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "16", "fan": "MID"},
+            "template": "HW-1-B-0-W-111-B-0-B-0-WAW-1-B-1-EWB-0-W-0-E-11-W-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "17", "fan": "MID"},
+            "template": "HW-111-W-1-E-11-E-11-WWCE-1-BW-101-WB-11-W-11"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "18", "fan": "MID"},
+            "template": "HWB-11-W-11-EB-1-E-1-CWW-1-EEWW-1-EW-1-E-1-WW-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "19", "fan": "MID"},
+            "template": "HW-110-W-0-B-0-E-11-BWWA-1-FWEEE-1-W-1-EW-1-E-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "20", "fan": "MID"},
+            "template": "HW-1-EEW-1101-B-0-BWWW-11-CEW-10-CE-1-W-1-W-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "21", "fan": "MID"},
+            "template": "HW-111-W-01111-11-WWW-10-WW-0-F-1-W-11-WW-11"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "22", "fan": "MID"},
+            "template": "HW-111-C-11111-B-0-WWWEEWWCB-0-CE-1-WWCB"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "23", "fan": "MID"},
+            "template": "HA-11-BA-111111-1-WWW-1-WB-0-B-11-C-1-W-1-EE-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "24", "fan": "MID"},
+            "template": "HW-1-E-1-W-111110-1-WWWBWB-1-WE-1-WEW-11-W-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "25", "fan": "MID"},
+            "template": "HW-0-B-0-A-0100-B-0-BWWABABC-1-B-0-C-1-WBA-10"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "26", "fan": "MID"},
+            "template": "HWB-0-BC-1111110-CWWEC-1-AWB-1-W-1-WEWW-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "27", "fan": "MID"},
+            "template": "HW-1-E-1-W-111-E-111-WWW-1-WW-1-BB-0-WEWWB-11"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "28", "fan": "MID"},
+            "template": "HW-111-A-11111-0-BAWWBWWBW-11-W-1-WA-1-W-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "29", "fan": "MID"},
+            "template": "HW-111-W-111-E-11-1-AWWBAWW-111-W-1-AWW-10"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "30", "fan": "MID"},
+            "template": "HW-1-B-0-C-1-B-0-B-01-BAAABAWAAB-0-C-1-CAWW-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "16", "fan": "HIGH"},
+            "template": "HW-0-B-0-A-0011-B-1-BWAWB-1-11-C-0-A-00-BBAAB"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "17", "fan": "HIGH"},
+            "template": "HW-0-B-0-C-00010-B-0-CAW-0-B-1-A-11-A-00-BA-00-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "18", "fan": "HIGH"},
+            "template": "HW-101-W-0010-B-1-0-ACA-001-CABA-000-A-1-W-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "19", "fan": "HIGH"},
+            "template": "HW-110-W-0110-B-0-0-CACBBW-00-BA-001-WW-0-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "20", "fan": "HIGH"},
+            "template": "HW-001-A-01011-00-WAA-0-BA-0-C-0-CB-0-BAAA-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "21", "fan": "HIGH"},
+            "template": "HA-0-B-0-CB-011100-AAW-0-BWW-00-A-00-W-0-BB-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "22", "fan": "HIGH"},
+            "template": "HW-1-B-1-C-00-B-0101-AAW-11-AAABA-01-AB-0-C-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "23", "fan": "HIGH"},
+            "template": "HW-0-B-0-C-11111-B-0-CAWBA-1011-WB-0-ABW-01"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "24", "fan": "HIGH"},
+            "template": "HWEE-1-W-110-E-0-E-1-WWW-1-W-0-1-WBA-1-BC-1-WW-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "25", "fan": "HIGH"},
+            "template": "HC-0-B-0-W-0-B-110-BBBCC-1-ABA-0-BW-010-A-110"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "26", "fan": "HIGH"},
+            "template": "HW-0-B-1-A-00-B-0-B-0-BAWW-0-A-1-AA-0-C-01-AA-0-A-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "27", "fan": "HIGH"},
+            "template": "HW-100-C-0-B-1-BBB-0-WACBAAB-0-BW-0-BWCC-0-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "28", "fan": "HIGH"},
+            "template": "HA-1-B-0-W-000-B-0-B-0-AWW-0-CA-0-C-0-CB-0-CCWAB"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "29", "fan": "HIGH"},
+            "template": "HA-00-BCB-01-B-0-B-0-CCW-0-CAA-0-1-W-10-B-0001"
+        },
+        {
+            "when": {"power": "ON", "mode": "AUTO", "temperature": "30", "fan": "HIGH"},
+            "template": "HW-1-B-0-WBB-0-B-0-B-0-CAW-0-CAAABA-00-10-BA-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "16", "fan": "LOW"},
+            "template": "HW-1-B-0-A-1-B-0-B-0-B-0-C-00-0-BB-0-CB-001-A-1-BAB"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "17", "fan": "LOW"},
+            "template": "HA-1-B-0-C-100-B-0-BBA-0-B-1-BBA-1-BB-0-BA-0-CB-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "18", "fan": "LOW"},
+            "template": "HA-100-A-0-B-01-B-1-BA-1-0-B-0-BCW-10-BBW-1-CW-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "19", "fan": "LOW"},
+            "template": "HA-0-B-1-A-0-B-0-BB-0-BW-1-B-10-CBB-0-B-0-BAW-001"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "20", "fan": "LOW"},
+            "template": "HW-0-B-1-A-10110-B-0-W-0-B-10-CBA-10-B-0-CC-1-CB"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "21", "fan": "LOW"},
+            "template": "HW-001-CB-0-B-0-BB-0-C-0-B-0-0-AA-00001-ACW-1-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "22", "fan": "LOW"},
+            "template": "HW-0-B-0-WB-00-B-000-W-1-00-BCAC-1-B-01-WACW-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "23", "fan": "LOW"},
+            "template": "HC-0-B-0-CBB-0-B-1-B-0-WBB-0-A-11-1-B-01-B-0-B-100"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "24", "fan": "LOW"},
+            "template": "HC-11-BA-1000-B-0-BCB-0-1-AB-1-A-1-B-0-B-01-BC-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "25", "fan": "LOW"},
+            "template": "HW-0-BBW-01-B-0-B-0-BA-100-A-1-A-1001-B-00-AB-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "26", "fan": "LOW"},
+            "template": "HWB-0-BW-10-B-0-B-00-C-00-BA-0-AW-000000-AC-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "27", "fan": "LOW"},
+            "template": "HWB-01-W-00-B-01-B-0-C-0-0-BACB-00-B-0-B-0-W-0-B-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "28", "fan": "LOW"},
+            "template": "HA-0-BBAB-01000-BC-00-BAC-0-A-00-B-0-BWBA-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "29", "fan": "LOW"},
+            "template": "HWB-10-A-00-B-0-B-00-CB-0-0-CCA-0-B-0-B-0-BAA-10"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "30", "fan": "LOW"},
+            "template": "HA-00-BW-10-B-0-B-11-C-0-0-BCWWA-0-B-0-B-0-AAA-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "16", "fan": "MID"},
+            "template": "HW-000-C-1-B-1-B-0-B-0-CBB-1-10-BWB-0-C-1-C-1-WW-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "17", "fan": "MID"},
+            "template": "HA-101-CB-0010-B-0-C-1-B-0-BBA-1-BBA-0-WA-0-B-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "18", "fan": "MID"},
+            "template": "HA-0-B-0-W-010-BB-0-BA-00-00-BAW-11-W-0-AA-1-A-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "19", "fan": "MID"},
+            "template": "HC-1-B-0-CB-0-BB-1-B-0-W-0-B-01-W-11-B-1-W-1-CAW-0-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "20", "fan": "MID"},
+            "template": "HWB-0-BA-0-BB-0-B-11-AB-0-B-1-C-1-A-01-C-1-ACWA-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "21", "fan": "MID"},
+            "template": "HW-1-B-0-C-0-B-0-B-01-BA-11-10-CC-01-BCB-1001-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "22", "fan": "MID"},
+            "template": "HW-1-B-0-C-110-B-0-B-1-A-0-B-0-BACC-0-BA-11-B-0-A-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "23", "fan": "MID"},
+            "template": "HW-110-A-11-B-1-BB-0-C-0-01-W-0-BBB-0-AB-0-BC-10"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "24", "fan": "MID"},
+            "template": "HC-1-B-1-C-0-B-1-B-0-BBC-1-B-1-A-0-BAB-0-AB-01-CW-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "25", "fan": "MID"},
+            "template": "HW-1-B-0-A-1-B-0-B-00-BA-0-B-1-A-1-CBB-0-C-10-A-0-B-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "26", "fan": "MID"},
+            "template": "HW-00-BC-0110-BB-1-CBB-0-A-0-ACB-0-CBBA-0-CB"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "27", "fan": "MID"},
+            "template": "HWB-1-BA-001-B-0-B-0-C-00-0-CC-0-B-0-BA-10-CW-10"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "28", "fan": "MID"},
+            "template": "HW-01-BWBB-10-B-0-BWB-0-BAC-1-A-0-0-CB-0-CAA-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "29", "fan": "MID"},
+            "template": "HW-10-BW-10-B-0-B-00-C-0-00-WWA-0-B-1-W-0-A-10-BB"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "30", "fan": "MID"},
+            "template": "HW-000-A-0-B-00-B-0-BA-0-BBAAAWB-0-C-1-C-00-C-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "16", "fan": "HIGH"},
+            "template": "HA-1-B-0-ABB-01101-W-0-0001-BCBA-00-CC-1-CB"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "17", "fan": "HIGH"},
+            "template": "HW-101-C-0-B-1000-0-W-1-B-1-BBA-0-BCB-0-CWW-10"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "18", "fan": "HIGH"},
+            "template": "HW-0-B-0-C-110-B-0-B-0-CBB-1-B-0-WW-1-W-01-AAWA-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "19", "fan": "HIGH"},
+            "template": "HW-0-B-0-A-00-B-1-BBBCB-0-B-0-C-1-B-1-W-1101-B-0-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "20", "fan": "HIGH"},
+            "template": "HA-1-BBA-0-B-0110-BA-0-BB-1-C-1-C-0-WB-0101-C-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "21", "fan": "HIGH"},
+            "template": "HWB-0-BA-0110-BB-0-C-01-B-0-AAB-1-CB-1-BBA-1-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "22", "fan": "HIGH"},
+            "template": "HA-001-A-0-BB-1-B-0-BA-10-10-CAA-1-W-1-B-00-WCB"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "23", "fan": "HIGH"},
+            "template": "HW-0-BBC-1011-B-0-BA-0-B-1-A-110-BC-01-BWB-0-B"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "24", "fan": "HIGH"},
+            "template": "HA-100-WB-0-B-1001-A-110-AB-0-W-0-ABB-0-C-0-CB"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "25", "fan": "HIGH"},
+            "template": "HW-0-B-0-W-0000-B-0-BA-0-B-0-A-0-W-0-BWB-11-WAB-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "26", "fan": "HIGH"},
+            "template": "HW-010-C-01-BB-0-B-0-CB-0-0-WBAA-0-A-00-BAAC-1"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "27", "fan": "HIGH"},
+            "template": "HW-1-B-0-C-011-B-0-B-0-A-0-B-0-AW-11-BW-0-BA-00-B-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "28", "fan": "HIGH"},
+            "template": "HW-1-B-0-C-00101-B-0-C-101-CA-1-ABC-00-C-0-BC-0"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "29", "fan": "HIGH"},
+            "template": "HW-000-AB-0-BB-0-B-1-C-0-B-0-CAW-0-BA-0-BA-0-A-00"
+        },
+        {
+            "when": {"power": "ON", "mode": "COOL", "temperature": "30", "fan": "HIGH"},
+            "template": "HW-1-B-1-CB-10-B-0-BBA-0-B-1-WWAC-0-A-1-BABAWB"
+        },
+        {
+            "when": {"power": "OFF"},
+            "template": "HW-0-B-0-A-1-B-0-WC-0-B-0-B-11-B-0-B-0-BA-1-A-0-B-0-W-0"
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "22", "fan": "LOW"},
+            "outcome": "HW-000-A-0-BBB-0-B-0-A-0-ABA-0-C-1-B-0-B-00-C-10-B"
+        },
+        {
+            "description": "Capture 6",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "20", "fan": "LOW"},
+            "outcome": "HW-000-A-0-BBB-0-B-0-A-0-ABA-0-C-1-B-0-B-00-C-10-B"
+        },
+        {
+            "description": "Capture 11",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "26", "fan": "LOW"},
+            "outcome": "HW-000-A-0-BBB-0-B-0-A-0-ABA-0-C-1-B-0-B-00-C-10-B"
+        },
+        {
+            "description": "Capture 16",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "22", "fan": "MID"},
+            "outcome": "HA-000-A-0-B-0-B-000-C-1-A-0-CBW-10-BA-00-AABB"
+        },
+        {
+            "description": "Capture 21",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "20", "fan": "MID"},
+            "outcome": "HA-000-A-0-B-0-B-000-C-1-A-0-CBW-10-BA-00-AABB"
+        },
+        {
+            "description": "Capture 26",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "26", "fan": "MID"},
+            "outcome": "HA-000-A-0-B-0-B-000-C-1-A-0-CBW-10-BA-00-AABB"
+        },
+        {
+            "description": "Capture 31",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "22", "fan": "HIGH"},
+            "outcome": "HW-011-A-0-B-0-BB-0-BA-0-A-1-CBA-00-C-01-A-1-B-1-B"
+        },
+        {
+            "description": "Capture 36",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "20", "fan": "HIGH"},
+            "outcome": "HW-011-A-0-B-0-BB-0-BA-0-A-1-CBA-00-C-01-A-1-B-1-B"
+        },
+        {
+            "description": "Capture 41",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "26", "fan": "HIGH"},
+            "outcome": "HW-011-A-0-B-0-BB-0-BA-0-A-1-CBA-00-C-01-A-1-B-1-B"
+        },
+        {
+            "description": "Capture 46",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "16", "fan": "HIGH"},
+            "outcome": "HWB-0-BWB-0-BB-000-AB-0-A-0-BBA-0-B-0-BCBW-0-B"
+        },
+        {
+            "description": "Capture 51",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "17", "fan": "MID"},
+            "outcome": "HCB-01-A-000-B-0-B-0-A-1-0-WBBAB-0001-C-0-CW-0"
+        },
+        {
+            "description": "Capture 56",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "19", "fan": "LOW"},
+            "outcome": "HWB-0-DWB-0-B-0-BB-1-CB-0-C-1-ABB-1-B-0-BWA-0-AB"
+        },
+        {
+            "description": "Capture 61",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "21", "fan": "HIGH"},
+            "outcome": "HAE-1-BWB-11011-BAB-1-W-1-WW-1111-EWAWW-1"
+        },
+        {
+            "description": "Capture 66",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "22", "fan": "MID"},
+            "outcome": "HA-110-WB-11-B-0-B-0-C-0-1-W-1-CWW-1-E-10101-B-1"
+        },
+        {
+            "description": "Capture 71",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "24", "fan": "LOW"},
+            "outcome": "HW-011-W-110-E-11-1-W-1-BWWE-1-W-1111-B-0-C-11"
+        },
+        {
+            "description": "Capture 76",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "26", "fan": "HIGH"},
+            "outcome": "HW-1-B-1-W-110-B-011-A-0-BAWBWC-11111-W-10-1"
+        },
+        {
+            "description": "Capture 81",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "27", "fan": "MID"},
+            "outcome": "HW-111-W-0-E-1111-1-W-11-WWW-111-B-11-1-W-1-W-1"
+        },
+        {
+            "description": "Capture 86",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "29", "fan": "LOW"},
+            "outcome": "HW-110-ABBB-1111-A-0-0-WAAC-0-B-010-BWCW-1"
+        },
+        {
+            "description": "Capture 91",
+            "features": {"power": "ON", "mode": "AUTO", "temperature": "19", "fan": "LOW"},
+            "outcome": "HW-111-W-0-BEEE-11-CWW-11-C-11111-B-1-BA-11"
+        },
+        {
+            "description": "Capture 96",
+            "features": {"power": "ON", "mode": "AUTO", "temperature": "24", "fan": "LOW"},
+            "outcome": "HCE-11-W-11-B-0-BB-1-WWCEWB-1-W-1-0-E-01-AWW-1"
+        },
+        {
+            "description": "Capture 101",
+            "features": {"power": "ON", "mode": "AUTO", "temperature": "29", "fan": "LOW"},
+            "outcome": "HA-111-W-11111-11-WWW-1-WWW-0-B-011-AWB-0-B"
+        },
+        {
+            "description": "Capture 106",
+            "features": {"power": "ON", "mode": "AUTO", "temperature": "19", "fan": "MID"},
+            "outcome": "HW-110-W-0-B-0-E-11-BWWA-1-FWEEE-1-W-1-EW-1-E-1"
+        },
+        {
+            "description": "Capture 111",
+            "features": {"power": "ON", "mode": "AUTO", "temperature": "24", "fan": "MID"},
+            "outcome": "HW-1-E-1-W-111110-1-WWWBWB-1-WE-1-WEW-11-W-1"
+        },
+        {
+            "description": "Capture 116",
+            "features": {"power": "ON", "mode": "AUTO", "temperature": "29", "fan": "MID"},
+            "outcome": "HW-111-W-111-E-11-1-AWWBAWW-111-W-1-AWW-10"
+        },
+        {
+            "description": "Capture 121",
+            "features": {"power": "ON", "mode": "AUTO", "temperature": "19", "fan": "HIGH"},
+            "outcome": "HW-110-W-0110-B-0-0-CACBBW-00-BA-001-WW-0-B"
+        },
+        {
+            "description": "Capture 126",
+            "features": {"power": "ON", "mode": "AUTO", "temperature": "24", "fan": "HIGH"},
+            "outcome": "HWEE-1-W-110-E-0-E-1-WWW-1-W-0-1-WBA-1-BC-1-WW-1"
+        },
+        {
+            "description": "Capture 131",
+            "features": {"power": "ON", "mode": "AUTO", "temperature": "29", "fan": "HIGH"},
+            "outcome": "HA-00-BCB-01-B-0-B-0-CCW-0-CAA-0-1-W-10-B-0001"
+        },
+        {
+            "description": "Capture 136",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "19", "fan": "LOW"},
+            "outcome": "HA-0-B-1-A-0-B-0-BB-0-BW-1-B-10-CBB-0-B-0-BAW-001"
+        },
+        {
+            "description": "Capture 141",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "24", "fan": "LOW"},
+            "outcome": "HC-11-BA-1000-B-0-BCB-0-1-AB-1-A-1-B-0-B-01-BC-1"
+        },
+        {
+            "description": "Capture 146",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "29", "fan": "LOW"},
+            "outcome": "HWB-10-A-00-B-0-B-00-CB-0-0-CCA-0-B-0-B-0-BAA-10"
+        }
+    ]
+}

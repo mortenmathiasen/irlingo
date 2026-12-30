@@ -1,0 +1,66 @@
+{
+    "description": "Atomberg Efficio; also Renesa Wall Fan, Renesa. Converted from SmartIR's fan/1160.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "fan/1160.json"},
+    "types": ["fan"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 657, "space": 591},
+        "1": {"mark": 657, "space": 1773},
+        "H": {"mark": 9753, "space": 4794},
+        "W": {"mark": 657, "space": 45676},
+        "A": {"mark": 9753, "space": 2364},
+        "B": {"mark": 657, "space": 100000}
+    },
+    "checksums": [
+        {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+    ],
+    "template": "H-00000000-11001111-11010001-00101110-WA-0",
+    "features": {
+        "key": {"1": "                    11010                 ", "2": "                    01010                 ", "3": "                    01010                 ", "4": "                    11001                 ", "5": "                    00010                 ", "BOOST": "                    11110                 ", "OFF": ""}
+    },
+    "variants": [
+        {
+            "when": {"key": "OFF"},
+            "template": "H-00000000-11001111-11010001-00101110-WABH-00000000-11001111-10001001-01110110-WA-0"
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "OFF"},
+            "outcome": "H-00000000-11001111-11010001-00101110-WABH-00000000-11001111-10001001-01110110-WA-0"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "1"},
+            "outcome": "H-00000000-11001111-11010001-00101110-WA-0"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"key": "2"},
+            "outcome": "H-00000000-11001111-01010001-10101110-WA-0"
+        },
+        {
+            "description": "Capture 4",
+            "features": {"key": "3"},
+            "outcome": "H-00000000-11001111-01010001-10101110-WA-0"
+        },
+        {
+            "description": "Capture 5",
+            "features": {"key": "4"},
+            "outcome": "H-00000000-11001111-11001001-00110110-WA-0"
+        },
+        {
+            "description": "Capture 6",
+            "features": {"key": "5"},
+            "outcome": "H-00000000-11001111-00010001-11101110-WA-0"
+        },
+        {
+            "description": "Capture 7",
+            "features": {"key": "BOOST"},
+            "outcome": "H-00000000-11001111-11110001-00001110-WA-0"
+        }
+    ]
+}

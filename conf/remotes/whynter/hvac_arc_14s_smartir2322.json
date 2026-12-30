@@ -1,0 +1,186 @@
+{
+    "description": "Whynter ARC-14S. Converted from SmartIR's climate/2322.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "climate/2322.json", "whole": 1},
+    "types": ["climate"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 591, "space": 657},
+        "1": {"mark": 591, "space": 1872},
+        "H": {"mark": 9588, "space": 4860}
+    },
+    "template": "H-00010010-00011000-01010001-10100000-0",
+    "features": {
+        "fan": {"HIGH": "            001                        ", "LOW": "            100                        ", "MEDIUM": "            010                        "},
+        "power": {"ON": "                       10  1           ", "OFF": "            1 0        01  0 0 0       "},
+        "mode": {"COOL": "               1 00              0     ", "DRY": "               0 10          00001     ", "FAN": "               0 01          00001     "},
+        "temperature": {"21": "                             1010      ", "16": "                             0000      ", "17": "                             1000      ", "18": "                             0100      ", "19": "                             1100      ", "20": "                             0010      ", "22": "                             0110      ", "23": "                             1110      ", "24": "                             0001      ", "25": "                             1001      ", "26": "                             0101      ", "27": "                             1101      ", "28": "                             0011      ", "29": "                             1011      ", "30": "                             0111      ", "31": "                             1111      ", "32": "                             00001     "}
+    },
+    "overrides": [
+        {
+            "when": {"mode": "DRY"},
+            "code": "                             0000"
+        },
+        {
+            "when": {"mode": "FAN"},
+            "code": "                             0000"
+        },
+        {
+            "when": {"power": "OFF", "mode": "COOL", "temperature": "21", "fan": "HIGH"},
+            "code": "H-00010010-01001000-01001000-00000000-0"
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "21", "fan": "HIGH"},
+            "outcome": "H-00010010-00011000-01010001-10100000-0"
+        },
+        {
+            "description": "Capture 6",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "20", "fan": "HIGH"},
+            "outcome": "H-00010010-00011000-01010001-00100000-0"
+        },
+        {
+            "description": "Capture 11",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "24", "fan": "HIGH"},
+            "outcome": "H-00010010-00011000-01010001-00010000-0"
+        },
+        {
+            "description": "Capture 16",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "29", "fan": "HIGH"},
+            "outcome": "H-00010010-00011000-01010001-10110000-0"
+        },
+        {
+            "description": "Capture 21",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "21", "fan": "HIGH"},
+            "outcome": "H-00010010-00010001-01010001-00001000-0"
+        },
+        {
+            "description": "Capture 26",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "18", "fan": "LOW"},
+            "outcome": "H-00010010-01001000-01010001-01000000-0"
+        },
+        {
+            "description": "Capture 31",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "20", "fan": "MEDIUM"},
+            "outcome": "H-00010010-00101000-01010001-00100000-0"
+        },
+        {
+            "description": "Capture 36",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "24", "fan": "MEDIUM"},
+            "outcome": "H-00010010-00101000-01010001-00010000-0"
+        },
+        {
+            "description": "Capture 41",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "27", "fan": "LOW"},
+            "outcome": "H-00010010-01001000-01010001-11010000-0"
+        },
+        {
+            "description": "Capture 46",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "29", "fan": "MEDIUM"},
+            "outcome": "H-00010010-00101000-01010001-10110000-0"
+        },
+        {
+            "description": "Capture 51",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "32", "fan": "LOW"},
+            "outcome": "H-00010010-01001000-01010001-00001000-0"
+        },
+        {
+            "description": "Capture 56",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "19", "fan": "HIGH"},
+            "outcome": "H-00010010-00010010-01010001-00001000-0"
+        },
+        {
+            "description": "Capture 61",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "23", "fan": "HIGH"},
+            "outcome": "H-00010010-00010010-01010001-00001000-0"
+        },
+        {
+            "description": "Capture 66",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "28", "fan": "HIGH"},
+            "outcome": "H-00010010-00010010-01010001-00001000-0"
+        },
+        {
+            "description": "Capture 71",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "16", "fan": "HIGH"},
+            "outcome": "H-00010010-00010001-01010001-00001000-0"
+        },
+        {
+            "description": "Capture 76",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "21", "fan": "LOW"},
+            "outcome": "H-00010010-01000001-01010001-00001000-0"
+        },
+        {
+            "description": "Capture 81",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "25", "fan": "HIGH"},
+            "outcome": "H-00010010-00010001-01010001-00001000-0"
+        },
+        {
+            "description": "Capture 86",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "30", "fan": "HIGH"},
+            "outcome": "H-00010010-00010001-01010001-00001000-0"
+        },
+        {
+            "description": "Capture 91",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "17", "fan": "LOW"},
+            "outcome": "H-00010010-01000010-01010001-00001000-0"
+        },
+        {
+            "description": "Capture 96",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "19", "fan": "MEDIUM"},
+            "outcome": "H-00010010-00100010-01010001-00001000-0"
+        },
+        {
+            "description": "Capture 101",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "23", "fan": "LOW"},
+            "outcome": "H-00010010-01000010-01010001-00001000-0"
+        },
+        {
+            "description": "Capture 106",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "25", "fan": "MEDIUM"},
+            "outcome": "H-00010010-00100010-01010001-00001000-0"
+        },
+        {
+            "description": "Capture 111",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "28", "fan": "LOW"},
+            "outcome": "H-00010010-01000010-01010001-00001000-0"
+        },
+        {
+            "description": "Capture 116",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "30", "fan": "MEDIUM"},
+            "outcome": "H-00010010-00100010-01010001-00001000-0"
+        },
+        {
+            "description": "Capture 121",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "16", "fan": "LOW"},
+            "outcome": "H-00010010-01000001-01010001-00001000-0"
+        },
+        {
+            "description": "Capture 126",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "18", "fan": "MEDIUM"},
+            "outcome": "H-00010010-00100001-01010001-00001000-0"
+        },
+        {
+            "description": "Capture 131",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "22", "fan": "LOW"},
+            "outcome": "H-00010010-01000001-01010001-00001000-0"
+        },
+        {
+            "description": "Capture 136",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "24", "fan": "MEDIUM"},
+            "outcome": "H-00010010-00100001-01010001-00001000-0"
+        },
+        {
+            "description": "Capture 141",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "27", "fan": "LOW"},
+            "outcome": "H-00010010-01000001-01010001-00001000-0"
+        },
+        {
+            "description": "Capture 146",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "29", "fan": "MEDIUM"},
+            "outcome": "H-00010010-00100001-01010001-00001000-0"
+        }
+    ]
+}

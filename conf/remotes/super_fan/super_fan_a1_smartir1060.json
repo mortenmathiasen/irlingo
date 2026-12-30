@@ -1,0 +1,81 @@
+{
+    "description": "Super Fan Super Fan A1. Converted from SmartIR's fan/1060.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "fan/1060.json"},
+    "types": ["fan"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 591, "space": 657},
+        "1": {"mark": 591, "space": 1872},
+        "H": {"mark": 9818, "space": 4958},
+        "W": {"mark": 591, "space": 44921},
+        "A": {"mark": 9818, "space": 2496},
+        "B": {"mark": 591, "space": 105144}
+    },
+    "checksums": [
+        {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+    ],
+    "template": "H-00000000-11111011-00011001-11100110-WABABA-0",
+    "features": {
+        "key": {"OFF": "                     001                      ", "LOW": "                     010                      ", "MEDIUMHIGH": "                     101                      ", "MEDIUMLOW": "", "MEDIUM": "", "HIGH": ""}
+    },
+    "variants": [
+        {
+            "when": {"key": "MEDIUM"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-00000000-11111011-10101001-01010110-WABA-0",
+            "features": {
+                "key": {"MEDIUM": "                    10                      ", "HIGH": "                    01                      "}
+            }
+        },
+        {
+            "when": {"key": "HIGH"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-00000000-11111011-10101001-01010110-WABA-0",
+            "features": {
+                "key": {"MEDIUM": "                    10                      ", "HIGH": "                    01                      "}
+            }
+        },
+        {
+            "when": {"key": "MEDIUMLOW"},
+            "template": "H-00000000-11111011-10011001-01100110-WABABABA-0"
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "OFF"},
+            "outcome": "H-00000000-11111011-00011001-11100110-WABABA-0"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "LOW"},
+            "outcome": "H-00000000-11111011-00101001-11010110-WABABA-0"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"key": "MEDIUMLOW"},
+            "outcome": "H-00000000-11111011-10011001-01100110-WABABABA-0"
+        },
+        {
+            "description": "Capture 4",
+            "features": {"key": "MEDIUM"},
+            "outcome": "H-00000000-11111011-10101001-01010110-WABA-0"
+        },
+        {
+            "description": "Capture 5",
+            "features": {"key": "MEDIUMHIGH"},
+            "outcome": "H-00000000-11111011-01011001-10100110-WABABA-0"
+        },
+        {
+            "description": "Capture 6",
+            "features": {"key": "HIGH"},
+            "outcome": "H-00000000-11111011-01101001-10010110-WABA-0"
+        }
+    ]
+}

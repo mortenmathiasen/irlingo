@@ -102,8 +102,12 @@ async def test_flow_by_type(hass: HomeAssistant, emitter) -> None:
     assert "sony" not in manufacturers
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"manufacturer": "lg"})
     assert result["step_id"] == "remote"
-    # irlingo's own and an air conditioner remote from the LIRC database
-    assert options(result, CONF_REMOTE) == ["lg/6711A20015N", "lg/hvac_lg"]
+    # irlingo's own, an air conditioner remote from the LIRC database and
+    # those converted from SmartIR
+    remotes = options(result, CONF_REMOTE)
+    assert remotes[:2] == ["lg/6711A20015N", "lg/hvac_lg"]
+    assert "lg/hvac_lg080ec_smartir1065" in remotes
+    assert all(name.startswith("lg/hvac_") and "smartir" in name for name in remotes[2:])
 
     with pytest.raises(InvalidData):  # an LG TV remote is not an air conditioner
         await hass.config_entries.flow.async_configure(

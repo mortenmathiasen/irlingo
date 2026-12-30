@@ -63,6 +63,8 @@ BROADLINK_UNIT = 269 / 8.192
 # The pause SmartIR's list of packets gets between them, µs
 PACKET_GAP = 100000
 FREQUENCY = 38000
+# The marks and spaces irlingo sends in a code at most (the kernel's limit)
+MAX_DURATIONS = 1024
 # A run of more files reports its progress every this many
 PROGRESS = 25
 # ir2irlingo's tolerance for durations of the same symbol
@@ -641,6 +643,11 @@ def convert(path: Path) -> dict[str, Any]:
         for capture in captures:
             durations, frequency = decode(capture.pop("code"), controller, encoding)
             capture["durations"] = without_noise(durations)
+            if len(capture["durations"]) > MAX_DURATIONS:
+                raise ConvertError(
+                    f"{capture['where'] or 'a code'}: {len(capture['durations'])} marks and spaces, "
+                    f"more than irlingo sends ({MAX_DURATIONS})"
+                )
             if frequency:
                 frequencies.add(frequency)
         if controller == "Broadlink" and encoding != "Pronto":
@@ -678,8 +685,10 @@ def convert(path: Path) -> dict[str, Any]:
             on_bits = power_on_override(remote, on, captures)
             report["on_bits"] = on_bits
             captures = [c for c in captures if c["features"].get("power") != POWER_ON]
-        # The file it came from, as converted LIRC remotes have theirs
-        remote = {"description": remote.pop("description"), "source": {"smartir": source}, **remote}
+        # The file it came from, and how many of its codes are kept whole
+        # (the tests that check every remote leave out those of many)
+        origin = {"smartir": source, **({"whole": len(whole)} if whole else {})}
+        remote = {"description": remote.pop("description"), "source": origin, **remote}
         report.update(result="converted", remote=remote, codes=len(captures), glitches=glitches, whole=len(whole))
     except ConvertError as err:
         report.update(result="not converted", reason=str(err))
@@ -779,7 +788,9 @@ def known_prints(directory: Path) -> dict[str, frozenset[str]]:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        if isinstance(data, dict) and isinstance(data.get("features"), dict):
+        # Remotes converted from SmartIR before are no duplicates of their own files
+        smartir = isinstance(data, dict) and isinstance(data.get("source"), dict) and "smartir" in data["source"]
+        if isinstance(data, dict) and isinstance(data.get("features"), dict) and not smartir:
             data.pop("tests", None)
             try:
                 known[f"{path.parent.name}/{path.stem}"] = frozenset(code_prints(data))
@@ -849,6 +860,7 @@ def main(argv: list[str] | None = None) -> int:
         help="irlingo's remotes (conf/remotes): a converted remote sending the same codes as one of them, "
         "or as another converted remote, is left out as a duplicate",
     )
+    parser.add_argument("--markdown", type=Path, help="write a page of each file's irlingo remote, or why it has none")
     args = parser.parse_args(argv)
     paths = files(args.paths)
     with ProcessPoolExecutor(args.jobs) if args.jobs > 1 else _Serial() as pool:
@@ -867,7 +879,7 @@ def main(argv: list[str] | None = None) -> int:
             target = args.output / folder_of(report["manufacturer"]) / f"{name_of(report)}.json"
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(ir2irlingo.to_json(remote) + "\n")
-            report["remote"] = str(target.relative_to(args.output))
+            report["remote"] = target.relative_to(args.output).with_suffix("").as_posix()
             converted += 1
         elif report["result"] == "duplicate":
             print(f"{report['source']}: the same codes as {report['duplicate_of']}", file=sys.stderr)
@@ -876,6 +888,8 @@ def main(argv: list[str] | None = None) -> int:
         lines.append(json.dumps(report, ensure_ascii=False))
     if args.report:
         args.report.write_text("\n".join(lines) + "\n")
+    if args.markdown:
+        args.markdown.write_text(markdown(reports))
     print(f"{converted} of {len(reports)} files converted", file=sys.stderr)
     return 0 if converted or not reports else 1
 
@@ -898,6 +912,55 @@ def folder_of(manufacturer: Any) -> str:
     parentheses (e.g. a model), as irlingo names it."""
     name = slug(re.sub(r"\(.*?\)", "", str(manufacturer or "")))
     return FOLDERS.get(name, name)
+
+
+PLATFORM_NAMES = {
+    "climate": "Air conditioners",
+    "media_player": "TVs and media players",
+    "fan": "Fans",
+    "light": "Lights",
+}
+
+
+def markdown(reports: list[dict[str, Any]]) -> str:
+    """A page listing, for each SmartIR code file, the irlingo remote that
+    sends its codes, or why there is none."""
+    by_source = {r["source"]: r for r in reports}
+
+    def remote_of(report: dict[str, Any]) -> str | None:
+        while report.get("result") == "duplicate":
+            twin = report["duplicate_of"]
+            if not twin.startswith("smartir:"):
+                return twin
+            report = by_source.get(twin[len("smartir:") :], {})
+        return report.get("remote", "").removesuffix(".json") or None
+
+    lines = [
+        "# SmartIR's code files in irlingo",
+        "",
+        "Which irlingo remote sends the codes of each of [SmartIR](https://github.com/smartHomeHub/SmartIR)'s"
+        " code files (MIT license), made by `tools/smartir2irlingo.py`; see"
+        " [irlingo compared with SmartIR](smartir.md). Several files with the same codes share a remote;"
+        " a file whose codes irlingo already had uses that remote.",
+    ]
+
+    def number(report: dict[str, Any]) -> tuple[int, str]:
+        stem = Path(report["source"]).stem
+        return (int(stem), "") if stem.isdigit() else (0, stem)
+
+    for platform, title in PLATFORM_NAMES.items():
+        rows = sorted((r for r in reports if r.get("platform") == platform), key=number)
+        if not rows:
+            continue
+        lines += ["", f"## {title}", "", "| SmartIR | Manufacturer | Models | irlingo remote |", "|---|---|---|---|"]
+        for r in rows:
+            models = ", ".join(str(m).strip() for m in r.get("models") or [] if str(m).strip())
+            remote = remote_of(r)
+            cell = f"`{remote}`" if remote else f"none: {r.get('reason', '')}"
+            cells = [Path(r["source"]).stem, str(r.get("manufacturer") or ""), models, cell]
+            # | ends a cell; * would be bold or italics
+            lines.append("| " + " | ".join(c.replace("|", "/").replace("*", "\\*") for c in cells) + " |")
+    return "\n".join(lines) + "\n"
 
 
 def name_of(report: dict[str, Any]) -> str:

@@ -200,6 +200,8 @@ class TestClimate(Files):
         empty = climate()
         empty["commands"] = {"off": ""}
         mqtt = climate(supportedController="MQTT", commandsEncoding="Raw")
+        too_long = climate()
+        too_long["commands"]["heat"]["low"]["20"] = b64([*[560, -560] * 550, 560])
         unknown = climate(supportedController="Other", commandsEncoding="Raw")
         broken = climate()
         broken["commands"]["heat"]["low"]["20"] = "%%%"
@@ -209,6 +211,7 @@ class TestClimate(Files):
             (same, "modes of the same name"),
             (empty, "no codes of settings"),
             (mqtt, "MQTT"),
+            (too_long, "more than irlingo sends (1024)"),
             (unknown, "codes of Other (Raw) cannot be decoded"),
             (broken, "too short to be one"),
             ("{not json", "cannot be read"),
@@ -403,6 +406,13 @@ class TestDuplicates(Files):
         self.assertIn("; also ARC-122. Converted from", bigger["remote"]["description"])
         self.assertEqual("converted", other["result"])
         self.assertIsNone(s.duplicate_of(set(), {}))
+        # A remote converted from SmartIR before is no duplicate of its own file
+        earlier = self.root / "earlier" / "whynter"
+        earlier.mkdir(parents=True)
+        (earlier / "hvac_arc_110wd_smartir2.json").write_text(json.dumps(bigger["remote"]))
+        again = [self.converted(climate(temperatures=(20, 21, 22, 23)))]
+        s.remove_duplicates(again, self.root / "earlier")
+        self.assertEqual("converted", again[0]["result"])
 
 
 class TestNaming(unittest.TestCase):
@@ -466,6 +476,14 @@ class TestCommand(Files):
         with contextlib.redirect_stderr(stderr):
             s.main([str(good.parent), "-o", str(out), "--known", str(self.root / "none")])
         self.assertIn("climate/1002.json: the same codes as smartir:climate/1000.json", stderr.getvalue())
+        page = self.root / "smartir.md"
+        with contextlib.redirect_stderr(io.StringIO()):
+            s.main([str(good.parent), "-o", str(out), "--known", str(self.root / "none"), "--markdown", str(page)])
+        text = page.read_text()
+        self.assertIn("| 1000 | Whynter | ARC-110WD | `whynter/hvac_arc_110wd_smartir1000` |", text)
+        self.assertIn("| 1002 | Whynter | ARC-110WD | `whynter/hvac_arc_110wd_smartir1000` |", text)
+        self.assertIn("| 1001 | Whynter | ARC-110WD | none: codes of Xiaomi (Raw) cannot be decoded |", text)
+        self.assertIn("\\*", s.markdown([{"source": "fan/1.json", "platform": "fan", "models": ["A*"], "reason": "x"}]))
         os.chdir(ROOT)
 
 

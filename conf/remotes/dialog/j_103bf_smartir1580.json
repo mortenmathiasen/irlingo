@@ -1,0 +1,256 @@
+{
+    "description": "Dialog J-103BF. Converted from SmartIR's media_player/1580.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "media_player/1580.json"},
+    "types": ["tv"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 591, "space": 657},
+        "1": {"mark": 591, "space": 1839},
+        "H": {"mark": 9654, "space": 4893},
+        "W": {"mark": 591, "space": 44363},
+        "A": {"mark": 9654, "space": 2430},
+        "B": {"mark": 854, "space": 361}
+    },
+    "checksums": [
+        {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+    ],
+    "template": "H-00000000-11110111-00111000-11000111-WA-0",
+    "features": {
+        "key": {"KEY_MUTE": "                    00111 0               ", "RESET": "                    11101 1               ", "VOLUMEUPFRONT": "                    01011 1               ", "VOLUMEDOWNFRONT": "                    01000 1               ", "VOLUMEUPCENTER": "                    00110 0               ", "VOLUMEDOWNCENTER": "                    10110 0               ", "VOLUMEUPREAR": "                    00001 0               ", "VOLUMEDOWNREAR": "                    10001 0               ", "VOLUMEDOWNSUBWOOFER": "                    10101 0               ", "TREBLEUP": "                    00100 0               ", "TREBLEDOWN": "                    10100 0               ", "BASSUP": "                    00010 0               ", "BASSDOWN": "                    10010 0               ", "5_1CH_DVD": "                    10110 1               ", "STEREO": "                    11110 1               ", "AUX_1": "                    10010 1               ", "AUX_2": "                    11010 1               ", "ON": "", "OFF": "", "KEY_VOLUMEUP": "", "KEY_VOLUMEDOWN": "", "5_1CHOUTPUT": "", "2_1CHOOUTPUT": "", "3DSOUNDMODE": "", "VOLUMEUPSUBWOOFER": "", "5_1": "", "2_1": ""}
+    },
+    "variants": [
+        {
+            "when": {"key": "ON"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-00000000-11110111-10101010-01010101-0",
+            "features": {
+                "key": {"ON": "                    10 01 1            ", "OFF": "                    10 01 1            ", "KEY_VOLUMEUP": "                    01 10 1            ", "KEY_VOLUMEDOWN": "                    01 01 1            ", "5_1CHOUTPUT": "                    11 00 1            ", "2_1CHOOUTPUT": "                    10 00 1            ", "3DSOUNDMODE": "                    10 11 0            ", "5_1": "                    11 00 1            ", "2_1": "                    10 00 1            "}
+            }
+        },
+        {
+            "when": {"key": "OFF"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-00000000-11110111-10101010-01010101-0",
+            "features": {
+                "key": {"ON": "                    10 01 1            ", "OFF": "                    10 01 1            ", "KEY_VOLUMEUP": "                    01 10 1            ", "KEY_VOLUMEDOWN": "                    01 01 1            ", "5_1CHOUTPUT": "                    11 00 1            ", "2_1CHOOUTPUT": "                    10 00 1            ", "3DSOUNDMODE": "                    10 11 0            ", "5_1": "                    11 00 1            ", "2_1": "                    10 00 1            "}
+            }
+        },
+        {
+            "when": {"key": "KEY_VOLUMEUP"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-00000000-11110111-10101010-01010101-0",
+            "features": {
+                "key": {"ON": "                    10 01 1            ", "OFF": "                    10 01 1            ", "KEY_VOLUMEUP": "                    01 10 1            ", "KEY_VOLUMEDOWN": "                    01 01 1            ", "5_1CHOUTPUT": "                    11 00 1            ", "2_1CHOOUTPUT": "                    10 00 1            ", "3DSOUNDMODE": "                    10 11 0            ", "5_1": "                    11 00 1            ", "2_1": "                    10 00 1            "}
+            }
+        },
+        {
+            "when": {"key": "KEY_VOLUMEDOWN"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-00000000-11110111-10101010-01010101-0",
+            "features": {
+                "key": {"ON": "                    10 01 1            ", "OFF": "                    10 01 1            ", "KEY_VOLUMEUP": "                    01 10 1            ", "KEY_VOLUMEDOWN": "                    01 01 1            ", "5_1CHOUTPUT": "                    11 00 1            ", "2_1CHOOUTPUT": "                    10 00 1            ", "3DSOUNDMODE": "                    10 11 0            ", "5_1": "                    11 00 1            ", "2_1": "                    10 00 1            "}
+            }
+        },
+        {
+            "when": {"key": "5_1CHOUTPUT"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-00000000-11110111-10101010-01010101-0",
+            "features": {
+                "key": {"ON": "                    10 01 1            ", "OFF": "                    10 01 1            ", "KEY_VOLUMEUP": "                    01 10 1            ", "KEY_VOLUMEDOWN": "                    01 01 1            ", "5_1CHOUTPUT": "                    11 00 1            ", "2_1CHOOUTPUT": "                    10 00 1            ", "3DSOUNDMODE": "                    10 11 0            ", "5_1": "                    11 00 1            ", "2_1": "                    10 00 1            "}
+            }
+        },
+        {
+            "when": {"key": "2_1CHOOUTPUT"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-00000000-11110111-10101010-01010101-0",
+            "features": {
+                "key": {"ON": "                    10 01 1            ", "OFF": "                    10 01 1            ", "KEY_VOLUMEUP": "                    01 10 1            ", "KEY_VOLUMEDOWN": "                    01 01 1            ", "5_1CHOUTPUT": "                    11 00 1            ", "2_1CHOOUTPUT": "                    10 00 1            ", "3DSOUNDMODE": "                    10 11 0            ", "5_1": "                    11 00 1            ", "2_1": "                    10 00 1            "}
+            }
+        },
+        {
+            "when": {"key": "3DSOUNDMODE"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-00000000-11110111-10101010-01010101-0",
+            "features": {
+                "key": {"ON": "                    10 01 1            ", "OFF": "                    10 01 1            ", "KEY_VOLUMEUP": "                    01 10 1            ", "KEY_VOLUMEDOWN": "                    01 01 1            ", "5_1CHOUTPUT": "                    11 00 1            ", "2_1CHOOUTPUT": "                    10 00 1            ", "3DSOUNDMODE": "                    10 11 0            ", "5_1": "                    11 00 1            ", "2_1": "                    10 00 1            "}
+            }
+        },
+        {
+            "when": {"key": "5_1"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-00000000-11110111-10101010-01010101-0",
+            "features": {
+                "key": {"ON": "                    10 01 1            ", "OFF": "                    10 01 1            ", "KEY_VOLUMEUP": "                    01 10 1            ", "KEY_VOLUMEDOWN": "                    01 01 1            ", "5_1CHOUTPUT": "                    11 00 1            ", "2_1CHOOUTPUT": "                    10 00 1            ", "3DSOUNDMODE": "                    10 11 0            ", "5_1": "                    11 00 1            ", "2_1": "                    10 00 1            "}
+            }
+        },
+        {
+            "when": {"key": "2_1"},
+            "checksums": [
+                {"type": "xor", "from": 2, "to": 2, "at": 3, "invert": true}
+            ],
+            "template": "H-00000000-11110111-10101010-01010101-0",
+            "features": {
+                "key": {"ON": "                    10 01 1            ", "OFF": "                    10 01 1            ", "KEY_VOLUMEUP": "                    01 10 1            ", "KEY_VOLUMEDOWN": "                    01 01 1            ", "5_1CHOUTPUT": "                    11 00 1            ", "2_1CHOOUTPUT": "                    10 00 1            ", "3DSOUNDMODE": "                    10 11 0            ", "5_1": "                    11 00 1            ", "2_1": "                    10 00 1            "}
+            }
+        },
+        {
+            "when": {"key": "VOLUMEUPSUBWOOFER"},
+            "template": "H-00000000-11110111-B-01010001-1010111-WA-0"
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "ON"},
+            "outcome": "H-00000000-11110111-10101010-01010101-0"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "OFF"},
+            "outcome": "H-00000000-11110111-10101010-01010101-0"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"key": "KEY_VOLUMEUP"},
+            "outcome": "H-00000000-11110111-01110010-10001101-0"
+        },
+        {
+            "description": "Capture 4",
+            "features": {"key": "KEY_VOLUMEDOWN"},
+            "outcome": "H-00000000-11110111-01101010-10010101-0"
+        },
+        {
+            "description": "Capture 5",
+            "features": {"key": "KEY_MUTE"},
+            "outcome": "H-00000000-11110111-00111000-11000111-WA-0"
+        },
+        {
+            "description": "Capture 6",
+            "features": {"key": "5_1CHOUTPUT"},
+            "outcome": "H-00000000-11110111-11100010-00011101-0"
+        },
+        {
+            "description": "Capture 7",
+            "features": {"key": "2_1CHOOUTPUT"},
+            "outcome": "H-00000000-11110111-10100010-01011101-0"
+        },
+        {
+            "description": "Capture 8",
+            "features": {"key": "3DSOUNDMODE"},
+            "outcome": "H-00000000-11110111-10111000-01000111-0"
+        },
+        {
+            "description": "Capture 9",
+            "features": {"key": "RESET"},
+            "outcome": "H-00000000-11110111-11101010-00010101-WA-0"
+        },
+        {
+            "description": "Capture 10",
+            "features": {"key": "VOLUMEUPFRONT"},
+            "outcome": "H-00000000-11110111-01011010-10100101-WA-0"
+        },
+        {
+            "description": "Capture 11",
+            "features": {"key": "VOLUMEDOWNFRONT"},
+            "outcome": "H-00000000-11110111-01000010-10111101-WA-0"
+        },
+        {
+            "description": "Capture 12",
+            "features": {"key": "VOLUMEUPCENTER"},
+            "outcome": "H-00000000-11110111-00110000-11001111-WA-0"
+        },
+        {
+            "description": "Capture 13",
+            "features": {"key": "VOLUMEDOWNCENTER"},
+            "outcome": "H-00000000-11110111-10110000-01001111-WA-0"
+        },
+        {
+            "description": "Capture 14",
+            "features": {"key": "VOLUMEUPREAR"},
+            "outcome": "H-00000000-11110111-00001000-11110111-WA-0"
+        },
+        {
+            "description": "Capture 15",
+            "features": {"key": "VOLUMEDOWNREAR"},
+            "outcome": "H-00000000-11110111-10001000-01110111-WA-0"
+        },
+        {
+            "description": "Capture 16",
+            "features": {"key": "VOLUMEUPSUBWOOFER"},
+            "outcome": "H-00000000-11110111-B-01010001-1010111-WA-0"
+        },
+        {
+            "description": "Capture 17",
+            "features": {"key": "VOLUMEDOWNSUBWOOFER"},
+            "outcome": "H-00000000-11110111-10101000-01010111-WA-0"
+        },
+        {
+            "description": "Capture 18",
+            "features": {"key": "TREBLEUP"},
+            "outcome": "H-00000000-11110111-00100000-11011111-WA-0"
+        },
+        {
+            "description": "Capture 19",
+            "features": {"key": "TREBLEDOWN"},
+            "outcome": "H-00000000-11110111-10100000-01011111-WA-0"
+        },
+        {
+            "description": "Capture 20",
+            "features": {"key": "BASSUP"},
+            "outcome": "H-00000000-11110111-00010000-11101111-WA-0"
+        },
+        {
+            "description": "Capture 21",
+            "features": {"key": "BASSDOWN"},
+            "outcome": "H-00000000-11110111-10010000-01101111-WA-0"
+        },
+        {
+            "description": "Capture 22",
+            "features": {"key": "5_1"},
+            "outcome": "H-00000000-11110111-11100010-00011101-0"
+        },
+        {
+            "description": "Capture 23",
+            "features": {"key": "2_1"},
+            "outcome": "H-00000000-11110111-10100010-01011101-0"
+        },
+        {
+            "description": "Capture 24",
+            "features": {"key": "5_1CH_DVD"},
+            "outcome": "H-00000000-11110111-10110010-01001101-WA-0"
+        },
+        {
+            "description": "Capture 25",
+            "features": {"key": "STEREO"},
+            "outcome": "H-00000000-11110111-11110010-00001101-WA-0"
+        },
+        {
+            "description": "Capture 26",
+            "features": {"key": "AUX_1"},
+            "outcome": "H-00000000-11110111-10010010-01101101-WA-0"
+        },
+        {
+            "description": "Capture 27",
+            "features": {"key": "AUX_2"},
+            "outcome": "H-00000000-11110111-11010010-00101101-WA-0"
+        }
+    ]
+}

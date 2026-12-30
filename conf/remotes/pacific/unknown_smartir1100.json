@@ -1,0 +1,59 @@
+{
+    "description": "Pacific Unknown. Converted from SmartIR's fan/1100.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "fan/1100.json"},
+    "types": ["fan"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 493, "space": 1313},
+        "1": {"mark": 1412, "space": 427},
+        "H": {"mark": 1412, "space": 8767},
+        "W": {"mark": 493, "space": 8767}
+    },
+    "checksums": [
+        {"type": "xor", "from": 0, "to": 0, "at": 1, "restart": "W"},
+        {"type": "xor", "from": 0, "to": 0, "at": 2, "restart": "W"},
+        {"type": "xor", "from": 0, "to": 0, "at": 3, "restart": "W"},
+        {"type": "xor", "from": 0, "to": 0, "at": 4, "restart": "W"},
+        {"type": "xor", "from": 0, "to": 0, "at": 5, "restart": "W"},
+        {"type": "xor", "from": 0, "to": 0, "at": 6, "restart": "W"},
+        {"type": "crc", "unit": "nibble", "poly": 8, "from": 13, "to": 13, "at": 14, "bitorder": "msb", "restart": "W"}
+    ],
+    "template": "11011000-100-W-11011-000100-W-11-01100010-0-W-1101100-0100-W-1101-1000100-W-1-10110001-00-W-110110-001000",
+    "features": {
+        "key": {"MEDIUM": "       0 1              1              1               1              1              1                   ", "HIGH": "       1 0              0              0               0              0              0                   ", "OFF": "", "LOW": ""}
+    },
+    "variants": [
+        {
+            "when": {"key": "OFF"},
+            "template": "11011000-000-H-11011-000000-H-11-01100000-0-H-1101100-00001"
+        },
+        {
+            "when": {"key": "LOW"},
+            "template": "11011000-001-W-11011-000001-W-11-01100000-1-W-1101100-0001-W-1101-10000010"
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "OFF"},
+            "outcome": "11011000-000-H-11011-000000-H-11-01100000-0-H-1101100-00001"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "LOW"},
+            "outcome": "11011000-001-W-11011-000001-W-11-01100000-1-W-1101100-0001-W-1101-10000010"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"key": "MEDIUM"},
+            "outcome": "11011000-100-W-11011-000100-W-11-01100010-0-W-1101100-0100-W-1101-1000100-W-1-10110001-00-W-110110-001000"
+        },
+        {
+            "description": "Capture 4",
+            "features": {"key": "HIGH"},
+            "outcome": "11011001-000-W-11011-001000-W-11-01100100-0-W-1101100-1000-W-1101-1001000-W-1-10110010-00-W-110110-010000"
+        }
+    ]
+}

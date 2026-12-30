@@ -1,0 +1,204 @@
+{
+    "description": "OKI V19B-LED4; also TXV-2420. Converted from SmartIR's media_player/1300.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "media_player/1300.json"},
+    "types": ["tv"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 952, "space": 952},
+        "1": {"mark": 1905, "space": 952},
+        "H": {"mark": 952, "space": 1872},
+        "W": {"mark": 1905, "space": 1872},
+        "A": {"mark": 952, "space": 92305},
+        "G": {"mark": 0, "space": 91353}
+    },
+    "template": "01000-H-1-H-01-0G01000-H-1-H-01-0G01000-H-1-H-01-0",
+    "features": {
+        "key": {"OFF": " 10         01  G 10         01  -----------------", "ON": " 01         01  G 01         01  -----------------", "CHANNEL_8": " 10         10  G 10         10  G 10         10", "KEY_CHANNELDOWN": "                G                -----------------", "KEY_CHANNELUP": "                G                -----------------", "KEY_VOLUMEDOWN": "                G                -----------------", "KEY_VOLUMEUP": "                G                -----------------", "KEY_MUTE": "                G                -----------------", "CHANNEL_0": "                G                -----------------", "CHANNEL_1": "                G                -----------------", "CHANNEL_2": "                G                -----------------", "CHANNEL_3": "                G                -----------------", "CHANNEL_4": "                G                -----------------", "CHANNEL_5": "                G                -----------------", "CHANNEL_6": "                G                G", "CHANNEL_7": "                G                -----------------", "CHANNEL_9": "                G                -----------------", "HDMI": "                ----------------------------------"}
+    },
+    "variants": [
+        {
+            "when": {"key": "KEY_CHANNELDOWN"},
+            "checksums": [
+                {"type": "crc", "unit": "nibble", "poly": 4, "from": 0, "to": 0, "at": 1, "bitorder": "msb", "restart": "H"}
+            ],
+            "template": "01000-H-010-0-H-0G01000-H-010-0-H-0",
+            "features": {
+                "key": {"KEY_CHANNELDOWN": " 10              ", "CHANNEL_1": " 01              "}
+            }
+        },
+        {
+            "when": {"key": "CHANNEL_1"},
+            "checksums": [
+                {"type": "crc", "unit": "nibble", "poly": 4, "from": 0, "to": 0, "at": 1, "bitorder": "msb", "restart": "H"}
+            ],
+            "template": "01000-H-010-0-H-0G01000-H-010-0-H-0",
+            "features": {
+                "key": {"KEY_CHANNELDOWN": " 10              ", "CHANNEL_1": " 01              "}
+            }
+        },
+        {
+            "when": {"key": "KEY_CHANNELUP"},
+            "checksums": [
+                {"type": "crc", "unit": "nibble", "poly": 15, "from": 0, "to": 0, "at": 1, "restart": "H"}
+            ],
+            "template": "00100-H-010-000G00100-H-010-000",
+            "features": {
+                "key": {"KEY_CHANNELUP": " 01            ", "CHANNEL_0": " 10            "}
+            }
+        },
+        {
+            "when": {"key": "CHANNEL_0"},
+            "checksums": [
+                {"type": "crc", "unit": "nibble", "poly": 15, "from": 0, "to": 0, "at": 1, "restart": "H"}
+            ],
+            "template": "00100-H-010-000G00100-H-010-000",
+            "features": {
+                "key": {"KEY_CHANNELUP": " 01            ", "CHANNEL_0": " 10            "}
+            }
+        },
+        {
+            "when": {"key": "CHANNEL_4"},
+            "template": "01000-H-10-H-1-0G01000-H-10-H-1-0",
+            "features": {
+                "key": {"CHANNEL_4": "             1 0", "CHANNEL_6": "             0 1"}
+            }
+        },
+        {
+            "when": {"key": "CHANNEL_6"},
+            "template": "01000-H-10-H-1-0G01000-H-10-H-1-0G01000-H-10-H-1-0",
+            "features": {
+                "key": {"CHANNEL_4": "             1 0", "CHANNEL_6": "             0 1"}
+            }
+        },
+        {
+            "when": {"key": "KEY_VOLUMEDOWN"},
+            "template": "01000-HW-10-H-0G01000-HW-10-H-0"
+        },
+        {
+            "when": {"key": "KEY_VOLUMEUP"},
+            "template": "00100-HW-100-0G00100-HW-100-0"
+        },
+        {
+            "when": {"key": "KEY_MUTE"},
+            "template": "01000-H-1-H-0-W-0G01000-H-1-H-0-W-0"
+        },
+        {
+            "when": {"key": "CHANNEL_2"},
+            "template": "01000-H-100-H-1G01000-H-100-H-1"
+        },
+        {
+            "when": {"key": "CHANNEL_3"},
+            "template": "00100-H-100-H-00G00100-H-100-H-00"
+        },
+        {
+            "when": {"key": "CHANNEL_5"},
+            "template": "00100-H-10-HW-0G00100-H-10-HW-0"
+        },
+        {
+            "when": {"key": "CHANNEL_7"},
+            "template": "00100-H-10-H-0-00G00100-H-10-H-0-00"
+        },
+        {
+            "when": {"key": "CHANNEL_9"},
+            "template": "00100-H-1-H-1-H-0G00100-H-1-H-1-H-0"
+        },
+        {
+            "when": {"key": "HDMI"},
+            "template": "01000-H-000-10-A-01000-H-0-0010-A-0100-0-H-00010-A-01-000-H-00010-A-01000-HW-1-H-0-A-0-1000-HW-1-H-0-A-01-000-HW-1-H-0-A-010-00-HW-1-H-0-A-0100-0-HW-1-H-0-A-01000-HW-1-H-0-A-01000-HW-1-H-0-A-01000-HW-1-H-0-0"
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "OFF"},
+            "outcome": "01000-H-1-H-01-0G01000-H-1-H-01-0-----------------"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "ON"},
+            "outcome": "00100-H-1-H-01-0G00100-H-1-H-01-0-----------------"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"key": "KEY_CHANNELDOWN"},
+            "outcome": "01000-H-010-0-H-0G01000-H-010-0-H-0"
+        },
+        {
+            "description": "Capture 4",
+            "features": {"key": "KEY_CHANNELUP"},
+            "outcome": "00100-H-010-000G00100-H-010-000"
+        },
+        {
+            "description": "Capture 5",
+            "features": {"key": "KEY_VOLUMEDOWN"},
+            "outcome": "01000-HW-10-H-0G01000-HW-10-H-0"
+        },
+        {
+            "description": "Capture 6",
+            "features": {"key": "KEY_VOLUMEUP"},
+            "outcome": "00100-HW-100-0G00100-HW-100-0"
+        },
+        {
+            "description": "Capture 7",
+            "features": {"key": "KEY_MUTE"},
+            "outcome": "01000-H-1-H-0-W-0G01000-H-1-H-0-W-0"
+        },
+        {
+            "description": "Capture 8",
+            "features": {"key": "CHANNEL_0"},
+            "outcome": "01000-H-100-000G00100-H-010-000"
+        },
+        {
+            "description": "Capture 9",
+            "features": {"key": "CHANNEL_1"},
+            "outcome": "00100-H-100-0-H-0G01000-H-010-0-H-0"
+        },
+        {
+            "description": "Capture 10",
+            "features": {"key": "CHANNEL_2"},
+            "outcome": "01000-H-100-H-1G01000-H-100-H-1"
+        },
+        {
+            "description": "Capture 11",
+            "features": {"key": "CHANNEL_3"},
+            "outcome": "00100-H-100-H-00G00100-H-100-H-00"
+        },
+        {
+            "description": "Capture 12",
+            "features": {"key": "CHANNEL_4"},
+            "outcome": "01000-H-10-H-1-0G01000-H-10-H-1-0"
+        },
+        {
+            "description": "Capture 13",
+            "features": {"key": "CHANNEL_5"},
+            "outcome": "00100-H-10-HW-0G00100-H-10-HW-0"
+        },
+        {
+            "description": "Capture 14",
+            "features": {"key": "CHANNEL_6"},
+            "outcome": "01000-H-10-H-0-1G01000-H-10-H-1-0G01000-H-10-H-1-0"
+        },
+        {
+            "description": "Capture 15",
+            "features": {"key": "CHANNEL_7"},
+            "outcome": "00100-H-10-H-0-00G00100-H-10-H-0-00"
+        },
+        {
+            "description": "Capture 16",
+            "features": {"key": "CHANNEL_8"},
+            "outcome": "01000-H-1-H-10-0G01000-H-1-H-10-0G01000-H-1-H-10-0"
+        },
+        {
+            "description": "Capture 17",
+            "features": {"key": "CHANNEL_9"},
+            "outcome": "00100-H-1-H-1-H-0G00100-H-1-H-1-H-0"
+        },
+        {
+            "description": "Capture 18",
+            "features": {"key": "HDMI"},
+            "outcome": "01000-H-000-10-A-01000-H-0-0010-A-0100-0-H-00010-A-01-000-H-00010-A-01000-HW-1-H-0-A-0-1000-HW-1-H-0-A-01-000-HW-1-H-0-A-010-00-HW-1-H-0-A-0100-0-HW-1-H-0-A-01000-HW-1-H-0-A-01000-HW-1-H-0-A-01000-HW-1-H-0-0"
+        }
+    ]
+}

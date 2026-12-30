@@ -102,6 +102,7 @@ For `mode=HEAT`, `temperature=21`:
 | Setting | Required | Meaning |
 |---------|----------|---------|
 | `description` | no | shown by `--verbose=INFO` |
+| `temperatureunit` | no | `F` when the `temperature` feature's values are degrees Fahrenheit; Celsius otherwise |
 | `types` | no | the types of device the remote controls |
 | `frequency` | yes | carrier frequency in Hz, usually 38000 |
 | `dutycycle` | yes | share of the carrier period the LED is on, 0 to 1, usually 0.5 or 0.33 |
@@ -118,7 +119,15 @@ Settings irlingo does not know, e.g. `source`, are ignored.
 
 ### description, source
 
-`description` is free text. Remotes converted from LIRC also have `source`, naming the LIRC file and converter version they came from; the CI check of converted remotes uses it, so do not add it to remotes of your own.
+`description` is free text. Remotes converted from LIRC also have `source`, naming the LIRC file and converter version they came from; the CI check of converted remotes uses it, so do not add it to remotes of your own. Remotes converted from SmartIR have `"source": {"smartir": "climate/1020.json"}`, the code file they came from.
+
+### temperatureunit
+
+```json
+"temperatureunit": "F"
+```
+
+The `temperature` feature's values are degrees Fahrenheit, e.g. `"72"`: the thermostat in Home Assistant and in ESPHome is in °F (Home Assistant shows it in the system's unit). Without it they are Celsius.
 
 ### types
 

@@ -1,0 +1,176 @@
+{
+    "description": "Kolin RC-M7B1 (remote), KSA-D201, KSA-D252, KSA-D562, KSA-D912, KSA-D202, KSA-D322, KSA-D632, KSA-20D, KSA-D362, KSA-D682, KSA-25D, KSA-D452, KSA-D782. Converted from SmartIR's climate/2700.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "climate/2700.json"},
+    "types": ["climate"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 657, "space": 624},
+        "1": {"mark": 657, "space": 1675},
+        "H": {"mark": 9720, "space": 5779}
+    },
+    "checksums": [
+        {"type": "sum", "from": 0, "to": 4, "at": 5, "negate": true}
+    ],
+    "template": "H-10110010-01001000-01101000-10100100-00000000-01100110-00000000-00000000-0",
+    "features": {
+        "mode": {"COOL": "                                                                           "},
+        "temperature": {"25": "                             10100                                         ", "26": "                             01100                                         ", "27": "                             11100                                         ", "28": "                             00010                                         ", "29": "                             10010                                         ", "30": "                             00001                                         ", "31": "                             10001                                         "},
+        "power": {"ON": "                        10                                                 ", "OFF": "                        01   0 01                                          "},
+        "swing": {"AUTO": "                    011               00                                   ", "BOTTOM": "                    101               11                                   ", "TOP": "                    100               00                                   "},
+        "fan": {"AUTO": "               10 0                                                        ", "HIGH": "               00 1                   00                                   ", "LOW": "               01 0                   00                                   "}
+    },
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "25", "fan": "AUTO", "swing": "AUTO"},
+            "outcome": "H-10110010-01001000-01101000-10100100-00000000-01100110-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "25", "fan": "AUTO", "swing": "TOP"},
+            "outcome": "H-10110010-01001000-10001000-10100100-00000000-11010110-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 5",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "25", "fan": "LOW", "swing": "AUTO"},
+            "outcome": "H-10110010-01000100-01101000-10100100-00000000-01101010-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 7",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "27", "fan": "AUTO", "swing": "AUTO"},
+            "outcome": "H-10110010-01001000-01101000-11100100-00000000-00100110-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 9",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "29", "fan": "AUTO", "swing": "AUTO"},
+            "outcome": "H-10110010-01001000-01101000-10010100-00000000-01000110-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 11",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "31", "fan": "AUTO", "swing": "AUTO"},
+            "outcome": "H-10110010-01001000-01101000-10001100-00000000-01011010-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 13",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "25", "fan": "HIGH", "swing": "TOP"},
+            "outcome": "H-10110010-01000001-10001000-10100100-00000000-11011111-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 15",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "26", "fan": "AUTO", "swing": "BOTTOM"},
+            "outcome": "H-10110010-01001000-10101000-01100100-11000000-11000110-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 17",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "26", "fan": "HIGH", "swing": "AUTO"},
+            "outcome": "H-10110010-01000001-01101000-01100100-00000000-10101111-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 19",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "27", "fan": "AUTO", "swing": "BOTTOM"},
+            "outcome": "H-10110010-01001000-10101000-11100100-11000000-01000110-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 21",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "27", "fan": "LOW", "swing": "AUTO"},
+            "outcome": "H-10110010-01000100-01101000-11100100-00000000-00101010-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 23",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "28", "fan": "AUTO", "swing": "TOP"},
+            "outcome": "H-10110010-01001000-10001000-00010100-00000000-00010110-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 25",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "28", "fan": "LOW", "swing": "AUTO"},
+            "outcome": "H-10110010-01000100-01101000-00010100-00000000-11001010-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 27",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "29", "fan": "AUTO", "swing": "TOP"},
+            "outcome": "H-10110010-01001000-10001000-10010100-00000000-11100110-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 29",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "29", "fan": "LOW", "swing": "AUTO"},
+            "outcome": "H-10110010-01000100-01101000-10010100-00000000-01001010-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 31",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "30", "fan": "AUTO", "swing": "TOP"},
+            "outcome": "H-10110010-01001000-10001000-00001100-00000000-00000110-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 33",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "30", "fan": "LOW", "swing": "AUTO"},
+            "outcome": "H-10110010-01000100-01101000-00001100-00000000-11010010-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 35",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "31", "fan": "AUTO", "swing": "TOP"},
+            "outcome": "H-10110010-01001000-10001000-10001100-00000000-11111010-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 37",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "26", "fan": "HIGH", "swing": "BOTTOM"},
+            "outcome": "H-10110010-01000001-10101000-01100100-00000000-01101111-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 39",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "26", "fan": "LOW", "swing": "BOTTOM"},
+            "outcome": "H-10110010-01000100-10101000-01100100-00000000-01101010-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 41",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "27", "fan": "HIGH", "swing": "BOTTOM"},
+            "outcome": "H-10110010-01000001-10101000-11100100-00000000-10101111-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 43",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "27", "fan": "LOW", "swing": "BOTTOM"},
+            "outcome": "H-10110010-01000100-10101000-11100100-00000000-10101010-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 45",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "28", "fan": "HIGH", "swing": "BOTTOM"},
+            "outcome": "H-10110010-01000001-10101000-00010100-00000000-00101111-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 47",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "28", "fan": "LOW", "swing": "BOTTOM"},
+            "outcome": "H-10110010-01000100-10101000-00010100-00000000-00101010-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 49",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "29", "fan": "HIGH", "swing": "BOTTOM"},
+            "outcome": "H-10110010-01000001-10101000-10010100-00000000-11001111-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 51",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "29", "fan": "LOW", "swing": "BOTTOM"},
+            "outcome": "H-10110010-01000100-10101000-10010100-00000000-11001010-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 53",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "30", "fan": "HIGH", "swing": "BOTTOM"},
+            "outcome": "H-10110010-01000001-10101000-00001100-00000000-00110111-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 55",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "30", "fan": "LOW", "swing": "BOTTOM"},
+            "outcome": "H-10110010-01000100-10101000-00001100-00000000-00110010-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 57",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "31", "fan": "HIGH", "swing": "BOTTOM"},
+            "outcome": "H-10110010-01000001-10101000-10001100-00000000-11010111-00000000-00000000-0"
+        },
+        {
+            "description": "Capture 59",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "31", "fan": "LOW", "swing": "BOTTOM"},
+            "outcome": "H-10110010-01000100-10101000-10001100-00000000-11010010-00000000-00000000-0"
+        }
+    ]
+}

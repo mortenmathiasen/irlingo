@@ -1,0 +1,400 @@
+{
+    "description": "Noblex Noblex 32LC818H, Sansei TLS1032H, Admiral TLC3200A, Fisher FTL320H, Recco RLCD32H10. Converted from SmartIR's media_player/1640.json (MIT license, github.com/smartHomeHub/SmartIR)",
+    "source": {"smartir": "media_player/1640.json"},
+    "types": ["tv"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 887, "space": 985},
+        "1": {"mark": 1806, "space": 985},
+        "H": {"mark": 887, "space": 1905},
+        "W": {"mark": 1806, "space": 1905},
+        "G": {"mark": 0, "space": 93454}
+    },
+    "template": "00100000-H-010G00100000-H-010G00100000-H-010",
+    "features": {
+        "key": {"OFF": " 01        010G 01        010---------------", "ON": " 01        010G 01        010---------------", "CHANNEL_8": " 10        100G 10        100G 10        100", "PICTURE": " 10        001G 10        001G 10        001", "KEY_CHANNELDOWN": "              G              ---------------", "KEY_CHANNELUP": "              G              ---------------", "KEY_VOLUMEDOWN": "              G              ---------------", "KEY_VOLUMEUP": "              G              ---------------", "KEY_MUTE": "              G              ---------------", "TV": "              G              ---------------", "AV": "              G              ---------------", "CHANNEL_1": "              G              G", "CHANNEL_2": "              G              ---------------", "CHANNEL_3": "              G              G", "CHANNEL_4": "              G              ---------------", "CHANNEL_5": "              G              ---------------", "CHANNEL_6": "              G              G", "CHANNEL_7": "              G              ---------------", "CHANNEL_9": "              G              ---------------", "CHANNEL_0": "              G              G", "ECO": "              G              ---------------", "SOURCE": "              G              ---------------", "SOUND": "              G              ---------------", "STILL": "              G              G", "RED": "              G              ---------------", "GREEN": "              G              ---------------", "YELLOW": "              G              ---------------", "BLUE": "              G              ---------------", "MENU": "              G              ---------------", "RECALL": "              G              ---------------", "OK": "              G              ---------------", "UP": "              G              ---------------", "DOWN": "              G              ---------------", "LEFT": "              G              ---------------", "RIGHT": "              G              G", "SLEEP": "              G              G", "CC": "              G              G", "ZOOM": "              G              G", "DISPLAY": "              G              G", "SAP": "              G              G", "DMP": "              G              G", "DMP_PLAY_PAUSE": "              G              G", "DMP_STOP": "              G              G", "DMP_REPEAT": "              G              G", "DMP_ZOOM": "              G              G", "DMP_REWIND": "              G              ---------------", "DMP_FAST_FORWARD": "              G              ---------------", "DMP_EXIT": "              G              ---------------"}
+    },
+    "variants": [
+        {
+            "when": {"key": "KEY_CHANNELUP"},
+            "template": "001000-H-10-000G001000-H-10-000",
+            "features": {
+                "key": {"KEY_CHANNELUP": " 01      10 0  ", "SOURCE": " 01      00 1  ", "DOWN": " 10      01 0  "}
+            }
+        },
+        {
+            "when": {"key": "SOURCE"},
+            "template": "001000-H-10-000G001000-H-10-000",
+            "features": {
+                "key": {"KEY_CHANNELUP": " 01      10 0  ", "SOURCE": " 01      00 1  ", "DOWN": " 10      01 0  "}
+            }
+        },
+        {
+            "when": {"key": "DOWN"},
+            "template": "001000-H-10-000G001000-H-10-000",
+            "features": {
+                "key": {"KEY_CHANNELUP": " 01      10 0  ", "SOURCE": " 01      00 1  ", "DOWN": " 10      01 0  "}
+            }
+        },
+        {
+            "when": {"key": "KEY_CHANNELDOWN"},
+            "template": "010000-H-10-0-H-0G010000-H-10-0-H-0",
+            "features": {
+                "key": {"KEY_CHANNELDOWN": "         10      ", "LEFT": "         01      "}
+            }
+        },
+        {
+            "when": {"key": "LEFT"},
+            "template": "010000-H-10-0-H-0G010000-H-10-0-H-0",
+            "features": {
+                "key": {"KEY_CHANNELDOWN": "         10      ", "LEFT": "         01      "}
+            }
+        },
+        {
+            "when": {"key": "KEY_VOLUMEUP"},
+            "template": "0010000-H-1-000G0010000-H-1-000",
+            "features": {
+                "key": {"KEY_VOLUMEUP": "          1  0 ", "DMP_PLAY_PAUSE": "          0  1 "}
+            }
+        },
+        {
+            "when": {"key": "DMP_PLAY_PAUSE"},
+            "template": "0010000-H-1-000G0010000-H-1-000G0010000-H-1-000",
+            "features": {
+                "key": {"KEY_VOLUMEUP": "          1  0 ", "DMP_PLAY_PAUSE": "          0  1 "}
+            }
+        },
+        {
+            "when": {"key": "CHANNEL_4"},
+            "template": "01000000-0-H-10G01000000-0-H-10",
+            "features": {
+                "key": {"CHANNEL_4": "             10", "CHANNEL_6": "             01"}
+            }
+        },
+        {
+            "when": {"key": "CHANNEL_6"},
+            "template": "01000000-0-H-10G01000000-0-H-10G01000000-0-H-10",
+            "features": {
+                "key": {"CHANNEL_4": "             10", "CHANNEL_6": "             01"}
+            }
+        },
+        {
+            "when": {"key": "GREEN"},
+            "template": "010000-H-0-W-0-1G010000-H-0-W-0-1",
+            "features": {
+                "key": {"GREEN": " 10          0 1", "BLUE": " 01          1 0"}
+            }
+        },
+        {
+            "when": {"key": "BLUE"},
+            "template": "010000-H-0-W-0-1G010000-H-0-W-0-1",
+            "features": {
+                "key": {"GREEN": " 10          0 1", "BLUE": " 01          1 0"}
+            }
+        },
+        {
+            "when": {"key": "YELLOW"},
+            "template": "001000-H-01-H-1G001000-H-01-H-1",
+            "features": {
+                "key": {"YELLOW": " 01      01    ", "RECALL": " 10      10    "}
+            }
+        },
+        {
+            "when": {"key": "RECALL"},
+            "template": "001000-H-01-H-1G001000-H-01-H-1",
+            "features": {
+                "key": {"YELLOW": " 01      01    ", "RECALL": " 10      10    "}
+            }
+        },
+        {
+            "when": {"key": "MENU"},
+            "template": "010000-HW-00-1G010000-HW-00-1",
+            "features": {
+                "key": {"MENU": "          0  1", "DMP_ZOOM": "          1  0"}
+            }
+        },
+        {
+            "when": {"key": "DMP_ZOOM"},
+            "template": "010000-HW-00-1G010000-HW-00-1G010000-HW-00-1",
+            "features": {
+                "key": {"MENU": "          0  1", "DMP_ZOOM": "          1  0"}
+            }
+        },
+        {
+            "when": {"key": "RIGHT"},
+            "template": "010000-H-01-H-00G010000-H-01-H-00G010000-H-01-H-00",
+            "features": {
+                "key": {"RIGHT": "         01     ", "SAP": "         10     "}
+            }
+        },
+        {
+            "when": {"key": "SAP"},
+            "template": "010000-H-01-H-00G010000-H-01-H-00G010000-H-01-H-00",
+            "features": {
+                "key": {"RIGHT": "         01     ", "SAP": "         10     "}
+            }
+        },
+        {
+            "when": {"key": "KEY_VOLUMEDOWN"},
+            "template": "0100000-H-1-0-H-0G0100000-H-1-0-H-0"
+        },
+        {
+            "when": {"key": "KEY_MUTE"},
+            "template": "01000000-H-0-W-0G01000000-H-0-W-0"
+        },
+        {
+            "when": {"key": "TV"},
+            "template": "001000-H-00-0000G001000-H-00-0000"
+        },
+        {
+            "when": {"key": "AV"},
+            "template": "0100000-H-1-H-1G0100000-H-1-H-1"
+        },
+        {
+            "when": {"key": "CHANNEL_1"},
+            "template": "01000000-000-H-0G01000000-000-H-0G01000000-000-H-0"
+        },
+        {
+            "when": {"key": "CHANNEL_2"},
+            "template": "01000000-00-H-1G01000000-00-H-1"
+        },
+        {
+            "when": {"key": "CHANNEL_3"},
+            "template": "00100000-00-H-00G00100000-00-H-00G00100000-00-H-00"
+        },
+        {
+            "when": {"key": "CHANNEL_5"},
+            "template": "00100000-0-HW-0G00100000-0-HW-0"
+        },
+        {
+            "when": {"key": "CHANNEL_7"},
+            "template": "00100000-0-H-000G00100000-0-H-000"
+        },
+        {
+            "when": {"key": "CHANNEL_9"},
+            "template": "00100000-H-1-H-0G00100000-H-1-H-0"
+        },
+        {
+            "when": {"key": "CHANNEL_0"},
+            "template": "01000000-00000G01000000-00000G01000000-00000"
+        },
+        {
+            "when": {"key": "ECO"},
+            "template": "0100000-H-1-H-00G0100000-H-1-H-00"
+        },
+        {
+            "when": {"key": "SOUND"},
+            "template": "010000-H-1-H-1-0G010000-H-1-H-1-0"
+        },
+        {
+            "when": {"key": "STILL"},
+            "template": "001000-H-00-0-W-0G001000-H-00-0-W-0G001000-H-00-0-W-0"
+        },
+        {
+            "when": {"key": "RED"},
+            "template": "001000-H-0-W-0-00G001000-H-0-W-0-00"
+        },
+        {
+            "when": {"key": "OK"},
+            "template": "0100000-H-0-W-00G0100000-H-0-W-00"
+        },
+        {
+            "when": {"key": "UP"},
+            "template": "010000-HW-00-00G010000-HW-00-00"
+        },
+        {
+            "when": {"key": "SLEEP"},
+            "template": "010000-HWW-1G010000-HWW-1G010000-HWW-1"
+        },
+        {
+            "when": {"key": "CC"},
+            "template": "001000-H-1-H-0-00G001000-H-1-H-0-00G001000-H-1-H-0-00"
+        },
+        {
+            "when": {"key": "ZOOM"},
+            "template": "01000000-HW-00G01000000-HW-00G01000000-HW-00"
+        },
+        {
+            "when": {"key": "DISPLAY"},
+            "template": "00100000-H-0000G00100000-H-0000G00100000-H-0000"
+        },
+        {
+            "when": {"key": "DMP"},
+            "template": "0010000-HW-0-00G0010000-HW-0-00G0010000-HW-0-00"
+        },
+        {
+            "when": {"key": "DMP_STOP"},
+            "template": "0100000-H-0-0-W-0G0100000-H-0-0-W-0G0100000-H-0-0-W-0"
+        },
+        {
+            "when": {"key": "DMP_REPEAT"},
+            "template": "001000-H-1-HW-0G001000-H-1-HW-0G001000-H-1-HW-0"
+        },
+        {
+            "when": {"key": "DMP_REWIND"},
+            "template": "010000-H-00-W-00G010000-H-00-W-00"
+        },
+        {
+            "when": {"key": "DMP_FAST_FORWARD"},
+            "template": "001000-H-00-W-1G001000-H-00-W-1"
+        },
+        {
+            "when": {"key": "DMP_EXIT"},
+            "template": "0010000-H-0-0000G0010000-H-0-0000"
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"key": "OFF"},
+            "outcome": "00100000-H-010G00100000-H-010---------------"
+        },
+        {
+            "description": "Capture 2",
+            "features": {"key": "ON"},
+            "outcome": "00100000-H-010G00100000-H-010---------------"
+        },
+        {
+            "description": "Capture 3",
+            "features": {"key": "KEY_CHANNELDOWN"},
+            "outcome": "010000-H-10-0-H-0G010000-H-10-0-H-0"
+        },
+        {
+            "description": "Capture 4",
+            "features": {"key": "KEY_CHANNELUP"},
+            "outcome": "001000-H-10-000G001000-H-10-000"
+        },
+        {
+            "description": "Capture 5",
+            "features": {"key": "KEY_VOLUMEDOWN"},
+            "outcome": "0100000-H-1-0-H-0G0100000-H-1-0-H-0"
+        },
+        {
+            "description": "Capture 6",
+            "features": {"key": "KEY_VOLUMEUP"},
+            "outcome": "0010000-H-1-000G0010000-H-1-000"
+        },
+        {
+            "description": "Capture 7",
+            "features": {"key": "KEY_MUTE"},
+            "outcome": "01000000-H-0-W-0G01000000-H-0-W-0"
+        },
+        {
+            "description": "Capture 8",
+            "features": {"key": "TV"},
+            "outcome": "001000-H-00-0000G001000-H-00-0000"
+        },
+        {
+            "description": "Capture 9",
+            "features": {"key": "AV"},
+            "outcome": "0100000-H-1-H-1G0100000-H-1-H-1"
+        },
+        {
+            "description": "Capture 10",
+            "features": {"key": "CHANNEL_1"},
+            "outcome": "01000000-000-H-0G01000000-000-H-0G01000000-000-H-0"
+        },
+        {
+            "description": "Capture 11",
+            "features": {"key": "CHANNEL_2"},
+            "outcome": "01000000-00-H-1G01000000-00-H-1"
+        },
+        {
+            "description": "Capture 12",
+            "features": {"key": "CHANNEL_3"},
+            "outcome": "00100000-00-H-00G00100000-00-H-00G00100000-00-H-00"
+        },
+        {
+            "description": "Capture 13",
+            "features": {"key": "CHANNEL_4"},
+            "outcome": "01000000-0-H-10G01000000-0-H-10"
+        },
+        {
+            "description": "Capture 14",
+            "features": {"key": "CHANNEL_5"},
+            "outcome": "00100000-0-HW-0G00100000-0-HW-0"
+        },
+        {
+            "description": "Capture 15",
+            "features": {"key": "CHANNEL_6"},
+            "outcome": "01000000-0-H-01G01000000-0-H-10G01000000-0-H-10"
+        },
+        {
+            "description": "Capture 16",
+            "features": {"key": "CHANNEL_7"},
+            "outcome": "00100000-0-H-000G00100000-0-H-000"
+        },
+        {
+            "description": "Capture 17",
+            "features": {"key": "CHANNEL_8"},
+            "outcome": "01000000-H-100G01000000-H-100G01000000-H-100"
+        },
+        {
+            "description": "Capture 18",
+            "features": {"key": "CHANNEL_9"},
+            "outcome": "00100000-H-1-H-0G00100000-H-1-H-0"
+        },
+        {
+            "description": "Capture 19",
+            "features": {"key": "CHANNEL_0"},
+            "outcome": "01000000-00000G01000000-00000G01000000-00000"
+        },
+        {
+            "description": "Capture 20",
+            "features": {"key": "ECO"},
+            "outcome": "0100000-H-1-H-00G0100000-H-1-H-00"
+        },
+        {
+            "description": "Capture 21",
+            "features": {"key": "SOURCE"},
+            "outcome": "001000-H-00-100G001000-H-10-000"
+        },
+        {
+            "description": "Capture 22",
+            "features": {"key": "PICTURE"},
+            "outcome": "01000000-H-001G01000000-H-001G01000000-H-001"
+        },
+        {
+            "description": "Capture 23",
+            "features": {"key": "SOUND"},
+            "outcome": "010000-H-1-H-1-0G010000-H-1-H-1-0"
+        },
+        {
+            "description": "Capture 24",
+            "features": {"key": "STILL"},
+            "outcome": "001000-H-00-0-W-0G001000-H-00-0-W-0G001000-H-00-0-W-0"
+        },
+        {
+            "description": "Capture 25",
+            "features": {"key": "RED"},
+            "outcome": "001000-H-0-W-0-00G001000-H-0-W-0-00"
+        },
+        {
+            "description": "Capture 26",
+            "features": {"key": "GREEN"},
+            "outcome": "010000-H-0-W-0-1G010000-H-0-W-0-1"
+        },
+        {
+            "description": "Capture 27",
+            "features": {"key": "YELLOW"},
+            "outcome": "001000-H-01-H-1G001000-H-01-H-1"
+        },
+        {
+            "description": "Capture 28",
+            "features": {"key": "BLUE"},
+            "outcome": "001000-H-0-W-1-0G010000-H-0-W-0-1"
+        },
+        {
+            "description": "Capture 29",
+            "features": {"key": "MENU"},
+            "outcome": "010000-HW-00-1G010000-HW-00-1"
+        },
+        {
+            "description": "Capture 30",
+            "features": {"key": "RECALL"},
+            "outcome": "010000-H-10-H-1G001000-H-01-H-1"
+        }
+    ]
+}

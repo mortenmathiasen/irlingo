@@ -24,6 +24,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parent.parent
 INTEGRATION = ROOT / "custom_components" / "irlingo"
 REMOTES = ROOT / "conf" / "remotes"
+NOTICE = "LICENSE-SmartIR.txt"
 
 
 def integration_module(name):
@@ -56,6 +57,8 @@ def main():
             if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc":
                 archive.write(path, path.relative_to(INTEGRATION).as_posix())
                 files += 1
+        # The notice the remotes converted from SmartIR need (MIT license)
+        archive.write(REMOTES / NOTICE, f"remotes/{NOTICE}")
         types = {}
         for path in sorted(REMOTES.glob("*/*.json")):
             remote = json.loads(path.read_text(encoding="utf-8"))

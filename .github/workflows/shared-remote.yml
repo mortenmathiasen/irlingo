@@ -3,6 +3,9 @@
 # irlingo's remotes already sends the codes. An improvement of one of
 # irlingo's remotes (title "Improved remote:") changes that remote instead.
 # The issue's text is untrusted: it reaches the tool only through a file, never the shell.
+# The pull request's CI is started here: GitHub runs no workflow for a push or
+# pull request made with the workflow's token, but does for workflow_dispatch,
+# so CI's checks, which master requires, are on the pull request's commit.
 name: Shared remote
 
 on:
@@ -13,6 +16,7 @@ permissions:
   contents: write
   pull-requests: write
   issues: write
+  actions: write   # to start CI on the pull request's branch
 
 concurrency:
   group: shared-remote-${{ github.event.issue.number }}
@@ -58,6 +62,7 @@ jobs:
             gh pr create --head "$branch" --title "$TITLE" \
               --body "Made by tools/shared_remote.py from the capture file shared in #$NUMBER. Check the remote's name, types and changes, then merge. Closes #$NUMBER"
           fi
+          gh workflow run ci.yml --ref "$branch"
           printf '\n\n%s\n' "Pull request: $(gh pr view "$branch" --json url --jq .url)" >> "$RUNNER_TEMP/summary.md"
 
       - name: Answer the issue

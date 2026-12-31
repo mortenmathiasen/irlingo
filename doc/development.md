@@ -214,7 +214,7 @@ workflow, followed by `tools/clang-tidy.py`. A separate workflow converts the LI
 1. Put it in `conf/remotes/<manufacturer>/<name>.json`. Remotes made for irlingo have no `source` setting; files with `source` are replaced by the LIRC conversion check.
 2. Add `tests`: codes recorded from the real remote (or the protocol's reference implementation), with the features they were sent for.
 3. Name an air conditioner remote `hvac_<model>.json`: `native` in `cmake/remotes.cmake` selects irlingo's own remotes by that name. The release packages contain every remote.
-4. A remote recorded with `tools/ircapture.py` or in Home Assistant: put the capture file in `tests/ircapture/<name>.jsonl`, with the remote's name; `tests/test_ircapture.py` derives the remote from it again, with ir2irlingo's fallback when it needs it. A *Share a recorded remote* issue does this by itself: the Shared remote workflow opens the pull request. GitHub does not run CI for pull requests the workflow opens: close and reopen it to run it. See [Sharing a recorded remote](recording.md#sharing-a-recorded-remote).
+4. A remote recorded with `tools/ircapture.py` or in Home Assistant: put the capture file in `tests/ircapture/<name>.jsonl`, with the remote's name; `tests/test_ircapture.py` derives the remote from it again, with ir2irlingo's fallback when it needs it. A *Share a recorded remote* issue does this by itself: the Shared remote workflow opens the pull request. The workflow starts CI on the pull request's branch itself, as GitHub runs no workflow for the pull requests it opens. See [Sharing a recorded remote](recording.md#sharing-a-recorded-remote).
 5. Run the tests.
 
 The 44 air conditioner remotes for arduino-heatpumpir's models were derived with `tools/heatpumpir` and `ir2irlingo`; to derive one again, e.g. after a change in the library, see [Air conditioners supported by arduino-heatpumpir](remotes.md#air-conditioners-supported-by-arduino-heatpumpir). The 34 from ESPHome's IR climate platforms were derived the same way with `tools/esphome_climate_ir`, see [Air conditioners from ESPHome](remotes.md#air-conditioners-from-esphome).
@@ -232,8 +232,9 @@ everyone, administrators included:
 - `master` cannot be force-pushed or deleted
 
 Tags are not covered: a release is a signed tag pushed on `master` after its
-pull request is merged. Pull requests the Shared remote workflow opens get no
-CI run of their own: close and reopen one to run its checks before merging.
+pull request is merged. Pull requests the Shared remote workflow opens get
+their checks too: it starts CI on their branch (`gh workflow run`), as GitHub
+runs no workflow for pushes and pull requests made with a workflow's token.
 
 ## Releases
 

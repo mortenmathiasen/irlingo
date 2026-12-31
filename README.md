@@ -13,13 +13,13 @@ irlingo sends infrared signals the way remote controls do: to TVs, receivers, ai
 
 ![A living room where an IR emitter on the coffee table controls the TV, stereo, streaming box, candles, light, curtains, fan and air conditioner, all from a tablet](https://github.com/mortenmathiasen/irlingo/blob/master/doc/irlingo-home.png?raw=true)
 
-## What's new in 4.2
+## What's new in 4.3
 
-- **SmartIR's remotes in irlingo**: 252 remotes converted from [SmartIR](https://github.com/smartHomeHub/SmartIR)'s code files, 216 of them air conditioners, and 224 more of its files whose codes irlingo's remotes already send, e.g. every Panasonic file is `panasonic/hvac_panasonic`. Find yours in [SmartIR's code files in irlingo](doc/smartir-codes.md); `tools/smartir2irlingo.py` converts them, see [Converting SmartIR's code files](doc/remotes.md#converting-smartirs-code-files).
-- **Swing on the thermostat**: Home Assistant's climate entity has swing modes for remotes with a swing, vertical or updown feature, and horizontal swing modes for horizontal or leftright. `panasonic/hvac_panasonic` gains `vertical` and `horizontal`, the common names; `updown` and `leftright` still work.
-- **Fahrenheit**: a remote with `"temperatureunit": "F"` has a thermostat in °F, in Home Assistant and ESPHome.
-- **Both auto and heat/cool**: a remote with the modes AUTO and HEAT_COOL gets Home Assistant's auto and heat_cool.
-- **Upgrading from 4.1**: nothing to change.
+- **IRremoteESP8266's air conditioners in irlingo**: 51 remotes derived from [IRremoteESP8266](https://github.com/crankyoldgit/IRremoteESP8266) 2.9.0, the library Tasmota and many Arduino sketches use, 11 of them for brands irlingo had no remote of: Airwell, Amcor, Bosch, Ecoclim, Eurom, Goodweather, Mirage, Neoclima, Rhoss, Transcold and Truma. 25 more of its protocols send what another irlingo remote sends. Find yours by the library's protocol name, the `Vendor` of Tasmota's `IRhvac`, in [IRremoteESP8266's air conditioners in irlingo](doc/irremoteesp8266-codes.md).
+- **Toggle buttons in Home Assistant**: an air conditioner's button that switches a setting on or off, e.g. Coolix's swing or Toshiba's turbo, is a button entity that sends the thermostat's settings and the button, as the real remote does. See [Toggle buttons](doc/home-assistant.md#toggle-buttons).
+- **Tasmota as an emitter**: a Tasmota device with an IR LED can send irlingo's codes through Home Assistant's MQTT infrared emitter; not tested yet, see [Tasmota](doc/home-assistant.md#tasmota).
+- **ir2irlingo derives more remotes**: codes selected by several settings together, e.g. a button sent after the settings, and more checksums (counts of set bits, sums of nibbles in a byte).
+- **Upgrading from 4.2**: nothing to change.
 
 All releases and their changes: [releases](https://github.com/mortenmathiasen/irlingo/releases).
 
@@ -50,7 +50,7 @@ Something with an IR LED has to be within sight of the device, usually in the sa
 2. **Install the package** for your Pi from the [latest release](https://github.com/mortenmathiasen/irlingo/releases/latest), e.g. on a 64-bit Pi (see [Installation](doc/installation.md) for which one):
 
    ```
-   sudo apt install ./irlingo_4.2.0_aarch64.deb
+   sudo apt install ./irlingo_4.3.0_aarch64.deb
    ```
 
 3. **Enable the kernel IR transmitter** for the GPIO pin of the LED, and for recording the kernel IR receiver for each receiver's pin (e.g. a VS1838B on GPIO 18 and a TSMP on GPIO 27), then reboot:
@@ -80,7 +80,7 @@ More in [Usage](doc/usage.md) and [Integration](doc/integration.md) (scripts, cr
 
    ```yaml
    external_components:
-     - source: github://mortenmathiasen/irlingo@v4.2.0
+     - source: github://mortenmathiasen/irlingo@v4.3.0
        components: [irlingo]
 
    remote_transmitter:

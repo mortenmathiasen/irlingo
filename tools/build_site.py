@@ -334,6 +334,7 @@ def build(remotes_dir: Path, out: Path, version: str) -> int:
         "cli.html",
         "smartir.html",
         "smartir-codes.html",
+        "esphome-codes.html",
     ]
     for manufacturer, remotes in by_manufacturer.items():
         folder = out / "m" / manufacturer
@@ -380,6 +381,9 @@ def build(remotes_dir: Path, out: Path, version: str) -> int:
         urls.append(f"m/{quote(manufacturer)}/")
 
     (out / "remotes.json").write_text(json.dumps(index, separators=(",", ":")))
+    # The count of remotes as a shields.io endpoint badge, for the README
+    badge = {"schemaVersion": 1, "label": "remotes", "message": str(len(index)), "color": "41BDF5"}
+    (out / "badge.json").write_text(json.dumps(badge) + "\n")
 
     links = "".join(
         f'<li><a href="m/{quote(m)}/index.html">{e(display(m))}</a> <span class="muted">{len(r)}</span></li>'
@@ -427,7 +431,9 @@ through a Pi or an ESPHome device: send, receive, record and find remotes from s
 another of its models. Or <a href="record.html">record your remote</a>
 with an IR blaster, an ESP32 or a Raspberry Pi, and share it for everyone.</p>
 <p>Browse all <a href="manufacturers.html">{len(by_manufacturer)} manufacturers</a>.
-Coming from SmartIR? See <a href="smartir.html">irlingo compared with SmartIR</a>.</p>
+Coming from SmartIR? See <a href="smartir.html">irlingo compared with SmartIR</a>.
+Coming from ESPHome's IR climate platforms? See
+<a href="esphome-codes.html">ESPHome's air conditioners in irlingo</a>.</p>
 <script>const TYPES = {json.dumps(TYPE_NAMES)};{SEARCH_JS}</script>
 """
     (out / "index.html").write_text(
@@ -794,7 +800,11 @@ receive commands.</li>
 
 
 # The docs that are pages of the website too
-SITE_DOCS = {"smartir.md": "smartir.html", "smartir-codes.md": "smartir-codes.html"}
+SITE_DOCS = {
+    "smartir.md": "smartir.html",
+    "smartir-codes.md": "smartir-codes.html",
+    "esphome-codes.md": "esphome-codes.html",
+}
 
 
 def inline(text: str) -> str:
@@ -815,6 +825,8 @@ def inline(text: str) -> str:
             url = m.group(2)
             if url in SITE_DOCS:
                 url = SITE_DOCS[url]
+            elif url.startswith("../"):
+                url = f"{REPO}/blob/master/{url[3:]}"
             elif not re.match(r"https?:", url):
                 url = f"{REPO}/blob/master/doc/{url}"
             return f'<a href="{url}">{m.group(1)}</a>'
@@ -824,9 +836,10 @@ def inline(text: str) -> str:
 
 
 def markdown(text: str) -> str:
-    """The little Markdown doc/smartir.md and doc/smartir-codes.md use, as
-    HTML: headings, paragraphs and tables."""
+    """The little Markdown the docs in SITE_DOCS use, as HTML: headings,
+    paragraphs, tables and fenced code."""
     blocks, rows, para = [], [], []
+    code: list[str] | None = None
 
     def flush() -> None:
         if para:
@@ -840,7 +853,16 @@ def markdown(text: str) -> str:
             rows.clear()
 
     for line in text.splitlines():
-        if line.startswith("|"):
+        if code is not None:
+            if line.startswith("```"):
+                blocks.append(f"<pre><code>{e(chr(10).join(code))}</code></pre>")
+                code = None
+            else:
+                code.append(line)
+        elif line.startswith("```"):
+            flush()
+            code = []
+        elif line.startswith("|"):
             if para:
                 flush()
             rows.append([c.strip() for c in line.strip().strip("|").split("|")])
@@ -858,19 +880,39 @@ def markdown(text: str) -> str:
     return "\n".join(blocks)
 
 
-def smartir_page(out: Path) -> None:
-    """smartir.html: irlingo compared with SmartIR, from doc/smartir.md; and
-    smartir-codes.html, the irlingo remote of each SmartIR code file, from
-    doc/smartir-codes.md, its remotes linked to their pages."""
-    codes = markdown((ROOT / "doc" / "smartir-codes.md").read_text())
-    codes = re.sub(
+def remotes_linked(html: str) -> str:
+    """A table's remotes ("folder/name" in a cell) linked to their pages."""
+    return re.sub(
         r"<td><code>([^<\s/]+)/([^<\s/]+)</code></td>",
         lambda m: (
             f'<td><a href="m/{quote(m.group(1))}/{quote(m.group(2))}.html">'
             f"<code>{m.group(1)}/{m.group(2)}</code></a></td>"
         ),
-        codes,
+        html,
     )
+
+
+def esphome_page(out: Path) -> None:
+    """esphome-codes.html: the irlingo remote of each of ESPHome's IR climate
+    platforms and heatpumpir protocols, from doc/esphome-codes.md."""
+    codes = remotes_linked(markdown((ROOT / "doc" / "esphome-codes.md").read_text()))
+    (out / "esphome-codes.html").write_text(
+        page(
+            "ESPHome's air conditioners in irlingo – infrared remotes for ESPHome and Home Assistant",
+            "The irlingo remote that sends what each of ESPHome's IR climate platforms and heatpumpir "
+            "protocols sends, and how to move a climate entity to irlingo.",
+            codes,
+            0,
+            "esphome-codes.html",
+        )
+    )
+
+
+def smartir_page(out: Path) -> None:
+    """smartir.html: irlingo compared with SmartIR, from doc/smartir.md; and
+    smartir-codes.html, the irlingo remote of each SmartIR code file, from
+    doc/smartir-codes.md, its remotes linked to their pages."""
+    codes = remotes_linked(markdown((ROOT / "doc" / "smartir-codes.md").read_text()))
     (out / "smartir-codes.html").write_text(
         page(
             "SmartIR's code files in irlingo – infrared remotes in Home Assistant",
@@ -907,6 +949,7 @@ def main() -> int:
     cli_page(args.output, version, args.remotes)
     record_page(args.output)
     smartir_page(args.output)
+    esphome_page(args.output)
     print(f"{count} remotes written to {args.output}", file=sys.stderr)
     return 0
 

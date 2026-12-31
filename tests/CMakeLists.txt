@@ -497,6 +497,13 @@ if(Python3_FOUND)
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
   set_tests_properties(smartir2irlingo.unit PROPERTIES
     ENVIRONMENT PYTHONPATH=${PROJECT_SOURCE_DIR}/tools)
+  # doc/esphome-codes.md, the remote of each of ESPHome's IR climate
+  # platforms, is up to date (tools/esphome_codes.py)
+  add_test(NAME esphome_codes.unit
+    COMMAND ${PYTHON} -m unittest -v test_esphome_codes
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+  set_tests_properties(esphome_codes.unit PROPERTIES
+    ENVIRONMENT PYTHONPATH=${PROJECT_SOURCE_DIR}/tools)
   # The Home Assistant integration finding remotes by a received code and
   # making remotes from recorded codes
   add_test(NAME identify.unit

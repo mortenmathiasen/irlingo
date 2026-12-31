@@ -16,6 +16,7 @@ on:
       - 'tools/build_site.py'
       - 'doc/smartir.md'
       - 'doc/smartir-codes.md'
+      - 'doc/esphome-codes.md'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -53,6 +54,7 @@ jobs:
             tools/build_site.py
             doc/smartir.md
             doc/smartir-codes.md
+            doc/esphome-codes.md
           sparse-checkout-cone-mode: false
 
       - uses: actions/setup-python@v5

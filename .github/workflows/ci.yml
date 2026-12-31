@@ -232,7 +232,7 @@ jobs:
 
       - name: Lint
         run: |
-          paths="custom_components tests/homeassistant tests/test_python_encoder.py tests/test_identify.py tests/test_remote_types.py tests/test_irlingo_cli.py tests/test_irlingo_net.py tools/package_homeassistant.py tools/package_python.py tools/build_site.py tools/irlingo_cli.py tools/irlingo_net.py tools/identify_index.py tools/smartir2irlingo.py tests/test_smartir2irlingo.py"
+          paths="custom_components tests/homeassistant tests/test_python_encoder.py tests/test_identify.py tests/test_remote_types.py tests/test_irlingo_cli.py tests/test_irlingo_net.py tools/package_homeassistant.py tools/package_python.py tools/build_site.py tools/irlingo_cli.py tools/irlingo_net.py tools/identify_index.py tools/smartir2irlingo.py tests/test_smartir2irlingo.py tools/esphome_codes.py tests/test_esphome_codes.py"
           ruff check $paths
           ruff format --check $paths
 

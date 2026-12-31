@@ -62,6 +62,7 @@ class RemoteTypesTest(unittest.TestCase):
             smartir = (site / "smartir.html").read_text()
             codes = (site / "smartir-codes.html").read_text()
             home = (site / "index.html").read_text()
+            badge = json.loads((site / "badge.json").read_text())
         self.assertEqual(count, len(list(remotes())))
         for name, text in pages.items():
             self.assertIn("</main>", text, name)
@@ -71,6 +72,8 @@ class RemoteTypesTest(unittest.TestCase):
         self.assertIn('href="https://github.com/mortenmathiasen/irlingo/blob/master/doc/home-assistant.md"', smartir)
         self.assertNotRegex(smartir, r"\*\*|\]\(|`")
         self.assertIn('href="smartir.html"', home)
+        # The README's badge: the count of remotes
+        self.assertEqual(("remotes", str(len(list(REMOTES.glob("*/*.json"))))), (badge["label"], badge["message"]))
         # smartir-codes.html links each remote to its page
         self.assertIn('<a href="m/panasonic/hvac_panasonic.html"><code>panasonic/hvac_panasonic</code></a>', codes)
         self.assertNotRegex(codes, r"\]\(|`|<b>|<i>")

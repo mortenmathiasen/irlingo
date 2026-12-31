@@ -13,6 +13,7 @@ New to irlingo? Start with [Getting started](getting-started.md), which helps yo
 | [irlingo in Home Assistant](home-assistant.md) | The Home Assistant integration: remotes as climate, button and remote entities, sent through any infrared emitter, setting up a microcontroller as emitter, choosing between the integration and the ESPHome component |
 | [irlingo compared with SmartIR](smartir.md) | How irlingo differs from SmartIR, the best-known IR integration for Home Assistant: codes built from a protocol or recorded one by one, the emitters, setting up, and which suits you |
 | [SmartIR's code files in irlingo](smartir-codes.md) | The irlingo remote that sends the codes of each SmartIR code file, by its number |
+| [ESPHome's air conditioners in irlingo](esphome-codes.md) | The irlingo remote that sends what each of ESPHome's IR climate platforms and heatpumpir protocols sends, and moving a climate entity to irlingo |
 | [irlingo on ESPHome](esphome.md) | Sending irlingo remotes with ESPHome from an ESP32, ESP32-S2, -S3, -C2, -C3, -C5, -C6, -C61, -H2 or -P4, an ESP8266, an RP2040, or a Tuya IR blaster (BK7231N), supported chips |
 | [irlingo with openHAB](openhab.md) | irlingo's remotes in openHAB through a microcontroller running ESPHome, without Home Assistant: firmware, items, a sitemap and a rule, MQTT as the alternative |
 | [A Tuya IR blaster as emitter](tuya-ir-blaster.md) | Flashing a Tuya "AI Universal remote" (BK7231N) with ESPHome over Wi-Fi, and using it with irlingo |

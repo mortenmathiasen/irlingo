@@ -147,6 +147,10 @@ external_components:
     components: [irlingo]
 ```
 
+Coming from one of ESPHome's IR climate platforms (`climate_ir`, e.g. `gree`
+or `heatpumpir`)? [ESPHome's air conditioners in irlingo](esphome-codes.md)
+gives the irlingo remote that sends the same codes.
+
 Each entry under `irlingo:` is one remote:
 
 | Setting | Meaning |

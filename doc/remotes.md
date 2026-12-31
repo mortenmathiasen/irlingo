@@ -281,6 +281,8 @@ tools/ir2irlingo.py coolix.jsonl --check coolix-all.jsonl -o conf/remotes/midea/
 
 `esphome_climate_ir_capture REMOTE [COUNT [SEED]]` records the base code, every single change and COUNT random combinations; `esphome_climate_ir_capture REMOTE all` records every combination. A remote is a platform, or a platform's model, e.g. `gree_yan`. irlingo's remotes were derived from ESPHome 2026.12.1 with 1000 random combinations (seed 1; 3000 for `remko_ar715`) and checked against every combination, or 3000 other random ones (seed 2) for `daikin` and `mitsubishi`: each is sent identically, timings included, by ir2irlingo's encoder and by irlingo's.
 
+[ESPHome's air conditioners in irlingo](esphome-codes.md) gives the remote of each platform and model, written by `tools/esphome_codes.py` from the remotes' descriptions; run it after adding one.
+
 The platforms `airton`, `daikin_arc`, `hitachi_ac344`, `midea_ir`, `samsung`, `siemens_ira211`, and the `toshiba` models RAC-PT1411HWRU and RAS-25J2KVSG-ND have no irlingo remote yet: ir2irlingo could not derive one that sends all their codes.
 
 ## Writing a remote by hand

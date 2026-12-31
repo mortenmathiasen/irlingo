@@ -2,8 +2,9 @@
 
 Each config entry is one remote (e.g. a TV or an air conditioner) sent through
 one of Home Assistant's infrared emitters (ESPHome, Broadlink, ...). Air
-conditioners become climate entities; remotes with keys get buttons and a
-remote entity for remote.send_command. The irlingo.dashboard_card action
+conditioners become climate entities, with a button for each of their
+remote's buttons that toggles (e.g. its light); remotes with keys get buttons
+and a remote entity for remote.send_command. The irlingo.dashboard_card action
 gives a dashboard card for a remote. A config entry may instead be a Raspberry
 Pi with irlingo, which becomes an infrared emitter and receiver
 (raspberry_pi.py, infrared.py).
@@ -23,7 +24,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
 from .const import CONF_INFRARED_EMITTER_ENTITY_ID, CONF_REMOTE, DOMAIN
-from .device import IrlingoDevice, climate_mapping
+from .device import IrlingoDevice, climate_mapping, toggle_features
 from .encoder import EncodeError
 from .improve import ImproveError, alternatives, improve as improve_remote, improve_settings
 from .infrared import PiDevice
@@ -76,7 +77,7 @@ def platforms_for(device: IrlingoDevice) -> list[Platform]:
     platforms = [Platform.REMOTE]
     if climate_mapping(device.remote) is not None:
         platforms.append(Platform.CLIMATE)
-    if "key" in device.remote.features:
+    if "key" in device.remote.features or toggle_features(device.remote):
         platforms.append(Platform.BUTTON)
     return platforms
 

@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 from urllib.parse import unquote
 
-from homeassistant.config_entries import SOURCE_USER
+from homeassistant.config_entries import HANDLERS, SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
@@ -15,6 +15,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from test_receiver import EMITTER, RECEIVER, assert_sends, press_key, received
 
 from custom_components.irlingo import improve, options_flow, remotes
+from custom_components.irlingo.config_flow import IrlingoConfigFlow
 from custom_components.irlingo.const import (
     CONF_INFRARED_EMITTER_ENTITY_ID,
     CONF_INFRARED_RECEIVER_ENTITY_ID,
@@ -262,10 +263,13 @@ async def test_released_improvement(hass: HomeAssistant, emitter, receiver, tmp_
     assert "CANDLES" in entry.runtime_data.remote.features["key"]
 
 
-async def test_options_before_setup(hass: HomeAssistant, tmp_path: Path) -> None:
+async def test_options_before_setup(hass: HomeAssistant, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Home Assistant asks whether an entry has options once, maybe before it
     is set up, and keeps the answer."""
     hass.config.config_dir = str(tmp_path)
+    # Registered when its module is first imported, which may have been in
+    # another test: Home Assistant's registry of flows is restored after each
+    monkeypatch.setitem(HANDLERS, DOMAIN, IrlingoConfigFlow)
     for remote, options in ((SONY, True), ("panasonic/hvac_panasonic", True)):
         entry = MockConfigEntry(domain=DOMAIN, data={CONF_REMOTE: remote})
         entry.add_to_hass(hass)

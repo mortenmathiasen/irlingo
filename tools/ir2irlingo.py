@@ -466,8 +466,8 @@ def _result(units, at, width, msb):
 
 def _search(unit_lists, width, msb, taken):
     """Find checksums among the units of every capture: for each unit, the
-    other units whose sum, XOR or count of set bits it is (for a count also
-    for two adjacent units, read as one number). The covered units are found
+    other units whose sum, XOR or count of set bits it is (for a count, and a
+    sum of nibbles, also for two adjacent units, read as one number). The covered units are found
     by solving the lowest bits over GF(2) (for XOR every bit, for a count the
     parity of each unit), then verified on every capture. Returns candidates
     sorted by preference."""
@@ -483,6 +483,9 @@ def _search(unit_lists, width, msb, taken):
     varying_set = set(varying)
     targets = [([at], kind) for at in varying for kind in ("xor", "sum", "popcount")]
     targets += [([at, at + 1], "popcount") for at in varying if at + 1 in varying]
+    if width == 4:
+        # A byte's sum of nibbles, in two nibbles
+        targets += [([at, at + 1], "sum") for at in varying if at + 1 in varying]
     counts = [[_popcount(v) for v in units] for units in unit_lists]
     found = []
     for at, kind in targets:
@@ -520,40 +523,51 @@ def _search(unit_lists, width, msb, taken):
                 covered = tuple(sorted(min(
                     (v for v in varying if v not in at and representative[v] == representative[u]),
                     key=lambda v: (abs(v - at[0]), v)) for u in covered))
-            for negate in ((False,) if kind == "xor" else (False, True)):
-                init = None
-                for units, result in zip(values, results):
-                    if kind == "xor":
-                        need = result
-                        for u in covered:
-                            need ^= units[u]
+            choices = [covered]
+            if kind == "sum":
+                # A unit and its copy, both covered, add nothing to the lowest
+                # bits the covered units were solved from: try them too
+                copies = tuple(v for v in varying
+                               if v not in at and v not in covered
+                               and representative[v] not in covered
+                               and sum(1 for w in varying if representative[w] == representative[v]) > 1)
+                if copies:
+                    choices.append(tuple(sorted(covered + copies)))
+            for covered in choices:
+                for negate in ((False,) if kind == "xor" else (False, True)):
+                    init = None
+                    for units, result in zip(values, results):
+                        if kind == "xor":
+                            need = result
+                            for u in covered:
+                                need ^= units[u]
+                        else:
+                            need = (-result if negate else result) - sum(units[u] for u in covered)
+                        need &= mask
+                        if init is None:
+                            init = need
+                        elif need != init:
+                            break
                     else:
-                        need = (-result if negate else result) - sum(units[u] for u in covered)
-                    need &= mask
-                    if init is None:
-                        init = need
-                    elif need != init:
-                        break
-                else:
-                    spec = _Spec(type=kind)
-                    spec.varying = sum(1 for u in covered if u in varying_set)
-                    if width == 4:
-                        spec["unit"] = "nibble"
-                    goals = (0, 1) if kind == "popcount" and negate else (0,)
-                    init = _shape(spec, covered, at if len(at) > 1 else at[0], init, kind,
-                                  unit_lists, varying_set, mask, goals)
-                    if kind == "xor" and init == mask:
-                        spec["invert"] = True
-                    elif kind == "popcount" and negate and init == 1:
-                        spec["invert"] = True   # ~x is 0 - (1 + x)
-                        negate = False
-                    elif init:
-                        spec["init"] = init
-                    if negate:
-                        spec["negate"] = True
-                    if msb:
-                        spec["bitorder"] = "msb"
-                    found.append(spec)
+                        spec = _Spec(type=kind)
+                        spec.varying = sum(1 for u in covered if u in varying_set)
+                        if width == 4:
+                            spec["unit"] = "nibble"
+                        goals = (0, 1) if kind == "popcount" and negate else (0,)
+                        init = _shape(spec, covered, at if len(at) > 1 else at[0], init, kind,
+                                      unit_lists, varying_set, mask, goals)
+                        if kind == "xor" and init == mask:
+                            spec["invert"] = True
+                        elif kind == "popcount" and negate and init == 1:
+                            spec["invert"] = True   # ~x is 0 - (1 + x)
+                            negate = False
+                        elif init:
+                            spec["init"] = init
+                        if negate:
+                            spec["negate"] = True
+                        if msb:
+                            spec["bitorder"] = "msb"
+                        found.append(spec)
     explained = {u for spec in found for u in _at(spec)}
     found += _search_crc(unit_lists, width, msb, taken, varying, explained)
     found.sort(key=_preference)
@@ -775,14 +789,22 @@ def _changing(spec, codes, positions, width, changed):
 
 def _follows(spec, codes, positions, width):
     """A checksum changes whenever the units it covers change, but for the
-    odd collision (one in ten allowed)"""
+    odd collision (one in ten allowed); a count of set bits whenever their
+    count changes"""
     at, covered = _at(spec), [u for u in _covered(spec) if u not in _at(spec)]
     msb = spec.get("bitorder") == "msb"
     first = read_units(codes[0], positions, width, msb)
+    if spec["type"] == "popcount":
+        def differs(units):
+            return (sum(_popcount(units[u]) for u in covered if u < len(units))
+                    != sum(_popcount(first[u]) for u in covered if u < len(first)))
+    else:
+        def differs(units):
+            return any(units[u] != first[u] for u in covered if u < len(units))
     changed = followed = 0
     for c in codes[1:]:
         units = read_units(c, positions, width, msb)
-        if any(units[u] != first[u] for u in covered if u < len(units)):
+        if differs(units):
             changed += 1
             followed += any(units[u] != first[u] for u in at if u < len(units))
     return followed >= changed - changed // 10
@@ -1162,6 +1184,50 @@ def _selector(captures, members):
     return best[0], ordered
 
 
+def _split_selectors(captures, members, most=3):
+    """Captures of one structure that no single feature selects, split into
+    groups that feature values select together, up to most of them: values
+    no capture of another structure has together, e.g. each of several
+    buttons whose codes have the same structure (with the power on, when a
+    button sends nothing while it is off). A list of (when, members), or None."""
+    inside = set(members)
+    outside = [captures[i]["features"] for i in range(len(captures)) if i not in inside]
+
+    def outside_has(when):
+        return any(all(f.get(n) == v for n, v in when) for f in outside)
+
+    remaining = list(members)
+    groups = []
+    while remaining:
+        best = None
+        for size in range(1, most + 1):
+            counts = Counter()
+            for i in remaining:
+                for when in itertools.combinations(sorted(captures[i]["features"].items()), size):
+                    counts[when] += 1
+            selecting = [(n, when) for when, n in counts.most_common() if not outside_has(when)]
+            if selecting:
+                best = selecting[0][1]
+                break
+        if best is None:
+            return None
+        group = [i for i in remaining if all(captures[i]["features"][n] == v for n, v in best)]
+        groups.append((OrderedDict(best), group))
+        remaining = [i for i in remaining if i not in set(group)]
+    return groups
+
+
+def _plan(captures, ordered):
+    """The main group and, for each other, how it is selected: a selector, a
+    split or None."""
+    main_group, others = ordered[0], ordered[1:]
+    plan = []
+    for members in others:
+        selector = _selector(captures, members)
+        plan.append((members, selector, None if selector else _split_selectors(captures, members)))
+    return main_group, plan
+
+
 def _derive_definition(captures, codes):
     """The template, features, checksums and overrides for captures whose
     codes have the same structure. A single code is a fixed template."""
@@ -1323,7 +1389,14 @@ def build_remote(captures, description, dutycycle=0.5, tolerance=0.2,
     for i, code in enumerate(codes):
         groups.setdefault(_structure(code), []).append(i)
     ordered = sorted(groups.values(), key=lambda g: (-len(g), 0 not in g))
-    main_group, others = ordered[0], ordered[1:]
+    main_group, plan = _plan(captures, ordered)
+    if any(not selector and not split for _, selector, split in plan) and 0 not in main_group:
+        # The first capture's structure as the main one instead, e.g. the
+        # settings without a button, when codes with a button are more
+        first = [g for g in ordered if 0 in g] + [g for g in ordered if 0 not in g]
+        main_first, plan_first = _plan(captures, first)
+        if all(selector or split for _, selector, split in plan_first):
+            main_group, plan = main_first, plan_first
 
     def derive(members, what):
         cs = [captures[i] for i in members]
@@ -1338,13 +1411,18 @@ def build_remote(captures, description, dutycycle=0.5, tolerance=0.2,
             return _hard_coded(cs, cc)
 
     variants = []
-    for members in others:
-        selector = _selector(captures, members)
+    for members, selector, split in plan:
         if selector:
             name, values = selector
             definition = derive(members, "codes with %s=%s" % (name, "/".join(values)))
             for v in values:
                 variant = OrderedDict(when=OrderedDict([(name, v)]))
+                variant.update(definition)
+                variants.append(variant)
+        elif split:
+            for when, group in split:
+                definition = derive(group, "codes with %s" % ", ".join("%s=%s" % w for w in when.items()))
+                variant = OrderedDict(when=when)
                 variant.update(definition)
                 variants.append(variant)
         elif fallback:
@@ -1358,7 +1436,26 @@ def build_remote(captures, description, dutycycle=0.5, tolerance=0.2,
                 "value selects them (codes of different lengths need one, or --fallback); "
                 "e.g. %s:\n  %s\n  %s" % (len(members), captures[members[0]]["where"],
                                             codes[main_group[0]], codes[members[0]]))
-    main = derive(main_group, "codes of the most common structure")
+    # A value that selects a variant changes nothing in the main structure's
+    # codes it is in, e.g. a button pressed while the power is off: there it is
+    # derived as the first capture's value (the check below tells if not)
+    selecting = {(n, v) for v in variants for n, v in v["when"].items()}
+    first = captures[main_group[0]]["features"]
+    if any(split for _, _, split in plan):
+        main_captures = []
+        for i in main_group:
+            c = dict(captures[i])
+            c["features"] = OrderedDict(
+                (n, first.get(n, v) if (n, v) in selecting else v) for n, v in c["features"].items())
+            main_captures.append(c)
+        try:
+            main = _derive_definition(main_captures, [codes[i] for i in main_group])
+        except Ir2IrlingoError as e:
+            if not fallback:
+                raise Ir2IrlingoError("codes of the most common structure: %s" % e)
+            main = derive(main_group, "codes of the most common structure")
+    else:
+        main = derive(main_group, "codes of the most common structure")
 
     # Every value is known at the top, also those only selecting variants
     features = main.setdefault("features", OrderedDict())

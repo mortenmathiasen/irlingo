@@ -102,12 +102,13 @@ async def test_flow_by_type(hass: HomeAssistant, emitter) -> None:
     assert "sony" not in manufacturers
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"manufacturer": "lg"})
     assert result["step_id"] == "remote"
-    # irlingo's own, an air conditioner remote from the LIRC database and
-    # those converted from SmartIR
+    # irlingo's own, an air conditioner remote from the LIRC database, one
+    # from IRremoteESP8266 and those converted from SmartIR
     remotes = options(result, CONF_REMOTE)
     assert remotes[:2] == ["lg/6711A20015N", "lg/hvac_lg"]
     assert "lg/hvac_lg080ec_smartir1065" in remotes
-    assert all(name.startswith("lg/hvac_") and "smartir" in name for name in remotes[2:])
+    assert "lg/hvac_lg_ge6711ar2853m" in remotes
+    assert all(name.startswith("lg/hvac_") for name in remotes[2:])
 
     with pytest.raises(InvalidData):  # an LG TV remote is not an air conditioner
         await hass.config_entries.flow.async_configure(
@@ -521,6 +522,33 @@ async def test_climate_swing_named_and_toggled(hass: HomeAssistant, emitter) -> 
     assert state.attributes["swing_modes"] == ["AUTO", "UP", "MUP", "MIDDLE", "MDOWN", "DOWN"]
     assert state.attributes["swing_horizontal_modes"] == ["AUTO", "LEFT", "MLEFT", "MIDDLE", "MRIGHT", "RIGHT"]
     assert state.attributes["swing_mode"] == "AUTO"
+
+
+async def test_toggle_buttons(hass: HomeAssistant, emitter) -> None:
+    """A button of the remote that toggles (KEEP, TOGGLE), e.g. Coolix's
+    swing, is a button entity: it sends the thermostat's settings with the
+    button pressed; without a thermostat, the remote's template with it."""
+    await add_remote(hass, "midea/hvac_midea_coolix", "Kitchen AC")
+    await hass.services.async_call(
+        "climate", "set_temperature", {"entity_id": "climate.kitchen_ac", "temperature": 25}, blocking=True
+    )
+    await hass.services.async_call(
+        "climate", "set_hvac_mode", {"entity_id": "climate.kitchen_ac", "hvac_mode": "heat"}, blocking=True
+    )
+    await hass.services.async_call("button", "press", {"entity_id": "button.kitchen_ac_swing"}, blocking=True)
+    remote = "midea/hvac_midea_coolix"
+    device = hass.config_entries.async_entries(DOMAIN)[-1].runtime_data
+    settings = device.settings()
+    assert (settings["mode"], settings["temperature"]) == ("HEAT", "25")
+    assert emitter.commands[-1].get_raw_timings() == expected_timings(remote, {**settings, "swing": "TOGGLE"})
+    # The settings themselves are sent without the button
+    assert emitter.commands[-2].get_raw_timings() == expected_timings(remote, settings)
+    # The button's code leaves the thermostat as it was
+    assert hass.states.get("climate.kitchen_ac").state == "heat"
+    # Without its thermostat, the button sends the template with it
+    device.settings = None
+    await hass.services.async_call("button", "press", {"entity_id": "button.kitchen_ac_swing"}, blocking=True)
+    assert emitter.commands[-1].get_raw_timings() == expected_timings(remote, {"swing": "TOGGLE"})
 
 
 def own_remote(hass: HomeAssistant, name: str, change) -> str:

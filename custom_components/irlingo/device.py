@@ -113,6 +113,16 @@ def climate_mapping(remote: Remote) -> ClimateMapping | None:
     return mapping
 
 
+def toggle_features(remote: Remote) -> list[str]:
+    """The features that press a button of an air conditioner's remote along
+    with the settings (KEEP, TOGGLE), e.g. a light or turbo button."""
+    return [
+        name
+        for name, values in remote.features.items()
+        if name != "key" and "TOGGLE" in {value.upper() for value in values}
+    ]
+
+
 def _default(remote: Remote, name: str) -> str | None:
     """The value of a feature the remote sends when none is asked for: the
     one its template holds."""
@@ -133,6 +143,8 @@ class IrlingoDevice:
         self.remote = remote
         self.emitter = emitter
         self.toggled = False
+        # The climate entity's settings, sent along with a button it lacks
+        self.settings: Callable[[], dict[str, str]] | None = None
         # Called with the feature values and the code of every code sent
         self._listeners: list[Callable[[dict[str, str], str], None]] = []
         self._store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.{entry_id}")

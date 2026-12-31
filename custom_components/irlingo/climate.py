@@ -129,6 +129,9 @@ class IrlingoClimate(IrlingoEntity, ClimateEntity, RestoreEntity):
         the air conditioner."""
         await super().async_added_to_hass()
         self.async_on_remove(self.device.add_listener(self._async_code_sent))
+        # The remote's buttons (light, turbo, ...) send these settings along
+        self.device.settings = self._features
+        self.async_on_remove(self._async_forget_settings)
         if (state := await self.async_get_last_state()) is None:
             return
         if state.state in self._attr_hvac_modes:
@@ -148,8 +151,17 @@ class IrlingoClimate(IrlingoEntity, ClimateEntity, RestoreEntity):
         if state.attributes.get(ATTR_SWING_HORIZONTAL_MODE) in self._swing_horizontal_values:
             self._attr_swing_horizontal_mode = state.attributes[ATTR_SWING_HORIZONTAL_MODE]
 
+    @callback
+    def _async_forget_settings(self) -> None:
+        if self.device.settings == self._features:
+            self.device.settings = None
+
     async def _async_send_state(self) -> None:
         """Send the code for the current mode, temperature and fan speed."""
+        await self.device.async_send(self, self._features())
+
+    def _features(self) -> dict[str, str]:
+        """The feature values of the current mode, temperature, fan speed and swing."""
         features = dict(self.mapping.modes[self._attr_hvac_mode])
         if self.mapping.temperature is not None and self._attr_target_temperature is not None:
             number, value = self._nearest(self._attr_target_temperature)
@@ -165,12 +177,16 @@ class IrlingoClimate(IrlingoEntity, ClimateEntity, RestoreEntity):
             and self._attr_swing_horizontal_mode in self._swing_horizontal_values
         ):
             features[self.mapping.swing_horizontal] = self._swing_horizontal_values[self._attr_swing_horizontal_mode]
-        await self.device.async_send(self, features)
+        return features
 
     @callback
     def _async_code_sent(self, requested: dict[str, str], code: str) -> None:
         """Show the mode, temperature and fan speed of a code sent: the values
-        whose codes it holds, else the requested ones, else the current ones."""
+        whose codes it holds, else the requested ones, else the current ones.
+        A code pressing a button (TOGGLE), e.g. Coolix's swing, which may be the
+        button's code alone, leaves them as they are."""
+        if any(value.upper() == "TOGGLE" for value in requested.values()):
+            return
         remote = self.device.remote
 
         def values(name: str | None) -> list[str]:

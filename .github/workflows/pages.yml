@@ -17,6 +17,7 @@ on:
       - 'doc/smartir.md'
       - 'doc/smartir-codes.md'
       - 'doc/esphome-codes.md'
+      - 'doc/irremoteesp8266-codes.md'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -55,6 +56,7 @@ jobs:
             doc/smartir.md
             doc/smartir-codes.md
             doc/esphome-codes.md
+            doc/irremoteesp8266-codes.md
           sparse-checkout-cone-mode: false
 
       - uses: actions/setup-python@v5

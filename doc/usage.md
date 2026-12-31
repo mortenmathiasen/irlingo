@@ -165,7 +165,7 @@ A feature you leave out keeps the value in the remote's template, which is the r
 
 Features are applied in the order they appear in the remote file, not the order on the command line, so where two features set the same bits the one later in the file wins. Remotes use this to copy the real remote's behaviour, e.g. for `hvac_panasonic` `mode=FAN` always sends 27 degrees and `option=QUIET` sets the fan speed. Some remotes also have *overrides* that apply only to combinations, e.g. a fan mode that is forced only while the power is on. Giving the same feature twice uses the last value.
 
-irlingo has 302 air conditioner and heat pump remotes, named `hvac_*`; 216 of them are converted from SmartIR, named `*_smartirNNNN`. The release packages contain all of them.
+irlingo has 353 air conditioner and heat pump remotes, named `hvac_*`; 216 of them are converted from SmartIR, named `*_smartirNNNN`. The release packages contain all of them.
 
 Since irlingo 3.3.0: the 44 remotes for arduino-heatpumpir's models besides `hvac_nibe` and `hvac_carrier_nqv`. With an older version, copy the JSON file from [conf/remotes](../conf/remotes) and give its path to `--remote`.
 
@@ -223,6 +223,8 @@ Since irlingo 3.15.0: 34 remotes send what [ESPHome](https://esphome.io/componen
 | `whynter/hvac_whynter` | Whynter portable air conditioners; modes COOL, HEAT, DRY, FAN; 16 to 32 degrees; also `fan` (LOW, MEDIUM, HIGH) |
 
 The Coolix remote's swing button is a code of its own, which switches the swing on or off: `swing=TOGGLE` sends it instead of the settings, as ESPHome does when the swing mode changes. The De'Longhi code holds the temperature as an offset from 17 degrees (12 in HEAT), so ESPHome, and this remote, send 32 for a lower temperature (27 for a higher one in HEAT).
+
+Since irlingo 4.3.0: 51 remotes send what the [IRremoteESP8266](https://github.com/crankyoldgit/IRremoteESP8266) library, which Tasmota also uses, sends for its air conditioner protocols, see [Managing remotes](remotes.md#air-conditioners-from-irremoteesp8266); [IRremoteESP8266's air conditioners in irlingo](irremoteesp8266-codes.md) lists them by the library's protocol and model, also the protocols whose codes another irlingo remote sends. Each has the settings the protocol has: `power`, `mode`, `temperature` (in half degrees where the protocol has them), `fan`, `vertical` and `horizontal`, and the options `quiet`, `turbo`, `econo`, `light`, `filter`, `clean`, `beep` and `sleep` (OFF, ON). An option the remote sends as a button of its own after the settings, e.g. Toshiba's or Fujitsu's turbo, has the values `KEEP` and `TOGGLE` instead, and `TOGGLE` sends the button. They match the library's codes, but have not been tried on the air conditioners themselves; please report what works.
 
 The other 46 below send what the [arduino-heatpumpir](https://github.com/ToniA/arduino-heatpumpir) library sends for its models, see [Managing remotes](remotes.md#air-conditioners-supported-by-arduino-heatpumpir). They all have the same features: `power` (ON, OFF), `mode` (AUTO, HEAT, COOL, DRY, FAN), `fan` (AUTO and speeds), `temperature`, `vertical` and `horizontal` (vane positions); the values depend on the model, see `--help`. They match the library's codes, but most have not been tried on the air conditioner itself; please report what works.
 

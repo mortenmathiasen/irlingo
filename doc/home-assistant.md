@@ -133,7 +133,7 @@ knows as an `infrared` entity works, set up as its own integration describes:
 | [ZHA](https://www.home-assistant.io/integrations/zha/) | Zigbee IR blasters |
 | [Shelly](https://www.home-assistant.io/integrations/shelly/) | Shelly devices with an IR transmitter |
 | [SMLIGHT](https://www.home-assistant.io/integrations/smlight/) | SMLIGHT devices with an IR LED |
-| [MQTT](https://www.home-assistant.io/integrations/infrared.mqtt/) | Anything that takes the code from an MQTT topic |
+| [MQTT](https://www.home-assistant.io/integrations/infrared.mqtt/) | Anything that takes the code from an MQTT topic, e.g. [Tasmota](#tasmota) |
 | irlingo itself | A Raspberry Pi with irlingo, see [A Raspberry Pi](#a-raspberry-pi) |
 
 Only the ESPHome emitters are tested with irlingo.
@@ -195,6 +195,33 @@ Whichever way, the emitter should:
   40 kHz; a fixed 38 kHz works with most devices, but not all;
 - take long codes: an air conditioner's code can be several hundred timings,
   e.g. 439 for a Panasonic.
+
+#### Tasmota
+
+*Not tested with irlingo yet.* A [Tasmota](https://tasmota.github.io/docs/Tasmota-IR/)
+device with an IR LED can be an emitter through MQTT, without changing its
+firmware, when its build has IR support: in the device's configuration, set
+the LED's pin to `IRsend`, then check in Tasmota's console that `IRSend`
+is known. Tasmota sends raw timings with `IRSend FREQUENCY,MARK,SPACE,...`,
+the frequency in kHz and the marks and spaces in microseconds, so an MQTT
+infrared emitter turns irlingo's codes into that command:
+
+```yaml
+mqtt:
+  - infrared:
+      schema: emitter
+      name: Living room IR
+      command_topic: cmnd/living_room_ir/IRSend
+      command_template: >-
+        {{ (modulation / 1000) | round | int }},{{ timings | map('abs') | join(',') }}
+```
+
+`living_room_ir` is the device's MQTT topic. Tasmota answers on
+`stat/living_room_ir/RESULT`, e.g. with an error when it does not take a
+code. An air conditioner's code of several hundred timings is a long
+command, and may not fit Tasmota's buffers on an ESP8266, which Tasmota's
+compact raw format is for; the template does not write it. The other
+remotes' codes are short.
 
 ## Installing
 
@@ -523,6 +550,7 @@ Each remote becomes a device with:
 |--------|-----|-|
 | `climate` | air conditioner remotes | the mode, target temperature and fan speed, see [Air conditioners](#air-conditioners) |
 | `button` | remotes with keys | one per key, e.g. *KEY_POWER*, named as in the remote file |
+| `button` | air conditioners with buttons | one per `KEEP`/`TOGGLE` feature, e.g. *Swing*, see [Toggle buttons](#toggle-buttons) |
 | `remote` | every remote | `remote.send_command`, see below |
 
 The entities are unavailable while the emitter is. Remotes with a toggle bit
@@ -615,6 +643,17 @@ features:
     style: dropdown
 ```
 
+### Toggle buttons
+
+Some air conditioners have buttons that switch a setting on or off rather
+than set it, e.g. swing on Coolix remotes or turbo on Midea's: the remote sends
+the button as a message of its own after the settings, and does not know
+whether the setting is on. irlingo's remotes have such a feature with the
+values `KEEP` and `TOGGLE`, and the integration gives it a button entity, e.g.
+*Swing*: pressing it sends the climate entity's settings followed by the
+button, as the real remote does, and leaves the climate entity's state as it
+was.
+
 ## Limitations
 
 - Recording an air conditioner needs a code per state in the form of one
@@ -639,7 +678,7 @@ remotes live:
 | Set up in | YAML, then a firmware install per change | the user interface; a new remote needs no firmware install |
 | Without Home Assistant | works: schedules, buttons, a web page, see [Without Home Assistant](esphome.md#without-home-assistant) | does not work |
 | Without a network | schedules and buttons on the ESP32 still send | does not work |
-| Air conditioners | `climate` entities, mapped without configuration for 302 air conditioner remotes | `climate` entities for remotes with a `mode` feature |
+| Air conditioners | `climate` entities, mapped without configuration for 353 air conditioner remotes | `climate` entities for remotes with a `mode` feature |
 | Other remotes | a `button` per key you configure, `irlingo.send` in automations | a `button` per key, `remote.send_command` |
 | Remotes on the device | limited by its flash, see [Memory and limits](esphome.md#memory-and-limits) | every irlingo remote, and your own |
 

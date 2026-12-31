@@ -214,18 +214,39 @@ workflow, followed by `tools/clang-tidy.py`. A separate workflow converts the LI
 1. Put it in `conf/remotes/<manufacturer>/<name>.json`. Remotes made for irlingo have no `source` setting; files with `source` are replaced by the LIRC conversion check.
 2. Add `tests`: codes recorded from the real remote (or the protocol's reference implementation), with the features they were sent for.
 3. Name an air conditioner remote `hvac_<model>.json`: `native` in `cmake/remotes.cmake` selects irlingo's own remotes by that name. The release packages contain every remote.
-4. A remote recorded with `tools/ircapture.py` or in Home Assistant: put the capture file in `tests/ircapture/<name>.jsonl`, with the remote's name; `tests/test_ircapture.py` derives the remote from it again, with ir2irlingo's fallback when it needs it. A *Share a recorded remote* issue does this by itself: the Shared remote workflow opens the pull request. GitHub does not run CI for pull requests the workflow opens: close and reopen it to run it. See [Sharing a recorded remote](recording.md#sharing-a-recorded-remote).
+4. A remote recorded with `tools/ircapture.py` or in Home Assistant: put the capture file in `tests/ircapture/<name>.jsonl`, with the remote's name; `tests/test_ircapture.py` derives the remote from it again, with ir2irlingo's fallback when it needs it. A *Share a recorded remote* issue does this by itself: the Shared remote workflow opens the pull request. The workflow starts CI on the pull request's branch itself, as GitHub runs no workflow for the pull requests it opens. See [Sharing a recorded remote](recording.md#sharing-a-recorded-remote).
 5. Run the tests.
 
 The 44 air conditioner remotes for arduino-heatpumpir's models were derived with `tools/heatpumpir` and `ir2irlingo`; to derive one again, e.g. after a change in the library, see [Air conditioners supported by arduino-heatpumpir](remotes.md#air-conditioners-supported-by-arduino-heatpumpir). The 34 from ESPHome's IR climate platforms were derived the same way with `tools/esphome_climate_ir`, see [Air conditioners from ESPHome](remotes.md#air-conditioners-from-esphome).
 
+## Changing master
+
+A ruleset on GitHub ("master: pull requests only") protects `master`, for
+everyone, administrators included:
+
+- changes come through pull requests; no approving review is needed
+- these checks of CI must pass: Test, Test (sanitizers), Coverage, Home
+  Assistant integration, hassfest, HACS, ESPHome and clang-format (the
+  lirc-remotes check runs only when remotes change, so it is not required);
+  a branch need not be up to date with `master`
+- `master` cannot be force-pushed or deleted
+
+Tags are not covered: a release is a signed tag pushed on `master` after its
+pull request is merged. Pull requests the Shared remote workflow opens get
+their checks too: it starts CI on their branch (`gh workflow run`), as GitHub
+runs no workflow for pushes and pull requests made with a workflow's token.
+
 ## Releases
 
-Update `VERSION` in `CMakeLists.txt` and `version` in `custom_components/irlingo/manifest.json` (CI fails when they differ), and in `firmware/*.yaml` the `project:` `version` and the `@v<version>` of `package_import_url` (the release's `firmware` job fails when they differ), commit, and push a matching signed tag:
+Update `VERSION` in `CMakeLists.txt` and `version` in `custom_components/irlingo/manifest.json` (CI fails when they differ), and in `firmware/*.yaml` the `project:` `version` and the `@v<version>` of `package_import_url` (the release's `firmware` job fails when they differ). `master` takes changes through pull requests only (see [Changing master](#changing-master)), so bump the version in a pull request, merge it, and push a matching signed tag on the merge:
 ```
-git commit -S -m "Release 4.2.0"
+git switch -c release-4.2.0
+git commit -S -am "Release 4.2.0"
+git push -u origin release-4.2.0
+gh pr create --fill && gh pr merge --merge     # once its checks pass
+git switch master && git pull
 git tag -s v4.2.0 -m "irlingo 4.2.0"
-git push origin master v4.2.0
+git push origin v4.2.0
 ```
 
 GitHub Actions then runs all tests, builds the packages for every Raspberry Pi architecture, the archive of all remotes (`irlingo-remotes-<version>.tar.gz`), the API documentation (`irlingo-api-docs-<version>.tar.gz`), the Home Assistant integration (`irlingo-homeassistant.zip`) the ready-made firmware (see [Ready-made firmware](#ready-made-firmware)), the Python package of the `irlingo` command (`irlingo-<version>-py3-none-any.whl`, made by `tools/package_python.py`) and the command for Windows (`irlingo-<version>-windows-x64.exe`, with PyInstaller), and publishes them with checksums as a GitHub release. The `pypi` job then uploads the Python package to [PyPI](https://pypi.org/project/irlingo/) with trusted publishing: PyPI trusts `ci.yml` in the `pypi` environment of this repository, so no token is kept anywhere.

@@ -19,6 +19,7 @@ irlingo sends infrared signals the way remote controls do: to TVs, receivers, ai
 - **Toggle buttons in Home Assistant**: an air conditioner's button that switches a setting on or off, e.g. Coolix's swing or Toshiba's turbo, is a button entity that sends the thermostat's settings and the button, as the real remote does. See [Toggle buttons](doc/home-assistant.md#toggle-buttons).
 - **Tasmota as an emitter**: a Tasmota device with an IR LED can send irlingo's codes through Home Assistant's MQTT infrared emitter; not tested yet, see [Tasmota](doc/home-assistant.md#tasmota).
 - **ir2irlingo derives more remotes**: codes selected by several settings together, e.g. a button sent after the settings, and more checksums (counts of set bits, sums of nibbles in a byte).
+- 4.3.1: upgrading the Raspberry Pi package restarts a running `irlingo-serve`, so Home Assistant's Pi gets the new version without a reboot.
 - **Upgrading from 4.2**: nothing to change.
 
 All releases and their changes: [releases](https://github.com/mortenmathiasen/irlingo/releases).
@@ -50,7 +51,7 @@ Something with an IR LED has to be within sight of the device, usually in the sa
 2. **Install the package** for your Pi from the [latest release](https://github.com/mortenmathiasen/irlingo/releases/latest), e.g. on a 64-bit Pi (see [Installation](doc/installation.md) for which one):
 
    ```
-   sudo apt install ./irlingo_4.3.0_aarch64.deb
+   sudo apt install ./irlingo_4.3.1_aarch64.deb
    ```
 
 3. **Enable the kernel IR transmitter** for the GPIO pin of the LED, and for recording the kernel IR receiver for each receiver's pin (e.g. a VS1838B on GPIO 18 and a TSMP on GPIO 27), then reboot:
@@ -80,7 +81,7 @@ More in [Usage](doc/usage.md) and [Integration](doc/integration.md) (scripts, cr
 
    ```yaml
    external_components:
-     - source: github://mortenmathiasen/irlingo@v4.3.0
+     - source: github://mortenmathiasen/irlingo@v4.3.1
        components: [irlingo]
 
    remote_transmitter:

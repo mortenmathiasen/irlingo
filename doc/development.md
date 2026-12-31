@@ -175,7 +175,7 @@ also runs when `tools/build_site.py` or the workflow changes on `master`, or by
 hand. To build the website locally:
 
 ```
-tools/build_site.py --version 4.3.0 -o _site
+tools/build_site.py --version 4.3.1 -o _site
 ```
 
 Its `install.html` installs the release's ready-made ESP32 firmware from the
@@ -240,13 +240,13 @@ runs no workflow for pushes and pull requests made with a workflow's token.
 
 Update `VERSION` in `CMakeLists.txt` and `version` in `custom_components/irlingo/manifest.json` (CI fails when they differ), and in `firmware/*.yaml` the `project:` `version` and the `@v<version>` of `package_import_url` (the release's `firmware` job fails when they differ). `master` takes changes through pull requests only (see [Changing master](#changing-master)), so bump the version in a pull request, merge it, and push a matching signed tag on the merge:
 ```
-git switch -c release-4.3.0
-git commit -S -am "Release 4.3.0"
-git push -u origin release-4.3.0
+git switch -c release-4.3.1
+git commit -S -am "Release 4.3.1"
+git push -u origin release-4.3.1
 gh pr create --fill && gh pr merge --merge     # once its checks pass
 git switch master && git pull
-git tag -s v4.3.0 -m "irlingo 4.3.0"
-git push origin v4.3.0
+git tag -s v4.3.1 -m "irlingo 4.3.1"
+git push origin v4.3.1
 ```
 
 GitHub Actions then runs all tests, builds the packages for every Raspberry Pi architecture, the archive of all remotes (`irlingo-remotes-<version>.tar.gz`), the API documentation (`irlingo-api-docs-<version>.tar.gz`), the Home Assistant integration (`irlingo-homeassistant.zip`) the ready-made firmware (see [Ready-made firmware](#ready-made-firmware)), the Python package of the `irlingo` command (`irlingo-<version>-py3-none-any.whl`, made by `tools/package_python.py`) and the command for Windows (`irlingo-<version>-windows-x64.exe`, with PyInstaller), and publishes them with checksums as a GitHub release. The `pypi` job then uploads the Python package to [PyPI](https://pypi.org/project/irlingo/) with trusted publishing: PyPI trusts `ci.yml` in the `pypi` environment of this repository, so no token is kept anywhere.
@@ -266,4 +266,4 @@ and add the same public key to your GitHub account as a **signing key**
 `gh ssh-key add ~/.ssh/id_ed25519.pub --type signing`). To check a signature
 locally, list your key in an allowed signers file
 (`git config --global gpg.ssh.allowedSignersFile ~/.ssh/allowed_signers`) and
-run `git verify-tag v4.3.0`.
+run `git verify-tag v4.3.1`.

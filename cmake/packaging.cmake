@@ -47,6 +47,9 @@ set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "python3, openssl")
 set(CPACK_DEBIAN_PACKAGE_SUGGESTS "python3-aiohttp, python3-asyncssh, python3-zeroconf")
 set(CPACK_DEBIAN_PACKAGE_DESCRIPTION
   "irlingo is a CLI that sends and records infrared remote control codes, e.g. to control TVs and air conditioners.")
+# An upgrade restarts a running irlingo-serve service, so it serves the new version
+set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA "${PROJECT_SOURCE_DIR}/conf/debian/postinst")
+set(CPACK_DEBIAN_PACKAGE_CONTROL_STRICT_PERMISSION ON)
 if(NOT IRLINGO_STATIC AND NOT CMAKE_CROSSCOMPILING)
   set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
 endif()

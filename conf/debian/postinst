@@ -1,0 +1,9 @@
+#!/bin/sh
+# A running irlingo --serve service goes on with the version it started with:
+# restart it, so it serves the new one. A service that is not running is left
+# alone, as is a system without systemd.
+set -e
+if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
+  systemctl try-restart irlingo-serve.service >/dev/null 2>&1 || true
+fi
+exit 0

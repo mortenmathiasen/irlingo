@@ -364,6 +364,10 @@ one of two ways:
   sudo journalctl -u irlingo-serve   # shows the token
   ```
 
+  Upgrading the `.deb` restarts a running service, so it serves the new
+  version; after unpacking the `.tar.gz`, restart it yourself with
+  `sudo systemctl restart irlingo-serve`.
+
   Everything, the token included, goes encrypted. Setting irlingo up again on
   the Pi with a new certificate (e.g. a new SD card) needs the Pi added again
   in Home Assistant; until then Home Assistant refuses it. Don't expose port

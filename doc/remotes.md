@@ -10,13 +10,15 @@
 - [Deriving a remote from recorded codes](#deriving-a-remote-from-recorded-codes)
 - [Air conditioners supported by arduino-heatpumpir](#air-conditioners-supported-by-arduino-heatpumpir)
 - [Air conditioners from infrared-protocols](#air-conditioners-from-infrared-protocols)
+- [Air conditioners from ESPHome](#air-conditioners-from-esphome)
+- [Air conditioners from IRremoteESP8266](#air-conditioners-from-irremoteesp8266)
 - [Writing a remote by hand](#writing-a-remote-by-hand)
 
 ## Where remotes come from
 
-irlingo has more than 3400 remotes from over 600 manufacturers in [conf/remotes](../conf/remotes), searchable on the [irlingo website](https://mortenmathiasen.github.io/irlingo/):
+irlingo has more than 3500 remotes from over 650 manufacturers in [conf/remotes](../conf/remotes), searchable on the [irlingo website](https://mortenmathiasen.github.io/irlingo/):
 
-- **irlingo's own air conditioner remotes**, named `hvac_*`: `panasonic/hvac_panasonic`, reverse engineered from the remote, 46 remotes for the models of [arduino-heatpumpir](#air-conditioners-supported-by-arduino-heatpumpir) 5 from [infrared-protocols](#air-conditioners-from-infrared-protocols) and 34 from [ESPHome](#air-conditioners-from-esphome), listed in [Usage](usage.md#setting-an-air-conditioner).
+- **irlingo's own air conditioner remotes**, named `hvac_*`: `panasonic/hvac_panasonic`, reverse engineered from the remote, 46 remotes for the models of [arduino-heatpumpir](#air-conditioners-supported-by-arduino-heatpumpir), 5 from [infrared-protocols](#air-conditioners-from-infrared-protocols) 34 from [ESPHome](#air-conditioners-from-esphome) and 51 from [IRremoteESP8266](#air-conditioners-from-irremoteesp8266), listed in [Usage](usage.md#setting-an-air-conditioner).
 - **Remotes converted from the [LIRC remote database](https://sourceforge.net/p/lirc-remotes/code/ci/master/tree/remotes)**, for TVs, receivers, set-top boxes, projectors and much more.
 
 The release packages contain all of them, about 21 MB installed. Each release also has them in `irlingo-remotes-<version>.tar.gz`.
@@ -284,6 +286,25 @@ tools/ir2irlingo.py coolix.jsonl --check coolix-all.jsonl -o conf/remotes/midea/
 [ESPHome's air conditioners in irlingo](esphome-codes.md) gives the remote of each platform and model, written by `tools/esphome_codes.py` from the remotes' descriptions; run it after adding one.
 
 The platforms `airton`, `daikin_arc`, `hitachi_ac344`, `midea_ir`, `samsung`, `siemens_ira211`, and the `toshiba` models RAC-PT1411HWRU and RAS-25J2KVSG-ND have no irlingo remote yet: ir2irlingo could not derive one that sends all their codes.
+
+## Air conditioners from IRremoteESP8266
+
+[IRremoteESP8266](https://github.com/crankyoldgit/IRremoteESP8266) is the library Tasmota and many Arduino sketches send air conditioner codes with. irlingo has 51 remotes derived from version 2.9.0 of it, in the same way as the arduino-heatpumpir remotes; [IRremoteESP8266's air conditioners in irlingo](irremoteesp8266-codes.md) gives the remote of each of its protocols and models, written by `tools/irremoteesp8266_codes.py` from the remotes' descriptions. Where a protocol sends, for each mode, temperature and fan speed, the codes another irlingo remote already sends, there is no second remote; the page names that remote. A name with `_irremoteesp8266` marks a remote whose name was taken by another remote of the same brand, which sends other codes.
+
+[tools/irremoteesp8266](../tools/irremoteesp8266) records the codes the library's `IRac` class sends for a state: the library's sources are compiled for the host with its unit-test sender replaced by one that records the marks and spaces. Some protocols send a button, e.g. Coolix's swing or Midea's turbo, as a message of its own after the settings; irlingo's remotes have such a feature as `KEEP`/`TOGGLE`, and Home Assistant shows a button for it (see [Toggle buttons](home-assistant.md#toggle-buttons)). The library is not part of irlingo (LGPL-2.1); build the recorder against a checkout of a release:
+
+```
+git clone --depth 1 --branch v2.9.0 https://github.com/crankyoldgit/IRremoteESP8266.git
+cmake -S tools/irremoteesp8266 -B build/irremoteesp8266 -DIRREMOTEESP8266_DIR=$PWD/IRremoteESP8266
+cmake --build build/irremoteesp8266
+build/irremoteesp8266/irremoteesp8266_capture list                  # the protocols and models
+build/irremoteesp8266/irremoteesp8266_capture coolix all > coolix-all.jsonl
+tools/ir2irlingo.py coolix-all.jsonl -o conf/remotes/midea/hvac_midea_coolix_irremoteesp8266.json
+```
+
+`irremoteesp8266_capture REMOTE [COUNT [SEED]]` records the base code, every single change, every single change from each value that sends a code of another length, and COUNT random combinations; `irremoteesp8266_capture REMOTE all` records every combination (with at most one button pressed). irlingo's remotes were derived from every combination where there are at most 60000, else from 1000 random combinations (seed 1) checked against 1000 others (seed 2): each is sent identically, timings included.
+
+Protocols left out: York, which the library cannot send as an air conditioner, and those for which ir2irlingo could not derive a small remote that sends all their codes: Airton, Argo WREM2, Corona, Haier 160 and 176, Hitachi AC296, LG AKB73757604 and AKB74955603, Midea, Mirage KKG29AC1 and the Sharp models, e.g. because their checksum or the way their settings interact is beyond what ir2irlingo derives, or because their codes depend on the state before.
 
 ## Writing a remote by hand
 

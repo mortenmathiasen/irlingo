@@ -240,6 +240,56 @@ class ChecksumTest(unittest.TestCase):
         for code in codes:
             self.assertEqual(code, ir2irlingo.apply_checksums(code, found))
 
+    def test_nibble_sum_into_two_nibbles(self):
+        # Hitachi AC1 style: the byte sum of the nibbles, in the two nibbles
+        # after them, highest bit first
+        def make(d):
+            data = [0xB2, d[1], d[2], d[3]]
+            total = sum(b >> 4 for b in data[1:]) + sum(b & 15 for b in data[1:])
+            return "".join(bits(b, msb=True) for b in data + [total & 0xff])
+        codes = self.codes(make, count=60)
+        found = ir2irlingo.find_checksums(codes)
+        self.assertEqual("sum", found[0]["type"])
+        self.assertEqual(2, len(found[0]["at"]))
+        for code in codes:
+            self.assertEqual(code, ir2irlingo.apply_checksums(code, found))
+
+    def test_nibble_sum_over_a_copy(self):
+        # Sanyo style: nibble 2 is sent again as nibble 4; the byte sum of
+        # all nibbles counts both, which cancel in the lowest bit
+        def make(d):
+            data = [0x6A, d[1] & 0x0F | (d[2] & 0x0F) << 4, d[1] & 0x0F | (d[3] & 0xF0), d[2]]
+            total = sum(b >> 4 for b in data) + sum(b & 15 for b in data)
+            return "".join(bits(b) for b in data + [total & 0xff])
+        codes = self.codes(make, count=80)
+        found = ir2irlingo.find_checksums(codes)
+        sums = [spec for spec in found if spec["type"] == "sum"]
+        self.assertTrue(sums, found)
+        for code in codes:
+            self.assertEqual(code, ir2irlingo.apply_checksums(code, found))
+
+    def test_popcount_with_moving_bits(self):
+        # Vestel style: features that move a set bit leave the count, and so
+        # the checksum, unchanged; with several features changed, a count is
+        # still a checksum when it changes with the number of set bits
+        def make(d):
+            data = [0x02, 0, d[1] & 0xf0, d[2], d[3]]
+            check = ~sum(bin(b).count("1") for b in data) & 0xff
+            data[1] = (check & 15) << 4
+            data[2] |= check >> 4
+            return "".join(bits(b) for b in data)
+        rng = random.Random(3)
+        datas = [[0, rng.randrange(256), 1 << rng.randrange(8), 1 << rng.randrange(8)]
+                 for _ in range(60)]
+        datas += [[0, rng.randrange(256), rng.randrange(256), rng.randrange(256)] for _ in range(60)]
+        codes = [make(d) for d in datas]
+        changed = [{"a", "b"} for _ in codes]
+        changed[0] = set()
+        found = ir2irlingo.find_checksums(codes, changed)
+        self.assertEqual("popcount", found[0]["type"])
+        for code in codes:
+            self.assertEqual(code, ir2irlingo.apply_checksums(code, found))
+
     def test_crc(self):
         # CRC-8/MAXIM-DOW (reflected, lowest bit first) is found as the same
         # CRC unreflected with the highest bit first: the same bits are sent
@@ -478,6 +528,49 @@ class RemoteTest(unittest.TestCase):
         self.assertIn("OFF", remote["features"]["power"])
         everything = [capture([("power", p), ("mode", m), ("fan", f)], code(p, m, f))
                       for p in ("ON", "OFF") for m in MODES for f in FANS]
+        self.assertEqual([], ir2irlingo.check_remote(remote, everything))
+
+    def test_variants_for_buttons(self):
+        """Two buttons whose codes follow the settings' with the same
+        structure, and that send nothing while the power is off: no single
+        value selects their codes, so each button, with the power on, selects
+        a variant of its own; the main structure is the first capture's, the
+        settings without a button, though codes with one are more."""
+        buttons = {"light": 0x3C, "turbo": 0xC3}
+
+        def code(power, mode, fan, light, turbo):
+            settings = conditional_aircon(power, mode, fan)
+            pressed = [buttons[n] for n, v in (("light", light), ("turbo", turbo)) if v == "TOGGLE"]
+            if power == "OFF" or not pressed:
+                return settings
+            return settings[:-1] + "0W" + "H" + bits(pressed[0]) + bits(0xA5) + "0"
+
+        names = ["power", "mode", "fan", "light", "turbo"]
+        base = ["ON", "COOL", "1", "KEEP", "KEEP"]
+        choices = [["ON", "OFF"], list(MODES), list(FANS), ["KEEP", "TOGGLE"], ["KEEP", "TOGGLE"]]
+        sets = [base] + [base[:i] + [v] + base[i + 1:] for i in range(5) for v in choices[i] if v != base[i]]
+        # From each button, every other value changed alone
+        for i in (3, 4):
+            pressed = base[:i] + ["TOGGLE"] + base[i + 1:]
+            sets += [pressed[:j] + [v] + pressed[j + 1:] for j in range(3) for v in choices[j] if v != pressed[j]]
+        rng = random.Random(1)
+        while len(sets) < 150:
+            fs = [rng.choice(c) for c in choices]
+            if fs[3] == fs[4] == "TOGGLE":  # one button at a time
+                continue
+            sets.append(fs)
+        sets += [fs for fs in itertools.product(*choices[:3], ["TOGGLE"], ["KEEP"])]
+        sets += [fs for fs in itertools.product(*choices[:3], ["KEEP"], ["TOGGLE"])]
+        captures = [capture(list(zip(names, fs)), code(*fs)) for fs in sets]
+        remote, failures = ir2irlingo.build_remote(captures, "test")
+        self.assertEqual([], failures)
+        self.assertEqual(
+            [{"light": "TOGGLE", "power": "ON"}, {"power": "ON", "turbo": "TOGGLE"}],
+            sorted((dict(v["when"]) for v in remote["variants"]), key=lambda w: sorted(w)),
+        )
+        self.assertNotIn("W", remote["template"])
+        everything = [capture(list(zip(names, fs)), code(*fs))
+                      for fs in itertools.product(*choices) if not fs[3] == fs[4] == "TOGGLE"]
         self.assertEqual([], ir2irlingo.check_remote(remote, everything))
 
     def test_fallback(self):

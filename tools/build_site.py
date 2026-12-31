@@ -335,6 +335,7 @@ def build(remotes_dir: Path, out: Path, version: str) -> int:
         "smartir.html",
         "smartir-codes.html",
         "esphome-codes.html",
+        "irremoteesp8266-codes.html",
     ]
     for manufacturer, remotes in by_manufacturer.items():
         folder = out / "m" / manufacturer
@@ -433,7 +434,8 @@ with an IR blaster, an ESP32 or a Raspberry Pi, and share it for everyone.</p>
 <p>Browse all <a href="manufacturers.html">{len(by_manufacturer)} manufacturers</a>.
 Coming from SmartIR? See <a href="smartir.html">irlingo compared with SmartIR</a>.
 Coming from ESPHome's IR climate platforms? See
-<a href="esphome-codes.html">ESPHome's air conditioners in irlingo</a>.</p>
+<a href="esphome-codes.html">ESPHome's air conditioners in irlingo</a>; from Tasmota or
+IRremoteESP8266? See <a href="irremoteesp8266-codes.html">IRremoteESP8266's air conditioners in irlingo</a>.</p>
 <script>const TYPES = {json.dumps(TYPE_NAMES)};{SEARCH_JS}</script>
 """
     (out / "index.html").write_text(
@@ -804,6 +806,7 @@ SITE_DOCS = {
     "smartir.md": "smartir.html",
     "smartir-codes.md": "smartir-codes.html",
     "esphome-codes.md": "esphome-codes.html",
+    "irremoteesp8266-codes.md": "irremoteesp8266-codes.html",
 }
 
 
@@ -908,6 +911,22 @@ def esphome_page(out: Path) -> None:
     )
 
 
+def irremoteesp8266_page(out: Path) -> None:
+    """irremoteesp8266-codes.html: the irlingo remote of each of
+    IRremoteESP8266's air conditioner protocols, from doc/irremoteesp8266-codes.md."""
+    codes = remotes_linked(markdown((ROOT / "doc" / "irremoteesp8266-codes.md").read_text()))
+    (out / "irremoteesp8266-codes.html").write_text(
+        page(
+            "IRremoteESP8266's air conditioners in irlingo – infrared remotes for ESPHome and Home Assistant",
+            "The irlingo remote that sends what each of IRremoteESP8266's air conditioner protocols "
+            "sends, also those Tasmota's IRhvac names.",
+            codes,
+            0,
+            "irremoteesp8266-codes.html",
+        )
+    )
+
+
 def smartir_page(out: Path) -> None:
     """smartir.html: irlingo compared with SmartIR, from doc/smartir.md; and
     smartir-codes.html, the irlingo remote of each SmartIR code file, from
@@ -950,6 +969,7 @@ def main() -> int:
     record_page(args.output)
     smartir_page(args.output)
     esphome_page(args.output)
+    irremoteesp8266_page(args.output)
     print(f"{count} remotes written to {args.output}", file=sys.stderr)
     return 0
 

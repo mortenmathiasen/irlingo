@@ -1,0 +1,183 @@
+{
+    "description": "Air conditioners with the EUROM protocol, as IRremoteESP8266 2.9.0 sends it; the library names Eurom.",
+    "types": ["climate"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 454, "space": 355},
+        "1": {"mark": 454, "space": 1162},
+        "H": {"mark": 3257, "space": 3187}
+    },
+    "checksums": [
+        {
+            "type": "sum",
+            "unit": "nibble",
+            "from": 4,
+            "to": 20,
+            "at": [22, 23],
+            "bitorder": "msb"
+        }
+    ],
+    "template": "H-00011000-00100111-01100001-10000000-00000000-01000000-00000000-10000000-00000000-10000000-00010000-00100100-0",
+    "features": {
+        "power": {"ON": "                             1                                                                                 ", "OFF": "                             0                                                                                 "},
+        "temperature": {"22": "                    0110                                                                                       ", "16.5": "                    0000                                                                                       ", "17.5": "                    0001                                                                                       ", "18.5": "                    0010                                                                                       ", "19.5": "                    0011                                                                                       ", "20.5": "                    0100                                                                                       ", "21.5": "                    0101                                                                                       ", "23": "                    0111                                                                                       ", "24": "                    1000                                                                                       ", "25": "                    1001                                                                                       ", "26": "                    1010                                                                                       ", "27": "                    1011                                                                                       ", "28": "                    1100                                                                                       ", "29": "                    1101                                                                                       ", "30": "                    1110                                                                                       "},
+        "mode": {"COOL": "                         001                                                                                   ", "AUTO": "                    0111 011                                                                                   ", "HEAT": "                         100                                                                                   ", "DRY": "                    0111 010                                                                                   "},
+        "fan": {"AUTO": "                                                                                             001               ", "MEDIUM": "                                                                                             010               ", "HIGH": "                                                                                             100               "},
+        "vertical": {"FIXED": "                              0                                                                                ", "SWING": "                              1                                                                                "},
+        "sleep": {"OFF": "                                                1                                                              ", "ON": "                                                0                                                              "}
+    },
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "22", "fan": "AUTO", "vertical": "FIXED", "sleep": "OFF"},
+            "outcome": "H-00011000-00100111-01100001-10000000-00000000-01000000-00000000-10000000-00000000-10000000-00010000-00100100-0"
+        },
+        {
+            "description": "Capture 49",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "19.5", "fan": "AUTO", "vertical": "FIXED", "sleep": "OFF"},
+            "outcome": "H-00011000-00100111-01110011-00000000-00000000-01000000-00000000-10000000-00000000-10000000-00010000-00011111-0"
+        },
+        {
+            "description": "Capture 97",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "25", "fan": "AUTO", "vertical": "FIXED", "sleep": "OFF"},
+            "outcome": "H-00011000-00100111-01110011-00000000-00000000-01000000-00000000-10000000-00000000-10000000-00010000-00011111-0"
+        },
+        {
+            "description": "Capture 145",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "16.5", "fan": "MEDIUM", "vertical": "FIXED", "sleep": "OFF"},
+            "outcome": "H-00011000-00100111-01110011-00000000-00000000-01000000-00000000-10000000-00000000-10000000-00100000-00100000-0"
+        },
+        {
+            "description": "Capture 193",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "22", "fan": "MEDIUM", "vertical": "FIXED", "sleep": "OFF"},
+            "outcome": "H-00011000-00100111-01110011-00000000-00000000-01000000-00000000-10000000-00000000-10000000-00100000-00100000-0"
+        },
+        {
+            "description": "Capture 241",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "28", "fan": "MEDIUM", "vertical": "FIXED", "sleep": "OFF"},
+            "outcome": "H-00011000-00100111-01110011-00000000-00000000-01000000-00000000-10000000-00000000-10000000-00100000-00100000-0"
+        },
+        {
+            "description": "Capture 289",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "19.5", "fan": "HIGH", "vertical": "FIXED", "sleep": "OFF"},
+            "outcome": "H-00011000-00100111-01110011-00000000-00000000-01000000-00000000-10000000-00000000-10000000-01000000-00100010-0"
+        },
+        {
+            "description": "Capture 337",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "25", "fan": "HIGH", "vertical": "FIXED", "sleep": "OFF"},
+            "outcome": "H-00011000-00100111-01110011-00000000-00000000-01000000-00000000-10000000-00000000-10000000-01000000-00100010-0"
+        },
+        {
+            "description": "Capture 385",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "16.5", "fan": "AUTO", "vertical": "SWING", "sleep": "OFF"},
+            "outcome": "H-00011000-00100111-01110011-01000000-00000000-01000000-00000000-10000000-00000000-10000000-00010000-00100011-0"
+        },
+        {
+            "description": "Capture 433",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "22", "fan": "AUTO", "vertical": "SWING", "sleep": "OFF"},
+            "outcome": "H-00011000-00100111-01110011-01000000-00000000-01000000-00000000-10000000-00000000-10000000-00010000-00100011-0"
+        },
+        {
+            "description": "Capture 481",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "28", "fan": "AUTO", "vertical": "SWING", "sleep": "OFF"},
+            "outcome": "H-00011000-00100111-01110011-01000000-00000000-01000000-00000000-10000000-00000000-10000000-00010000-00100011-0"
+        },
+        {
+            "description": "Capture 529",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "19.5", "fan": "MEDIUM", "vertical": "SWING", "sleep": "OFF"},
+            "outcome": "H-00011000-00100111-01110011-01000000-00000000-01000000-00000000-10000000-00000000-10000000-00100000-00100100-0"
+        },
+        {
+            "description": "Capture 577",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "25", "fan": "MEDIUM", "vertical": "SWING", "sleep": "OFF"},
+            "outcome": "H-00011000-00100111-01110011-01000000-00000000-01000000-00000000-10000000-00000000-10000000-00100000-00100100-0"
+        },
+        {
+            "description": "Capture 625",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "16.5", "fan": "HIGH", "vertical": "SWING", "sleep": "OFF"},
+            "outcome": "H-00011000-00100111-01110011-01000000-00000000-01000000-00000000-10000000-00000000-10000000-01000000-00100110-0"
+        },
+        {
+            "description": "Capture 673",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "22", "fan": "HIGH", "vertical": "SWING", "sleep": "OFF"},
+            "outcome": "H-00011000-00100111-01110011-01000000-00000000-01000000-00000000-10000000-00000000-10000000-01000000-00100110-0"
+        },
+        {
+            "description": "Capture 721",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "28", "fan": "HIGH", "vertical": "SWING", "sleep": "OFF"},
+            "outcome": "H-00011000-00100111-01110011-01000000-00000000-01000000-00000000-10000000-00000000-10000000-01000000-00100110-0"
+        },
+        {
+            "description": "Capture 769",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "19.5", "fan": "AUTO", "vertical": "FIXED", "sleep": "ON"},
+            "outcome": "H-00011000-00100111-01110011-00000000-00000000-00000000-00000000-10000000-00000000-10000000-00010000-00011011-0"
+        },
+        {
+            "description": "Capture 817",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "25", "fan": "AUTO", "vertical": "FIXED", "sleep": "ON"},
+            "outcome": "H-00011000-00100111-01110011-00000000-00000000-00000000-00000000-10000000-00000000-10000000-00010000-00011011-0"
+        },
+        {
+            "description": "Capture 865",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "16.5", "fan": "MEDIUM", "vertical": "FIXED", "sleep": "ON"},
+            "outcome": "H-00011000-00100111-01110011-00000000-00000000-00000000-00000000-10000000-00000000-10000000-00100000-00011100-0"
+        },
+        {
+            "description": "Capture 913",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "22", "fan": "MEDIUM", "vertical": "FIXED", "sleep": "ON"},
+            "outcome": "H-00011000-00100111-01110011-00000000-00000000-00000000-00000000-10000000-00000000-10000000-00100000-00011100-0"
+        },
+        {
+            "description": "Capture 961",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "28", "fan": "MEDIUM", "vertical": "FIXED", "sleep": "ON"},
+            "outcome": "H-00011000-00100111-01110011-00000000-00000000-00000000-00000000-10000000-00000000-10000000-00100000-00011100-0"
+        },
+        {
+            "description": "Capture 1009",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "19.5", "fan": "HIGH", "vertical": "FIXED", "sleep": "ON"},
+            "outcome": "H-00011000-00100111-01110011-00000000-00000000-00000000-00000000-10000000-00000000-10000000-01000000-00011110-0"
+        },
+        {
+            "description": "Capture 1057",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "25", "fan": "HIGH", "vertical": "FIXED", "sleep": "ON"},
+            "outcome": "H-00011000-00100111-01110011-00000000-00000000-00000000-00000000-10000000-00000000-10000000-01000000-00011110-0"
+        },
+        {
+            "description": "Capture 1105",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "16.5", "fan": "AUTO", "vertical": "SWING", "sleep": "ON"},
+            "outcome": "H-00011000-00100111-01110011-01000000-00000000-00000000-00000000-10000000-00000000-10000000-00010000-00011111-0"
+        },
+        {
+            "description": "Capture 1153",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "22", "fan": "AUTO", "vertical": "SWING", "sleep": "ON"},
+            "outcome": "H-00011000-00100111-01110011-01000000-00000000-00000000-00000000-10000000-00000000-10000000-00010000-00011111-0"
+        },
+        {
+            "description": "Capture 1201",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "28", "fan": "AUTO", "vertical": "SWING", "sleep": "ON"},
+            "outcome": "H-00011000-00100111-01110011-01000000-00000000-00000000-00000000-10000000-00000000-10000000-00010000-00011111-0"
+        },
+        {
+            "description": "Capture 1249",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "19.5", "fan": "MEDIUM", "vertical": "SWING", "sleep": "ON"},
+            "outcome": "H-00011000-00100111-01110011-01000000-00000000-00000000-00000000-10000000-00000000-10000000-00100000-00100000-0"
+        },
+        {
+            "description": "Capture 1297",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "25", "fan": "MEDIUM", "vertical": "SWING", "sleep": "ON"},
+            "outcome": "H-00011000-00100111-01110011-01000000-00000000-00000000-00000000-10000000-00000000-10000000-00100000-00100000-0"
+        },
+        {
+            "description": "Capture 1345",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "16.5", "fan": "HIGH", "vertical": "SWING", "sleep": "ON"},
+            "outcome": "H-00011000-00100111-01110011-01000000-00000000-00000000-00000000-10000000-00000000-10000000-01000000-00100010-0"
+        },
+        {
+            "description": "Capture 1393",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "22", "fan": "HIGH", "vertical": "SWING", "sleep": "ON"},
+            "outcome": "H-00011000-00100111-01110011-01000000-00000000-00000000-00000000-10000000-00000000-10000000-01000000-00100010-0"
+        }
+    ]
+}

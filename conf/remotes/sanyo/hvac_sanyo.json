@@ -1,0 +1,184 @@
+{
+    "description": "Air conditioners with the SANYO_AC protocol, as IRremoteESP8266 2.9.0 sends it; the library names Sanyo.",
+    "types": ["climate"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 500, "space": 550},
+        "1": {"mark": 500, "space": 1600},
+        "H": {"mark": 8500, "space": 4200}
+    },
+    "checksums": [
+        {"type": "xor", "unit": "nibble", "from": 2, "to": 2, "at": 4},
+        {
+            "type": "sum",
+            "unit": "nibble",
+            "from": 0,
+            "to": 15,
+            "at": [16, 17]
+        }
+    ],
+    "template": "H-01010110-01001110-01001100-00000000-00000100-00000001-00000000-00000000-00010100-0",
+    "features": {
+        "power": {"ON": "                                                     01                             ", "OFF": "                                                     10                             "},
+        "mode": {"COOL": "                                          010                                       ", "AUTO": "                                          001                                       ", "HEAT": "                                          100                                       ", "DRY": "                                          110                                       "},
+        "temperature": {"22": "           01001        1                                                           ", "16.5": "           00110        0                                                           ", "17.5": "           10110        0                                                           ", "18.5": "           01110        0                                                           ", "19.5": "           11110        0                                                           ", "20.5": "           00001        1                                                           ", "21.5": "           10001        1                                                           ", "23": "           11001        1                                                           ", "24": "           00101        1                                                           ", "25": "           10101        1                                                           ", "26": "           01101        1                                                           ", "27": "           11101        1                                                           ", "28": "           00011        1                                                           ", "29": "           10011        1                                                           ", "30": "           01011        1                                                           "},
+        "fan": {"AUTO": "                                      00                                            ", "LOW": "                                      01                                            ", "MEDIUM": "                                      11                                            ", "HIGH": "                                      10                                            "},
+        "vertical": {"OFF": "                                               000                                  ", "HIGHEST": "                                               111                                  ", "HIGH": "                                               011                                  ", "MIDDLE": "                                               101                                  ", "LOW": "                                               110                                  ", "LOWEST": "                                               010                                  "},
+        "beep": {"OFF": "                          0                                                         ", "ON": "                          1                                                         "},
+        "sleep": {"OFF": "                                                           0                        ", "ON": "                                                           1                        "}
+    },
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "22", "fan": "AUTO", "vertical": "OFF", "beep": "OFF", "sleep": "OFF"},
+            "outcome": "H-01010110-01001110-01001100-00000000-00000100-00000001-00000000-00000000-00010100-0"
+        },
+        {
+            "description": "Capture 35",
+            "features": {"power": "ON", "mode": "AUTO", "temperature": "30", "fan": "AUTO", "vertical": "LOW", "beep": "ON", "sleep": "ON"},
+            "outcome": "H-01010110-01011110-01011110-00000000-00000010-11000001-00010000-00000000-10010010-0"
+        },
+        {
+            "description": "Capture 69",
+            "features": {"power": "OFF", "mode": "COOL", "temperature": "22", "fan": "HIGH", "vertical": "LOW", "beep": "ON", "sleep": "OFF"},
+            "outcome": "H-01010110-01001110-01001110-00000000-10000100-11000010-00000000-00000000-00110100-0"
+        },
+        {
+            "description": "Capture 103",
+            "features": {"power": "ON", "mode": "HEAT", "temperature": "22", "fan": "MEDIUM", "vertical": "HIGH", "beep": "OFF", "sleep": "ON"},
+            "outcome": "H-01010110-01001110-01001100-00000000-11001000-01100001-00010000-00000000-00011100-0"
+        },
+        {
+            "description": "Capture 137",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "26", "fan": "HIGH", "vertical": "LOW", "beep": "ON", "sleep": "OFF"},
+            "outcome": "H-01010110-01101110-01101110-00000000-10000100-11000001-00000000-00000000-00011100-0"
+        },
+        {
+            "description": "Capture 171",
+            "features": {"power": "OFF", "mode": "COOL", "temperature": "16.5", "fan": "HIGH", "vertical": "LOWEST", "beep": "ON", "sleep": "ON"},
+            "outcome": "H-01010110-00110110-00110110-00000000-10000100-01000010-00010000-00000000-10100010-0"
+        },
+        {
+            "description": "Capture 205",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "17.5", "fan": "AUTO", "vertical": "HIGH", "beep": "ON", "sleep": "ON"},
+            "outcome": "H-01010110-10110110-10110110-00000000-00000100-01100001-00010000-00000000-01110010-0"
+        },
+        {
+            "description": "Capture 239",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "27", "fan": "LOW", "vertical": "LOWEST", "beep": "ON", "sleep": "ON"},
+            "outcome": "H-01010110-11101110-11101110-00000000-01001100-01000001-00010000-00000000-11000010-0"
+        },
+        {
+            "description": "Capture 273",
+            "features": {"power": "OFF", "mode": "HEAT", "temperature": "28", "fan": "MEDIUM", "vertical": "LOW", "beep": "OFF", "sleep": "OFF"},
+            "outcome": "H-01010110-00011110-00011100-00000000-11001000-11000010-00000000-00000000-10101100-0"
+        },
+        {
+            "description": "Capture 307",
+            "features": {"power": "OFF", "mode": "HEAT", "temperature": "23", "fan": "HIGH", "vertical": "HIGHEST", "beep": "OFF", "sleep": "OFF"},
+            "outcome": "H-01010110-11001110-11001100-00000000-10001000-11100010-00000000-00000000-10110100-0"
+        },
+        {
+            "description": "Capture 341",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "28", "fan": "MEDIUM", "vertical": "LOWEST", "beep": "ON", "sleep": "OFF"},
+            "outcome": "H-01010110-00011110-00011110-00000000-11001100-01000001-00000000-00000000-01111100-0"
+        },
+        {
+            "description": "Capture 375",
+            "features": {"power": "OFF", "mode": "COOL", "temperature": "25", "fan": "HIGH", "vertical": "LOWEST", "beep": "ON", "sleep": "ON"},
+            "outcome": "H-01010110-10101110-10101110-00000000-10000100-01000010-00010000-00000000-10011100-0"
+        },
+        {
+            "description": "Capture 409",
+            "features": {"power": "ON", "mode": "AUTO", "temperature": "25", "fan": "MEDIUM", "vertical": "HIGH", "beep": "OFF", "sleep": "ON"},
+            "outcome": "H-01010110-10101110-10101100-00000000-11000010-01100001-00010000-00000000-10000010-0"
+        },
+        {
+            "description": "Capture 443",
+            "features": {"power": "ON", "mode": "HEAT", "temperature": "21.5", "fan": "AUTO", "vertical": "MIDDLE", "beep": "OFF", "sleep": "ON"},
+            "outcome": "H-01010110-10001110-10001100-00000000-00001000-10100001-00010000-00000000-01001100-0"
+        },
+        {
+            "description": "Capture 477",
+            "features": {"power": "ON", "mode": "AUTO", "temperature": "30", "fan": "HIGH", "vertical": "HIGH", "beep": "ON", "sleep": "OFF"},
+            "outcome": "H-01010110-01011110-01011110-00000000-10000010-01100001-00000000-00000000-10100010-0"
+        },
+        {
+            "description": "Capture 511",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "28", "fan": "HIGH", "vertical": "OFF", "beep": "OFF", "sleep": "ON"},
+            "outcome": "H-01010110-00011110-00011100-00000000-10000010-00000010-00010000-00000000-11011100-0"
+        },
+        {
+            "description": "Capture 545",
+            "features": {"power": "OFF", "mode": "DRY", "temperature": "18.5", "fan": "HIGH", "vertical": "MIDDLE", "beep": "ON", "sleep": "ON"},
+            "outcome": "H-01010110-01110110-01110110-00000000-10001100-10100010-00010000-00000000-10110010-0"
+        },
+        {
+            "description": "Capture 579",
+            "features": {"power": "OFF", "mode": "HEAT", "temperature": "18.5", "fan": "LOW", "vertical": "OFF", "beep": "ON", "sleep": "OFF"},
+            "outcome": "H-01010110-01110110-01110110-00000000-01001000-00000010-00000000-00000000-11111100-0"
+        },
+        {
+            "description": "Capture 613",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "18.5", "fan": "MEDIUM", "vertical": "LOW", "beep": "ON", "sleep": "OFF"},
+            "outcome": "H-01010110-01110110-01110110-00000000-11000100-11000001-00000000-00000000-00010010-0"
+        },
+        {
+            "description": "Capture 647",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "30", "fan": "AUTO", "vertical": "MIDDLE", "beep": "OFF", "sleep": "OFF"},
+            "outcome": "H-01010110-01011110-01011100-00000000-00000010-10100010-00000000-00000000-11011100-0"
+        },
+        {
+            "description": "Capture 681",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "18.5", "fan": "MEDIUM", "vertical": "LOW", "beep": "ON", "sleep": "OFF"},
+            "outcome": "H-01010110-01110110-01110110-00000000-11001100-11000001-00000000-00000000-10010010-0"
+        },
+        {
+            "description": "Capture 715",
+            "features": {"power": "ON", "mode": "AUTO", "temperature": "22", "fan": "LOW", "vertical": "LOWEST", "beep": "ON", "sleep": "OFF"},
+            "outcome": "H-01010110-01001110-01001110-00000000-01000010-01000001-00000000-00000000-01001100-0"
+        },
+        {
+            "description": "Capture 749",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "25", "fan": "AUTO", "vertical": "HIGH", "beep": "ON", "sleep": "ON"},
+            "outcome": "H-01010110-10101110-10101110-00000000-00000010-01100010-00010000-00000000-01111100-0"
+        },
+        {
+            "description": "Capture 783",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "19.5", "fan": "LOW", "vertical": "HIGHEST", "beep": "OFF", "sleep": "ON"},
+            "outcome": "H-01010110-11110110-11110100-00000000-01001100-11100001-00010000-00000000-01001010-0"
+        },
+        {
+            "description": "Capture 817",
+            "features": {"power": "ON", "mode": "DRY", "temperature": "25", "fan": "AUTO", "vertical": "OFF", "beep": "OFF", "sleep": "ON"},
+            "outcome": "H-01010110-10101110-10101100-00000000-00001100-00000001-00010000-00000000-11101100-0"
+        },
+        {
+            "description": "Capture 851",
+            "features": {"power": "ON", "mode": "HEAT", "temperature": "29", "fan": "MEDIUM", "vertical": "LOWEST", "beep": "OFF", "sleep": "OFF"},
+            "outcome": "H-01010110-10011110-10011100-00000000-11001000-01000001-00000000-00000000-01011100-0"
+        },
+        {
+            "description": "Capture 885",
+            "features": {"power": "OFF", "mode": "COOL", "temperature": "26", "fan": "HIGH", "vertical": "LOW", "beep": "ON", "sleep": "ON"},
+            "outcome": "H-01010110-01101110-01101110-00000000-10000100-11000010-00010000-00000000-00111100-0"
+        },
+        {
+            "description": "Capture 919",
+            "features": {"power": "ON", "mode": "AUTO", "temperature": "28", "fan": "HIGH", "vertical": "OFF", "beep": "OFF", "sleep": "OFF"},
+            "outcome": "H-01010110-00011110-00011100-00000000-10000010-00000001-00000000-00000000-11101100-0"
+        },
+        {
+            "description": "Capture 953",
+            "features": {"power": "ON", "mode": "AUTO", "temperature": "20.5", "fan": "LOW", "vertical": "OFF", "beep": "OFF", "sleep": "ON"},
+            "outcome": "H-01010110-00001110-00001100-00000000-01000010-00000001-00010000-00000000-00001100-0"
+        },
+        {
+            "description": "Capture 987",
+            "features": {"power": "OFF", "mode": "DRY", "temperature": "24", "fan": "HIGH", "vertical": "LOWEST", "beep": "ON", "sleep": "OFF"},
+            "outcome": "H-01010110-00101110-00101110-00000000-10001100-01000010-00000000-00000000-00001100-0"
+        }
+    ]
+}

@@ -1,0 +1,244 @@
+{
+    "description": "Air conditioners with the DAIKIN128 protocol, as IRremoteESP8266 2.9.0 sends it; the library names Daikin.",
+    "types": ["climate"],
+    "frequency": 38000,
+    "dutycycle": 0.5,
+    "symboldefinitions": {
+        "-": {"mark": 0, "space": 0},
+        "0": {"mark": 350, "space": 382},
+        "1": {"mark": 350, "space": 954},
+        "H": {"mark": 9800, "space": 9800},
+        "W": {"mark": 4600, "space": 2500},
+        "A": {"mark": 350, "space": 20300}
+    },
+    "checksums": [
+        {"type": "sum", "from": 9, "to": 9, "at": 15, "init": 11},
+        {"type": "sum", "unit": "nibble", "from": 0, "to": 14, "at": 15}
+    ],
+    "template": "HHW-01101000-01001000-00000000-00000000-00000000-00000000-01000100-00110101-A-10000101-00000000-00000000-00000000-00000000-00000000-00000000-11010000-W",
+    "features": {
+        "power": {"ON": "                                                                      1                                                                                ", "OFF": "                                                                      0                                                                                "},
+        "temperature": {"22": "                                                          010001                                                                                       ", "16.5": "                                                          011010                                                                                       ", "17.5": "                                                          111010                                                                                       ", "18.5": "                                                          000110                                                                                       ", "19.5": "                                                          100110                                                                                       ", "20.5": "                                                          000001                                                                                       ", "21.5": "                                                          100001                                                                                       ", "23": "                                                          110001                                                                                       ", "24": "                                                          001001                                                                                       ", "25": "                                                          101001                                                                                       ", "26": "                                                          011001                                                                                       ", "27": "                                                          111001                                                                                       ", "28": "                                                          000101                                                                                       ", "29": "                                                          100101                                                                                       ", "30": "                                                          000011                                                                                       "},
+        "fan": {"AUTO": "                 1000                                                                                                                                  ", "LOW": "                 0001                                                                                                                                  ", "MEDIUM": "                 0010                                                                                                                                  ", "HIGH": "                 0100                                                                                                                                  "},
+        "vertical": {"FIXED": "                                                                   0                                                                                   ", "SWING": "                                                                   1                                                                                   "},
+        "quiet": {"OFF": "                                                                                                                                                       ", "ON": "                    1                                                                                                                                  "},
+        "turbo": {"OFF": "                                                                                                                                                       ", "ON": "                                                                                                                                                       "},
+        "econo": {"OFF": "                                                                                         0                                                             ", "ON": "                                                                                         1                                                             "},
+        "mode": {"COOL": "              100                                                                                                                                      ", "AUTO": "              101                                                                        0                                                             ", "HEAT": "              001                                                                                                                                      ", "FAN": "              010                                                                        0                                                             "},
+        "light": {"OFF": "                                                                                          0                                                            ", "ON": "                                                                                          1                                                            "}
+    },
+    "overrides": [
+        {
+            "when": {"turbo": "ON", "mode": "COOL"},
+            "code": "                 1100"
+        },
+        {
+            "when": {"turbo": "ON", "mode": "HEAT"},
+            "code": "                 1100"
+        },
+        {
+            "when": {"mode": "COOL", "quiet": "ON"},
+            "code": "                 100"
+        },
+        {
+            "when": {"mode": "HEAT", "quiet": "ON"},
+            "code": "                 100"
+        },
+        {
+            "when": {"fan": "HIGH", "turbo": "ON"},
+            "code": "                    0"
+        },
+        {
+            "when": {"mode": "HEAT", "turbo": "ON"},
+            "code": "                  1"
+        },
+        {
+            "when": {"mode": "FAN", "fan": "MEDIUM"},
+            "code": "                    0"
+        },
+        {
+            "when": {"fan": "MEDIUM", "turbo": "ON"},
+            "code": "                    0"
+        },
+        {
+            "when": {"mode": "AUTO", "fan": "HIGH"},
+            "code": "                    0"
+        },
+        {
+            "when": {"mode": "AUTO", "fan": "AUTO"},
+            "code": "                    0"
+        },
+        {
+            "when": {"mode": "FAN", "fan": "HIGH"},
+            "code": "                    0"
+        },
+        {
+            "when": {"fan": "AUTO", "turbo": "ON"},
+            "code": "                    0"
+        },
+        {
+            "when": {"mode": "COOL", "turbo": "ON"},
+            "code": "                  1"
+        },
+        {
+            "when": {"mode": "FAN", "fan": "AUTO"},
+            "code": "                    0"
+        },
+        {
+            "when": {"mode": "AUTO", "fan": "MEDIUM"},
+            "code": "                    0"
+        }
+    ],
+    "tests": [
+        {
+            "description": "Capture 1",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "22", "fan": "AUTO", "vertical": "FIXED", "quiet": "OFF", "turbo": "OFF", "econo": "OFF", "light": "OFF"},
+            "outcome": "HHW-01101000-01001000-00000000-00000000-00000000-00000000-01000100-00110101-A-10000101-00000000-00000000-00000000-00000000-00000000-00000000-11010000-W"
+        },
+        {
+            "description": "Capture 35",
+            "features": {"power": "OFF", "mode": "FAN", "temperature": "22", "fan": "MEDIUM", "vertical": "FIXED", "quiet": "ON", "turbo": "OFF", "econo": "OFF", "light": "OFF"},
+            "outcome": "HHW-01101000-00100010-00000000-00000000-00000000-00000000-01000100-00101110-A-10000101-00000000-00000000-00000000-00000000-00000000-00000000-11010000-W"
+        },
+        {
+            "description": "Capture 69",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "18.5", "fan": "AUTO", "vertical": "SWING", "quiet": "ON", "turbo": "ON", "econo": "ON", "light": "ON"},
+            "outcome": "HHW-01101000-00101000-00000000-00000000-00000000-00000000-00011000-10110100-A-10000101-00010000-00000000-00000000-00000000-00000000-00000000-11001000-W"
+        },
+        {
+            "description": "Capture 103",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "21.5", "fan": "MEDIUM", "vertical": "FIXED", "quiet": "ON", "turbo": "ON", "econo": "ON", "light": "OFF"},
+            "outcome": "HHW-01101000-00100010-00000000-00000000-00000000-00000000-10000100-00110111-A-10000101-00000000-00000000-00000000-00000000-00000000-00000000-11010000-W"
+        },
+        {
+            "description": "Capture 137",
+            "features": {"power": "OFF", "mode": "FAN", "temperature": "23", "fan": "LOW", "vertical": "FIXED", "quiet": "OFF", "turbo": "ON", "econo": "OFF", "light": "OFF"},
+            "outcome": "HHW-01101000-00100001-00000000-00000000-00000000-00000000-11000100-00100011-A-10000101-00000000-00000000-00000000-00000000-00000000-00000000-11010000-W"
+        },
+        {
+            "description": "Capture 171",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "24", "fan": "AUTO", "vertical": "FIXED", "quiet": "OFF", "turbo": "ON", "econo": "OFF", "light": "ON"},
+            "outcome": "HHW-01101000-01001100-00000000-00000000-00000000-00000000-00100100-00110111-A-10000101-00010000-00000000-00000000-00000000-00000000-00000000-11001000-W"
+        },
+        {
+            "description": "Capture 205",
+            "features": {"power": "ON", "mode": "HEAT", "temperature": "28", "fan": "LOW", "vertical": "FIXED", "quiet": "ON", "turbo": "OFF", "econo": "ON", "light": "ON"},
+            "outcome": "HHW-01101000-00011001-00000000-00000000-00000000-00000000-00010100-00110111-A-10000101-00110000-00000000-00000000-00000000-00000000-00000000-11101000-W"
+        },
+        {
+            "description": "Capture 239",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "30", "fan": "MEDIUM", "vertical": "FIXED", "quiet": "OFF", "turbo": "ON", "econo": "OFF", "light": "OFF"},
+            "outcome": "HHW-01101000-01001100-00000000-00000000-00000000-00000000-00001100-00111101-A-10000101-00000000-00000000-00000000-00000000-00000000-00000000-11010000-W"
+        },
+        {
+            "description": "Capture 273",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "22", "fan": "HIGH", "vertical": "FIXED", "quiet": "ON", "turbo": "ON", "econo": "ON", "light": "ON"},
+            "outcome": "HHW-01101000-01001100-00000000-00000000-00000000-00000000-01000100-00110011-A-10000101-00110000-00000000-00000000-00000000-00000000-00000000-11101000-W"
+        },
+        {
+            "description": "Capture 307",
+            "features": {"power": "OFF", "mode": "COOL", "temperature": "21.5", "fan": "LOW", "vertical": "FIXED", "quiet": "ON", "turbo": "OFF", "econo": "OFF", "light": "OFF"},
+            "outcome": "HHW-01101000-01001001-00000000-00000000-00000000-00000000-10000100-00101001-A-10000101-00000000-00000000-00000000-00000000-00000000-00000000-11010000-W"
+        },
+        {
+            "description": "Capture 341",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "19.5", "fan": "MEDIUM", "vertical": "SWING", "quiet": "OFF", "turbo": "ON", "econo": "ON", "light": "OFF"},
+            "outcome": "HHW-01101000-01010010-00000000-00000000-00000000-00000000-10011000-10100010-A-10000101-00000000-00000000-00000000-00000000-00000000-00000000-11010000-W"
+        },
+        {
+            "description": "Capture 375",
+            "features": {"power": "OFF", "mode": "HEAT", "temperature": "18.5", "fan": "HIGH", "vertical": "FIXED", "quiet": "OFF", "turbo": "OFF", "econo": "OFF", "light": "ON"},
+            "outcome": "HHW-01101000-00010100-00000000-00000000-00000000-00000000-00011000-00100111-A-10000101-00010000-00000000-00000000-00000000-00000000-00000000-11001000-W"
+        },
+        {
+            "description": "Capture 409",
+            "features": {"power": "OFF", "mode": "FAN", "temperature": "30", "fan": "MEDIUM", "vertical": "SWING", "quiet": "ON", "turbo": "ON", "econo": "ON", "light": "ON"},
+            "outcome": "HHW-01101000-00100010-00000000-00000000-00000000-00000000-00001100-10101110-A-10000101-00010000-00000000-00000000-00000000-00000000-00000000-11001000-W"
+        },
+        {
+            "description": "Capture 443",
+            "features": {"power": "ON", "mode": "COOL", "temperature": "17.5", "fan": "LOW", "vertical": "FIXED", "quiet": "ON", "turbo": "ON", "econo": "ON", "light": "ON"},
+            "outcome": "HHW-01101000-01001100-00000000-00000000-00000000-00000000-11101000-00110000-A-10000101-00110000-00000000-00000000-00000000-00000000-00000000-11101000-W"
+        },
+        {
+            "description": "Capture 477",
+            "features": {"power": "OFF", "mode": "HEAT", "temperature": "23", "fan": "MEDIUM", "vertical": "SWING", "quiet": "ON", "turbo": "ON", "econo": "OFF", "light": "OFF"},
+            "outcome": "HHW-01101000-00011100-00000000-00000000-00000000-00000000-11000100-10100011-A-10000101-00000000-00000000-00000000-00000000-00000000-00000000-11010000-W"
+        },
+        {
+            "description": "Capture 511",
+            "features": {"power": "ON", "mode": "HEAT", "temperature": "24", "fan": "AUTO", "vertical": "SWING", "quiet": "OFF", "turbo": "OFF", "econo": "OFF", "light": "ON"},
+            "outcome": "HHW-01101000-00011000-00000000-00000000-00000000-00000000-00100100-10111100-A-10000101-00010000-00000000-00000000-00000000-00000000-00000000-11001000-W"
+        },
+        {
+            "description": "Capture 545",
+            "features": {"power": "OFF", "mode": "AUTO", "temperature": "25", "fan": "MEDIUM", "vertical": "SWING", "quiet": "OFF", "turbo": "ON", "econo": "ON", "light": "ON"},
+            "outcome": "HHW-01101000-01010010-00000000-00000000-00000000-00000000-10100100-10101000-A-10000101-00010000-00000000-00000000-00000000-00000000-00000000-11001000-W"
+        },
+        {
+            "description": "Capture 579",
+            "features": {"power": "ON", "mode": "AUTO", "temperature": "28", "fan": "MEDIUM", "vertical": "FIXED", "quiet": "OFF", "turbo": "ON", "econo": "OFF", "light": "OFF"},
+            "outcome": "HHW-01101000-01010010-00000000-00000000-00000000-00000000-00010100-00111101-A-10000101-00000000-00000000-00000000-00000000-00000000-00000000-11010000-W"
+        },
+        {
+            "description": "Capture 613",
+            "features": {"power": "OFF", "mode": "HEAT", "temperature": "24", "fan": "AUTO", "vertical": "SWING", "quiet": "OFF", "turbo": "OFF", "econo": "ON", "light": "OFF"},
+            "outcome": "HHW-01101000-00011000-00000000-00000000-00000000-00000000-00100100-10101101-A-10000101-00100000-00000000-00000000-00000000-00000000-00000000-11110000-W"
+        },
+        {
+            "description": "Capture 647",
+            "features": {"power": "ON", "mode": "AUTO", "temperature": "26", "fan": "AUTO", "vertical": "SWING", "quiet": "OFF", "turbo": "OFF", "econo": "ON", "light": "OFF"},
+            "outcome": "HHW-01101000-01011000-00000000-00000000-00000000-00000000-01100100-10111110-A-10000101-00000000-00000000-00000000-00000000-00000000-00000000-11010000-W"
+        },
+        {
+            "description": "Capture 681",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "30", "fan": "LOW", "vertical": "FIXED", "quiet": "OFF", "turbo": "OFF", "econo": "ON", "light": "ON"},
+            "outcome": "HHW-01101000-00100001-00000000-00000000-00000000-00000000-00001100-00110100-A-10000101-00010000-00000000-00000000-00000000-00000000-00000000-11001000-W"
+        },
+        {
+            "description": "Capture 715",
+            "features": {"power": "OFF", "mode": "COOL", "temperature": "16.5", "fan": "HIGH", "vertical": "FIXED", "quiet": "ON", "turbo": "OFF", "econo": "ON", "light": "OFF"},
+            "outcome": "HHW-01101000-01001001-00000000-00000000-00000000-00000000-01101000-00101011-A-10000101-00100000-00000000-00000000-00000000-00000000-00000000-11110000-W"
+        },
+        {
+            "description": "Capture 749",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "27", "fan": "HIGH", "vertical": "FIXED", "quiet": "OFF", "turbo": "OFF", "econo": "OFF", "light": "OFF"},
+            "outcome": "HHW-01101000-00100100-00000000-00000000-00000000-00000000-11100100-00110100-A-10000101-00000000-00000000-00000000-00000000-00000000-00000000-11010000-W"
+        },
+        {
+            "description": "Capture 783",
+            "features": {"power": "ON", "mode": "HEAT", "temperature": "25", "fan": "MEDIUM", "vertical": "SWING", "quiet": "ON", "turbo": "OFF", "econo": "OFF", "light": "OFF"},
+            "outcome": "HHW-01101000-00011001-00000000-00000000-00000000-00000000-10100100-10110011-A-10000101-00000000-00000000-00000000-00000000-00000000-00000000-11010000-W"
+        },
+        {
+            "description": "Capture 817",
+            "features": {"power": "OFF", "mode": "COOL", "temperature": "16.5", "fan": "MEDIUM", "vertical": "SWING", "quiet": "OFF", "turbo": "ON", "econo": "OFF", "light": "OFF"},
+            "outcome": "HHW-01101000-01001100-00000000-00000000-00000000-00000000-01101000-10100001-A-10000101-00000000-00000000-00000000-00000000-00000000-00000000-11010000-W"
+        },
+        {
+            "description": "Capture 851",
+            "features": {"power": "ON", "mode": "AUTO", "temperature": "27", "fan": "AUTO", "vertical": "FIXED", "quiet": "ON", "turbo": "OFF", "econo": "ON", "light": "ON"},
+            "outcome": "HHW-01101000-01011000-00000000-00000000-00000000-00000000-11100100-00111110-A-10000101-00010000-00000000-00000000-00000000-00000000-00000000-11001000-W"
+        },
+        {
+            "description": "Capture 885",
+            "features": {"power": "OFF", "mode": "FAN", "temperature": "21.5", "fan": "MEDIUM", "vertical": "FIXED", "quiet": "OFF", "turbo": "ON", "econo": "OFF", "light": "OFF"},
+            "outcome": "HHW-01101000-00100010-00000000-00000000-00000000-00000000-10000100-00100110-A-10000101-00000000-00000000-00000000-00000000-00000000-00000000-11010000-W"
+        },
+        {
+            "description": "Capture 919",
+            "features": {"power": "OFF", "mode": "HEAT", "temperature": "24", "fan": "AUTO", "vertical": "SWING", "quiet": "ON", "turbo": "ON", "econo": "ON", "light": "OFF"},
+            "outcome": "HHW-01101000-00011100-00000000-00000000-00000000-00000000-00100100-10101011-A-10000101-00100000-00000000-00000000-00000000-00000000-00000000-11110000-W"
+        },
+        {
+            "description": "Capture 953",
+            "features": {"power": "ON", "mode": "AUTO", "temperature": "21.5", "fan": "LOW", "vertical": "SWING", "quiet": "ON", "turbo": "ON", "econo": "ON", "light": "OFF"},
+            "outcome": "HHW-01101000-01010001-00000000-00000000-00000000-00000000-10000100-10111001-A-10000101-00000000-00000000-00000000-00000000-00000000-00000000-11010000-W"
+        },
+        {
+            "description": "Capture 987",
+            "features": {"power": "ON", "mode": "FAN", "temperature": "19.5", "fan": "HIGH", "vertical": "FIXED", "quiet": "ON", "turbo": "OFF", "econo": "ON", "light": "OFF"},
+            "outcome": "HHW-01101000-00100100-00000000-00000000-00000000-00000000-10011000-00111100-A-10000101-00000000-00000000-00000000-00000000-00000000-00000000-11010000-W"
+        }
+    ]
+}

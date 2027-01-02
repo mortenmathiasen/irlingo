@@ -21,6 +21,7 @@ from urllib.parse import quote
 
 REPO = "https://github.com/mortenmathiasen/irlingo"
 SITE = "https://mortenmathiasen.github.io/irlingo"
+KOFI_URL = "https://ko-fi.com/mortenmathiasen"
 MARKETPLACE_URL = (
     "https://my.home-assistant.io/redirect/hacs_repository/"
     "?owner=mortenmathiasen&amp;repository=irlingo&amp;category=integration"
@@ -307,6 +308,10 @@ def remote_page(manufacturer: str, name: str, data: dict, photo: str | None, ver
     parts.append(
         f'. Wrong or missing keys? <a href="{REPO}/issues/new">Open an issue</a> or '
         f'<a href="../../record.html">record your remote</a>.</p>'
+    )
+    parts.append(
+        f'<p class="muted">Did this remote work for you? <a href="{KOFI_URL}">Buy me a coffee</a> on Ko-fi, '
+        "by card.</p>"
     )
     return page(title, meta, "\n".join(parts), 2, f"m/{quote(manufacturer)}/{quote(name)}.html")
 

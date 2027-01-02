@@ -183,6 +183,14 @@ The [documentation](doc/README.md) has a guide for each step:
 
 Contributions are welcome: remotes, confirmed devices, more transmitters and fixes. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report problems and submit pull requests, and [Development](doc/development.md) for how to build and test irlingo. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md); report security issues as described in [SECURITY.md](SECURITY.md).
 
+## Support irlingo
+
+irlingo is free and made in my spare time. If it saved you a remote or some soldering, you can buy me a coffee by card on Ko-fi. It helps pay for IR hardware to test with.
+
+[![Support irlingo on Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-ff5e5b?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/mortenmathiasen)
+
+Just as welcome: star the repository, or [contribute a recording](doc/recording.md) of a remote that is missing.
+
 ## Versioning
 
 We use [SemVer](http://semver.org/) for versioning. For the versions available, see the [tags on this repository](https://github.com/mortenmathiasen/irlingo/tags).

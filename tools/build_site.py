@@ -150,7 +150,7 @@ def page(title: str, description: str, body: str, depth: int, path: str) -> str:
 {body}
 </main>
 <footer>irlingo sends infrared like a remote control, from Home Assistant, ESPHome or a
-Raspberry Pi. Open source on <a href="{REPO}">GitHub</a>, under the GPL-3.0, with an
+Raspberry Pi. Open source on <a href="{REPO}">GitHub</a>, under the MIT License, with an
 <a href="{up}api/">API reference</a> for its C++ library.
 Remotes converted from the <a href="https://sourceforge.net/p/lirc-remotes/">LIRC remote database</a>
 keep their origin in the remote file.</footer>
